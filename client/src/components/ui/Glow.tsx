@@ -22,7 +22,7 @@ export const Glow = ({
 
   return (
     <div
-      className={`absolute pointer-events-none rounded-full ${sizes[size]} ${className}`}
+      className={`absolute max-w-full pointer-events-none rounded-full ${sizes[size]} ${className}`}
       style={{
         backgroundColor: color,
         opacity: opacity,

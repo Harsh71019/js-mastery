@@ -149,3 +149,14 @@ body {
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+@media (width < 64rem) {
+  :root {
+    --color-text-tertiary: #93939f;
+  }
+
+  /* Keep iOS from zooming the workspace when a field receives focus. */
+  input:not([type="checkbox"], [type="radio"]), select, textarea:not(.inputarea) {
+    font-size: 16px;
+  }
+}

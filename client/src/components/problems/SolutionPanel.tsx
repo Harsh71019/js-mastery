@@ -10,6 +10,7 @@ interface SolutionPanelProps {
   readonly solution: string
   readonly patternTag: string
   readonly patternExplanation: string
+  readonly isSolved: boolean
   readonly hasAttempted: boolean
 }
 
@@ -17,29 +18,30 @@ export const SolutionPanel = ({
   solution,
   patternTag,
   patternExplanation,
+  isSolved,
   hasAttempted,
 }: SolutionPanelProps): React.JSX.Element => {
   const [isRevealed, setIsRevealed] = useState(false)
 
-  if (!hasAttempted) {
+  if (!isSolved && !hasAttempted) {
     return (
       <div className="flex items-center gap-3 text-text-tertiary px-1 py-2 bg-white/[0.02] border border-white/5 rounded-lg border-dashed">
         <Lock size={12} className="opacity-40" />
-        <span className="text-[10px] font-bold uppercase tracking-widest font-geist opacity-40">Solution Protocol: Locked (Solve Required)</span>
+        <span className="text-[10px] font-bold uppercase tracking-widest font-geist opacity-40">Run or submit your code to unlock the solution.</span>
       </div>
     )
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {!isRevealed ? (
+      {!isSolved && !isRevealed ? (
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setIsRevealed(true)}
           className="text-accent-blue font-geist text-[10px] font-bold uppercase tracking-widest self-start border border-accent-blue/20 hover:bg-accent-blue/10"
         >
-          <Eye size={12} className="mr-2" /> Reveal_Ref_Architecture
+          <Eye size={12} className="mr-2" /> Reveal solution
         </Button>
       ) : (
         <>

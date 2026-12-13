@@ -75,9 +75,9 @@ export const ProblemsPage = (): React.JSX.Element => {
       <Glow color="var(--color-accent-blue)" size="xl" className="-top-40 -right-20 opacity-[0.06]" />
       
       <div className="flex items-center justify-between px-1 relative z-10">
-        <h1 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.3em] font-geist opacity-60">Problem Repository Registry</h1>
+        <h1 className="text-text-primary text-xl font-bold tracking-tight">Problems</h1>
         <div className="h-px bg-white/5 flex-1 mx-6" />
-        <span className="text-[9px] font-bold text-text-tertiary uppercase font-geist whitespace-nowrap">Total Nodes: {pagination.total}</span>
+        <span className="text-[9px] font-bold text-text-tertiary uppercase font-geist whitespace-nowrap">{pagination.total} total</span>
       </div>
 
       <div className="flex flex-col relative z-10">

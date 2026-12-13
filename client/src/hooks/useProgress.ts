@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useProgressStore } from '@/store/useProgressStore'
 
 const selectSolvedProblems = (state: ReturnType<typeof useProgressStore.getState>) =>
@@ -21,7 +22,11 @@ const selectCompletedDailies = (state: ReturnType<typeof useProgressStore.getSta
 const BACKUP_INTERVAL = 10
 
 export const useProgress = () => {
-  const solvedProblems           = useProgressStore(selectSolvedProblems)
+  const entries = useProgressStore(selectSolvedProblems)
+  // Failed attempts also create progress entries, with an empty solvedAt.
+  const solvedProblems = useMemo(() => Object.fromEntries(
+    Object.entries(entries).filter(([, entry]) => entry.solvedAt),
+  ), [entries])
   const currentStreak            = useProgressStore(selectCurrentStreak)
   const longestStreak            = useProgressStore(selectLongestStreak)
   const dismissedBackupMilestone = useProgressStore(selectDismissedMilestone)
@@ -30,7 +35,7 @@ export const useProgress = () => {
 
   const solvedCount = Object.keys(solvedProblems).length
 
-  const isSolved = (id: string): boolean => id in solvedProblems
+  const isSolved = (id: string): boolean => Boolean(solvedProblems[id]?.solvedAt)
 
   const nextBackupMilestone = Math.floor(solvedCount / BACKUP_INTERVAL) * BACKUP_INTERVAL
   const shouldShowBackupBanner =

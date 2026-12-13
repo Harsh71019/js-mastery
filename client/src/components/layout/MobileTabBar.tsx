@@ -22,7 +22,7 @@ export const MobileTabBar = ({ onOpenDrawer }: MobileTabBarProps): React.JSX.Ele
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#050505]/95 backdrop-blur-lg border-t border-white/[0.08] z-40 flex items-center justify-around px-2 pb-safe"
+      className="lg:hidden fixed bottom-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#050505]/95 backdrop-blur-lg border-t border-white/[0.08] z-40 flex items-center justify-around px-1 pb-[env(safe-area-inset-bottom)]"
     >
       {PRIMARY_TABS.map((item) => (
         <NavLink

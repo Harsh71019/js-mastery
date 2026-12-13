@@ -17,7 +17,7 @@ export const MarkdownContent = ({ content }: MarkdownContentProps): React.JSX.El
   const parts = content.split(/(```[\s\S]*?```|`[^`]*`)/g)
 
   return (
-    <div className="flex flex-col gap-2 overflow-hidden w-full">
+    <div className="w-full text-text-secondary text-sm leading-7 [overflow-wrap:anywhere]">
       {parts.map((part, index) => {
         if (part.startsWith('```')) {
           // Block Code
@@ -44,17 +44,7 @@ export const MarkdownContent = ({ content }: MarkdownContentProps): React.JSX.El
             </code>
           )
         } else {
-          // Normal Text (handle newlines)
-          const lines = part.split('\n')
-          return (
-            <div key={index} className="flex flex-col">
-              {lines.map((line, lineIdx) => (
-                <p key={lineIdx} className={`${line.trim() === '' ? 'h-3' : 'min-h-[1.5rem]'} text-text-secondary text-sm leading-7`}>
-                  {line}
-                </p>
-              ))}
-            </div>
-          )
+          return <span key={index} className="whitespace-pre-line">{part}</span>
         }
       })}
     </div>

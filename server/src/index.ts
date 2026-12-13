@@ -15,6 +15,7 @@ import pinoHttp from 'pino-http'
 import { connectDb } from './db'
 import { env } from './config/env'
 import { logger } from './config/logger'
+import tracker from './routes/tracker'
 import { requestId } from './middleware/requestId'
 import { requestTimeout } from './middleware/timeout'
 import { errorHandler } from './middleware/errorHandler'
@@ -41,6 +42,7 @@ app.use(requestId)
 app.use(
   pinoHttp({
     logger,
+    redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
     genReqId: (req) => (req as Request & { id?: string }).id ?? '',
     customLogLevel: (_req, res) => {
       if (res.statusCode >= 500) return 'error'
@@ -82,6 +84,7 @@ app.use('/api/problems', problemsRouter)
 app.use('/api/progress', progressRouter)
 app.use('/api/admin/problems', adminAuth, strictLimiter, adminRouter)
 app.use('/api/daily', dailyRouter)
+app.use('/api/tracker', tracker)
 app.use('/api/submissions', submissionsRouter)
 app.use('/api/visits', visitsRouter)
 app.use('/api/articles', articlesRouter)

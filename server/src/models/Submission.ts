@@ -2,6 +2,7 @@ import { Schema, model } from 'mongoose'
 
 const SubmissionSchema = new Schema(
   {
+    archive: { type: Boolean, select: false },
     userId: { type: String, required: true, default: 'default' },
     problemId: { type: String, required: true },
     submissionId: { type: String, required: true, unique: true },

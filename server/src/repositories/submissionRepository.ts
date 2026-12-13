@@ -4,6 +4,7 @@ import { USER_ID, Verdict } from '../constants'
 const MAX_LIST = 20
 
 export interface SubmissionData {
+  archive?: boolean
   problemId: string
   submissionId: string
   verdict: string

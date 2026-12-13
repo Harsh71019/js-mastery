@@ -3,10 +3,15 @@ import { useEffect } from 'react'
 export const useKeyboardShortcut = (
   key: string,
   callback: () => void,
-  options: { ctrl?: boolean; meta?: boolean } = { ctrl: true, meta: true },
+  options: { ctrl?: boolean; meta?: boolean; shift?: boolean } = { ctrl: true, meta: true },
 ): void => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.isComposing || event.repeat || event.altKey || event.shiftKey !== Boolean(options.shift)) return
+      const target = event.target
+      if (target instanceof HTMLElement &&
+          target.closest('input, textarea, [contenteditable="true"]') &&
+          !target.closest('[data-code-editor], .monaco-editor')) return
       const isModifier =
         (options.ctrl && event.ctrlKey) || (options.meta && event.metaKey)
       if (isModifier && event.key === key) {
@@ -16,5 +21,5 @@ export const useKeyboardShortcut = (
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [key, callback, options.ctrl, options.meta])
+  }, [key, callback, options.ctrl, options.meta, options.shift])
 }
