@@ -35,7 +35,7 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/',         label: 'Dashboard',   description: 'Overview & system clusters',   icon: <LayoutDashboard size={18} /> },
   { to: '/daily',    label: 'Daily',       description: 'Daily challenge objective',     icon: <CalendarDays size={18} /> },
-  { to: '/problems', label: 'Problems',    description: 'All 75+ coding algorithms',     icon: <Code2 size={18} /> },
+  { to: '/problems', label: 'Problems',    description: 'Browse coding exercises',     icon: <Code2 size={18} /> },
   { to: '/quiz',     label: 'Quiz Hub',    description: 'MCQs & JavaScript trivia',      icon: <HelpCircle size={18} /> },
   { to: '/review',   label: 'Review Queue', description: 'Active recall spaced repetition', icon: <RefreshCw size={18} /> },
   { to: '/patterns', label: 'Patterns',    description: 'Algorithmic loop patterns',     icon: <Tag size={18} /> },
@@ -61,11 +61,19 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) onClose()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isOpen, onClose])
 
   // Prevent background scroll when drawer is open
@@ -92,7 +100,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
       role="dialog"
       aria-modal="true"
       aria-label="Navigation Menu"
-      className="fixed inset-0 z-50 md:hidden flex"
+      className="fixed inset-0 z-50 lg:hidden flex"
     >
       {/* Backdrop */}
       <div

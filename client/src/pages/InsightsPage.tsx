@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Flame,
@@ -49,14 +49,8 @@ export const InsightsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'all' | 'saved' | 'unread'>('all')
 
   // Selected article for reader modal
-  const [activeArticleId, setActiveArticleId] = useState<string | null>(urlArticleId || null)
   const [selectedArticleObject, setSelectedArticleObject] = useState<Article | null>(null)
-
-  useEffect(() => {
-    if (urlArticleId) {
-      setActiveArticleId(urlArticleId)
-    }
-  }, [urlArticleId])
+  const activeArticleId = selectedArticleObject?.id ?? urlArticleId
 
   const { articles, isLoading, error } = useArticles(filters)
   const readingStreak = useProgressStore(state => state.readingStreak)
@@ -124,11 +118,9 @@ export const InsightsPage: React.FC = () => {
 
   const handleOpenReader = (art: Article) => {
     setSelectedArticleObject(art)
-    setActiveArticleId(art.id)
   }
 
   const handleCloseReader = () => {
-    setActiveArticleId(null)
     setSelectedArticleObject(null)
     if (urlArticleId) {
       navigate('/insights', { replace: true })
@@ -147,6 +139,7 @@ export const InsightsPage: React.FC = () => {
       {/* Reader Modal */}
       {activeArticleId && (
         <ArticleReaderModal
+          key={activeArticleId}
           articleId={activeArticleId}
           initialArticle={selectedArticleObject}
           onClose={handleCloseReader}
@@ -235,7 +228,7 @@ export const InsightsPage: React.FC = () => {
       {/* View Tabs & Search Bar */}
       <div className="flex flex-col gap-3 relative z-10">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1 glass-panel rounded-xl border-white/[0.08] bg-white/[0.02] w-fit">
+          <div className="flex items-center gap-1.5 p-1 glass-panel rounded-xl border-white/[0.08] bg-white/[0.02] w-fit max-w-full flex-wrap">
             <button
               onClick={() => setViewMode('all')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer ${

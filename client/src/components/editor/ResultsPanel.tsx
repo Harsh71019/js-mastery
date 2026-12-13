@@ -232,7 +232,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
   return (
     <div className="h-full flex flex-col bg-[#0a0a0a] overflow-hidden text-xs">
       {/* Top Header & Tab Switcher */}
-      <div className="flex items-center justify-between px-3 sm:px-5 py-1.5 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 gap-2">
+      <div className="flex items-center justify-between flex-wrap px-3 sm:px-5 py-1.5 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 gap-2">
         <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
@@ -567,7 +567,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 @[540px]:grid-cols-3 gap-3">
                       {/* Input */}
                       <div className="flex flex-col gap-1.5">
                         <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">

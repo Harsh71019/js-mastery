@@ -12,12 +12,12 @@ const TimelineRow = memo(({ entry, currentDay }: TimelineRowProps): React.JSX.El
   const barWidth = currentDay > 0 ? (entry.daysActive / currentDay) * 100 : 0
 
   return (
-    <div className="flex items-center gap-6 group/trow">
-      <span className="text-[10px] font-bold font-geist text-text-tertiary w-14 shrink-0 tabular-nums uppercase tracking-tighter">
+    <div className="flex items-center gap-2 sm:gap-4 group/trow">
+      <span className="text-[10px] font-bold font-geist text-text-tertiary hidden sm:inline w-14 shrink-0 tabular-nums uppercase tracking-tighter">
         CYC_{String(entry.daysUntilStart).padStart(3, '0')}
       </span>
       <div className="w-1.5 h-1.5 rounded-full shrink-0 shadow-glow-sm" style={{ backgroundColor: entry.accentColor }} />
-      <span className="text-[11px] font-bold font-geist text-text-secondary w-32 shrink-0 truncate uppercase tracking-tight group-hover/trow:text-text-primary transition-colors">
+      <span className="text-[11px] font-bold font-geist text-text-secondary w-24 sm:w-32 shrink-0 truncate uppercase tracking-tight group-hover/trow:text-text-primary transition-colors">
         {entry.title}
       </span>
       <div className="flex-1 h-0.5 bg-white/5 rounded-full overflow-hidden relative">
@@ -38,7 +38,7 @@ export const CategoryTimeline = (): React.JSX.Element => {
   const { categories, currentDay } = useCategoryTimeline()
 
   return (
-    <Card className="p-8 bg-white/[0.01] flex flex-col gap-5">
+    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-5">
       {categories.length === 0 ? (
         <div className="h-24 flex items-center justify-center">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">

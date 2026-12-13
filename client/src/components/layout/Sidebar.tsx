@@ -46,7 +46,7 @@ export const Sidebar = (): React.JSX.Element => {
     : 100
 
   return (
-    <aside className="hidden md:flex fixed left-0 top-12 h-[calc(100vh-3rem)] w-60 bg-[#050505]/95 backdrop-blur-md border-r border-white/[0.08] flex-col z-40">
+    <aside className="hidden lg:flex fixed left-0 top-12 h-[calc(100vh-3rem)] w-60 bg-[#050505]/95 backdrop-blur-md border-r border-white/[0.08] flex-col z-40">
       <div className="px-3.5 pt-5 pb-2">
          <div className="glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 relative overflow-hidden group hover:border-white/20 transition-all duration-300">
             <div className="absolute top-0 right-0 w-24 h-24 blur-2xl opacity-15 transition-opacity duration-500 group-hover:opacity-25 rounded-full -mr-12 -mt-12" style={{ backgroundColor: rank.color }} />

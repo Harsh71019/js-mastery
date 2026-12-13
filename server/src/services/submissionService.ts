@@ -3,6 +3,7 @@ import * as submissionRepo from '../repositories/submissionRepository'
 import { Verdict } from '../constants'
 
 export interface CreateSubmissionInput {
+  archive?: boolean
   problemId: string
   verdict: string
   code: string
@@ -63,6 +64,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   }
 
   await submissionRepo.createOne({
+    archive: input.archive === true && verdict === Verdict.Accepted,
     problemId,
     submissionId,
     verdict,

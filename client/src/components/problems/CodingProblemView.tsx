@@ -1,3 +1,4 @@
+import { useLocalText } from '@/hooks/useLocalText'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import confetti from 'canvas-confetti'
@@ -21,7 +22,6 @@ import {
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
-import { useProgress } from '@/hooks/useProgress'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { usePanelResize } from '@/hooks/usePanelResize'
 import { useVerticalResize } from '@/hooks/useVerticalResize'
@@ -99,10 +99,9 @@ export const CodingProblemView = ({
   const [searchParams] = useSearchParams()
   const isRecallMode = searchParams.get('mode') === 'recall'
   const editorRef = useRef<CodeEditorHandle>(null)
-  const [code, setCode] = useState(() => {
-    if (isRecallMode) return ''
-    return useProgressStore.getState().solvedProblems[problem.id]?.acceptedCode ?? problem.starterCode
-  })
+  const { value: draft, save: saveDraft, saveFailed } = useLocalText(
+    `js-trainer-draft:${isRecallMode ? 'recall' : 'practice'}:${problem.id}`,
+  )
   const [results, setResults] = useState<readonly TestResult[] | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -115,7 +114,7 @@ export const CodingProblemView = ({
   const [beatsMemory, setBeatsMemory] = useState<number | undefined>(undefined)
   const [isResetModalOpen, setIsResetModalOpen] = useState(false)
   const [isMentorOpen, setIsMentorOpen] = useState(false)
-  const [isFocusMode, setIsFocusMode] = useState(false)
+  const [focusRequested, setIsFocusMode] = useState(false)
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'thinking' | 'simulation' | 'solution' | 'articles' | 'submissions' | 'notes'>('description')
   const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null)
   const [isRecallSuccess, setIsRecallSuccess] = useState(false)
@@ -128,18 +127,35 @@ export const CodingProblemView = ({
   const [activeBottomTab, setActiveBottomTab] = useState<'testcase' | 'result'>('testcase')
   const confettiFired = useRef(false)
 
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false)
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(min-width: 64rem)').matches : false)
+  const [richEditor, setRichEditor] = useState(false)
+  const isFocusMode = !isMobile && focusRequested
+  const plainEditor = isMobile && !richEditor
+  const workspace = useRef<HTMLDivElement>(null)
   const [mobileTab, setMobileTab] = useState<'problem' | 'code' | 'results'>('problem')
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const viewport = window.visualViewport
+    const handleResize = () => {
+      setIsMobile(!desktop.matches)
+      if (!desktop.matches && viewport?.scale === 1) {
+        workspace.current?.style.setProperty('--workspace-height', `${viewport.height}px`)
+      } else {
+        workspace.current?.style.removeProperty('--workspace-height')
+      }
+    }
+    handleResize()
+    desktop.addEventListener('change', handleResize)
+    viewport?.addEventListener('resize', handleResize)
+    return () => {
+      desktop.removeEventListener('change', handleResize)
+      viewport?.removeEventListener('resize', handleResize)
+    }
   }, [])
 
   const isAccepted = lastAction === 'submit' && verdict === 'Accepted'
 
-  const { isSolved } = useProgress()
   const { hasNote } = useProblemNote(problem.id)
   const { articles: relatedArticles, isLoading: isLoadingArticles } = usePatternArticles(problem.patternTag)
   const markSolved = useProgressStore(selectMarkSolved)
@@ -147,8 +163,10 @@ export const CodingProblemView = ({
   const completeRecall = useProgressStore((state) => state.completeRecall)
   const skipRecall = useProgressStore((state) => state.skipRecall)
   const solvedProblems = useProgressStore(selectSolvedProblems)
-  const runTimings = solvedProblems[problem.id]?.runTimings ?? []
-  const savedCode = solvedProblems[problem.id]?.acceptedCode
+  const progress = solvedProblems[problem.id]
+  const isSolved = Boolean(progress?.solvedAt)
+  const runTimings = progress?.runTimings ?? []
+  const savedCode = progress?.acceptedCode
   const { leftRatio, containerRef, handleMouseDown, handleMouseMove, handleMouseUp } =
     usePanelResize()
 
@@ -168,12 +186,7 @@ export const CodingProblemView = ({
     }
   }, [handleTerminalMouseMove, handleTerminalMouseUp])
 
-  useEffect(() => {
-    if (!savedCode || isRecallMode) return
-    // Synchronize starter code with asynchronously loaded accepted code from progress store
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCode((current) => (current === problem.starterCode ? savedCode : current))
-  }, [savedCode, problem.starterCode, isRecallMode])
+  const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
 
   const handleCopyCode = useCallback(() => {
     void navigator.clipboard.writeText(code)
@@ -285,7 +298,8 @@ export const CodingProblemView = ({
 
       fetch(`/api/submissions/${problem.id}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        keepalive: code.length < 12000,
+        headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
         body: JSON.stringify({
           verdict: toServerVerdict(execution.verdict),
           code,
@@ -314,11 +328,12 @@ export const CodingProblemView = ({
   }, [problem, code, isRunning, isSubmitting, isMobile, markSolved, incrementAttempts, isRecallMode, setActiveBottomTab, setMobileTab])
 
   useKeyboardShortcut('Enter', handleSubmit)
+  useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })
 
   const handleReset = useCallback((): void => {
-    setCode(isRecallMode ? '' : problem.starterCode)
+    saveDraft(isRecallMode ? '' : problem.starterCode)
     setIsResetModalOpen(false)
-  }, [problem.starterCode, isRecallMode, setCode, setIsResetModalOpen])
+  }, [problem.starterCode, isRecallMode, saveDraft, setIsResetModalOpen])
 
   const handleRecallComplete = useCallback(async () => {
     if (isGaveUp) {
@@ -326,8 +341,9 @@ export const CodingProblemView = ({
     } else {
       await completeRecall(problem.id)
     }
+    saveDraft(null)
     navigate('/review')
-  }, [completeRecall, skipRecall, problem.id, navigate, isGaveUp])
+  }, [completeRecall, skipRecall, problem.id, navigate, isGaveUp, saveDraft])
 
   const handleStepClick = (step: string | LogicStep, index: number) => {
     const pattern = typeof step === 'object' ? step.pattern : undefined
@@ -340,14 +356,24 @@ export const CodingProblemView = ({
     }
   }
 
+  const sections = [
+    { id: 'description', label: 'Problem', icon: <FileText size={13} /> },
+    ...(!isRecallMode && problem.whatShouldHappen?.length ? [{ id: 'thinking', label: 'Thinking', icon: <Lightbulb size={13} />, count: problem.whatShouldHappen.length }] : []),
+    ...(!isRecallMode && problem.traceTable ? [{ id: 'simulation', label: 'Simulation', icon: <Table2 size={13} /> }] : []),
+    ...(!isRecallMode ? [{ id: 'solution', label: 'Solution', icon: <Code2 size={13} /> }] : []),
+    ...(!isRecallMode ? [{ id: 'submissions', label: 'Submissions', icon: <History size={13} /> }] : []),
+    ...(!isRecallMode ? [{ id: 'notes', label: 'Notes', icon: <StickyNote size={13} />, hasIndicator: hasNote }] : []),
+    ...(relatedArticles.length > 0 ? [{ id: 'articles', label: 'Articles', icon: <BookOpen size={13} />, count: relatedArticles.length }] : []),
+  ]
+
   return (
-    <div className="flex flex-col h-[calc(100vh-3rem)] overflow-hidden bg-bg-primary">
+    <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-3rem)] overflow-hidden bg-bg-primary">
       {/* Mobile Workspace Switcher */}
-      <div className="flex md:hidden items-center border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 px-2 py-1.5 gap-1.5 z-20">
+      <div className="flex lg:hidden items-center border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 px-2 py-1.5 gap-1.5 z-20">
         <button
           type="button"
           onClick={() => setMobileTab('problem')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'problem'
               ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
               : 'text-text-tertiary hover:text-text-secondary border border-transparent'
@@ -359,7 +385,7 @@ export const CodingProblemView = ({
         <button
           type="button"
           onClick={() => setMobileTab('code')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'code'
               ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
               : 'text-text-tertiary hover:text-text-secondary border border-transparent'
@@ -371,7 +397,7 @@ export const CodingProblemView = ({
         <button
           type="button"
           onClick={() => setMobileTab('results')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
+          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
             mobileTab === 'results'
               ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
               : 'text-text-tertiary hover:text-text-secondary border border-transparent'
@@ -391,29 +417,35 @@ export const CodingProblemView = ({
 
       <div
         ref={containerRef}
-        className="flex flex-col md:flex-row flex-1 overflow-hidden"
+        className="flex flex-col lg:flex-row flex-1 overflow-hidden"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       >
         {!isFocusMode && (
           <div
-            className={`flex-col border-r border-white/[0.08] relative bg-[#0a0a0a] ${
+            className={`flex-col min-h-0 min-w-0 border-r border-white/[0.08] relative bg-[#0a0a0a] ${
               mobileTab === 'problem' ? 'flex flex-1 w-full' : 'hidden'
-            } md:flex`}
+            } lg:flex`}
             style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
             <div className="flex items-center px-4 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 gap-1 overflow-x-auto no-scrollbar">
-              {[
-                { id: 'description', label: 'Problem', icon: <FileText size={13} /> },
-                ...(!isRecallMode && problem.whatShouldHappen?.length ? [{ id: 'thinking', label: 'Thinking', icon: <Lightbulb size={13} />, count: problem.whatShouldHappen.length }] : []),
-                ...(!isRecallMode && problem.traceTable ? [{ id: 'simulation', label: 'Simulation', icon: <Table2 size={13} /> }] : []),
-                ...(!isRecallMode ? [{ id: 'solution', label: 'Solution', icon: <Code2 size={13} /> }] : []),
-                ...(!isRecallMode ? [{ id: 'submissions', label: 'Submissions', icon: <History size={13} /> }] : []),
-                ...(!isRecallMode ? [{ id: 'notes', label: 'Notes', icon: <StickyNote size={13} />, hasIndicator: hasNote }] : []),
-                ...(relatedArticles.length > 0 ? [{ id: 'articles', label: 'Articles', icon: <BookOpen size={13} />, count: relatedArticles.length }] : []),
-              ].map(tab => (
+              {isMobile && (
+                <select
+                  aria-label="Problem section"
+                  className="h-11 w-full bg-transparent text-base text-text-primary"
+                  value={activeLeftTab}
+                  onChange={event => setActiveLeftTab(event.target.value as typeof activeLeftTab)}
+                >
+                  {sections.map(tab => (
+                    <option key={tab.id} value={tab.id}>
+                      {tab.id === 'description' ? 'Description' : tab.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {!isMobile && sections.map(tab => (
                 <button
                   key={tab.id}
                   type="button"
@@ -437,16 +469,16 @@ export const CodingProblemView = ({
             </div>
 
             {/* Left Panel Body */}
-            <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-6">
               {activeLeftTab === 'description' && (
                 <div className="flex flex-col gap-6">
                   <div>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                       <DifficultyBadge difficulty={problem.difficulty} />
                       <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded border border-white/10 font-geist">
                         {problem.patternTag}
                       </span>
-                      {isSolved(problem.id) && (
+                      {isSolved && (
                         <span className="text-accent-green bg-accent-green/10 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border border-accent-green/20 font-geist flex items-center gap-1">
                           <CheckCircle2 size={12} /> Solved
                         </span>
@@ -558,6 +590,7 @@ export const CodingProblemView = ({
                     solution={problem.solution}
                     patternTag={problem.patternTag}
                     patternExplanation={problem.patternExplanation}
+                    isSolved={isSolved}
                     hasAttempted={hasAttempted}
                   />
                 </div>
@@ -567,7 +600,7 @@ export const CodingProblemView = ({
                 <div className="flex flex-col gap-4">
                   <SubmissionsPanel
                     problemId={problem.id}
-                    onLoadCode={(savedCode) => setCode(savedCode)}
+                    onLoadCode={saveDraft}
                   />
                 </div>
               )}
@@ -588,7 +621,7 @@ export const CodingProblemView = ({
               )}
 
               {isMobile && (
-                <div className="sticky bottom-0 left-0 right-0 p-3 -mx-6 -mb-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent pt-6 z-10">
+                <div className="sticky bottom-0 left-0 right-0 p-3 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent pt-6 z-10">
                   <Button
                     variant="primary"
                     size="md"
@@ -608,7 +641,7 @@ export const CodingProblemView = ({
         {/* Panel Resizer (Desktop Only) */}
         <div
           onMouseDown={handleMouseDown}
-          className={`hidden md:flex w-1.5 bg-[#0a0a0a] hover:bg-accent-blue/30 cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
+          className={`hidden lg:flex w-1.5 bg-[#0a0a0a] hover:bg-accent-blue/30 cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
         >
           {!isFocusMode && (
             <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/10 group-hover:bg-accent-blue/50 transition-colors" />
@@ -625,9 +658,9 @@ export const CodingProblemView = ({
 
         {/* Right Panel: Editor & Results */}
         <div
-          className={`flex-col flex-1 overflow-hidden relative bg-[#050505] ${
+          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-[#050505] ${
             mobileTab !== 'problem' ? 'flex w-full' : 'hidden'
-          } md:flex`}
+          } lg:flex`}
           style={isMobile ? { width: '100%' } : { width: `${100 - leftRatio}%` }}
         >
           {isFocusMode && (
@@ -637,12 +670,12 @@ export const CodingProblemView = ({
           )}
 
           {/* Top Bar for Code */}
-          <div className="flex items-center justify-between px-3 sm:px-5 py-2 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 z-10">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="text-text-secondary text-xs font-semibold font-geist flex items-center gap-1.5">
+          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} flex-wrap items-center gap-2 px-2 @lg:px-3 whitespace-nowrap py-2 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 z-10`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-text-secondary text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-accent-blue shadow-[0_0_8px_var(--color-accent-blue)]" />
-                <span className="hidden sm:inline">JavaScript (ES2024)</span>
-                <span className="sm:hidden">JS (ES2024)</span>
+                <span className="hidden @[800px]:inline">JavaScript (ES2024)</span>
+                <span className="@[800px]:hidden">JS</span>
               </span>
               {isFocusMode && (
                 <span className="text-accent-blue text-[9px] font-bold uppercase tracking-wider bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20 animate-pulse font-geist">Focus Active</span>
@@ -651,17 +684,30 @@ export const CodingProblemView = ({
                 <span className="text-accent-amber text-[9px] font-bold uppercase tracking-wider bg-accent-amber/10 px-2 py-0.5 rounded border border-accent-amber/20 animate-pulse font-geist shadow-glow-sm">Recall Mode</span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => editorRef.current?.format()}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
-                title="Format code"
-              >
-                <AlignLeft size={12} />
-                <span className="hidden lg:inline">Format</span>
-              </Button>
+            <div className="ml-auto flex min-w-0 flex-wrap justify-end items-center gap-1 max-lg:[&>button]:min-h-10 max-lg:[&>button]:min-w-10 max-lg:[&>button]:px-2">
+              {isMobile && (
+                <Button
+                  size="sm"
+                  onClick={() => setRichEditor(!richEditor)}
+                  variant={richEditor ? 'primary' : 'secondary'}
+                  aria-pressed={richEditor}
+                  title="Toggle Monaco syntax highlighting and formatting"
+                >
+                  Monaco
+                </Button>
+              )}
+              {!plainEditor && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => editorRef.current?.format()}
+                  className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                  title="Format code"
+                >
+                  <AlignLeft size={12} />
+                  <span className="hidden @[740px]:inline">Format</span>
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -670,7 +716,7 @@ export const CodingProblemView = ({
                 title="Copy code to clipboard"
               >
                 {hasCopiedCode ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
-                <span className="hidden lg:inline">{hasCopiedCode ? 'Copied' : 'Copy'}</span>
+                <span className="hidden @[740px]:inline">{hasCopiedCode ? 'Copied' : 'Copy'}</span>
               </Button>
               {isRecallMode && (
                 <Button
@@ -691,7 +737,7 @@ export const CodingProblemView = ({
                 title="Reset starter code"
               >
                 <RotateCcw size={12} />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden @[620px]:inline">Reset</span>
               </Button>
               <Button
                 variant="secondary"
@@ -701,33 +747,45 @@ export const CodingProblemView = ({
                 title="Inspect code with JavaScript Code Mentor"
               >
                 <Sparkles size={12} className="text-accent-amber" />
-                <span className="hidden sm:inline">JS Mentor</span>
+                <span className="hidden @[620px]:inline">JS Mentor</span>
               </Button>
-              <div className="hidden sm:block w-px h-4 bg-white/10" />
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleRun}
-                isLoading={isRunning}
-                disabled={isRunning || isSubmitting}
-                className="hidden sm:flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
-              >
-                <Play size={12} className="text-accent-blue" />
-                <span>Run</span>
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleSubmit}
-                isLoading={isSubmitting}
-                disabled={isRunning || isSubmitting}
-                className="hidden sm:flex text-xs font-bold uppercase tracking-wider font-geist px-4 items-center gap-1.5"
-              >
-                <span>Submit</span>
-                <span className="text-[10px] opacity-70">↵</span>
-              </Button>
+              {!isMobile && (
+                <>
+                  <div className="hidden @[480px]:block w-px h-4 bg-white/10" />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    title="Run tests (Ctrl/⌘ + Shift + Enter)"
+                    onClick={handleRun}
+                    isLoading={isRunning}
+                    disabled={isRunning || isSubmitting}
+                    className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
+                  >
+                    <Play size={12} className="text-accent-blue" />
+                    <span>Run</span>
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    title="Submit (Ctrl/⌘ + Enter)"
+                    onClick={handleSubmit}
+                    isLoading={isSubmitting}
+                    disabled={isRunning || isSubmitting}
+                    className="flex text-xs font-bold uppercase tracking-wider font-geist px-4 items-center gap-1.5"
+                  >
+                    <span>Submit</span>
+                    <span className="text-[10px] opacity-70">↵</span>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
+
+          {saveFailed && (
+            <p role="alert" className="px-3 py-1 text-xs text-accent-amber">
+              Draft couldn’t be saved. Copy your code before leaving.
+            </p>
+          )}
 
           {/* Monaco Editor Container */}
           <div
@@ -736,7 +794,28 @@ export const CodingProblemView = ({
             }`}
             style={{ minHeight: 0 }}
           >
-            <CodeEditor ref={editorRef} value={code} onChange={setCode} />
+            {plainEditor ? (
+              <textarea
+                aria-label="JavaScript editor"
+                data-code-editor
+                className="flex-1 min-h-0 w-full resize-none bg-[#050505] p-4 font-mono text-base leading-6 text-text-primary caret-accent-blue outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-blue/40"
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                value={code}
+                onChange={event => saveDraft(event.currentTarget.value)}
+                onKeyDown={event => {
+                  if (event.key !== 'Tab' || event.shiftKey || event.nativeEvent.isComposing) return
+                  event.preventDefault()
+                  const input = event.currentTarget
+                  input.setRangeText('  ', input.selectionStart, input.selectionEnd, 'end')
+                  saveDraft(input.value)
+                }}
+              />
+            ) : (
+              <CodeEditor ref={editorRef} value={code} onChange={saveDraft} />
+            )}
           </div>
 
           {/* Mobile Bottom Action Bar when editing code */}
@@ -745,10 +824,11 @@ export const CodingProblemView = ({
               <Button
                 variant="secondary"
                 size="md"
+                title="Run tests (Ctrl/⌘ + Shift + Enter)"
                 onClick={handleRun}
                 isLoading={isRunning}
                 disabled={isRunning || isSubmitting}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5"
               >
                 <Play size={13} className="text-accent-blue" />
                 <span>Run Tests</span>
@@ -756,10 +836,11 @@ export const CodingProblemView = ({
               <Button
                 variant="primary"
                 size="md"
+                title="Submit (Ctrl/⌘ + Enter)"
                 onClick={handleSubmit}
                 isLoading={isSubmitting}
                 disabled={isRunning || isSubmitting}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
+                className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
               >
                 <span>Submit</span>
                 <span className="text-[10px]">↵</span>
@@ -770,7 +851,7 @@ export const CodingProblemView = ({
           {/* Desktop Vertical Resizer */}
           <div 
             onMouseDown={handleTerminalMouseDown}
-            className="hidden md:block h-1 bg-bg-secondary hover:bg-accent-blue/40 cursor-row-resize transition-all duration-300 shrink-0 border-t border-white/5 group/vresizer relative z-20"
+            className="hidden lg:block h-1 bg-bg-secondary hover:bg-accent-blue/40 cursor-row-resize transition-all duration-300 shrink-0 border-t border-white/5 group/vresizer relative z-20"
           >
             <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/5 group-hover/vresizer:bg-accent-blue/40 transition-colors shadow-glow-sm" />
           </div>

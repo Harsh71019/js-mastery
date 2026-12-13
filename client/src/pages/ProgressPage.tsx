@@ -1,3 +1,4 @@
+import { TrackerPairing } from '@/components/progress/TrackerPairing'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -53,6 +54,8 @@ export const ProgressPage = (): React.JSX.Element => {
         <div className="h-px bg-white/5 flex-1 mx-6" />
         <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist">Sync Status: Active</span>
       </div>
+
+      <TrackerPairing />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
         <StatCard

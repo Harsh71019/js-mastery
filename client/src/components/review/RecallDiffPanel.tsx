@@ -29,7 +29,7 @@ export const RecallDiffPanel = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-md animate-in fade-in duration-500">
       <Glow color={isGaveUp ? 'var(--color-accent-amber)' : 'var(--color-accent-green)'} size="xl" className="opacity-10" />
       
-      <Card className="w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border-white/10 shadow-2xl relative">
+      <Card className="w-full max-w-5xl h-[90dvh] max-h-[650px] flex flex-col overflow-y-auto border-white/10 shadow-2xl relative">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/5 bg-white/[0.02]">
           <div className="flex items-center gap-3 sm:gap-4">
             <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-glow-sm shrink-0 ${isGaveUp ? 'bg-accent-amber/10 text-accent-amber border border-accent-amber/20' : 'bg-accent-green/10 text-accent-green border border-accent-green/20'}`}>
@@ -54,7 +54,7 @@ export const RecallDiffPanel = ({
           </Button>
         </div>
 
-        <div className="flex-1 min-h-[350px] sm:min-h-[400px] relative">
+        <div className="flex-1 min-h-48 relative">
           <div className="hidden sm:flex absolute top-4 left-6 z-10 items-center gap-6">
              <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5">Local_Buffer</span>
              <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5 ml-[42%]">Stored_Log</span>

@@ -94,7 +94,7 @@ export const CalendarHeatmap = ({ dayData }: CalendarHeatmapProps): React.JSX.El
         </div>
       )}
 
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
         <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/10 rounded-lg px-2 py-1">
           <button
             type="button"

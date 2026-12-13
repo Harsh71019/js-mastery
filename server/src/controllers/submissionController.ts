@@ -1,3 +1,6 @@
+import { isPaired } from '../routes/tracker'
+import { Verdict } from '../constants'
+import { findMongoIdByProblemId } from '../repositories/problemRepository'
 import { type Request, type Response } from 'express'
 import { catchAsync } from '../middleware/catchAsync'
 import { NotFoundError } from '../middleware/AppError'
@@ -9,8 +12,12 @@ import { type CreateSubmissionInput } from '../types/schemas/submissionSchemas'
 export const create = catchAsync(async (req: Request, res: Response) => {
   const { verdict, code, executionTimeMs, cpuTimeMs, memoryBytes, memoryUsageMb } =
     req.body as CreateSubmissionInput
+  const problemId = param(req, 'problemId')
+  const archive = verdict === Verdict.Accepted && req.get('X-JSM-Archive') === '1' &&
+    await isPaired(req) && Boolean(await findMongoIdByProblemId(problemId))
   const result = await submissionService.createSubmission({
-    problemId: param(req, 'problemId'),
+    problemId,
+    archive,
     verdict,
     code,
     executionTimeMs,

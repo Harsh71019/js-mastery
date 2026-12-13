@@ -60,18 +60,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const [activeTab, setActiveTab] = useState<ReaderTab>('deep-dive')
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({})
   const [quizSubmitted, setQuizSubmitted] = useState(false)
-  const [quizResult, setQuizResult] = useState<{
-    score: number
-    total: number
-    percentage: number
-    passed: boolean
-    results: any[]
-  } | null>(null)
+  const [quizResult, setQuizResult] = useState<Awaited<ReturnType<typeof submitArticleQuiz>> | null>(null)
   const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false)
 
   // Personal Notes State
-  const initialNote = (articleId ? articleNotes[articleId] : '') || detailData?.userNote || ''
-  const [noteContent, setNoteContent] = useState(initialNote)
+  const [noteDraft, setNoteContent] = useState<string | null>(null)
+  const noteContent = noteDraft ?? (articleId ? articleNotes[articleId] : undefined) ?? detailData?.userNote ?? ''
   const [isSavingNote, setIsSavingNote] = useState(false)
   const [noteSavedFeedback, setNoteSavedFeedback] = useState(false)
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -85,21 +79,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   // Scroll Progress
   const [scrollProgress, setScrollProgress] = useState(0)
   const contentContainerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (detailData?.userNote !== undefined) {
-      setNoteContent(detailData.userNote)
-    }
-  }, [detailData?.userNote])
-
-  useEffect(() => {
-    // Reset state on article change
-    setSelectedAnswers({})
-    setQuizSubmitted(false)
-    setQuizResult(null)
-    setActiveTab('deep-dive')
-    setScrollProgress(0)
-  }, [articleId])
 
   // Handle ESC key to close modal
   useEffect(() => {
@@ -180,7 +159,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-5xl h-[92vh] max-h-[900px] flex flex-col bg-[#0e0e11] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-text-primary">
+      <div className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] flex flex-col bg-[#0e0e11] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-text-primary">
         
         {/* Reading Progress Bar */}
         <div className="w-full bg-white/5 h-1">
@@ -191,7 +170,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         </div>
 
         {/* Modal Top Header */}
-        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0 bg-[#121217]">
+        <div className="px-3 sm:px-5 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 flex-wrap shrink-0 bg-[#121217]">
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[10px] font-bold text-accent-purple uppercase tracking-wider font-geist px-2 py-0.5 rounded bg-accent-purple/10 border border-accent-purple/20 shrink-0">
               {article?.company || 'Engineering'}

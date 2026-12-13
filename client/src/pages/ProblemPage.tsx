@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useParams, Navigate } from 'react-router-dom'
+import { useParams, Navigate, useSearchParams } from 'react-router-dom'
 import { useProblem } from '@/hooks/useProblem'
 import { isMcqProblem, isTrickProblem } from '@/types/problem'
 import { McqProblemView } from '@/components/problems/McqProblemView'
@@ -11,6 +11,7 @@ const logVisit = (problemId: string): void => {
 }
 
 export const ProblemPage = (): React.JSX.Element => {
+  const [params] = useSearchParams()
   const { id } = useParams<{ id: string }>()
   const { problem, nextId, prevId, isLoading, error } = useProblem(id ?? '')
 
@@ -47,5 +48,5 @@ export const ProblemPage = (): React.JSX.Element => {
   if (isMcqProblem(problem)) {
     return <McqProblemView key={problem.id} problem={problem} nextId={nextId} prevId={prevId} />
   }
-  return <CodingProblemView key={problem.id} problem={problem} nextId={nextId} prevId={prevId} />
+  return <CodingProblemView key={JSON.stringify([problem.id, params.get('mode')])} problem={problem} nextId={nextId} prevId={prevId} />
 }
