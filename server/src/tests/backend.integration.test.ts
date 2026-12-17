@@ -58,6 +58,7 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     assert.equal((await request('/health')).status, 200)
     assert.equal((await request('/admin/problems')).status, 503)
     assert.equal((await request('/progress')).status, 401)
+    assert.equal((await request('/progress', { method: 'DELETE' })).status, 401)
     assert.equal((await request('/notes')).status, 401)
     assert.equal((await request('/tracker')).status, 401)
     assert.equal((await request('/problems')).status, 401)

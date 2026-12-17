@@ -90,4 +90,3 @@ app.use((_req: Request, res: Response) => {
 })
 
 app.use(errorHandler)
-
