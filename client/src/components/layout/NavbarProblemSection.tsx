@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react'
 import { useProblem } from '@/hooks/useProblem'
 import { DifficultyBadge } from '@/components/ui/Badge'
+import { BookmarkListButton } from '@/components/problems/BookmarkListButton'
 import { TechnicalBreadcrumbs } from '@/components/ui/TechnicalBreadcrumbs'
 import { CATEGORIES } from '@/data/categories'
 
@@ -75,6 +76,7 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <BookmarkListButton problemId={problem.id} showListMenu />
           <div className="flex items-center bg-white/5 rounded-lg border border-white/10 p-0.5">
             <button
               type="button"
