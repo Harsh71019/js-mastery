@@ -28,6 +28,24 @@ jobs:
           cache-dependency-path: ${{ matrix.component }}/package-lock.json
       - run: npm ci
       - run: npm run build
+        if: matrix.component == 'client'
+
+      - name: Start MongoDB replica set
+        if: matrix.component == 'server'
+        run: |
+          docker run --detach --name jsm-test-mongo --network host mongo:8.0 --replSet jsm-test
+          for attempt in $(seq 1 30); do
+            if docker exec jsm-test-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})'; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec jsm-test-mongo mongosh --quiet --eval 'rs.initiate({_id:"jsm-test",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+      - name: Run backend unit and integration tests
+        if: matrix.component == 'server'
+        env:
+          JSM_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=jsm-test
+        run: npm test
 
   images:
     if: github.event_name != 'pull_request'

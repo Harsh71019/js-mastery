@@ -1,5 +1,6 @@
 import test, { describe } from 'node:test'
 import assert from 'node:assert'
+import { practiceDate } from '../utils/daily'
 import { getDailyActivity } from '../utils/activity'
 
 describe('Daily Activity Graph (getDailyActivity)', () => {
@@ -33,7 +34,7 @@ describe('Daily Activity Graph (getDailyActivity)', () => {
   })
 
   test('aggregates both solved problems and reading history', () => {
-    const today = new Date().toISOString().split('T')[0] ?? ''
+    const today = practiceDate()
     const solved = new Map([['p1', { solvedAt: `${today}T10:00:00.000Z` }]])
     const reading = [{ articleId: 'a1', date: today }]
 

@@ -1,6 +1,7 @@
 interface RunTiming {
   ms: number
   accepted: boolean
+  memoryMb?: number
 }
 
 const normalizeRunTimings = (raw: unknown[]): RunTiming[] =>
@@ -8,7 +9,12 @@ const normalizeRunTimings = (raw: unknown[]): RunTiming[] =>
     .map((entry) => {
       if (typeof entry === 'number') return { ms: entry, accepted: true }
       if (entry && typeof entry === 'object' && 'ms' in entry && typeof (entry as RunTiming).ms === 'number') {
-        return { ms: (entry as RunTiming).ms, accepted: (entry as RunTiming).accepted ?? true }
+        const timing = entry as RunTiming
+        return {
+          ms: timing.ms,
+          accepted: timing.accepted ?? true,
+          ...(typeof timing.memoryMb === 'number' ? { memoryMb: timing.memoryMb } : {}),
+        }
       }
       return null
     })
