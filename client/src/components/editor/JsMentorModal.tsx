@@ -1,3 +1,4 @@
+import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { useMemo, useState } from 'react'
 import {
   Sparkles,
@@ -63,16 +64,16 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <OverlayDialog label="JavaScript Code Mentor" onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
       <div className="w-full max-w-2xl max-h-[85dvh] bg-[#0c0c0c] border border-white/10 rounded-2xl flex flex-col shadow-2xl overflow-hidden font-geist">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-white/[0.02]">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-4 border-b border-white/[0.08] bg-white/[0.02]">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 rounded-xl bg-accent-amber/10 border border-accent-amber/20 text-accent-amber">
               <Sparkles size={16} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
                   JavaScript Code Mentor
                 </h2>
@@ -98,15 +99,16 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-text-tertiary hover:text-white p-1.5 h-8 w-8"
+            aria-label="Close code mentor"
+            className="text-text-tertiary hover:text-white p-1.5 h-11 w-11 shrink-0"
           >
             <X size={16} />
           </Button>
         </div>
 
         {/* Telemetry Bar & Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-2.5 bg-black/40 border-b border-white/[0.05] text-xs">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-6 py-2.5 bg-black/40 border-b border-white/[0.05] text-xs">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setFilter('all')}
@@ -162,7 +164,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
         </div>
 
         {/* Findings Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 scrollbar-thin">
           {filteredFindings.length === 0 ? (
             <div className="py-12 flex flex-col items-center justify-center text-center text-text-tertiary">
               <CheckCircle2 size={36} className="text-accent-green opacity-40 mb-3" />
@@ -182,7 +184,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
                   className="p-4 rounded-xl border border-white/[0.08] bg-white/[0.02] flex flex-col gap-3 transition-colors hover:border-white/15"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {cfg.icon}
                       <h3 className="text-xs font-bold text-text-primary">
                         {finding.title}
@@ -245,6 +247,6 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
           </Button>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

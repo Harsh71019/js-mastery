@@ -21,7 +21,7 @@ export const ProblemPage = (): React.JSX.Element => {
 
   if (isLoading) {
     return (
-      <div className="flex h-[calc(100vh-3rem)] overflow-hidden">
+      <div className="flex h-[calc(100dvh-var(--app-header-height))] overflow-hidden">
         <div className="w-2/5 border-r border-border-default p-5 flex flex-col gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-6 bg-bg-tertiary rounded animate-pulse" />
@@ -32,11 +32,11 @@ export const ProblemPage = (): React.JSX.Element => {
     )
   }
 
-  if (error === 'not_found' || !problem) return <Navigate to="/problems" replace />
+  if (error === 'not_found') return <Navigate to="/problems" replace />
 
-  if (error) {
+  if (error || !problem) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-3rem)] text-text-tertiary text-sm">
+      <div role="alert" className="px-4 text-center flex items-center justify-center h-[calc(100dvh-var(--app-header-height))] text-text-tertiary text-sm">
         Failed to load problem — is the server running?
       </div>
     )

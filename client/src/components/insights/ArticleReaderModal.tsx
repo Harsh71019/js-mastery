@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { OverlayDialog } from '@/components/ui/OverlayDialog'
+import React, { useState, useRef } from 'react'
 import {
   X,
   BookOpen,
@@ -80,15 +81,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const [scrollProgress, setScrollProgress] = useState(0)
   const contentContainerRef = useRef<HTMLDivElement>(null)
 
-  // Handle ESC key to close modal
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
   const handleScroll = () => {
     if (!contentContainerRef.current) return
     const { scrollTop, scrollHeight, clientHeight } = contentContainerRef.current
@@ -158,7 +150,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const domainLabel = DOMAIN_LABELS[domainKey] || 'Engineering Architecture'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md animate-fade-in">
+    <OverlayDialog label={article?.title ?? "Article reader"} onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md">
       <div className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] flex flex-col bg-[#0e0e11] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-text-primary">
         
         {/* Reading Progress Bar */}
@@ -757,6 +749,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         </div>
 
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

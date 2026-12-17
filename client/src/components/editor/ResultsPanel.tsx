@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button'
 export interface ResultsPanelProps {
   readonly results: readonly TestResult[] | null
   readonly isRunning: boolean
+  readonly executionError?: string | null
   readonly verdict?: Verdict
   readonly action: 'run' | 'submit' | null
   readonly executionTimeMs?: number
@@ -168,6 +169,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
   results,
   isRunning,
   verdict,
+  executionError,
   action,
   executionTimeMs,
   memoryUsageMb,
@@ -444,7 +446,9 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         {/* ========================================================== */}
         {activeBottomTab === 'result' && (
           <div className="flex-1 flex flex-col">
-            {!results || results.length === 0 ? (
+            {executionError ? (
+              <p role="alert" className="p-4 text-sm text-accent-red">{executionError}</p>
+            ) : !results || results.length === 0 ? (
               <div className="h-full py-12 flex flex-col items-center justify-center text-center gap-3 text-text-tertiary px-4">
                 <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-text-tertiary">
                   <Play size={18} className="text-accent-blue ml-0.5" />

@@ -122,7 +122,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
         ))}
       </div>
 
-      <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-auto pt-3 border-t border-white/5">
         <div className="flex items-center gap-3 text-[11px] font-geist text-text-tertiary">
           <div className="flex items-center gap-1">
             <Clock size={12} className="opacity-70" />
@@ -138,7 +138,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
           <button
             type="button"
             onClick={handleToggleBookmark}
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
+            className={`p-1.5 min-h-10 min-w-10 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
               isBookmarked
                 ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/30 shadow-sm'
                 : 'text-text-tertiary border-transparent hover:text-white hover:bg-white/10'
@@ -152,7 +152,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             <button
               type="button"
               onClick={handleComplete}
-              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:underline cursor-pointer px-2.5 py-1 rounded-md bg-accent-green/10 border border-accent-green/20 transition-colors active:scale-95"
+              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:underline cursor-pointer min-h-10 px-2.5 py-1 rounded-md bg-accent-green/10 border border-accent-green/20 transition-colors active:scale-95"
             >
               Mark Read
             </button>
@@ -160,7 +160,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             <button
               type="button"
               onClick={() => onOpenReader && onOpenReader(article)}
-              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:underline cursor-pointer px-2 py-1 rounded-md bg-accent-purple/10 border border-accent-purple/20 transition-colors flex items-center gap-1"
+              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:underline cursor-pointer min-h-10 px-2 py-1 rounded-md bg-accent-purple/10 border border-accent-purple/20 transition-colors flex items-center gap-1"
             >
               <BookOpen size={11} />
               <span>Read</span>
@@ -172,7 +172,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             target="_blank"
             rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
-            className="p-1.5 rounded-lg text-text-tertiary hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
+            className="p-1.5 min-h-10 min-w-10 rounded-lg text-text-tertiary hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
             title="Open external original blog"
           >
             <ArrowUpRight size={16} />

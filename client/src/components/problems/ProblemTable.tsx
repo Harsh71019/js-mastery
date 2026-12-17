@@ -10,6 +10,7 @@ interface ProblemTableProps {
   readonly problems: readonly ProblemSummary[]
   readonly solvedProblems: Record<string, { solvedAt: string; attempts: number }>
   readonly isLoading?: boolean
+  readonly error?: string | null
   readonly startIndex?: number
 }
 
@@ -55,17 +56,15 @@ const ProblemCard = memo(({
   displayIndex,
   isSolved,
   solvedAt,
-  navigate,
 }: {
   problem: ProblemSummary
   displayIndex: number
   isSolved: boolean
   solvedAt?: string
-  navigate: ReturnType<typeof useNavigate>
 }) => (
-  <div
-    onClick={() => navigate(`/problem/${problem.id}`)}
-    className="p-3.5 sm:p-4 border-b border-white/[0.06] hover:bg-white/[0.035] active:bg-white/[0.06] transition-all duration-150 cursor-pointer flex flex-col gap-2.5 group select-none"
+  <Link
+    to={`/problem/${problem.id}`}
+    className="p-3.5 sm:p-4 border-b border-white/[0.06] hover:bg-white/[0.035] active:bg-white/[0.06] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-blue flex flex-col gap-2.5 group select-none"
   >
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -114,7 +113,7 @@ const ProblemCard = memo(({
         {problem.estimatedMinutes}M
       </span>
     </div>
-  </div>
+  </Link>
 ))
 
 const ProblemRow = memo(({ 
@@ -138,9 +137,9 @@ const ProblemRow = memo(({
 
     <td className="px-3 py-3.5 text-sm">
       <span className="flex items-center gap-2.5">
-        <span className={`font-semibold tracking-tight ${isSolved ? 'text-accent-green' : 'text-text-primary group-hover:text-accent-blue'} transition-colors duration-200`}>
+        <Link to={`/problem/${problem.id}`} onClick={event => event.stopPropagation()} className={`font-semibold tracking-tight ${isSolved ? 'text-accent-green' : 'text-text-primary group-hover:text-accent-blue'} transition-colors duration-200`}>
           {problem.title}
-        </span>
+        </Link>
         {problem.type && problem.type !== 'coding' && (
           <TypeBadge type={problem.type} />
         )}
@@ -191,6 +190,7 @@ export const ProblemTable = memo(function ProblemTable({
   problems,
   solvedProblems,
   isLoading = false,
+  error,
   startIndex = 0,
 }: ProblemTableProps): React.JSX.Element {
   const navigate = useNavigate()
@@ -229,6 +229,14 @@ export const ProblemTable = memo(function ProblemTable({
     )
   }
 
+  if (error) {
+    return (
+      <p role="alert" className="rounded-b-xl border border-white/10 bg-bg-secondary px-4 py-8 text-center text-sm text-accent-red">
+        Could not load problems. Change the filters or reload to try again.
+      </p>
+    )
+  }
+
   if (problems.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 sm:py-24 bg-white/[0.015] border border-white/5 rounded-b-xl backdrop-blur-md px-4 text-center">
@@ -250,7 +258,7 @@ export const ProblemTable = memo(function ProblemTable({
       <div className="block md:hidden divide-y divide-white/[0.04]">
         {problems.map((problem, index) => {
           const solvedEntry = solvedProblems[problem.id]
-          const isSolved = Boolean(solvedEntry)
+          const isSolved = Boolean(solvedEntry?.solvedAt)
 
           return (
             <ProblemCard 
@@ -259,7 +267,6 @@ export const ProblemTable = memo(function ProblemTable({
               displayIndex={startIndex + index + 1}
               isSolved={isSolved}
               solvedAt={solvedEntry?.solvedAt}
-              navigate={navigate}
             />
           )
         })}
@@ -282,7 +289,7 @@ export const ProblemTable = memo(function ProblemTable({
           <tbody>
             {problems.map((problem, index) => {
               const solvedEntry = solvedProblems[problem.id]
-              const isSolved = Boolean(solvedEntry)
+              const isSolved = Boolean(solvedEntry?.solvedAt)
 
               return (
                 <ProblemRow 

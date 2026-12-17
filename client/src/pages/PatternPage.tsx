@@ -6,8 +6,7 @@ import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Glow } from '@/components/ui/Glow'
-import { Button } from '@/components/ui/Button'
-import type { ProblemSummary } from '@/types/problem'
+import { ProblemPagination } from '@/components/problems/ProblemPagination'
 
 const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -18,19 +17,8 @@ const DEFAULT_FILTERS: FilterState = {
   type: 'all',
 }
 
-const applyStatusFilter = (
-  problems: readonly ProblemSummary[],
-  status: FilterState['status'],
-  solvedProblems: Record<string, unknown>,
-): readonly ProblemSummary[] => {
-  if (status === 'all') return problems
-  if (status === 'solved') return problems.filter((p) => p.id in solvedProblems)
-  return problems.filter((p) => !(p.id in solvedProblems))
-}
-
 export const PatternPage = (): React.JSX.Element => {
-  const { tag } = useParams<{ tag: string }>()
-  const decodedTag = tag ? decodeURIComponent(tag) : ''
+  const { tag = '' } = useParams<{ tag: string }>()
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
   const { solvedProblems } = useProgress()
@@ -41,36 +29,22 @@ export const PatternPage = (): React.JSX.Element => {
       difficulty: filters.difficulty,
       category: filters.category,
       type: filters.type,
+      status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
-      patternTag: decodedTag,
+      patternTag: tag,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, decodedTag],
+    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.status, tag],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
-
-  const filtered = useMemo(
-    () => applyStatusFilter(problems, filters.status, solvedProblems),
-    [problems, filters.status, solvedProblems],
-  )
 
   const handleFiltersChange = (next: FilterState): void => {
     setFilters(next)
     setPage(1)
   }
 
-  if (!decodedTag) return <Navigate to="/patterns" replace />
+  if (!tag) return <Navigate to="/patterns" replace />
 
-  if (error) {
-    return (
-      <PageContainer className="flex items-center justify-center py-20">
-        <div className="bg-accent-amber/5 border border-accent-amber/20 rounded-xl px-10 py-8 text-center backdrop-blur-md">
-          <p className="text-accent-amber font-bold font-geist uppercase tracking-widest text-xs mb-2">Pattern Offline</p>
-          <p className="text-text-tertiary text-[10px] font-medium uppercase tracking-tighter">Unable to initialize logic archetype: {decodedTag}</p>
-        </div>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer className="flex flex-col gap-10 relative pb-20">
@@ -85,7 +59,7 @@ export const PatternPage = (): React.JSX.Element => {
           </span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="text-text-primary text-2xl sm:text-4xl font-bold font-geist tracking-tighter uppercase">{decodedTag}</h1>
+          <h1 className="text-text-primary text-2xl sm:text-4xl font-bold font-geist tracking-tighter uppercase">{tag}</h1>
           <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist mb-1 sm:mb-2">
             Active Nodes: {pagination.total}
           </span>
@@ -96,45 +70,18 @@ export const PatternPage = (): React.JSX.Element => {
         <div className="glass-panel rounded-t-xl border-b-0">
           <FilterBar
             filters={filters}
-            resultCount={filters.status === 'all' ? pagination.total : filtered.length}
+            resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
           />
         </div>
-        <ProblemTable problems={filtered} solvedProblems={solvedProblems} isLoading={isLoading} />
-        
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between gap-2 sm:gap-4 py-3.5 px-4 sm:px-6 glass-panel rounded-b-xl border-t-0 bg-white/[0.01]">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-amber/40 shadow-glow-sm" />
-              <span className="text-[10px] font-bold text-text-tertiary font-geist uppercase tracking-widest">
-                Sector {page} of {pagination.totalPages}
-              </span>
-            </div>
-            
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="font-geist text-[10px] uppercase tracking-widest px-2.5 sm:px-4"
-              >
-                <span className="sm:hidden">← Prev</span>
-                <span className="hidden sm:inline">PREV_SECTOR</span>
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                disabled={page === pagination.totalPages}
-                className="font-geist text-[10px] uppercase tracking-widest px-2.5 sm:px-4"
-              >
-                <span className="sm:hidden">Next →</span>
-                <span className="hidden sm:inline">NEXT_SECTOR</span>
-              </Button>
-            </div>
-          </div>
-        )}
+        <ProblemTable
+          problems={problems}
+          solvedProblems={solvedProblems}
+          isLoading={isLoading}
+          error={error}
+          startIndex={(page - 1) * pagination.limit}
+        />
+        <ProblemPagination pagination={pagination} onPageChange={setPage} />
       </div>
     </PageContainer>
   )
