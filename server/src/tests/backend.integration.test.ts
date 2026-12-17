@@ -58,6 +58,7 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     assert.equal((await request('/health')).status, 200)
     assert.equal((await request('/admin/problems')).status, 503)
     assert.equal((await request('/progress')).status, 401)
+    assert.equal((await request('/progress/practice-next')).status, 401)
     assert.equal((await request('/progress', { method: 'DELETE' })).status, 401)
     assert.equal((await request('/notes')).status, 401)
     assert.equal((await request('/tracker')).status, 401)
@@ -102,6 +103,19 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
   const daily = await (await owner('/daily')).json() as { data: { problem: { id: string } } }
   const dailyId: string = daily.data.problem.id
   const code = 'function fixture() { return 1 }'
+
+  await t.test('starts with an unseen exercise before the first submission', async () => {
+    const response = await owner('/progress/practice-next')
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.deepEqual(await response.json(), {
+      success: true,
+      data: {
+        problem: { id: 'test-a', title: 'test-a', category: 'basic-loops', difficulty: 'Easy', estimatedMinutes: 1 },
+        reason: { kind: 'fallback', targetDifficulty: 'Beginner', basis: 'starter' },
+      },
+    })
+  })
 
   await t.test('serializes concurrent progress updates and excludes attempts from reviews', async () => {
     const responses = await Promise.all([ids[0], ids[1], ids[0]].map(id => owner('/progress/attempt/' + id, {
@@ -164,5 +178,56 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     const imported = await owner('/progress/import', { method: 'POST', body: JSON.stringify(backup) })
     assert.equal(imported.status, 200)
     assert.deepEqual(await (await owner('/progress/export')).json(), backup)
+  })
+
+  await t.test('chooses unseen practice from distinct recent misses and adapts the difficulty', async () => {
+    const fixtures = [
+      { id: 'window-miss-a', difficulty: 'Medium' },
+      { id: 'window-miss-b', difficulty: 'Medium' },
+      { id: 'window-opened', difficulty: 'Easy' },
+      { id: 'window-run-only', difficulty: 'Easy' },
+      { id: 'window-old-attempt', difficulty: 'Easy' },
+      { id: 'window-draft', difficulty: 'Easy', status: 'draft' },
+      { id: 'window-mcq', difficulty: 'Easy', type: 'mcq' },
+      { id: 'window-new-easy', difficulty: 'Easy', estimatedMinutes: 5 },
+      { id: 'window-new-medium', difficulty: 'Medium' },
+    ]
+    await Problem.insertMany(fixtures.map(fixture => ({
+      title: fixture.id, category: 'sliding-window', patternTag: 'window',
+      patternExplanation: 'Test fixture', estimatedMinutes: 1, ...fixture,
+    })))
+    const fail = (id: string) => submit(id, { submissionId: randomUUID(), verdict: 'wrong-answer', code })
+    for (const id of ['window-miss-a', 'window-miss-a', 'window-miss-b']) {
+      assert.equal((await fail(id)).status, 201)
+    }
+    assert.equal((await owner('/visits/window-opened', { method: 'POST' })).status, 201)
+    assert.equal((await owner('/progress/attempt/window-run-only', { method: 'POST', body: '{}' })).status, 200)
+    await Submission.create({
+      problemId: 'window-old-attempt', submissionId: randomUUID(), verdict: 'wrong-answer', code,
+      submittedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString(),
+    })
+
+    const recommendation = async () => {
+      const response = await owner('/progress/practice-next')
+      assert.equal(response.status, 200)
+      return (await response.json() as { data: { problem: { id: string }; reason: unknown } | null }).data
+    }
+    const easier = await recommendation()
+    assert.equal(easier?.problem.id, 'window-new-easy')
+    assert.deepEqual(easier?.reason, {
+      kind: 'weak-topic', lookbackDays: 30, struggledCount: 2, unresolvedCount: 2, attemptedDifficulty: 'Medium',
+    })
+
+    assert.equal((await submit('window-miss-b', { submissionId: randomUUID(), verdict: 'accepted', code })).status, 201)
+    const sameLevel = await recommendation()
+    assert.equal(sameLevel?.problem.id, 'window-new-medium')
+    assert.deepEqual(sameLevel?.reason, {
+      kind: 'weak-topic', lookbackDays: 30, struggledCount: 2, unresolvedCount: 1, attemptedDifficulty: 'Medium',
+    })
+
+    await Promise.all([...ids, 'window-new-easy', 'window-new-medium'].map(id =>
+      owner('/visits/' + id, { method: 'POST' }),
+    ))
+    assert.equal(await recommendation(), null)
   })
 })

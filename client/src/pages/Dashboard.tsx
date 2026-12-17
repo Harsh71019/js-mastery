@@ -7,6 +7,7 @@ import { StatCard } from '@/components/progress/StatCard'
 import { ProgressRing } from '@/components/ui/ProgressRing'
 import { DailyWidget } from '@/components/daily/DailyWidget'
 import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
+import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { Glow } from '@/components/ui/Glow'
@@ -93,6 +94,8 @@ export const Dashboard = (): React.JSX.Element => {
           </button>
         </div>
       )}
+
+      <PracticeNextCard />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <DailyWidget />
