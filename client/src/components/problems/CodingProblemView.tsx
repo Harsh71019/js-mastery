@@ -46,8 +46,6 @@ import { Divider } from '@/components/ui/Divider'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { DifficultyBadge } from '@/components/ui/Badge'
 
-const selectMarkSolved = (state: ReturnType<typeof useProgressStore.getState>) =>
-  state.markSolved
 const selectIncrementAttempts = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.incrementAttempts
 const selectSolvedProblems = (state: ReturnType<typeof useProgressStore.getState>) =>
@@ -83,7 +81,23 @@ const toServerVerdict = (verdict: Verdict): string => {
   return 'error'
 }
 
+const newSubmissionId = (): string => {
+  const bytes = window.crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
+}
+
 const MIN_LOADING_MS = 500
+
+interface PendingSubmission {
+  problemId: string
+  code: string
+  recall: boolean
+  execution: Awaited<ReturnType<typeof runTests>>
+  body: string
+}
 
 interface CodingProblemViewProps {
   readonly problem: Problem
@@ -99,6 +113,7 @@ export const CodingProblemView = ({
   const [searchParams] = useSearchParams()
   const isRecallMode = searchParams.get('mode') === 'recall'
   const editorRef = useRef<CodeEditorHandle>(null)
+  const pendingSubmission = useRef<PendingSubmission | null>(null)
   const { value: draft, save: saveDraft, saveFailed } = useLocalText(
     `js-trainer-draft:${isRecallMode ? 'recall' : 'practice'}:${problem.id}`,
   )
@@ -159,7 +174,6 @@ export const CodingProblemView = ({
 
   const { hasNote } = useProblemNote(problem.id)
   const { articles: relatedArticles, isLoading: isLoadingArticles } = usePatternArticles(problem.patternTag)
-  const markSolved = useProgressStore(selectMarkSolved)
   const incrementAttempts = useProgressStore(selectIncrementAttempts)
   const completeRecall = useProgressStore((state) => state.completeRecall)
   const skipRecall = useProgressStore((state) => state.skipRecall)
@@ -284,69 +298,66 @@ export const CodingProblemView = ({
     }
 
     try {
-      const fullTests = await fetchFullTests(problem.id)
-      const start = Date.now()
-      const execution = await runTests(code, problem.functionName, fullTests)
-      const elapsed = Date.now() - start
-      if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+      let submission = pendingSubmission.current
+      if (!submission || submission.problemId !== problem.id || submission.code !== code || submission.recall !== isRecallMode) {
+        const fullTests = await fetchFullTests(problem.id)
+        const start = Date.now()
+        const execution = await runTests(code, problem.functionName, fullTests)
+        const elapsed = Date.now() - start
+        if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+        submission = {
+          problemId: problem.id,
+          code,
+          recall: isRecallMode,
+          execution,
+          body: JSON.stringify({
+            submissionId: window.crypto.randomUUID?.() ?? newSubmissionId(),
+            recall: isRecallMode,
+            verdict: toServerVerdict(execution.verdict),
+            code,
+            executionTimeMs: execution.executionTimeMs,
+            cpuTimeMs: execution.cpuTimeMs,
+            memoryUsageMb: execution.memoryUsageMb,
+            memoryBytes: execution.memoryBytes,
+          }),
+        }
+        pendingSubmission.current = submission
+      }
 
+      const response = await fetch(`/api/submissions/${problem.id}`, {
+        method: 'POST',
+        keepalive: submission.body.length < 12000,
+        headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
+        body: submission.body,
+      })
+      if (!response.ok) throw new Error('Submission could not be saved')
+      const { data } = await response.json() as { data: { beatsRuntime?: number; beatsMemory?: number } }
+      pendingSubmission.current = null
+
+      const { execution } = submission
       setResults(execution.results)
       setVerdict(execution.verdict)
       setExecutionTimeMs(execution.executionTimeMs)
       setMemoryUsageMb(execution.memoryUsageMb)
-
+      setBeatsRuntime(data.beatsRuntime ?? undefined)
+      setBeatsMemory(data.beatsMemory ?? undefined)
+      if (execution.verdict !== 'Accepted' || !isRecallMode) {
+        await useProgressStore.getState().loadProgress()
+      }
       if (execution.verdict === 'Accepted') {
-        if (isRecallMode) {
-          setIsRecallSuccess(true)
-        } else {
-          markSolved(
-            problem.id,
-            { title: problem.title, category: problem.category, difficulty: problem.difficulty },
-            execution.executionTimeMs,
-            code,
-            execution.memoryUsageMb,
-            execution.memoryBytes,
-          )
-        }
+        if (isRecallMode) setIsRecallSuccess(true)
         if (!confettiFired.current) {
           confettiFired.current = true
           confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
         }
-      } else {
-        incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes)
       }
-
-      fetch(`/api/submissions/${problem.id}`, {
-        method: 'POST',
-        keepalive: code.length < 12000,
-        headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
-        body: JSON.stringify({
-          verdict: toServerVerdict(execution.verdict),
-          code,
-          executionTimeMs: execution.executionTimeMs,
-          cpuTimeMs: execution.cpuTimeMs,
-          memoryUsageMb: execution.memoryUsageMb,
-          memoryBytes: execution.memoryBytes,
-        }),
-      })
-        .then((res) => {
-          if (!res.ok) return null
-          return res.json() as Promise<{ success: boolean; data: { beatsRuntime?: number; beatsMemory?: number } }>
-        })
-        .then((payload) => {
-          if (payload?.data) {
-            if (typeof payload.data.beatsRuntime === 'number') setBeatsRuntime(payload.data.beatsRuntime)
-            if (typeof payload.data.beatsMemory === 'number') setBeatsMemory(payload.data.beatsMemory)
-          }
-        })
-        .catch(() => undefined)
     } catch {
       setResults(null)
       setExecutionError('Could not complete the submission. Try submitting again.')
     } finally {
       setIsSubmitting(false)
     }
-  }, [problem, code, isRunning, isSubmitting, isMobile, markSolved, incrementAttempts, isRecallMode, setActiveBottomTab, setMobileTab])
+  }, [problem, code, isRunning, isSubmitting, isMobile, isRecallMode, setActiveBottomTab, setMobileTab])
 
   useKeyboardShortcut('Enter', handleSubmit)
   useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })

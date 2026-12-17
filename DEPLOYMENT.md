@@ -190,3 +190,11 @@ ssh root@192.168.0.226 "chmod +x /opt/apps/<name>/deploy.sh && cd /opt/apps/<nam
 - `.env` files live only on the server — never committed to git
 - `COOKIE_SECURE=false` must be set for any app using `httpOnly` cookies over plain HTTP. If you add HTTPS later (Caddy, Nginx, etc.), flip it to `true`
 - All containers auto-restart on reboot (`restart: unless-stopped`)
+
+## Backend settings for production
+
+- Set a random `OWNER_TOKEN` in the deployment environment. The browser uses it for owner sign-in over HTTPS. Production API routes require that session. Rotating the token expires existing sessions. Local development without an owner token remains accessible.
+- Set a separate random `ADMIN_TOKEN` if you use catalog administration or scripts that write to the catalog. Admin routes stay disabled until this token is configured. Send it as a bearer token.
+- Set `TRUST_PROXY_HOPS` to the verified number of trusted HTTP proxies between the browser and Express. The Compose default is one for direct Nginx ingress. When an additional reverse proxy is in front, configure the complete chain and restrict access so traffic cannot bypass a trusted hop.
+- `PRACTICE_TIME_ZONE` defaults to `Asia/Kolkata`. It controls the date used for streaks, daily problems, and reviews.
+- Coding submissions use MongoDB transactions. Use MongoDB Atlas or a MongoDB replica set for production and local submission testing.

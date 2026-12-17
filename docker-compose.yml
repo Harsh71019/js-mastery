@@ -6,6 +6,8 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      PRACTICE_TIME_ZONE: ${PRACTICE_TIME_ZONE:-Asia/Kolkata}
     networks:
       - jsmastery-net
     healthcheck:

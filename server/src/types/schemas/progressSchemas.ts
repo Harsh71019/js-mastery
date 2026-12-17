@@ -17,26 +17,54 @@ export const AttemptBodySchema = z.object({
   memoryUsageMb: z.number().min(0).optional(),
 })
 
+const dateKey = z.iso.date()
+const instant = z.iso.datetime({ offset: true })
+const mapKey = z.string().min(1).max(128).regex(/^[^.$]+$/)
+  .refine(key => !['__proto__', 'prototype', 'constructor'].includes(key))
+const duration = z.number().nonnegative()
+const count = z.number().int().nonnegative()
+const legacyDate = z.union([dateKey, z.literal('')])
+const solvedEntry = SolveBodySchema.extend({
+  solvedAt: z.union([instant, legacyDate]).optional(),
+  attempts: count.optional(),
+  reviewInterval: count.optional(),
+  lastReviewedAt: legacyDate.optional(),
+  nextReviewDue: dateKey.optional(),
+  runCount: count.optional(),
+  runTimings: z.array(z.union([
+    duration,
+    z.object({ ms: duration, accepted: z.boolean().optional(), memoryMb: duration.optional() }),
+  ])).optional(),
+  recallCount: count.optional(),
+  recallSkipped: count.optional(),
+  lastRecalledAt: instant.optional(),
+})
+
 export const ImportBodySchema = z.object({
-  solvedProblems: z.record(z.string(), z.unknown()),
-  lastActiveDate: z.string().optional(),
+  version: z.literal(1).optional(),
+  solvedProblems: z.record(mapKey, solvedEntry),
+  lastActiveDate: legacyDate.optional(),
   currentStreak: z.number().int().min(0).optional(),
   longestStreak: z.number().int().min(0).optional(),
   dismissedBackupMilestone: z.number().int().min(0).optional(),
   dailyStreak: z.number().int().min(0).optional(),
   longestDailyStreak: z.number().int().min(0).optional(),
-  lastDailySolvedAt: z.string().nullable().optional(),
-  completedDailies: z.array(z.string()).optional(),
+  lastDailySolvedAt: legacyDate.nullable().optional(),
+  completedDailies: z.array(dateKey).optional(),
   readArticles: z.array(z.string()).optional(),
   bookmarkedArticles: z.array(z.string()).optional(),
   readingStreak: z.number().int().min(0).optional(),
   longestReadingStreak: z.number().int().min(0).optional(),
-  lastArticleReadAt: z.string().nullable().optional(),
+  lastArticleReadAt: z.union([legacyDate, instant]).nullable().optional(),
+  articleNotes: z.record(mapKey, z.string()).optional(),
+  articleQuizScores: z.record(mapKey, z.object({
+    score: count, total: count, completedAt: instant,
+  })).optional(),
   readingHistory: z
     .array(
       z.object({
-        articleId: z.string().optional(),
-        date: z.string().optional(),
+        articleId: z.string().nullable().optional(),
+        date: dateKey.nullable().optional(),
       }),
     )
     .optional(),

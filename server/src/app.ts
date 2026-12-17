@@ -1,0 +1,92 @@
+import express, { type Request, type Response } from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import mongoose from 'mongoose'
+import pinoHttp from 'pino-http'
+import { env } from './config/env'
+import { logger } from './config/logger'
+import tracker from './routes/tracker'
+import { requestId } from './middleware/requestId'
+import { requestTimeout } from './middleware/timeout'
+import { errorHandler } from './middleware/errorHandler'
+import { defaultLimiter, strictLimiter } from './middleware/rateLimiter'
+import { ownerAuth, ownerSessions } from './middleware/ownerAuth'
+import { adminAuth } from './middleware/adminAuth'
+import problemsRouter from './routes/problems'
+import progressRouter from './routes/progress'
+import adminRouter from './routes/admin'
+import dailyRouter from './routes/daily'
+import submissionsRouter from './routes/submissions'
+import visitsRouter from './routes/visits'
+import articlesRouter from './routes/articleRoutes'
+import notesRouter from './routes/notes'
+
+export const app = express()
+app.set('trust proxy', env.TRUST_PROXY_HOPS)
+
+app.use(helmet())
+app.use(
+  cors({
+    origin: env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',') : '*',
+  }),
+)
+app.use(requestId)
+app.use(
+  pinoHttp({
+    logger,
+    redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+    genReqId: (req) => (req as Request & { id?: string }).id ?? '',
+    customLogLevel: (_req, res) => {
+      if (res.statusCode >= 500) return 'error'
+      if (res.statusCode >= 400) return 'warn'
+      return 'info'
+    },
+  }),
+)
+app.use(defaultLimiter)
+app.use(requestTimeout)
+app.post('/api/progress/import', ownerAuth, express.json({ limit: '16mb' }))
+app.use(express.json({ limit: '1mb' }))
+
+app.get('/api/health', (_req: Request, res: Response) => {
+  const dbState = mongoose.connection.readyState
+  const isHealthy = dbState === 1
+  const dbStatus = isHealthy ? 'connected' : 'disconnected'
+  const mem = process.memoryUsage()
+  const cpu = process.cpuUsage()
+  res.status(isHealthy ? 200 : 503).json({
+    ok: isHealthy,
+    db: dbStatus,
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+    metrics: {
+      memory: {
+        rssMb: Number((mem.rss / 1024 / 1024).toFixed(2)),
+        heapUsedMb: Number((mem.heapUsed / 1024 / 1024).toFixed(2)),
+        heapTotalMb: Number((mem.heapTotal / 1024 / 1024).toFixed(2)),
+      },
+      cpu: {
+        userMicroseconds: cpu.user,
+        systemMicroseconds: cpu.system,
+      },
+    },
+  })
+})
+
+app.use('/api/owner-session', ownerSessions)
+app.use('/api/admin/problems', strictLimiter, adminAuth, adminRouter)
+app.use('/api/problems', problemsRouter)
+app.use('/api', ownerAuth)
+app.use('/api/progress', progressRouter)
+app.use('/api/daily', dailyRouter)
+app.use('/api/tracker', tracker)
+app.use('/api/submissions', submissionsRouter)
+app.use('/api/visits', visitsRouter)
+app.use('/api/articles', articlesRouter)
+app.use('/api/notes', notesRouter)
+
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Route not found' })
+})
+
+app.use(errorHandler)

@@ -1,4 +1,4 @@
-import { type FilterQuery, type Types } from 'mongoose'
+import { type ClientSession, type FilterQuery, type Types } from 'mongoose'
 import { Problem } from '../models/Problem'
 import { type PaginationParams } from '../utils/pagination'
 
@@ -6,6 +6,7 @@ export const findPublished = (filter: FilterQuery<unknown>, pagination: Paginati
   Promise.all([
     Problem.find({ ...filter, status: 'published' })
       .select('id title category difficulty patternTag estimatedMinutes type -_id')
+      .sort({ _id: 1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
       .lean(),
@@ -43,8 +44,8 @@ export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
 export const findTestsById = (id: string) =>
   Problem.findOne({ id, status: 'published' }, { _id: 0, tests: 1 }).lean()
 
-export const findAllPublishedIds = () =>
-  Problem.find({ status: 'published' }).select('id -_id').sort({ _id: 1 }).lean()
+export const findAllPublishedIds = (session?: ClientSession) =>
+  Problem.find({ status: 'published' }, { id: 1, _id: 0 }, { session }).sort({ _id: 1 }).lean()
 
 export const findQuizProblems = () =>
   Problem.find(

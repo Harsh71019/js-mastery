@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from 'date-fns'
+import { daysBetween } from './daily'
 
 interface DailyStreakInput {
   dailyStreak:        number
@@ -32,7 +32,7 @@ export const updateDailyStreak = (
   }
 
   const last = state.lastDailySolvedAt
-  const diff = last ? differenceInCalendarDays(new Date(today), new Date(last)) : null
+  const diff = last ? daysBetween(today, last) : null
   const newStreak = diff === 1 ? state.dailyStreak + 1 : 1
 
   return {

@@ -1,13 +1,13 @@
-import { format, differenceInCalendarDays, differenceInHours } from 'date-fns'
+import { differenceInHours } from 'date-fns'
+import type { ClientSession } from 'mongoose'
+import { practiceDate, daysBetween } from '../utils/daily'
 import * as progressRepo from '../repositories/progressRepository'
-import * as problemRepo from '../repositories/problemRepository'
 import { NotFoundError } from '../middleware/AppError'
 import { getUpdatedStreak } from '../utils/streak'
 import { computeNextReview, isMastered } from '../utils/review'
 import { serializeProgress } from '../utils/serializeProgress'
 import { getDailyActivity } from '../utils/activity'
-import { selectDailyIndex } from '../utils/daily'
-import { updateDailyStreak } from '../utils/dailyStreak'
+import { markDailyComplete, getDailyProblemId } from './dailyService'
 import { 
   REVIEW_INTERVAL_MULTIPLIER, 
   RECALL_INTERVAL_MULTIPLIER, 
@@ -34,7 +34,12 @@ export const getProgress = async () => {
   return serializeProgress(doc)
 }
 
-export const solveProgress = async (problemId: string, body: SolveBody) => {
+export const solveProgress = (problemId: string, body: SolveBody, session?: ClientSession) => {
+  const solve = () => saveSolve(problemId, body, session)
+  return session ? solve() : progressRepo.retryProgressWrite(solve)
+}
+
+const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSession) => {
   const { title, category, difficulty, executionTimeMs, memoryBytes, memoryUsageMb, acceptedCode } = body
 
   const validExecutionTimeMs =
@@ -42,8 +47,10 @@ export const solveProgress = async (problemId: string, body: SolveBody) => {
       ? Math.round(executionTimeMs)
       : undefined
 
-  const doc      = await progressRepo.findOrCreate()
-  const today    = new Date().toISOString().split('T')[0] ?? ''
+  const now = new Date()
+  const today = practiceDate(now)
+  const dailyProblemId = await getDailyProblemId(today, session)
+  const doc = await progressRepo.findOrCreate(session)
   const existing = doc.solvedProblems.get(problemId)
   const isFirstSolve = !existing?.solvedAt
 
@@ -60,7 +67,7 @@ export const solveProgress = async (problemId: string, body: SolveBody) => {
   )
 
   doc.solvedProblems.set(problemId, {
-    solvedAt:        existing?.solvedAt || new Date().toISOString(),
+    solvedAt:        existing?.solvedAt || now.toISOString(),
     attempts:        (existing?.attempts ?? 0) + 1,
     title:           title ?? existing?.title,
     category:        category ?? existing?.category,
@@ -88,49 +95,36 @@ export const solveProgress = async (problemId: string, body: SolveBody) => {
   doc.longestStreak  = streak.longestStreak
   doc.lastActiveDate = streak.lastActiveDate
 
-  // Check if this problem is today's daily challenge
-  try {
-    const allIds = await problemRepo.findAllPublishedIds()
-    if (allIds.length > 0) {
-      const dailyIndex = selectDailyIndex(allIds.length, new Date())
-      if (allIds[dailyIndex]?.id === problemId) {
-        const dailyUpdate = updateDailyStreak(
-          {
-            dailyStreak:        doc.dailyStreak        ?? 0,
-            longestDailyStreak: doc.longestDailyStreak ?? 0,
-            lastDailySolvedAt:  doc.lastDailySolvedAt  as string | undefined,
-            completedDailies:   (doc.completedDailies  as string[]) ?? [],
-          },
-          today,
-        )
-        doc.dailyStreak        = dailyUpdate.dailyStreak
-        doc.longestDailyStreak = dailyUpdate.longestDailyStreak
-        doc.lastDailySolvedAt  = dailyUpdate.lastDailySolvedAt
-        doc.completedDailies   = dailyUpdate.completedDailies
-      }
-    }
-  } catch {
-    // Non-critical check, continue
-  }
-
-  doc.markModified('solvedProblems')
+  if (dailyProblemId === problemId) markDailyComplete(doc, today)
 
   await doc.save()
   return serializeProgress(doc)
 }
 
-export const attemptProgress = async (
+export const attemptProgress = (
   problemId: string,
   executionTimeMs?: number,
   memoryUsageMb?: number,
   memoryBytes?: number,
+  session?: ClientSession,
+) => {
+  const attempt = () => saveAttempt(problemId, executionTimeMs, memoryUsageMb, memoryBytes, session)
+  return session ? attempt() : progressRepo.retryProgressWrite(attempt)
+}
+
+const saveAttempt = async (
+  problemId: string,
+  executionTimeMs?: number,
+  memoryUsageMb?: number,
+  memoryBytes?: number,
+  session?: ClientSession,
 ) => {
   const validMs =
     typeof executionTimeMs === 'number' && Number.isFinite(executionTimeMs) && executionTimeMs > 0
       ? Math.round(executionTimeMs)
       : undefined
 
-  const doc      = await progressRepo.findOrCreate()
+  const doc      = await progressRepo.findOrCreate(session)
   const existing = doc.solvedProblems.get(problemId)
 
   const prevTimings = (existing?.runTimings ?? []) as RunTiming[]
@@ -158,89 +152,45 @@ export const attemptProgress = async (
     recallSkipped:   existing?.recallSkipped ?? 0,
     lastRecalledAt:  existing?.lastRecalledAt,
   })
-  doc.markModified('solvedProblems')
 
   await doc.save()
   return serializeProgress(doc)
 }
 
-export const recallProgress = async (problemId: string) => {
-  const doc      = await progressRepo.findOrCreate()
-  const today    = new Date().toISOString().split('T')[0] ?? ''
+export const recallProgress = (problemId: string) => progressRepo.retryProgressWrite(async () => {
+  const doc = await progressRepo.findOrCreate()
   const existing = doc.solvedProblems.get(problemId)
+  if (!existing?.solvedAt) throw new NotFoundError('Solved problem progress not found')
 
-  if (!existing) {
-    throw new NotFoundError('Problem progress not found')
-  }
-
-  const review = computeNextReview(
-    existing.reviewInterval ?? 1,
-    true,
-    today,
-    RECALL_INTERVAL_MULTIPLIER
-  )
-
-  doc.solvedProblems.set(problemId, {
-    solvedAt:        existing.solvedAt,
-    attempts:        existing.attempts,
-    title:           existing.title,
-    category:        existing.category,
-    difficulty:      existing.difficulty,
-    type:            ((existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
-    executionTimeMs: existing.executionTimeMs,
-    runCount:        existing.runCount,
-    runTimings:      existing.runTimings,
-    acceptedCode:    existing.acceptedCode,
-    recallCount:     (existing.recallCount ?? 0) + 1,
-    recallSkipped:   existing.recallSkipped ?? 0,
-    lastRecalledAt:  new Date().toISOString(),
-    reviewInterval:  review.reviewInterval,
-    lastReviewedAt:  review.lastReviewedAt,
-    nextReviewDue:   review.nextReviewDue,
+  const today = practiceDate()
+  const review = computeNextReview(existing.reviewInterval ?? 1, true, today, RECALL_INTERVAL_MULTIPLIER)
+  const path = 'solvedProblems.' + problemId
+  doc.set({
+    [path + '.reviewInterval']: review.reviewInterval,
+    [path + '.lastReviewedAt']: review.lastReviewedAt,
+    [path + '.nextReviewDue']: review.nextReviewDue,
+    [path + '.recallCount']: (existing.recallCount ?? 0) + 1,
+    [path + '.lastRecalledAt']: new Date().toISOString(),
   })
-  doc.markModified('solvedProblems')
-
   await doc.save()
   return serializeProgress(doc)
-}
+})
 
-export const skipRecallProgress = async (problemId: string) => {
-  const doc      = await progressRepo.findOrCreate()
+export const skipRecallProgress = (problemId: string) => progressRepo.retryProgressWrite(async () => {
+  const doc = await progressRepo.findOrCreate()
   const existing = doc.solvedProblems.get(problemId)
+  if (!existing?.solvedAt) throw new NotFoundError('Solved problem progress not found')
 
-  if (!existing) {
-    throw new NotFoundError('Problem progress not found')
-  }
-
-  doc.solvedProblems.set(problemId, {
-    solvedAt:        existing.solvedAt,
-    attempts:        existing.attempts,
-    title:           existing.title,
-    category:        existing.category,
-    difficulty:      existing.difficulty,
-    type:            ((existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
-    executionTimeMs: existing.executionTimeMs,
-    runCount:        existing.runCount,
-    runTimings:      existing.runTimings,
-    acceptedCode:    existing.acceptedCode,
-    recallCount:     existing.recallCount ?? 0,
-    reviewInterval:  existing.reviewInterval ?? 1,
-    lastReviewedAt:  existing.lastReviewedAt,
-    nextReviewDue:   existing.nextReviewDue,
-    lastRecalledAt:  existing.lastRecalledAt,
-    recallSkipped:   (existing.recallSkipped ?? 0) + 1,
-  })
-  doc.markModified('solvedProblems')
-
+  doc.set('solvedProblems.' + problemId + '.recallSkipped', (existing.recallSkipped ?? 0) + 1)
   await doc.save()
   return serializeProgress(doc)
-}
+})
 
 export const resetProgress = () => progressRepo.resetOne()
 
 export const getReviewQueue = async () => {
   const doc   = await progressRepo.findOrCreate()
-  const today = format(new Date(), 'yyyy-MM-dd')
+  const today = practiceDate()
 
   const due: {
     id:             string
@@ -255,6 +205,7 @@ export const getReviewQueue = async () => {
   }[] = []
 
   for (const [id, entry] of doc.solvedProblems.entries()) {
+    if (!entry?.solvedAt) continue
     const interval = entry.reviewInterval ?? 1
     const nextDue  = entry.nextReviewDue ?? today
     if (nextDue <= today && !isMastered(interval)) {
@@ -268,7 +219,7 @@ export const getReviewQueue = async () => {
         difficulty:     entry.difficulty ?? 'Easy',
         nextReviewDue:  nextDue,
         reviewInterval: interval,
-        daysOverdue:    differenceInCalendarDays(new Date(today), new Date(nextDue)),
+        daysOverdue:    daysBetween(today, nextDue),
         isRecallDue,
         recallCount:    entry.recallCount ?? 0,
       })
@@ -315,12 +266,12 @@ export const getExecutionTimes = async () => {
   return { entries }
 }
 
-export const dismissBanner = async (milestone: number) => {
+export const dismissBanner = (milestone: number) => progressRepo.retryProgressWrite(async () => {
   const doc = await progressRepo.findOrCreate()
   doc.dismissedBackupMilestone = milestone
   await doc.save()
   return serializeProgress(doc)
-}
+})
 
 export const importProgress = async (body: ImportBodyInput) => {
   const updatePayload: Record<string, unknown> = {
@@ -341,6 +292,8 @@ export const importProgress = async (body: ImportBodyInput) => {
   if (body.longestReadingStreak !== undefined) updatePayload.longestReadingStreak = body.longestReadingStreak
   if (body.lastArticleReadAt !== undefined) updatePayload.lastArticleReadAt = body.lastArticleReadAt
   if (body.readingHistory !== undefined) updatePayload.readingHistory = body.readingHistory
+  if (body.articleNotes !== undefined) updatePayload.articleNotes = body.articleNotes
+  if (body.articleQuizScores !== undefined) updatePayload.articleQuizScores = body.articleQuizScores
 
   const doc = await progressRepo.replaceProgress(updatePayload)
   return serializeProgress(doc!)
@@ -348,7 +301,7 @@ export const importProgress = async (body: ImportBodyInput) => {
 
 export const exportProgress = async () => {
   const doc      = await progressRepo.findOrCreate()
-  const data     = serializeProgress(doc)
-  const filename = `js-trainer-progress-${format(new Date(), 'yyyy-MM-dd')}.json`
+  const data     = { version: 1, ...serializeProgress(doc) }
+  const filename = `js-trainer-progress-${practiceDate()}.json`
   return { data, filename }
 }

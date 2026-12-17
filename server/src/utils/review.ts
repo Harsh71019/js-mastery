@@ -1,4 +1,4 @@
-import { format, addDays } from 'date-fns'
+import { dateAfter } from './daily'
 
 export const MAX_REVIEW_INTERVAL = 64
 
@@ -21,7 +21,7 @@ export const computeNextReview = (
   return {
     reviewInterval: nextInterval,
     lastReviewedAt: today,
-    nextReviewDue:  format(addDays(new Date(today), nextInterval), 'yyyy-MM-dd'),
+    nextReviewDue:  dateAfter(today, nextInterval),
   }
 }
 
