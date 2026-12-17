@@ -13,6 +13,11 @@ export const findPublished = (filter: FilterQuery<unknown>, pagination: Paginati
     Problem.countDocuments({ ...filter, status: 'published' }),
   ])
 
+export const findPublishedByIds = (ids: readonly string[]) =>
+  Problem.find({ id: { $in: [...ids] }, status: 'published' })
+    .select('id title category difficulty patternTag estimatedMinutes type -_id')
+    .lean()
+
 export const findByIdPublished = (id: string) =>
   Problem.findOne(
     { id, status: 'published' },

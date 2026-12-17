@@ -13,6 +13,7 @@ const DEFAULT_FILTERS: FilterState = {
   difficulty: 'all',
   category: 'all',
   collectionId: 'all',
+  studyListId: 'all',
   status: 'all',
   type: 'coding',
 }
@@ -33,8 +34,9 @@ export const ProblemsPage = (): React.JSX.Element => {
       type: filters.type,
       status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
+      studyListId: !filters.studyListId || filters.studyListId === 'all' ? undefined : filters.studyListId,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.status],
+    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.studyListId, filters.status],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
