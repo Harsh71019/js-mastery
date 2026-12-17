@@ -1,3 +1,4 @@
+import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { Suspense, lazy } from 'react'
 import { CheckCircle2, ChevronRight, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -26,7 +27,7 @@ export const RecallDiffPanel = ({
   isGaveUp = false,
 }: RecallDiffPanelProps): React.JSX.Element => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-md animate-in fade-in duration-500">
+    <OverlayDialog label="Recall results" className="flex items-center justify-center p-3 md:p-8 bg-black/80 backdrop-blur-md">
       <Glow color={isGaveUp ? 'var(--color-accent-amber)' : 'var(--color-accent-green)'} size="xl" className="opacity-10" />
       
       <Card className="w-full max-w-5xl h-[90dvh] max-h-[650px] flex flex-col overflow-y-auto border-white/10 shadow-2xl relative">
@@ -107,6 +108,6 @@ export const RecallDiffPanel = ({
            </p>
         </div>
       </Card>
-    </div>
+    </OverlayDialog>
   )
 }

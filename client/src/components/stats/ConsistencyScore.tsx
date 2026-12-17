@@ -51,7 +51,7 @@ export const ConsistencyScore = (): React.JSX.Element => {
         </ProgressRing>
         <div className="flex flex-col gap-2 flex-1 min-w-0">
           <div className="flex items-center gap-3">
-             <span className="text-[10px] font-bold uppercase tracking-[0.3em] font-geist" style={{ color: tierConfig.color }}>
+             <span className="text-[10px] font-bold uppercase tracking-[0.15em] font-geist [overflow-wrap:anywhere]" style={{ color: tierConfig.color }}>
                {tierConfig.label}
              </span>
              <div className="h-px bg-white/5 flex-1" />

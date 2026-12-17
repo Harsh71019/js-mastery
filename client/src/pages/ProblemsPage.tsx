@@ -1,3 +1,4 @@
+import { ProblemPagination } from '@/components/problems/ProblemPagination'
 import React, { useState, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useProgress } from '@/hooks/useProgress'
@@ -6,8 +7,6 @@ import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Glow } from '@/components/ui/Glow'
-import { Button } from '@/components/ui/Button'
-import type { ProblemSummary } from '@/types/problem'
 
 const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -16,16 +15,6 @@ const DEFAULT_FILTERS: FilterState = {
   collectionId: 'all',
   status: 'all',
   type: 'coding',
-}
-
-const applyStatusFilter = (
-  problems: readonly ProblemSummary[],
-  status: FilterState['status'],
-  solvedProblems: Record<string, unknown>,
-): readonly ProblemSummary[] => {
-  if (status === 'all') return problems
-  if (status === 'solved') return problems.filter((p) => p.id in solvedProblems)
-  return problems.filter((p) => !(p.id in solvedProblems))
 }
 
 export const ProblemsPage = (): React.JSX.Element => {
@@ -42,33 +31,19 @@ export const ProblemsPage = (): React.JSX.Element => {
       difficulty: filters.difficulty,
       category: filters.category,
       type: filters.type,
+      status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId],
+    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.status],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
-
-  const filtered = useMemo(
-    () => applyStatusFilter(problems, filters.status, solvedProblems),
-    [problems, filters.status, solvedProblems],
-  )
 
   const handleFiltersChange = (next: FilterState): void => {
     setFilters(next)
     setPage(1)
   }
 
-  if (error) {
-    return (
-      <PageContainer className="flex items-center justify-center py-20">
-        <div className="bg-accent-red/5 border border-accent-red/20 rounded-xl px-10 py-8 text-center backdrop-blur-md">
-          <p className="text-accent-red font-bold font-geist uppercase tracking-widest text-xs mb-2">Registry Connection Error</p>
-          <p className="text-text-tertiary text-[10px] font-medium uppercase tracking-tighter">Unable to initialize problem stream.</p>
-        </div>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer className="flex flex-col gap-8 relative pb-20">
@@ -84,51 +59,20 @@ export const ProblemsPage = (): React.JSX.Element => {
         <div className="glass-panel rounded-t-xl border-b-0">
           <FilterBar
             filters={filters}
-            resultCount={filters.status === 'all' ? pagination.total : filtered.length}
+            resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
             hideTypeFilter
           />
         </div>
         <ProblemTable
-          problems={filtered}
+          problems={problems}
           solvedProblems={solvedProblems}
           isLoading={isLoading}
-          startIndex={(page - 1) * (pagination?.limit || 50)}
+          error={error}
+          startIndex={(page - 1) * pagination.limit}
         />
         
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between gap-2 sm:gap-4 py-3.5 px-4 sm:px-6 glass-panel rounded-b-xl border-t-0 bg-white/[0.01]">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-blue/40 shadow-glow-sm" />
-              <span className="text-[10px] font-bold text-text-tertiary font-geist uppercase tracking-widest">
-                Sector {page} of {pagination.totalPages}
-              </span>
-            </div>
-            
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="font-geist text-[10px] uppercase tracking-widest px-2.5 sm:px-4"
-              >
-                <span className="sm:hidden">← Prev</span>
-                <span className="hidden sm:inline">PREV_SECTOR</span>
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                disabled={page === pagination.totalPages}
-                className="font-geist text-[10px] uppercase tracking-widest px-2.5 sm:px-4"
-              >
-                <span className="sm:hidden">Next →</span>
-                <span className="hidden sm:inline">NEXT_SECTOR</span>
-              </Button>
-            </div>
-          </div>
-        )}
+        <ProblemPagination pagination={pagination} onPageChange={setPage} />
       </div>
     </PageContainer>
   )

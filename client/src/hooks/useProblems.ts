@@ -6,6 +6,7 @@ export interface ProblemFilters {
   readonly difficulty:  Difficulty | 'all'
   readonly category:    CategorySlug | 'all'
   readonly type:        ProblemType | 'all' | 'quiz'
+  readonly status?: 'all' | 'solved' | 'unsolved'
   readonly patternTag?: string
   readonly collectionId?: string
 }
@@ -25,41 +26,51 @@ const buildQuery = (filters: ProblemFilters, page: number): string => {
   if (filters.difficulty !== 'all')           params.set('difficulty', filters.difficulty)
   if (filters.category !== 'all')             params.set('category', filters.category)
   if (filters.type && filters.type !== 'all') params.set('type', filters.type)
+  if (filters.status && filters.status !== 'all') params.set('status', filters.status)
   if (filters.patternTag)                     params.set('patternTag', filters.patternTag)
   if (filters.collectionId)                   params.set('collectionId', filters.collectionId)
   return params.toString()
 }
 
-export const useProblems = (filters: ProblemFilters, page = 1): UseProblemsResult => {
-  const [problems, setProblems] = useState<readonly ProblemSummary[]>([])
-  const [pagination, setPagination] = useState<Pagination>(DEFAULT_PAGINATION)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const queryString = buildQuery(filters, page)
+export const useProblems = (filters: ProblemFilters, page = 1, enabled = true): UseProblemsResult => {
+  const [response, setResponse] = useState<{
+    query: string
+    problems?: ProblemSummary[]
+    pagination?: Pagination
+    error?: string
+  }>()
+  const query = buildQuery(filters, page)
+  const hasSearch = Boolean(filters.search)
 
   useEffect(() => {
-    let cancelled = false
+    if (!enabled) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      fetch(`/api/problems?${query}`, { signal: controller.signal })
+        .then((result) => {
+          if (!result.ok) throw new Error(`Server error: ${result.status}`)
+          return result.json() as Promise<{ data: ProblemSummary[]; pagination: Pagination }>
+        })
+        .then(({ data, pagination }) => {
+          if (!controller.signal.aborted) setResponse({ query, problems: data, pagination })
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            setResponse({ query, error: error instanceof Error ? error.message : 'Failed to load problems' })
+          }
+        })
+    }, hasSearch ? 200 : 0)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [enabled, hasSearch, query])
 
-    fetch(`/api/problems?${queryString}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Server error: ${response.status}`)
-        return response.json() as Promise<{ success: boolean; data: ProblemSummary[]; pagination: Pagination }>
-      })
-      .then(({ data, pagination }) => {
-        if (cancelled) return
-        setProblems(data)
-        setPagination(pagination)
-        setIsLoading(false)
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Failed to load problems')
-        setIsLoading(false)
-      })
-
-    return () => { cancelled = true }
-  }, [queryString])
-
-  return { problems, pagination, isLoading, error }
+  const current = enabled && response?.query === query ? response : undefined
+  return {
+    problems: current?.problems ?? [],
+    pagination: current?.pagination ?? DEFAULT_PAGINATION,
+    isLoading: enabled && current === undefined,
+    error: current?.error ?? null,
+  }
 }

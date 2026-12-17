@@ -15,7 +15,7 @@ export const StatCard = ({ label, value, accentColor }: StatCardProps): React.JS
       style={{ backgroundColor: accentColor, boxShadow: `0 0 12px ${accentColor}` }}
     />
     <div className="flex items-center justify-between">
-      <span className="text-text-tertiary text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] font-geist opacity-80 truncate mr-1">{label}</span>
+      <span className="text-text-tertiary text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] font-geist opacity-80 mr-1 [overflow-wrap:anywhere]">{label}</span>
       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }} />
     </div>
     <span className="text-text-primary text-xl sm:text-2xl md:text-3xl font-bold tracking-tight font-geist truncate">{value}</span>

@@ -1,3 +1,4 @@
+import { ProblemPagination } from '@/components/problems/ProblemPagination'
 import React, { useState, useMemo } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import { useProgress } from '@/hooks/useProgress'
@@ -22,6 +23,7 @@ export const CategoryPage = (): React.JSX.Element => {
   const { slug } = useParams<{ slug: string }>()
   const category = CATEGORIES.find((c) => c.slug === slug)
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
+  const [page, setPage] = useState(1)
   const { solvedProblems } = useProgress()
 
   const apiFilters = useMemo(
@@ -30,35 +32,21 @@ export const CategoryPage = (): React.JSX.Element => {
       difficulty: filters.difficulty,
       category: slug as CategorySlug,
       type: filters.type,
+      status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
     }),
-    [filters.search, filters.difficulty, slug, filters.type, filters.collectionId],
+    [filters.search, filters.difficulty, slug, filters.type, filters.collectionId, filters.status],
   )
 
-  const { problems, isLoading, error } = useProblems(apiFilters)
-
-  const filtered = useMemo(() => {
-    if (filters.status === 'all') return problems
-    if (filters.status === 'solved') return problems.filter((p) => p.id in solvedProblems)
-    return problems.filter((p) => !(p.id in solvedProblems))
-  }, [problems, filters.status, solvedProblems])
+  const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
 
   const handleFiltersChange = (next: FilterState): void => {
     setFilters(next)
+    setPage(1)
   }
 
   if (!category) return <Navigate to="/" replace />
 
-  if (error) {
-    return (
-      <PageContainer className="flex items-center justify-center py-20">
-        <div className="bg-accent-blue/5 border border-accent-blue/20 rounded-xl px-10 py-8 text-center backdrop-blur-md">
-          <p className="text-accent-blue font-bold font-geist uppercase tracking-widest text-xs mb-2">Sector Offline</p>
-          <p className="text-text-tertiary text-[10px] font-medium uppercase tracking-tighter">Unable to initialize intelligence sector: {slug}</p>
-        </div>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer className="flex flex-col gap-10 relative pb-20">
@@ -75,7 +63,7 @@ export const CategoryPage = (): React.JSX.Element => {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <h1 className="text-text-primary text-2xl sm:text-4xl font-bold font-geist tracking-tighter uppercase">{category.title}</h1>
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist mb-1 sm:mb-2">Active Nodes: {problems.length}</span>
+          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist mb-1 sm:mb-2">Active Nodes: {pagination.total}</span>
         </div>
         <p className="text-text-tertiary text-xs sm:text-base max-w-2xl leading-relaxed font-medium">
           {category.description}
@@ -86,11 +74,18 @@ export const CategoryPage = (): React.JSX.Element => {
         <div className="glass-panel rounded-xl overflow-hidden border-white/5 shadow-sm">
           <FilterBar
             filters={filters}
-            resultCount={filtered.length}
+            resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
             hideCategoryFilter
           />
-          <ProblemTable problems={filtered} solvedProblems={solvedProblems} isLoading={isLoading} />
+          <ProblemTable
+            problems={problems}
+            solvedProblems={solvedProblems}
+            isLoading={isLoading}
+            error={error}
+            startIndex={(page - 1) * pagination.limit}
+          />
+          <ProblemPagination pagination={pagination} onPageChange={setPage} />
         </div>
       </div>
     </PageContainer>

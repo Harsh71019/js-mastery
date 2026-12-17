@@ -14,6 +14,7 @@ export interface ProblemListOptions {
   type?:        string
   patternTag?:  string
   collectionId?: string
+  status?: string
 }
 
 export interface ProblemListResult {
@@ -27,7 +28,7 @@ const stripHiddenExpected = (tests: RawTest[]): RawTest[] =>
   tests.map((t) => (t.hidden ? { ...t, expected: null } : t))
 
 export const listProblems = async (opts: ProblemListOptions): Promise<ProblemListResult> => {
-  const { query, category, difficulty, search, type, patternTag, collectionId } = opts
+  const { query, category, difficulty, search, type, patternTag, collectionId, status } = opts
   const pagination = parsePagination(query)
 
   const filter: Record<string, unknown> = {}
@@ -39,6 +40,15 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   if (type === 'coding')    filter.type = { $in: ['coding', null] }
   else if (type === 'quiz') filter.type = { $in: ['mcq', 'trick'] }
   else if (type)            filter.type = type
+
+  if (status === 'solved' || status === 'unsolved') {
+    const progress = await progressRepo.findOne()
+    const solvedIds: string[] = []
+    for (const [id, entry] of progress?.solvedProblems ?? []) {
+      if (entry?.solvedAt) solvedIds.push(id)
+    }
+    filter.id = status === 'solved' ? { $in: solvedIds } : { $nin: solvedIds }
+  }
 
   const [problems, total] = await problemRepo.findPublished(filter, pagination)
   return {
