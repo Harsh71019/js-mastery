@@ -1,8 +1,11 @@
 import { type Types } from 'mongoose'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
+import * as studyListRepo from '../repositories/studyListRepository'
+import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
 import { parsePagination } from '../utils/pagination'
+import { resolveProblemIdFilter } from '../utils/studyList'
 import type { CreateProblemInput, PatchProblemInput } from '../types/schemas/problemSchemas'
 import { type ParsedQs } from 'qs'
 
@@ -14,6 +17,7 @@ export interface ProblemListOptions {
   type?:        string
   patternTag?:  string
   collectionId?: string
+  studyListId?: string
   status?: string
 }
 
@@ -28,7 +32,7 @@ const stripHiddenExpected = (tests: RawTest[]): RawTest[] =>
   tests.map((t) => (t.hidden ? { ...t, expected: null } : t))
 
 export const listProblems = async (opts: ProblemListOptions): Promise<ProblemListResult> => {
-  const { query, category, difficulty, search, type, patternTag, collectionId, status } = opts
+  const { query, category, difficulty, search, type, patternTag, collectionId, studyListId, status } = opts
   const pagination = parsePagination(query)
 
   const filter: Record<string, unknown> = {}
@@ -41,13 +45,26 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   else if (type === 'quiz') filter.type = { $in: ['mcq', 'trick'] }
   else if (type)            filter.type = type
 
+  let listProblemIds: string[] | null = null
+  if (studyListId) {
+    const list =
+      studyListId === DEFAULT_BOOKMARKS_LIST_ID
+        ? await studyListRepo.ensureDefaultBookmarks()
+        : await studyListRepo.findById(studyListId)
+    listProblemIds = list ? list.problemIds : []
+  }
+
+  const solvedIds: string[] = []
   if (status === 'solved' || status === 'unsolved') {
     const progress = await progressRepo.findOne()
-    const solvedIds: string[] = []
     for (const [id, entry] of progress?.solvedProblems ?? []) {
       if (entry?.solvedAt) solvedIds.push(id)
     }
-    filter.id = status === 'solved' ? { $in: solvedIds } : { $nin: solvedIds }
+  }
+
+  const idFilter = resolveProblemIdFilter(listProblemIds, status, solvedIds)
+  if (idFilter) {
+    filter.id = idFilter
   }
 
   const [problems, total] = await problemRepo.findPublished(filter, pagination)

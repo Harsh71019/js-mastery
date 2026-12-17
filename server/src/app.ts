@@ -20,6 +20,7 @@ import submissionsRouter from './routes/submissions'
 import visitsRouter from './routes/visits'
 import articlesRouter from './routes/articleRoutes'
 import notesRouter from './routes/notes'
+import studyListsRouter from './routes/studyLists'
 
 export const app = express()
 app.set('trust proxy', env.TRUST_PROXY_HOPS)
@@ -84,6 +85,7 @@ app.use('/api/submissions', submissionsRouter)
 app.use('/api/visits', visitsRouter)
 app.use('/api/articles', articlesRouter)
 app.use('/api/notes', notesRouter)
+app.use('/api/lists', studyListsRouter)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' })
