@@ -8,6 +8,7 @@ export const useKeyboardShortcut = (
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.isComposing || event.repeat || event.altKey || event.shiftKey !== Boolean(options.shift)) return
+      if (document.querySelector('dialog[open]')) return
       const target = event.target
       if (target instanceof HTMLElement &&
           target.closest('input, textarea, [contenteditable="true"]') &&

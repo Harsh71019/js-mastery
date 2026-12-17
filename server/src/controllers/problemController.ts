@@ -14,6 +14,7 @@ export const list = catchAsync(async (req: Request, res: Response) => {
     type:         req.query.type as string | undefined,
     patternTag:   req.query.patternTag as string | undefined,
     collectionId: req.query.collectionId as string | undefined,
+    status: typeof req.query.status === 'string' ? req.query.status : undefined,
   })
   res.json(paginated(result.problems as never[], result.pagination))
 })

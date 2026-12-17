@@ -1,3 +1,4 @@
+import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
@@ -58,7 +59,6 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
     ? Math.min(100, Math.max(0, Math.round(((solvedCount - prevThreshold) / (nextThreshold - prevThreshold)) * 100)))
     : 100
 
-  // Close on Escape
   useEffect(() => {
     if (!isOpen) return
     const desktop = window.matchMedia('(min-width: 64rem)')
@@ -66,27 +66,8 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
       if (desktop.matches) onClose()
     }
     desktop.addEventListener('change', closeOnDesktop)
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      desktop.removeEventListener('change', closeOnDesktop)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
+    return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [isOpen, onClose])
-
-  // Prevent background scroll when drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [isOpen])
 
   const openSearch = () => {
     onClose()
@@ -96,23 +77,12 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
   if (!isOpen) return null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Navigation Menu"
-      className="fixed inset-0 z-50 lg:hidden flex"
-    >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <OverlayDialog label="Navigation menu" onDismiss={onClose} dismissOnBackdrop className="flex lg:hidden pl-[env(safe-area-inset-left)] bg-black/70 backdrop-blur-sm">
 
       {/* Drawer Content */}
       <div className="relative w-[85%] max-w-sm h-full bg-[#070707] border-r border-white/10 shadow-2xl flex flex-col z-10 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] bg-white/[0.02]">
+        <div className="flex items-center justify-between px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] border-b border-white/[0.08] bg-white/[0.02]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent-blue shadow-[0_0_8px_var(--color-accent-blue)]" />
             <span className="text-xs font-bold uppercase tracking-wider font-geist text-white">
@@ -122,7 +92,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-text-tertiary hover:text-white transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-text-tertiary hover:text-white transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X size={16} />
@@ -130,7 +100,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 no-scrollbar">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 no-scrollbar">
           {/* Clearance Rank Card */}
           <div className="glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 relative overflow-hidden">
             <div
@@ -174,13 +144,13 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           <button
             type="button"
             onClick={openSearch}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-text-secondary hover:text-white transition-all cursor-pointer font-geist text-xs"
+            className="w-full flex items-center text-left px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-text-secondary hover:text-white transition-all cursor-pointer font-geist text-xs"
           >
             <div className="flex items-center gap-2.5">
               <Search size={14} className="text-accent-blue" />
               <span>Search commands & problems</span>
             </div>
-            <kbd className="text-[9px] bg-white/5 border border-white/10 px-1.5 py-0.5 rounded text-text-tertiary uppercase font-bold">
+            <kbd className="hidden sm:block ml-auto text-[9px] bg-white/5 border border-white/10 px-1.5 py-0.5 rounded text-text-tertiary uppercase font-bold">
               ⌘K
             </kbd>
           </button>
@@ -248,6 +218,6 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           </div>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

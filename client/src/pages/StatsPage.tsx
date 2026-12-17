@@ -111,8 +111,8 @@ export const StatsPage = (): React.JSX.Element => {
             </section>
 
             {/* Consistency & Peak Window Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <section className="lg:col-span-2 flex flex-col gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+              <section className="xl:col-span-2 flex flex-col gap-4">
                 <SectionHeader
                   icon={<TrendingUp size={16} />}
                   title="System Integrity"
@@ -146,7 +146,7 @@ export const StatsPage = (): React.JSX.Element => {
         {activeTab === 'performance' && (
           <div className="flex flex-col gap-10">
             {/* Neural & Mastery Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<Zap size={16} />}
@@ -159,7 +159,7 @@ export const StatsPage = (): React.JSX.Element => {
                 </Card>
               </section>
 
-              <section className="lg:col-span-2 flex flex-col gap-4">
+              <section className="xl:col-span-2 flex flex-col gap-4">
                 <SectionHeader
                   icon={<BarChart3 size={16} />}
                   title="Mastery Segmentation"

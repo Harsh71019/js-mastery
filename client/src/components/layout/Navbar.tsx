@@ -30,13 +30,13 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-12 bg-[#050505]/95 backdrop-blur-md border-b border-white/[0.08] flex items-center px-3 sm:px-6 gap-2.5 sm:gap-6 z-50">
+    <header className="fixed top-0 left-0 right-0 h-(--app-header-height) pt-[env(safe-area-inset-top)] bg-[#050505]/95 backdrop-blur-md border-b border-white/[0.08] flex items-center pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] lg:px-6 gap-2.5 sm:gap-6 z-50">
       {/* Mobile Menu Toggle */}
       {onOpenDrawer && (
         <button
           type="button"
           onClick={onOpenDrawer}
-          className="lg:hidden p-2.5 -ml-1 rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          className="lg:hidden p-2.5 min-h-11 min-w-11 grid place-items-center -ml-1 rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu size={18} />
@@ -93,7 +93,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
         <button
           type="button"
           onClick={openSearch}
-          className="flex sm:hidden p-2.5 rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          className="grid place-items-center min-h-11 min-w-11 sm:hidden rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
           title="Search"
           aria-label="Search"
         >
