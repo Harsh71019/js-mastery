@@ -1,0 +1,178 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Check, Circle } from 'lucide-react'
+import { DifficultyBadge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
+import { PageContainer } from '@/components/ui/PageContainer'
+import { useProgress } from '@/hooks/useProgress'
+import { useProgressStore } from '@/store/useProgressStore'
+import type { ProblemSummary } from '@/types/problem'
+
+type Exercise = Pick<ProblemSummary, 'id' | 'title' | 'difficulty'>
+
+interface Stage {
+  id: string
+  title: string
+  description: string
+  problems: Exercise[]
+}
+
+interface StudyPlan {
+  id: string
+  title: string
+  description: string
+  stages: Stage[]
+}
+
+type CatalogState =
+  | { status: 'loading' | 'error' }
+  | { status: 'ready'; plans: StudyPlan[] }
+
+const problemPath = (id: string) => `/problem/${encodeURIComponent(id)}`
+
+export const StudyPlansPage = () => {
+  const [search] = useSearchParams()
+  const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' })
+  const [retry, setRetry] = useState(0)
+  const { isSolved } = useProgress()
+  const progressLoaded = useProgressStore((state) => state.isLoaded)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/problems/study-plans', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Study plans request failed')
+        return response.json() as Promise<{ data: StudyPlan[] }>
+      })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setCatalog({ status: 'ready', plans: data })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalog({ status: 'error' })
+      })
+    return () => controller.abort()
+  }, [retry])
+
+  const plans = catalog.status === 'ready' ? catalog.plans : []
+  const selected = plans.find((plan) => plan.id === search.get('plan')) ?? plans[0]
+  const exercises = selected?.stages.flatMap((stage) => stage.problems) ?? []
+  const solvedCount = exercises.filter((problem) => isSolved(problem.id)).length
+  const next = exercises.find((problem) => !isSolved(problem.id))
+
+  return (
+    <PageContainer className="flex flex-col gap-6 pb-12">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight text-text-primary">Study Plans</h1>
+        <p className="mt-2 text-sm text-text-secondary">Follow an ordered set of exercises. Problems you’ve already solved count toward each plan.</p>
+      </header>
+
+      {(catalog.status === 'loading' || (catalog.status === 'ready' && !progressLoaded)) && (
+        <p role="status" className="text-sm text-text-secondary">Loading study plans…</p>
+      )}
+      {catalog.status === 'error' && (
+        <Card className="flex flex-wrap items-center gap-4 p-4 text-sm">
+          <p role="alert" className="text-text-secondary">Couldn’t load the study plans.</p>
+          <button type="button" className="min-h-11 cursor-pointer text-accent-blue underline" onClick={() => {
+            setCatalog({ status: 'loading' })
+            setRetry((request) => request + 1)
+          }}>
+            Try again
+          </button>
+        </Card>
+      )}
+      {catalog.status === 'ready' && progressLoaded && !selected && (
+        <p className="text-sm text-text-secondary">No study plans are available.</p>
+      )}
+      {selected && progressLoaded && (
+        <div className="grid gap-6 md:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
+          <nav aria-label="Choose a study plan" className="grid content-start gap-2 sm:grid-cols-2 md:grid-cols-1">
+            {plans.map((plan) => {
+              const problems = plan.stages.flatMap((stage) => stage.problems)
+              const completed = problems.filter((problem) => isSolved(problem.id)).length
+              const active = plan.id === selected.id
+              return (
+                <Link
+                  key={plan.id}
+                  to={`?plan=${plan.id}`}
+                  preventScrollReset
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue ${active ? 'border-accent-blue/40 bg-accent-blue/10' : 'border-white/10 hover:border-white/25 hover:bg-white/5'}`}
+                >
+                  <span className="block text-sm font-semibold text-text-primary">{plan.title}</span>
+                  <span className="mt-1 block text-xs text-text-secondary">{completed} / {problems.length} solved</span>
+                </Link>
+              )
+            })}
+          </nav>
+
+          <section aria-labelledby="study-plan-title" className="flex min-w-0 flex-col gap-5">
+            <Card className="border-accent-blue/20 p-5 sm:p-6">
+              <h2 id="study-plan-title" className="text-xl font-semibold text-text-primary">{selected.title}</h2>
+              <p className="mt-1 text-sm text-text-secondary">{selected.description}</p>
+              {exercises.length > 0 && (
+                <>
+                  <label htmlFor="study-plan-progress" className="mt-5 block text-sm text-text-secondary">
+                    {solvedCount} of {exercises.length} exercises solved
+                  </label>
+                  <progress
+                    id="study-plan-progress"
+                    className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-white/10 [&::-webkit-progress-bar]:bg-white/10 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent-blue [&::-moz-progress-bar]:bg-accent-blue"
+                    value={solvedCount}
+                    max={exercises.length}
+                  />
+                </>
+              )}
+              {next ? (
+                <Link
+                  to={problemPath(next.id)}
+                  className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                >
+                  <span>{solvedCount ? 'Continue' : 'Start'} · {next.title}</span>
+                  <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
+                </Link>
+              ) : (
+                <p className="mt-4 flex items-center gap-2 text-sm text-text-secondary">
+                  {exercises.length > 0 ? <><Check size={18} className="text-accent-green" aria-hidden="true" /> Plan complete</>
+                    : 'This plan has no published exercises yet.'}
+                </p>
+              )}
+            </Card>
+
+            <ol className="flex flex-col gap-4">
+              {selected.stages.map((stage) => (
+                <li key={stage.id}>
+                  <Card className="border-white/10">
+                    <div className="border-b border-white/10 px-4 py-4 sm:px-5">
+                      <h3 className="font-semibold text-text-primary">{stage.title}</h3>
+                      <p className="mt-1 text-sm text-text-secondary">{stage.description}</p>
+                    </div>
+                    <ol className="divide-y divide-white/5">
+                      {stage.problems.map((problem) => {
+                        const solved = isSolved(problem.id)
+                        return (
+                          <li key={problem.id}>
+                            <Link
+                              to={problemPath(problem.id)}
+                              className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm hover:bg-white/5 focus-visible:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-blue sm:px-5"
+                            >
+                              {solved
+                                ? <Check size={16} className="shrink-0 text-accent-green" aria-hidden="true" />
+                                : <Circle size={14} className="shrink-0 text-text-tertiary" aria-hidden="true" />}
+                              <span className="sr-only">{solved ? 'Solved' : 'Unsolved'}</span>
+                              <span className="min-w-0 flex-1 text-text-primary">{problem.title}</span>
+                              <DifficultyBadge difficulty={problem.difficulty} />
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  </Card>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      )}
+    </PageContainer>
+  )
+}

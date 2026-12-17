@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((m) => ({ default: m.Dashboard })))
 const ProblemsPage = lazy(() => import('@/pages/ProblemsPage').then((m) => ({ default: m.ProblemsPage })))
+const StudyPlansPage = lazy(() => import('@/pages/StudyPlansPage').then((m) => ({ default: m.StudyPlansPage })))
 const CategoryPage = lazy(() => import('@/pages/CategoryPage').then((m) => ({ default: m.CategoryPage })))
 const ProblemPage = lazy(() => import('@/pages/ProblemPage').then((m) => ({ default: m.ProblemPage })))
 const ProgressPage = lazy(() => import('@/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })))
@@ -68,6 +69,7 @@ const Trainer = (): React.JSX.Element => {
               <Route index element={<Dashboard />} />
               <Route path="daily" element={<DailyChallengePage />} />
               <Route path="problems" element={<ProblemsPage />} />
+              <Route path="study-plans" element={<StudyPlansPage />} />
               <Route path="category/:slug" element={<CategoryPage />} />
               <Route path="problem/:id" element={<ProblemPage />} />
               <Route path="quiz" element={<QuizPage />} />
