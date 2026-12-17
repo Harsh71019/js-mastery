@@ -47,6 +47,14 @@ export const findTestsById = (id: string) =>
 export const findAllPublishedIds = (session?: ClientSession) =>
   Problem.find({ status: 'published' }, { id: 1, _id: 0 }, { session }).sort({ _id: 1 }).lean()
 
+export const findPublishedCodingSummaries = () =>
+  Problem.find({ status: 'published', type: { $in: ['coding', null] } })
+    .select('id title category difficulty estimatedMinutes -_id')
+    .lean()
+    .then((problems) => problems.map(({ id, title, category, difficulty, estimatedMinutes }) =>
+      ({ id, title, category, difficulty, estimatedMinutes }),
+    ))
+
 export const findQuizProblems = () =>
   Problem.find(
     { status: 'published', type: { $in: ['mcq', 'trick'] } },
