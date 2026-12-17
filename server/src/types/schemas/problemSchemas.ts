@@ -83,5 +83,6 @@ export const ProblemListQuerySchema = z.object({
   type: z.enum(['coding', 'mcq', 'trick', 'quiz']).optional(),
   patternTag: filterValue,
   collectionId: filterValue,
+  studyListId: filterValue,
   status: z.enum(['all', 'solved', 'unsolved']).optional(),
 })
