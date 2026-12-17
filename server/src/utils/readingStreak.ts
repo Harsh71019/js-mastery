@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from 'date-fns'
+import { daysBetween, practiceDate } from './daily'
 
 interface ReadingStreakState {
   readingStreak: number
@@ -11,7 +11,10 @@ export const getUpdatedReadingStreak = (
   todayDate: string, // YYYY-MM-DD
 ): { readingStreak: number; longestReadingStreak: number; lastArticleReadAt: string } => {
   // lastArticleReadAt is a full ISO timestamp in the DB, but we only care about the date for streaks
-  const lastReadDate = current.lastArticleReadAt ? (current.lastArticleReadAt.split('T')[0] ?? '') : ''
+  const lastRead = current.lastArticleReadAt ?? ''
+  const lastReadDate = lastRead.includes('T') && Number.isFinite(Date.parse(lastRead))
+    ? practiceDate(new Date(lastRead))
+    : lastRead
 
   if (lastReadDate === todayDate) {
     return {
@@ -24,7 +27,7 @@ export const getUpdatedReadingStreak = (
   const daysDiff =
     lastReadDate === ''
       ? 1
-      : differenceInCalendarDays(new Date(todayDate), new Date(lastReadDate))
+      : daysBetween(todayDate, lastReadDate)
 
   const nextStreak = daysDiff === 1 ? current.readingStreak + 1 : 1
   const nextLongest = Math.max(current.longestReadingStreak, nextStreak)

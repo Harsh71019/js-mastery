@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import { useProgressStore } from '@/store/useProgressStore'
 import { CommandPalette } from '@/components/ui/CommandPalette'
+import { OwnerAccess } from '@/components/OwnerAccess'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((m) => ({ default: m.Dashboard })))
@@ -32,7 +33,7 @@ const PageLoader = (): React.JSX.Element => (
 const selectLoadProgress = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.loadProgress
 
-export const App = (): React.JSX.Element => {
+const Trainer = (): React.JSX.Element => {
   const loadProgress = useProgressStore(selectLoadProgress)
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
 
@@ -84,3 +85,7 @@ export const App = (): React.JSX.Element => {
     </BrowserRouter>
   )
 }
+
+export const App = (): React.JSX.Element => (
+  <OwnerAccess><Trainer /></OwnerAccess>
+)

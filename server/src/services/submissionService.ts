@@ -1,9 +1,16 @@
-import { randomUUID } from 'crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import mongoose, { type ClientSession } from 'mongoose'
+import * as problemRepo from '../repositories/problemRepository'
+import * as progressRepo from '../repositories/progressRepository'
+import { attemptProgress, solveProgress } from './progressService'
+import { ConflictError, NotFoundError } from '../middleware/AppError'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { Verdict } from '../constants'
 
 export interface CreateSubmissionInput {
   archive?: boolean
+  submissionId?: string
+  recall?: boolean
   problemId: string
   verdict: string
   code: string
@@ -36,24 +43,42 @@ const computeBaselineBeats = (timeMs?: number, memMb?: number) => {
   return { beatsRuntime, beatsMemory }
 }
 
-export const createSubmission = async (input: CreateSubmissionInput) => {
+type SavedSubmission = NonNullable<Awaited<ReturnType<typeof submissionRepo.findBySubmissionId>>>
+
+const summarize = (submission: Pick<SavedSubmission,
+  'submissionId' | 'submittedAt' | 'verdict' | 'executionTimeMs' | 'memoryUsageMb' | 'beatsRuntime' | 'beatsMemory'
+>) => ({
+  submissionId: submission.submissionId,
+  submittedAt: submission.submittedAt,
+  verdict: submission.verdict,
+  executionTimeMs: submission.executionTimeMs,
+  memoryUsageMb: submission.memoryUsageMb,
+  beatsRuntime: submission.beatsRuntime,
+  beatsMemory: submission.beatsMemory,
+})
+
+const saveSubmission = async (
+  input: CreateSubmissionInput,
+  submissionId: string,
+  requestHash?: string,
+  session?: ClientSession,
+) => {
   const { problemId, verdict, code, executionTimeMs, cpuTimeMs, memoryBytes, memoryUsageMb } = input
-  const submissionId = randomUUID()
   const submittedAt = new Date().toISOString()
 
   let beatsRuntime: number | undefined
   let beatsMemory: number | undefined
 
   if (verdict === Verdict.Accepted) {
-    const totalAccepted = await submissionRepo.countAccepted(problemId)
+    const totalAccepted = await submissionRepo.countAccepted(problemId, session)
 
     if (totalAccepted >= 2) {
       if (typeof executionTimeMs === 'number') {
-        const slower = await submissionRepo.countSlower(problemId, executionTimeMs)
+        const slower = await submissionRepo.countSlower(problemId, executionTimeMs, session)
         beatsRuntime = Math.min(99.9, Math.max(1.0, +(((slower + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
       if (typeof memoryUsageMb === 'number') {
-        const higher = await submissionRepo.countHigherMemory(problemId, memoryUsageMb)
+        const higher = await submissionRepo.countHigherMemory(problemId, memoryUsageMb, session)
         beatsMemory = Math.min(99.9, Math.max(1.0, +(((higher + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
     } else {
@@ -63,7 +88,8 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
     }
   }
 
-  await submissionRepo.createOne({
+  return submissionRepo.createOne({
+    requestHash,
     archive: input.archive === true && verdict === Verdict.Accepted,
     problemId,
     submissionId,
@@ -76,16 +102,56 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
     beatsRuntime,
     beatsMemory,
     submittedAt,
-  })
+  }, session)
+}
 
-  return {
-    submissionId,
-    submittedAt,
-    verdict,
-    executionTimeMs,
-    memoryUsageMb,
-    beatsRuntime,
-    beatsMemory,
+export const createSubmission = async (input: CreateSubmissionInput) => {
+  const { submissionId, archive, ...payload } = input
+  if (!submissionId) {
+    if (!await problemRepo.findMongoIdByProblemId(input.problemId)) throw new NotFoundError('Problem not found')
+    return summarize(await saveSubmission(input, randomUUID()))
+  }
+
+  // The pairing cookie can change between retries. Only the original write sets archive.
+  const requestHash = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+  const replay = (existing: SavedSubmission) => {
+    if (existing.requestHash !== requestHash) throw new ConflictError('Submission ID already used')
+    return summarize(existing)
+  }
+  const existing = await submissionRepo.findBySubmissionId(submissionId)
+  if (existing) return replay(existing)
+  const problem = await problemRepo.findByIdPublished(input.problemId)
+  if (!problem) throw new NotFoundError('Problem not found')
+  // Create the shared progress record outside the transaction if this is the first run.
+  await progressRepo.findOrCreate()
+
+  try {
+    return await mongoose.connection.transaction(async (session) => {
+      const saved = await submissionRepo.findBySubmissionId(submissionId, session)
+      if (saved) return replay(saved)
+
+      const submission = await saveSubmission({ ...payload, archive }, submissionId, requestHash, session)
+      if (input.verdict !== Verdict.Accepted) {
+        await attemptProgress(input.problemId, input.executionTimeMs, input.memoryUsageMb, input.memoryBytes, session)
+      } else if (!input.recall) {
+        await solveProgress(input.problemId, {
+          title: problem.title,
+          category: problem.category,
+          difficulty: problem.difficulty,
+          executionTimeMs: input.executionTimeMs,
+          memoryBytes: input.memoryBytes,
+          memoryUsageMb: input.memoryUsageMb,
+          acceptedCode: input.code,
+        }, session)
+      }
+      return summarize(submission)
+    })
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
+      const saved = await submissionRepo.findBySubmissionId(submissionId)
+      if (saved) return replay(saved)
+    }
+    throw error
   }
 }
 

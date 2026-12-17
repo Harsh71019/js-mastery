@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { Verdict } from '../../constants'
 
 export const CreateSubmissionSchema = z.object({
+  submissionId: z.uuid().optional(),
+  recall: z.boolean().optional(),
   verdict: z.enum([
     Verdict.Accepted,
     Verdict.WrongAnswer,

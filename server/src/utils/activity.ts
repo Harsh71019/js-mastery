@@ -1,3 +1,5 @@
+import { dateAfter, practiceDate } from './daily'
+
 export interface ActivityDay {
   date: string
   count: number
@@ -25,7 +27,7 @@ export const getDailyActivity = (
     if (!entry?.solvedAt) continue
     const parsed = Date.parse(entry.solvedAt)
     if (isNaN(parsed)) continue
-    const dateStr = new Date(parsed).toISOString().split('T')[0] ?? ''
+    const dateStr = entry.solvedAt.length === 10 ? entry.solvedAt : practiceDate(new Date(parsed))
     countByDate.set(dateStr, (countByDate.get(dateStr) ?? 0) + 1)
   }
 
@@ -34,17 +36,14 @@ export const getDailyActivity = (
     countByDate.set(entry.date, (countByDate.get(entry.date) ?? 0) + 1)
   }
 
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
+  const today = practiceDate()
 
   const days: ActivityDay[] = []
   let maxCount = 0
   let totalSolvedInWindow = 0
 
   for (let offset = windowDays - 1; offset >= 0; offset--) {
-    const d = new Date(today)
-    d.setUTCDate(d.getUTCDate() - offset)
-    const dateStr = d.toISOString().split('T')[0] ?? ''
+    const dateStr = dateAfter(today, -offset)
     const count = countByDate.get(dateStr) ?? 0
     days.push({ date: dateStr, count })
     if (count > maxCount) maxCount = count

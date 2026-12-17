@@ -70,3 +70,18 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
 
 export type CreateProblemInput = z.infer<typeof CreateProblemSchema>
 export type PatchProblemInput  = z.infer<typeof PatchProblemSchema>
+
+
+const filterValue = z.string().trim().max(128).optional()
+const pageNumber = z.string().regex(/^\d{1,7}$/).optional()
+export const ProblemListQuerySchema = z.object({
+  page: pageNumber,
+  limit: pageNumber,
+  category: filterValue,
+  difficulty: filterValue,
+  search: filterValue,
+  type: z.enum(['coding', 'mcq', 'trick', 'quiz']).optional(),
+  patternTag: filterValue,
+  collectionId: filterValue,
+  status: z.enum(['all', 'solved', 'unsolved']).optional(),
+})

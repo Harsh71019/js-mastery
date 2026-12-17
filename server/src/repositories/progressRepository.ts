@@ -1,33 +1,53 @@
+import { Error as MongooseError, type ClientSession } from 'mongoose'
 import { Progress } from '../models/Progress'
 import { USER_ID } from '../constants'
 
-export const findOrCreate = async () => {
-  const doc = await Progress.findOne({ userId: USER_ID })
-  if (doc) return doc
-  return Progress.create({ userId: USER_ID })
+export const findOrCreate = async (session?: ClientSession) => {
+  const existing = await Progress.findOne({ userId: USER_ID }, null, { session })
+  if (existing) return existing
+
+  return Progress.findOneAndUpdate(
+    { userId: USER_ID },
+    { $setOnInsert: { userId: USER_ID } },
+    { upsert: true, new: true, timestamps: false, session },
+  ).orFail()
+}
+
+// Re-read and recompute on a version conflict. MongoDB handles transaction retries.
+export async function retryProgressWrite<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation()
+    } catch (error) {
+      if (!(error instanceof MongooseError.VersionError) || attempt >= 9) throw error
+    }
+  }
 }
 
 export const resetOne = () =>
   Progress.findOneAndUpdate(
     { userId: USER_ID },
     {
-      solvedProblems:           {},
-      lastActiveDate:           '',
-      currentStreak:            0,
-      longestStreak:            0,
-      dismissedBackupMilestone: 0,
-      dailyStreak:              0,
-      longestDailyStreak:       0,
-      lastDailySolvedAt:        null,
-      completedDailies:         [],
-      readArticles:             [],
-      bookmarkedArticles:       [],
-      readingStreak:            0,
-      longestReadingStreak:     0,
-      lastArticleReadAt:        null,
-      readingHistory:           [],
-      articleNotes:             {},
-      articleQuizScores:        {},
+      $inc: { __v: 1 },
+      $set: {
+        solvedProblems:           {},
+        lastActiveDate:           '',
+        currentStreak:            0,
+        longestStreak:            0,
+        dismissedBackupMilestone: 0,
+        dailyStreak:              0,
+        longestDailyStreak:       0,
+        lastDailySolvedAt:        null,
+        completedDailies:         [],
+        readArticles:             [],
+        bookmarkedArticles:       [],
+        readingStreak:            0,
+        longestReadingStreak:     0,
+        lastArticleReadAt:        null,
+        readingHistory:           [],
+        articleNotes:             {},
+        articleQuizScores:        {},
+      },
     },
     { upsert: true },
   )
@@ -35,8 +55,8 @@ export const resetOne = () =>
 export const replaceProgress = (data: Record<string, unknown>) =>
   Progress.findOneAndUpdate(
     { userId: USER_ID },
-    data,
-    { upsert: true, new: true },
+    { $set: data, $inc: { __v: 1 } },
+    { upsert: true, new: true, runValidators: true },
   )
 
 export const findOne = () =>
