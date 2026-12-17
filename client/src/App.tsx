@@ -2,6 +2,7 @@ import React, { useEffect, useState, Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import { useProgressStore } from '@/store/useProgressStore'
+import { useStudyListsStore } from '@/store/useStudyListsStore'
 import { CommandPalette } from '@/components/ui/CommandPalette'
 import { OwnerAccess } from '@/components/OwnerAccess'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -19,6 +20,7 @@ const PatternPage = lazy(() => import('@/pages/PatternPage').then((m) => ({ defa
 const DailyChallengePage = lazy(() => import('@/pages/DailyChallengePage').then((m) => ({ default: m.DailyChallengePage })))
 const StatsPage = lazy(() => import('@/pages/StatsPage').then((m) => ({ default: m.StatsPage })))
 const InsightsPage = lazy(() => import('@/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })))
+const ListsPage = lazy(() => import('@/pages/ListsPage').then((m) => ({ default: m.ListsPage })))
 
 const PageLoader = (): React.JSX.Element => (
   <div className="flex items-center justify-center min-h-[50vh] w-full">
@@ -34,13 +36,18 @@ const PageLoader = (): React.JSX.Element => (
 const selectLoadProgress = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.loadProgress
 
+const selectLoadLists = (state: ReturnType<typeof useStudyListsStore.getState>) =>
+  state.loadLists
+
 const Trainer = (): React.JSX.Element => {
   const loadProgress = useProgressStore(selectLoadProgress)
+  const loadLists = useStudyListsStore(selectLoadLists)
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
 
   useEffect(() => {
     loadProgress()
-  }, [loadProgress])
+    loadLists()
+  }, [loadProgress, loadLists])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,6 +77,7 @@ const Trainer = (): React.JSX.Element => {
               <Route path="daily" element={<DailyChallengePage />} />
               <Route path="problems" element={<ProblemsPage />} />
               <Route path="study-plans" element={<StudyPlansPage />} />
+              <Route path="lists" element={<ListsPage />} />
               <Route path="category/:slug" element={<CategoryPage />} />
               <Route path="problem/:id" element={<ProblemPage />} />
               <Route path="quiz" element={<QuizPage />} />

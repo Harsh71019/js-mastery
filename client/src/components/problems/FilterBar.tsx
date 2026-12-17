@@ -3,6 +3,7 @@ import { Search, X, RotateCcw, SlidersHorizontal, ChevronDown } from 'lucide-rea
 import type { Difficulty, CategorySlug, ProblemType } from '@/types/problem'
 import { CATEGORIES } from '@/data/categories'
 import { Select } from '@/components/ui/Select'
+import { useStudyListsStore } from '@/store/useStudyListsStore'
 
 type StatusFilter = 'all' | 'solved' | 'unsolved'
 
@@ -11,6 +12,7 @@ export interface FilterState {
   readonly difficulty: Difficulty | 'all'
   readonly category: CategorySlug | 'all'
   readonly collectionId: string | 'all'
+  readonly studyListId?: string | 'all'
   readonly status: StatusFilter
   readonly type: ProblemType | 'all'
 }
@@ -59,6 +61,17 @@ export const FilterBar = ({
   hideTypeFilter = false,
 }: FilterBarProps): React.JSX.Element => {
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
+  const studyLists = useStudyListsStore((state) => state.lists)
+
+  const studyListOptions = [
+    { value: 'all', label: 'All Lists' },
+    ...studyLists.map((list) => ({
+      value: list.id,
+      label: `${list.name} (${list.problemIds.length})`,
+    })),
+  ]
+
+  const activeStudyListId = filters.studyListId ?? 'all'
 
   const update = (partial: Partial<FilterState>): void =>
     onFiltersChange({ ...filters, ...partial })
@@ -68,6 +81,7 @@ export const FilterBar = ({
     filters.difficulty !== 'all' || 
     filters.category !== 'all' || 
     filters.collectionId !== 'all' || 
+    activeStudyListId !== 'all' ||
     filters.status !== 'all' || 
     (filters.type !== 'all' && filters.type !== 'coding')
   )
@@ -76,6 +90,7 @@ export const FilterBar = ({
     filters.difficulty !== 'all',
     filters.category !== 'all',
     filters.collectionId !== 'all',
+    activeStudyListId !== 'all',
     filters.status !== 'all',
     filters.type !== 'all' && filters.type !== 'coding',
   ].filter(Boolean).length
@@ -86,6 +101,7 @@ export const FilterBar = ({
       difficulty: 'all',
       category: 'all',
       collectionId: 'all',
+      studyListId: 'all',
       status: 'all',
       type: 'coding',
     })
@@ -183,6 +199,16 @@ export const FilterBar = ({
           options={COLLECTIONS}
           className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
         />
+
+        {/* Study List Select */}
+        {studyLists.length > 0 && (
+          <Select
+            value={activeStudyListId}
+            onChange={(event) => update({ studyListId: event.target.value })}
+            options={studyListOptions}
+            className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
+          />
+        )}
 
         {/* Category Select */}
         {!hideCategoryFilter && (

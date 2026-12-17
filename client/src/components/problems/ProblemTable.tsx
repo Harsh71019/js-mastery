@@ -1,9 +1,10 @@
 import React, { memo } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { CheckCircle2, Circle } from 'lucide-react'
+import { CheckCircle2, Circle, X } from 'lucide-react'
 import { format } from 'date-fns'
 import type { ProblemSummary } from '@/types/problem'
 import { DifficultyBadge, CategoryBadge, TypeBadge } from '@/components/ui/Badge'
+import { BookmarkListButton } from '@/components/problems/BookmarkListButton'
 import { CATEGORIES } from '@/data/categories'
 
 interface ProblemTableProps {
@@ -12,6 +13,7 @@ interface ProblemTableProps {
   readonly isLoading?: boolean
   readonly error?: string | null
   readonly startIndex?: number
+  readonly onRemoveFromList?: (problemId: string) => void
 }
 
 const getCategoryColor = (slug: string): string =>
@@ -33,6 +35,7 @@ const SkeletonRow = (): React.JSX.Element => (
     <td className="px-3 py-4 w-36"><div className="h-4 w-24 border border-dashed border-white/10 rounded animate-pulse" /></td>
     <td className="px-3 py-4 w-20"><div className="h-4 w-12 border border-dashed border-white/10 rounded animate-pulse" /></td>
     <td className="px-3 py-4 w-14"><div className="h-4 w-8 border border-dashed border-white/10 rounded animate-pulse" /></td>
+    <td className="px-3 py-4 w-10 text-center"><div className="h-4 w-4 border border-dashed border-white/10 rounded mx-auto animate-pulse" /></td>
     <td className="px-3 py-4 w-10 text-center"><div className="h-4 w-4 border border-dashed border-white/10 rounded mx-auto animate-pulse" /></td>
   </tr>
 )
@@ -56,11 +59,13 @@ const ProblemCard = memo(({
   displayIndex,
   isSolved,
   solvedAt,
+  onRemoveFromList,
 }: {
   problem: ProblemSummary
   displayIndex: number
   isSolved: boolean
   solvedAt?: string
+  onRemoveFromList?: (problemId: string) => void
 }) => (
   <Link
     to={`/problem/${problem.id}`}
@@ -86,7 +91,24 @@ const ProblemCard = memo(({
           </div>
         </div>
       </div>
-      <div className="shrink-0 pt-0.5">
+      <div className="shrink-0 flex items-center gap-1.5 pt-0.5">
+        {onRemoveFromList ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              onRemoveFromList(problem.id)
+            }}
+            aria-label={`Remove ${problem.title} from list`}
+            title="Remove from list"
+            className="p-1.5 rounded-md text-text-tertiary hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        ) : (
+          <BookmarkListButton problemId={problem.id} compact />
+        )}
         {isSolved ? (
           <span
             title={`Solved ${formatSolveDate(solvedAt!)}`}
@@ -121,13 +143,15 @@ const ProblemRow = memo(({
   displayIndex, 
   isSolved, 
   solvedAt, 
-  navigate 
+  navigate,
+  onRemoveFromList,
 }: { 
   problem: ProblemSummary, 
   displayIndex: number, 
   isSolved: boolean, 
   solvedAt?: string, 
-  navigate: ReturnType<typeof useNavigate> 
+  navigate: ReturnType<typeof useNavigate>,
+  onRemoveFromList?: (problemId: string) => void,
 }) => (
   <tr
     onClick={() => navigate(`/problem/${problem.id}`)}
@@ -183,6 +207,22 @@ const ProblemRow = memo(({
         <Circle size={15} className="text-white/20 mx-auto group-hover:text-accent-blue transition-colors" />
       )}
     </td>
+
+    <td className="px-3 py-3.5 text-center" onClick={(e) => e.stopPropagation()}>
+      {onRemoveFromList ? (
+        <button
+          type="button"
+          onClick={() => onRemoveFromList(problem.id)}
+          aria-label={`Remove ${problem.title} from list`}
+          title="Remove from list"
+          className="inline-flex items-center justify-center p-1.5 rounded-md text-text-tertiary hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
+        >
+          <X size={14} />
+        </button>
+      ) : (
+        <BookmarkListButton problemId={problem.id} compact />
+      )}
+    </td>
   </tr>
 ))
 
@@ -192,6 +232,7 @@ export const ProblemTable = memo(function ProblemTable({
   isLoading = false,
   error,
   startIndex = 0,
+  onRemoveFromList,
 }: ProblemTableProps): React.JSX.Element {
   const navigate = useNavigate()
 
@@ -216,6 +257,7 @@ export const ProblemTable = memo(function ProblemTable({
                 <th className="text-left px-3 py-3 w-24 font-bold font-geist">Difficulty</th>
                 <th className="text-left px-3 py-3 w-14 font-bold font-geist">Est</th>
                 <th className="text-center px-3 py-3 w-12 font-bold font-geist">Status</th>
+                <th className="text-center px-3 py-3 w-12 font-bold font-geist">Save</th>
               </tr>
             </thead>
             <tbody>
@@ -267,6 +309,7 @@ export const ProblemTable = memo(function ProblemTable({
               displayIndex={startIndex + index + 1}
               isSolved={isSolved}
               solvedAt={solvedEntry?.solvedAt}
+              onRemoveFromList={onRemoveFromList}
             />
           )
         })}
@@ -284,6 +327,9 @@ export const ProblemTable = memo(function ProblemTable({
               <th className="text-left px-3 py-3 w-24 font-bold font-geist">Difficulty</th>
               <th className="text-left px-3 py-3 w-14 font-bold font-geist">Est</th>
               <th className="text-center px-3 py-3 w-12 font-bold font-geist">Status</th>
+              <th className="text-center px-3 py-3 w-12 font-bold font-geist">
+                {onRemoveFromList ? 'Remove' : 'Save'}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -299,6 +345,7 @@ export const ProblemTable = memo(function ProblemTable({
                   isSolved={isSolved}
                   solvedAt={solvedEntry?.solvedAt}
                   navigate={navigate}
+                  onRemoveFromList={onRemoveFromList}
                 />
               )
             })}
