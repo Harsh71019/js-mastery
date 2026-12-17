@@ -1,6 +1,7 @@
 import { type Request, type Response } from 'express'
 import { catchAsync } from '../middleware/catchAsync'
 import * as progressService from '../services/progressService'
+import { getPracticeNext } from '../services/practiceNextService'
 import { success } from '../utils/apiResponse'
 import { param } from '../utils/param'
 import { type SolveBodyInput, type AttemptBodyInput, type ImportBodyInput } from '../types/schemas/progressSchemas'
@@ -42,6 +43,10 @@ export const reset = catchAsync(async (_req: Request, res: Response) => {
 
 export const reviewQueue = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await progressService.getReviewQueue()))
+})
+
+export const practiceNext = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await getPracticeNext()))
 })
 
 export const activity = catchAsync(async (_req: Request, res: Response) => {

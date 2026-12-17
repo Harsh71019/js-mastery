@@ -4,6 +4,31 @@ import { USER_ID, Verdict } from '../constants'
 
 const MAX_LIST = 20
 
+export interface PracticeAttempt {
+  problemId: string
+  latestVerdict: string
+  lastFailedAt: string | null
+  lastAcceptedAt: string | null
+}
+
+export const findAttemptedProblemIds = () =>
+  Submission.distinct('problemId', { userId: USER_ID })
+
+export const summarizeRecentAttempts = (since: string) =>
+  Submission.aggregate<PracticeAttempt>([
+    { $match: { userId: USER_ID, submittedAt: { $gte: since } } },
+    { $sort: { submittedAt: -1, _id: -1 } },
+    {
+      $group: {
+        _id: '$problemId',
+        latestVerdict: { $first: '$verdict' },
+        lastFailedAt: { $max: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
+        lastAcceptedAt: { $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
+      },
+    },
+    { $project: { _id: 0, problemId: '$_id', latestVerdict: 1, lastFailedAt: 1, lastAcceptedAt: 1 } },
+  ])
+
 export interface SubmissionData {
   archive?: boolean
   requestHash?: string

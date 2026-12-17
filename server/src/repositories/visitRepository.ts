@@ -4,6 +4,8 @@ import { USER_ID } from '../constants'
 export const createOne = (problemId: string, visitedAt: string) =>
   Visit.create({ userId: USER_ID, problemId, visitedAt })
 
+export const findVisitedProblemIds = () => Visit.distinct('problemId', { userId: USER_ID })
+
 export const aggregateVisitCounts = () =>
   Visit.aggregate([
     { $match: { userId: USER_ID } },
