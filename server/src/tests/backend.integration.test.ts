@@ -230,4 +230,30 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     ))
     assert.equal(await recommendation(), null)
   })
+
+  await t.test('lists only published study plan exercises in curriculum order', async () => {
+    const path = '/problems/study-plans'
+    assert.equal((await request(path)).status, 401)
+    await Problem.insertMany([
+      { id: 'basic-loops-2' },
+      { id: 'basic-loops-1' },
+      { id: 'array-building-1', status: 'draft' },
+      { id: 'array-methods-map-transform', type: 'mcq' },
+    ].map(fixture => ({
+      title: fixture.id, category: 'basic-loops', difficulty: 'Beginner', patternTag: 'loop',
+      patternExplanation: 'Test fixture', estimatedMinutes: 5, solution: 'private', ...fixture,
+    })))
+
+    const response = await owner(path)
+    assert.equal(response.status, 200)
+    const { data: plans } = await response.json() as {
+      data: { id: string; stages: { id: string; problems: unknown[] }[] }[]
+    }
+    assert.deepEqual(plans.map(({ id }) => id), ['javascript-foundations', 'interview-patterns'])
+    const stages = plans[0]?.stages ?? []
+    assert.deepEqual(stages.map(({ id }) => id), ['loops'])
+    assert.deepEqual(stages[0]?.problems, ['basic-loops-1', 'basic-loops-2'].map(id => ({
+      id, title: id, category: 'basic-loops', difficulty: 'Beginner', estimatedMinutes: 5,
+    })))
+  })
 })

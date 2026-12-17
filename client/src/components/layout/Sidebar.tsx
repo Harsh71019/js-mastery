@@ -1,6 +1,6 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Code2, BarChart2, Flame, CheckCircle2, HelpCircle, RefreshCw, Tag, CalendarDays, LineChart, BookOpen, Shield, Bookmark } from 'lucide-react'
+import { LayoutDashboard, Code2, BarChart2, Flame, CheckCircle2, HelpCircle, RefreshCw, Tag, CalendarDays, LineChart, BookOpen, Shield, Bookmark, ListChecks } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
 import { getMasteryRank, MASTERY_RANKS } from '@/utils/ranks'
@@ -15,6 +15,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/',         label: 'Dashboard', icon: <LayoutDashboard size={15} /> },
   { to: '/daily',    label: 'Daily',     icon: <CalendarDays size={15} /> },
   { to: '/problems', label: 'Problems',  icon: <Code2 size={15} /> },
+  { to: '/study-plans', label: 'Study Plans', icon: <ListChecks size={15} /> },
   { to: '/lists',    label: 'Lists',     icon: <Bookmark size={15} /> },
   { to: '/quiz',     label: 'Quiz',      icon: <HelpCircle size={15} /> },
   { to: '/review',   label: 'Review',    icon: <RefreshCw size={15} /> },
