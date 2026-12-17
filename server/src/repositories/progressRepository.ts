@@ -64,3 +64,16 @@ export const findOne = () =>
 
 export const findOneLean = () =>
   Progress.findOne({ userId: USER_ID }).lean()
+
+export const findTrackedProblemIds = async (): Promise<string[]> => {
+  const [progress] = await Progress.aggregate<{ ids: string[] }>([
+    { $match: { userId: USER_ID } },
+    {
+      $project: {
+        _id: 0,
+        ids: { $map: { input: { $objectToArray: { $ifNull: ['$solvedProblems', {}] } }, as: 'entry', in: '$$entry.k' } },
+      },
+    },
+  ])
+  return progress?.ids ?? []
+}
