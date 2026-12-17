@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express'
 import { catchAsync } from '../middleware/catchAsync'
 import { NotFoundError } from '../middleware/AppError'
 import * as problemService from '../services/problemService'
+import { getStudyPlans } from '../services/studyPlanService'
 import { success, paginated } from '../utils/apiResponse'
 import { param } from '../utils/param'
 import { ProblemListQuerySchema } from '../types/schemas/problemSchemas'
@@ -22,6 +23,10 @@ export const categoryCounts = catchAsync(async (_req: Request, res: Response) =>
 
 export const collectionCounts = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await problemService.getCollectionCounts()))
+})
+
+export const studyPlans = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await getStudyPlans()))
 })
 
 export const quizStats = catchAsync(async (_req: Request, res: Response) => {
