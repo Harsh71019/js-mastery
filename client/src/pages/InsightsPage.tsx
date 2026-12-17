@@ -329,7 +329,7 @@ export const InsightsPage: React.FC = () => {
       {/* Content Grid */}
       <div className="relative z-10">
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-60 glass-panel rounded-xl border border-dashed border-white/10 animate-pulse" />
             ))}
@@ -353,7 +353,7 @@ export const InsightsPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredArticles.map(article => (
               <ArticleCard
                 key={article.id}
