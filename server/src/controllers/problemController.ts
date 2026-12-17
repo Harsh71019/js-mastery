@@ -4,18 +4,11 @@ import { NotFoundError } from '../middleware/AppError'
 import * as problemService from '../services/problemService'
 import { success, paginated } from '../utils/apiResponse'
 import { param } from '../utils/param'
+import { ProblemListQuerySchema } from '../types/schemas/problemSchemas'
 
 export const list = catchAsync(async (req: Request, res: Response) => {
-  const result = await problemService.listProblems({
-    query:        req.query,
-    category:     req.query.category as string | undefined,
-    difficulty:   req.query.difficulty as string | undefined,
-    search:       req.query.search as string | undefined,
-    type:         req.query.type as string | undefined,
-    patternTag:   req.query.patternTag as string | undefined,
-    collectionId: req.query.collectionId as string | undefined,
-    status: typeof req.query.status === 'string' ? req.query.status : undefined,
-  })
+  const query = ProblemListQuerySchema.parse(req.query)
+  const result = await problemService.listProblems({ ...query, query })
   res.json(paginated(result.problems as never[], result.pagination))
 })
 

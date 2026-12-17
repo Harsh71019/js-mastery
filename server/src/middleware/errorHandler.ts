@@ -1,5 +1,6 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { AppError } from './AppError'
+import { ZodError } from 'zod'
 import { logger } from '../config/logger'
 
 export const errorHandler = (
@@ -16,6 +17,24 @@ export const errorHandler = (
   if (err instanceof AppError) {
     res.status(err.status).json({ error: err.message })
     return
+  }
+
+  if (err instanceof ZodError) {
+    res.status(400).json({
+      error: err.issues.map(issue => issue.path.join('.') + ': ' + issue.message).join('; '),
+    })
+    return
+  }
+
+  if (err && typeof err === 'object' && 'type' in err) {
+    if (err.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON body' })
+      return
+    }
+    if (err.type === 'entity.too.large') {
+      res.status(413).json({ error: 'Request body too large' })
+      return
+    }
   }
 
   // Handle Mongoose CastError (e.g. invalid ObjectID or param casting)

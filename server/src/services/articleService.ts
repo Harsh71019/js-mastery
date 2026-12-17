@@ -1,8 +1,7 @@
-import { format } from 'date-fns'
 import * as articleRepo from '../repositories/articleRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import { NotFoundError, BadRequestError } from '../middleware/AppError'
-import { selectDailyIndex } from '../utils/daily'
+import { practiceDate, selectDailyIndex } from '../utils/daily'
 import { getUpdatedReadingStreak } from '../utils/readingStreak'
 import { serializeProgress } from '../utils/serializeProgress'
 
@@ -39,14 +38,14 @@ export const listArticles = async (options: ListArticlesOptions) => {
 }
 
 export const getDailyArticle = async () => {
-  const today = format(new Date(), 'yyyy-MM-dd')
+  const today = practiceDate()
   const allArticles = await articleRepo.findAllPublishedSortedById()
 
   if (allArticles.length === 0) {
     throw new NotFoundError('No articles available')
   }
 
-  const index = selectDailyIndex(allArticles.length, new Date())
+  const index = selectDailyIndex(allArticles.length, today)
   const article = allArticles[index]
   if (!article) {
     throw new NotFoundError('No articles available')
@@ -100,8 +99,8 @@ export const getArticleById = async (id: string) => {
   }
 }
 
-export const completeArticle = async (id: string) => {
-  const today = format(new Date(), 'yyyy-MM-dd')
+export const completeArticle = (id: string) => progressRepo.retryProgressWrite(async () => {
+  const today = practiceDate()
 
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
@@ -137,9 +136,9 @@ export const completeArticle = async (id: string) => {
 
   await progress.save()
   return serializeProgress(progress)
-}
+})
 
-export const toggleBookmarkArticle = async (id: string) => {
+export const toggleBookmarkArticle = (id: string) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
@@ -160,9 +159,9 @@ export const toggleBookmarkArticle = async (id: string) => {
 
   await progress.save()
   return serializeProgress(progress)
-}
+})
 
-export const saveArticleNote = async (id: string, note: string) => {
+export const saveArticleNote = (id: string, note: string) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
@@ -188,9 +187,9 @@ export const saveArticleNote = async (id: string, note: string) => {
     note: note.trim(),
     savedAt: new Date().toISOString(),
   }
-}
+})
 
-export const submitArticleQuiz = async (id: string, answers: number[]) => {
+export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
@@ -224,7 +223,7 @@ export const submitArticleQuiz = async (id: string, answers: number[]) => {
   const percentage = Math.round((score / total) * 100)
   const passed = percentage >= 50
   const completedAt = new Date().toISOString()
-  const today = format(new Date(), 'yyyy-MM-dd')
+  const today = practiceDate()
 
   const progress = await progressRepo.findOrCreate()
 
@@ -280,7 +279,7 @@ export const submitArticleQuiz = async (id: string, answers: number[]) => {
     results,
     progress: serializeProgress(progress),
   }
-}
+})
 
 export const getArticleStats = async () => {
   const [allArticles, progress] = await Promise.all([

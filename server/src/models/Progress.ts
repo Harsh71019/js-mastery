@@ -67,7 +67,7 @@ const ProgressSchema = new Schema(
       default: {},
     },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 )
 
 export const Progress = model('Progress', ProgressSchema)

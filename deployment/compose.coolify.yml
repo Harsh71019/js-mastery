@@ -4,8 +4,12 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      PRACTICE_TIME_ZONE: ${PRACTICE_TIME_ZONE:-Asia/Kolkata}
       PORT: "3001"
       MONGODB_URI: ${MONGODB_URI}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      OWNER_TOKEN: ${OWNER_TOKEN:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
     mem_limit: 768m
     logging:
