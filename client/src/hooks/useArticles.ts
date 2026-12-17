@@ -11,37 +11,21 @@ export interface UseArticlesFilters {
 }
 
 export const useArticles = (filters: UseArticlesFilters = {}) => {
-  const [articles, setArticles] = useState<Article[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const params = new URLSearchParams()
+  if (filters.company) params.append('company', filters.company)
+  if (filters.region) params.append('region', filters.region)
+  if (filters.tag) params.append('tag', filters.tag)
+  if (filters.difficulty) params.append('difficulty', filters.difficulty)
+  if (filters.domain) params.append('domain', filters.domain)
+  if (filters.search) params.append('search', filters.search)
 
-  useEffect(() => {
-    const params = new URLSearchParams()
-    if (filters.company) params.append('company', filters.company)
-    if (filters.region) params.append('region', filters.region)
-    if (filters.tag) params.append('tag', filters.tag)
-    if (filters.difficulty) params.append('difficulty', filters.difficulty)
-    if (filters.domain) params.append('domain', filters.domain)
-    if (filters.search) params.append('search', filters.search)
+  const { data, isLoading, error } = useArticleRequest<Article[]>(
+    `/api/articles?${params}`,
+    'Failed to fetch articles',
+    filters.search ? 200 : 0,
+  )
 
-    fetch(`/api/articles?${params.toString()}`)
-      .then(res => res.json())
-      .then(json => {
-        if (json.success && Array.isArray(json.data)) {
-          setArticles(json.data)
-        } else {
-          setArticles([])
-        }
-        setIsLoading(false)
-      })
-      .catch((err: unknown) => {
-        console.error('Failed to fetch articles:', err)
-        setError('Failed to fetch articles')
-        setIsLoading(false)
-      })
-  }, [filters.company, filters.region, filters.tag, filters.difficulty, filters.domain, filters.search])
-
-  return { articles, isLoading, error }
+  return { articles: data ?? [], isLoading, error }
 }
 
 export interface ArticleDetailData {
@@ -52,37 +36,39 @@ export interface ArticleDetailData {
   userQuizScore: { score: number; total: number; completedAt: string } | null
 }
 
-export const useArticleDetail = (id: string | null) => {
-  const [data, setData] = useState<ArticleDetailData | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+const useArticleRequest = <T>(url: string | null, errorMessage: string, delayMs = 0) => {
+  const [response, setResponse] = useState<{ url: string; data?: T; error?: string }>()
 
   useEffect(() => {
-    if (!id) {
-      setData(null)
-      setIsLoading(false)
-      return
+    if (!url) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      fetch(url, { signal: controller.signal })
+        .then(async result => {
+          const payload = await result.json() as { success?: boolean; data?: T }
+          if (!result.ok || !payload.success || !payload.data) throw new Error(errorMessage)
+          if (!controller.signal.aborted) setResponse({ url, data: payload.data })
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setResponse({ url, error: errorMessage })
+        })
+    }, delayMs)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
     }
+  }, [url, errorMessage, delayMs])
 
-    setIsLoading(true)
-    setError(null)
-
-    fetch(`/api/articles/${id}`)
-      .then(res => res.json())
-      .then(json => {
-        if (json.success && json.data) {
-          setData(json.data)
-        } else {
-          setError(json.error || 'Failed to fetch article')
-        }
-        setIsLoading(false)
-      })
-      .catch((err: unknown) => {
-        console.error(`Failed to fetch article ${id}:`, err)
-        setError('Failed to load article detail')
-        setIsLoading(false)
-      })
-  }, [id])
-
-  return { data, isLoading, error, refetch: () => id && useArticleDetail(id) }
+  const current = response?.url === url ? response : undefined
+  return {
+    data: current?.data ?? null,
+    isLoading: Boolean(url && !current),
+    error: current?.error ?? null,
+  }
 }
+
+export const useArticleDetail = (id: string | null) =>
+  useArticleRequest<ArticleDetailData>(
+    id ? `/api/articles/${encodeURIComponent(id)}` : null,
+    'Failed to load article detail',
+  )

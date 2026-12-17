@@ -147,7 +147,7 @@ export const InsightsPage: React.FC = () => {
       )}
 
       {/* Header Telemetry */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 relative z-10">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between relative z-10">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.3em] font-geist text-accent-purple bg-accent-purple/10 px-2 py-0.5 rounded border border-accent-purple/20">
@@ -162,7 +162,7 @@ export const InsightsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-2.5 sm:gap-3 w-full xl:w-auto shrink-0">
           <div className="glass-panel rounded-xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 border-white/10 shadow-sm">
             <div className="w-8 h-8 rounded-lg bg-accent-purple/10 flex items-center justify-center text-accent-purple shrink-0">
               <Flame size={17} className="fill-accent-purple/30 animate-pulse" />

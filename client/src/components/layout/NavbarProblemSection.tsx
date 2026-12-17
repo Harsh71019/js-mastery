@@ -24,7 +24,7 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
   if (!problem) {
     return (
       <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest font-geist truncate">
-        Registry: Loading...
+        Problem unavailable
       </span>
     )
   }
@@ -50,7 +50,7 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
         <button
           type="button"
           onClick={() => navigate(backPath)}
-          className="p-1 rounded-md text-text-tertiary hover:text-white hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
+          className="grid place-items-center min-h-11 w-9 rounded-md text-text-tertiary hover:text-white hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
           title={`Back to ${isQuiz ? 'Quiz Hub' : 'Problems'}`}
         >
           <ArrowLeft size={14} />
@@ -80,8 +80,9 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
               type="button"
               onClick={() => prevId && navigate(`/problem/${prevId}`)}
               disabled={prevId === null}
-              className="p-2.5 lg:p-1.5 hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
-              title="Prev Node"
+              className="min-h-10 px-2.5 lg:min-h-0 lg:p-1.5 hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
+              aria-label="Previous problem"
+              title="Previous problem"
             >
               <ChevronLeft size={13} />
             </button>
@@ -90,8 +91,9 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
               type="button"
               onClick={() => nextId && navigate(`/problem/${nextId}`)}
               disabled={nextId === null}
-              className="p-2.5 lg:p-1.5 hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
-              title="Next Node"
+              className="min-h-10 px-2.5 lg:min-h-0 lg:p-1.5 hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
+              aria-label="Next problem"
+              title="Next problem"
             >
               <ChevronRight size={13} />
             </button>

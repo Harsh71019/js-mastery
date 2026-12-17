@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react'
+import { OverlayDialog } from '@/components/ui/OverlayDialog'
+import React from 'react'
 import { Button } from './Button'
 
 interface ModalProps {
@@ -20,34 +21,18 @@ export const Modal = ({
   onConfirm,
   onCancel,
 }: ModalProps): React.JSX.Element | null => {
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [isOpen, onCancel])
-
   if (!isOpen) return null
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-md"
-      onClick={onCancel}
-    >
+    <OverlayDialog label={title} onDismiss={onCancel} dismissOnBackdrop className="flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-        aria-describedby="modal-desc"
-        className="glass-panel rounded-2xl p-5 sm:p-7 w-full max-w-md mx-4 shadow-2xl relative overflow-hidden border-white/10 bg-[#0e0e0e]"
+        className="glass-panel rounded-2xl p-5 sm:p-7 w-full max-w-md max-h-full overflow-y-auto shadow-2xl relative border-white/10 bg-[#0e0e0e]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="absolute top-0 left-0 w-full h-1 bg-accent-blue shadow-[0_0_10px_var(--color-accent-blue)]" />
         <h3 id="modal-title" className="text-text-primary text-base sm:text-lg font-bold font-geist tracking-tight uppercase mb-2">{title}</h3>
         <p id="modal-desc" className="text-text-secondary text-xs sm:text-sm font-medium mb-5 sm:mb-7 leading-relaxed">{message}</p>
-        <div className="flex gap-2.5 sm:gap-3 justify-end">
+        <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-end">
           <Button
             variant="ghost"
             onClick={onCancel}
@@ -64,6 +49,6 @@ export const Modal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

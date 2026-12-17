@@ -106,6 +106,7 @@ export const CodingProblemView = ({
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hasAttempted, setHasAttempted] = useState(false)
+  const [executionError, setExecutionError] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const [lastAction, setLastAction] = useState<'run' | 'submit' | null>(null)
   const [executionTimeMs, setExecutionTimeMs] = useState<number | undefined>(undefined)
@@ -119,7 +120,7 @@ export const CodingProblemView = ({
   const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null)
   const [isRecallSuccess, setIsRecallSuccess] = useState(false)
   const [isGaveUp, setIsGaveUp] = useState(false)
-  const [hasCopiedCode, setHasCopiedCode] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const [testcases, setTestcases] = useState<readonly TestCase[]>(() =>
     problem.tests.filter((t) => !t.hidden),
   )
@@ -154,7 +155,7 @@ export const CodingProblemView = ({
     }
   }, [])
 
-  const isAccepted = lastAction === 'submit' && verdict === 'Accepted'
+  const isAccepted = !isSubmitting && lastAction === 'submit' && verdict === 'Accepted'
 
   const { hasNote } = useProblemNote(problem.id)
   const { articles: relatedArticles, isLoading: isLoadingArticles } = usePatternArticles(problem.patternTag)
@@ -188,11 +189,20 @@ export const CodingProblemView = ({
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
 
-  const handleCopyCode = useCallback(() => {
-    void navigator.clipboard.writeText(code)
-    setHasCopiedCode(true)
-    setTimeout(() => setHasCopiedCode(false), 2000)
+  const handleCopyCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopyStatus('copied')
+    } catch {
+      setCopyStatus('error')
+    }
   }, [code])
+
+  useEffect(() => {
+    if (copyStatus === 'idle') return
+    const timer = window.setTimeout(() => setCopyStatus('idle'), 2500)
+    return () => window.clearTimeout(timer)
+  }, [copyStatus])
 
   const handleUpdateCaseInput = useCallback((index: number, newInput: unknown) => {
     setTestcases((prev) => {
@@ -231,32 +241,42 @@ export const CodingProblemView = ({
     if (isRunning || isSubmitting) return
     setIsRunning(true)
     setHasAttempted(true)
+    setExecutionError(null)
+    setVerdict(null)
     setLastAction('run')
     setActiveBottomTab('result')
     if (isMobile) {
       setMobileTab('results')
     }
 
-    const start = Date.now()
-    const execution = await runTests(code, problem.functionName, testcases)
-    const elapsed = Date.now() - start
-    if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+    try {
+      const start = Date.now()
+      const execution = await runTests(code, problem.functionName, testcases)
+      const elapsed = Date.now() - start
+      if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
 
-    setResults(execution.results)
-    setVerdict(execution.verdict)
-    setExecutionTimeMs(execution.executionTimeMs)
-    setMemoryUsageMb(execution.memoryUsageMb)
-    setBeatsRuntime(undefined)
-    setBeatsMemory(undefined)
-    setIsRunning(false)
+      setResults(execution.results)
+      setVerdict(execution.verdict)
+      setExecutionTimeMs(execution.executionTimeMs)
+      setMemoryUsageMb(execution.memoryUsageMb)
+      setBeatsRuntime(undefined)
+      setBeatsMemory(undefined)
 
-    incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes)
+      incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes)
+    } catch {
+      setResults(null)
+      setExecutionError('Could not run the tests. Try running them again.')
+    } finally {
+      setIsRunning(false)
+    }
   }, [problem.id, problem.functionName, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, setActiveBottomTab, setMobileTab])
 
   const handleSubmit = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
     setIsSubmitting(true)
     setHasAttempted(true)
+    setExecutionError(null)
+    setVerdict(null)
     setLastAction('submit')
     setActiveBottomTab('result')
     if (isMobile) {
@@ -321,7 +341,8 @@ export const CodingProblemView = ({
         })
         .catch(() => undefined)
     } catch {
-      setVerdict('Runtime Error')
+      setResults(null)
+      setExecutionError('Could not complete the submission. Try submitting again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -367,11 +388,12 @@ export const CodingProblemView = ({
   ]
 
   return (
-    <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-3rem)] overflow-hidden bg-bg-primary">
+    <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-var(--app-header-height))] overflow-hidden bg-bg-primary">
       {/* Mobile Workspace Switcher */}
       <div className="flex lg:hidden items-center border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 px-2 py-1.5 gap-1.5 z-20">
         <button
           type="button"
+          aria-pressed={mobileTab === 'problem'}
           onClick={() => setMobileTab('problem')}
           className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'problem'
@@ -384,6 +406,7 @@ export const CodingProblemView = ({
         </button>
         <button
           type="button"
+          aria-pressed={mobileTab === 'code'}
           onClick={() => setMobileTab('code')}
           className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'code'
@@ -396,6 +419,7 @@ export const CodingProblemView = ({
         </button>
         <button
           type="button"
+          aria-pressed={mobileTab === 'results'}
           onClick={() => setMobileTab('results')}
           className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
             mobileTab === 'results'
@@ -407,7 +431,7 @@ export const CodingProblemView = ({
           <span>Results</span>
           {isRunning || isSubmitting ? (
             <span className="w-2 h-2 rounded-full bg-accent-blue animate-ping" />
-          ) : isAccepted ? (
+          ) : verdict === 'Accepted' ? (
             <span className="w-2 h-2 rounded-full bg-accent-green shadow-[0_0_6px_var(--color-accent-green)]" />
           ) : verdict ? (
             <span className="w-2 h-2 rounded-full bg-accent-red shadow-[0_0_6px_var(--color-accent-red)]" />
@@ -417,7 +441,7 @@ export const CodingProblemView = ({
 
       <div
         ref={containerRef}
-        className="flex flex-col lg:flex-row flex-1 overflow-hidden"
+        className="flex flex-col lg:flex-row min-h-0 flex-1 overflow-hidden"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
@@ -492,16 +516,16 @@ export const CodingProblemView = ({
                     <div className="mt-6 bg-white/[0.02] border border-white/10 rounded-xl p-5 font-geist text-xs text-text-secondary leading-relaxed shadow-inner">
                       <p className="text-text-tertiary mb-3 font-bold uppercase tracking-wider text-[10px]">Example Test Case</p>
                       {problem.tests[0] && (
-                        <div className="flex flex-col gap-2.5">
+                        <div className="flex flex-col gap-2.5 [overflow-wrap:anywhere]">
                           <div>
                             <span className="text-text-tertiary uppercase text-[9px] font-bold mr-2">Input:</span> 
-                            <span className="bg-white/[0.04] px-2 py-1 rounded border border-white/10 font-geist text-text-primary">
-                              {JSON.stringify((problem.tests[0].input as unknown[])?.join(', ') ?? problem.tests[0].input)}
+                            <span className="[overflow-wrap:anywhere] bg-white/[0.04] px-2 py-1 rounded border border-white/10 font-geist text-text-primary">
+                              {JSON.stringify(problem.tests[0].input)}
                             </span>
                           </div>
                           <div>
                             <span className="text-text-tertiary uppercase text-[9px] font-bold mr-2">Output:</span> 
-                            <span className="bg-white/[0.04] px-2 py-1 rounded border border-white/10 text-accent-green font-bold font-geist">
+                            <span className="[overflow-wrap:anywhere] bg-white/[0.04] px-2 py-1 rounded border border-white/10 text-accent-green font-bold font-geist">
                               {JSON.stringify(problem.tests[0].expected)}
                             </span>
                           </div>
@@ -600,7 +624,10 @@ export const CodingProblemView = ({
                 <div className="flex flex-col gap-4">
                   <SubmissionsPanel
                     problemId={problem.id}
-                    onLoadCode={saveDraft}
+                    onLoadCode={value => {
+                      saveDraft(value)
+                      if (isMobile) setMobileTab('code')
+                    }}
                   />
                 </div>
               )}
@@ -715,8 +742,8 @@ export const CodingProblemView = ({
                 className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
                 title="Copy code to clipboard"
               >
-                {hasCopiedCode ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
-                <span className="hidden @[740px]:inline">{hasCopiedCode ? 'Copied' : 'Copy'}</span>
+                {copyStatus === 'copied' ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
+                <span className="hidden @[740px]:inline">{copyStatus === 'copied' ? 'Copied' : 'Copy'}</span>
               </Button>
               {isRecallMode && (
                 <Button
@@ -780,6 +807,12 @@ export const CodingProblemView = ({
               )}
             </div>
           </div>
+
+          {copyStatus === 'error' && (
+            <p role="status" className="px-3 py-1 text-xs text-accent-amber">
+              Clipboard unavailable. Select and copy the code from the editor.
+            </p>
+          )}
 
           {saveFailed && (
             <p role="alert" className="px-3 py-1 text-xs text-accent-amber">
@@ -858,8 +891,8 @@ export const CodingProblemView = ({
 
           {/* Results Panel Container */}
           <div
-            className={`border-t border-white/5 shrink-0 z-10 ${
-              isMobile ? (mobileTab === 'results' ? 'flex-1 flex flex-col overflow-hidden' : 'hidden') : ''
+            className={`border-t border-white/5 flex-col min-h-0 shrink-0 z-10 ${
+              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden pb-[env(safe-area-inset-bottom)]' : 'hidden') : 'flex max-h-[65%]'
             }`}
             style={isMobile ? undefined : { height: `${terminalHeight}px` }}
           >
@@ -882,13 +915,13 @@ export const CodingProblemView = ({
               </div>
             )}
             <div
-              className="flex-1 overflow-hidden"
-              style={isMobile ? undefined : { height: isAccepted ? `calc(${terminalHeight}px - 45px)` : `${terminalHeight}px` }}
+              className="flex-1 min-h-0 overflow-hidden"
             >
               <ResultsPanel
                 results={results}
                 isRunning={isRunning || isSubmitting}
                 verdict={verdict ?? undefined}
+                executionError={executionError}
                 action={lastAction}
                 executionTimeMs={executionTimeMs}
                 memoryUsageMb={memoryUsageMb}

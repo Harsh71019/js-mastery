@@ -59,10 +59,7 @@ export const App = (): React.JSX.Element => {
 
   return (
     <BrowserRouter>
-      <CommandPalette 
-        isOpen={isCommandPaletteOpen} 
-        onClose={() => setIsCommandPaletteOpen(false)} 
-      />
+      {isCommandPaletteOpen && <CommandPalette onClose={() => setIsCommandPaletteOpen(false)} />}
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
           <Routes>
