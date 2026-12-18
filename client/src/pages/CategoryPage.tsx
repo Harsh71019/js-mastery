@@ -6,7 +6,7 @@ import { useProblems } from '@/hooks/useProblems'
 import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Glow } from '@/components/ui/Glow'
+import { BlurText, CountUp } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import type { CategorySlug } from '@/types/problem'
 
@@ -47,46 +47,51 @@ export const CategoryPage = (): React.JSX.Element => {
 
   if (!category) return <Navigate to="/" replace />
 
-
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-20">
-      <Glow color={category.accentColor} size="xl" className="-top-40 -right-20 opacity-[0.06]" />
-
-      <div className="flex flex-col gap-4 relative z-10">
-        <div className="flex items-center gap-2 mb-2">
-          <span 
-            className="text-[10px] font-bold uppercase tracking-[0.4em] font-geist opacity-60 px-2 py-0.5 rounded border"
-            style={{ color: category.accentColor, borderColor: `${category.accentColor}44`, backgroundColor: `${category.accentColor}11` }}
+    <PageContainer className="flex flex-col gap-8 relative pb-20">
+      <div className="flex flex-col gap-3 relative z-10">
+        <div className="flex items-center gap-2">
+          <span
+            className="text-[10px] font-bold uppercase tracking-[0.26em] font-geist px-2.5 py-0.5 rounded-full border"
+            style={{
+              color: category.accentColor,
+              borderColor: `${category.accentColor}44`,
+              backgroundColor: `${category.accentColor}14`,
+            }}
           >
             Intelligence Sector
           </span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="text-text-primary text-2xl sm:text-4xl font-bold font-geist tracking-tighter uppercase">{category.title}</h1>
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist mb-1 sm:mb-2">Active Nodes: {pagination.total}</span>
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <BlurText text={category.title} />
+          </h1>
+          <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum self-start sm:self-auto">
+            Active Nodes: <CountUp value={pagination.total} />
+          </span>
         </div>
-        <p className="text-text-tertiary text-xs sm:text-base max-w-2xl leading-relaxed font-medium">
+        <p className="text-foreground-muted text-xs sm:text-sm max-w-2xl leading-relaxed">
           {category.description}
         </p>
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-panel rounded-xl overflow-hidden border-white/5 shadow-sm">
+        <div className="glass-card rounded-t-2xl border-b-0 overflow-hidden">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
             hideCategoryFilter
           />
-          <ProblemTable
-            problems={problems}
-            solvedProblems={solvedProblems}
-            isLoading={isLoading}
-            error={error}
-            startIndex={(page - 1) * pagination.limit}
-          />
-          <ProblemPagination pagination={pagination} onPageChange={setPage} />
         </div>
+        <ProblemTable
+          problems={problems}
+          solvedProblems={solvedProblems}
+          isLoading={isLoading}
+          error={error}
+          startIndex={(page - 1) * pagination.limit}
+        />
+        <ProblemPagination pagination={pagination} onPageChange={setPage} />
       </div>
     </PageContainer>
   )
