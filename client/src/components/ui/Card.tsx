@@ -1,4 +1,5 @@
 import React from 'react'
+import { SpotlightCard } from '@/components/bits'
 
 interface CardProps {
   readonly children: React.ReactNode
@@ -6,6 +7,7 @@ interface CardProps {
   readonly hoverable?: boolean
   readonly onClick?: () => void
   readonly style?: React.CSSProperties
+  readonly spotlightColor?: string
 }
 
 export const Card = ({
@@ -14,24 +16,24 @@ export const Card = ({
   hoverable = false,
   onClick,
   style,
+  spotlightColor,
 }: CardProps): React.JSX.Element => {
-  const Tag = onClick ? 'button' : 'div'
-  
+  const isInteractive = Boolean(onClick) || hoverable
+
   return (
-    <Tag
+    <SpotlightCard
+      as={onClick ? 'button' : 'div'}
       onClick={onClick}
       style={style}
+      hoverable={isInteractive}
+      spotlightColor={spotlightColor ?? 'var(--color-accent)'}
       className={`
-        glass-panel rounded-xl overflow-hidden relative group/card
-        ${onClick ? 'text-left cursor-pointer w-full' : ''}
-        ${hoverable || onClick ? 'glass-card-interactive hover:border-white/20' : 'transition-all duration-300'}
+        rounded-2xl group/card
+        ${onClick ? 'text-left cursor-pointer w-full active-press' : ''}
         ${className}
       `}
     >
-      {(hoverable || onClick) && (
-        <div className="absolute inset-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-br from-white/[0.03] via-transparent to-transparent" />
-      )}
       {children}
-    </Tag>
+    </SpotlightCard>
   )
 }

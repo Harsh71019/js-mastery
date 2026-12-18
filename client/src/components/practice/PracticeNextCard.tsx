@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { BorderGlow } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import type { Difficulty, ProblemSummary } from '@/types/problem'
 
@@ -25,7 +25,7 @@ type State =
   | { status: 'loading' | 'error' }
   | { status: 'ready'; recommendation: Recommendation | null }
 
-const explain = ({ problem, reason }: Recommendation, topic: string) => {
+const explain = ({ problem, reason }: Recommendation, topic: string): string => {
   if (reason.kind === 'fallback') {
     const nearest = problem.difficulty === reason.targetDifficulty
       ? ''
@@ -49,7 +49,7 @@ const explain = ({ problem, reason }: Recommendation, topic: string) => {
   return `You had unsuccessful submissions on ${misses} in ${topic} over the past ${reason.lookbackDays} days${unresolved}. ${difficulty}`
 }
 
-export const PracticeNextCard = () => {
+export const PracticeNextCard = (): React.JSX.Element => {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [requestId, setRequestId] = useState(0)
 
@@ -76,50 +76,74 @@ export const PracticeNextCard = () => {
 
   return (
     <section aria-labelledby="practice-next-heading" className="relative z-10">
-      <Card className="border-accent-blue/20 p-4 sm:p-6">
-        <h2 id="practice-next-heading" className="mb-3 text-xs font-bold uppercase tracking-widest text-accent-blue">
-          Practice Next
-        </h2>
+      <BorderGlow glowColor="var(--color-accent)" className="p-5 sm:p-6">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="grid h-6 w-6 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent">
+            <Sparkles size={13} aria-hidden="true" />
+          </span>
+          <h2
+            id="practice-next-heading"
+            className="font-geist text-[11px] font-bold uppercase tracking-[0.18em] text-accent"
+          >
+            Practice Next
+          </h2>
+        </div>
+
         {state.status === 'loading' && (
-          <p role="status" className="text-sm text-text-secondary">Finding your next problem…</p>
+          <p role="status" className="text-sm text-foreground-muted">
+            Finding your next problem…
+          </p>
         )}
         {state.status === 'error' && (
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <p role="alert" className="text-text-secondary">Couldn’t load your recommendation.</p>
-            <button type="button" className="cursor-pointer text-accent-blue underline" onClick={() => {
-              setState({ status: 'loading' })
-              setRequestId((current) => current + 1)
-            }}>
+            <p role="alert" className="text-foreground-muted">
+              Couldn’t load your recommendation.
+            </p>
+            <button
+              type="button"
+              className="cursor-pointer text-accent underline underline-offset-4"
+              onClick={() => {
+                setState({ status: 'loading' })
+                setRequestId((current) => current + 1)
+              }}
+            >
               Try again
             </button>
           </div>
         )}
         {state.status === 'ready' && !problem && (
-          <p className="text-sm text-text-secondary">
-            You’ve seen every available coding problem. <Link to="/review" className="text-accent-blue underline">Review past problems</Link>
+          <p className="text-sm text-foreground-muted">
+            You’ve seen every available coding problem.{' '}
+            <Link to="/review" className="text-accent underline underline-offset-4">
+              Review past problems
+            </Link>
           </p>
         )}
         {problem && recommendation && (
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <div className="mb-1 flex flex-wrap items-center gap-2">
+              <div className="mb-1.5 flex flex-wrap items-center gap-2">
                 <DifficultyBadge difficulty={problem.difficulty} />
-                <span className="text-xs text-text-secondary">{topic} · {problem.estimatedMinutes} min</span>
+                <span className="font-geist text-xs text-foreground-muted">
+                  {topic} · {problem.estimatedMinutes} min
+                </span>
               </div>
-              <h3 className="text-lg font-semibold text-text-primary">{problem.title}</h3>
-              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-text-secondary">
+              <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground">
+                {problem.title}
+              </h3>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-foreground-muted">
                 {explain(recommendation, topic)}
               </p>
             </div>
             <Link
               to={`/problem/${encodeURIComponent(problem.id)}`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+              className="active-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-glow transition-all hover:bg-accent-strong hover:shadow-glow-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Start practice <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
-      </Card>
+      </BorderGlow>
     </section>
   )
 }

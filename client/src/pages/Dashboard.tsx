@@ -10,7 +10,7 @@ import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
 import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { Glow } from '@/components/ui/Glow'
+import { AnimatedListItem, BlurText, ShinyText } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 
 const selectDismissBackupBanner = (state: ReturnType<typeof useProgressStore.getState>) =>
@@ -42,8 +42,20 @@ export const Dashboard = (): React.JSX.Element => {
   const dismissBackupBanner = useProgressStore(selectDismissBackupBanner)
 
   const collections = [
-    { id: 'blind75', title: 'BLIND 75', description: 'Essential curated problem set for technical mastery.', color: '#3b82f6', bg: 'bg-accent-blue/5', border: 'hover:border-accent-blue/30', text: 'text-accent-blue' },
-    { id: 'js-pro-mastery', title: 'JS PRO', description: 'Deep intelligence training for JavaScript engineering.', color: '#a855f7', bg: 'bg-accent-purple/5', border: 'hover:border-accent-purple/30', text: 'text-accent-purple' },
+    {
+      id: 'blind75',
+      title: 'BLIND 75',
+      description: 'Essential curated problem set for technical mastery.',
+      color: '#4f8dff',
+      text: 'text-accent',
+    },
+    {
+      id: 'js-pro-mastery',
+      title: 'JS PRO',
+      description: 'Deep intelligence training for JavaScript engineering.',
+      color: '#9b7bff',
+      text: 'text-accent-purple',
+    },
   ]
 
   const categoriesStarted = CATEGORIES.filter((category) =>
@@ -68,19 +80,32 @@ export const Dashboard = (): React.JSX.Element => {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-12 relative min-h-screen pb-20">
-      <Glow color="var(--color-accent-blue)" size="xl" className="-top-40 -right-20 opacity-[0.08]" />
-      <Glow color="var(--color-accent-purple)" size="lg" className="bottom-40 -left-20 opacity-[0.05]" />
+    <PageContainer className="flex flex-col gap-10 relative min-h-screen pb-20">
+      {/* Hero Header */}
+      <header className="relative z-10 flex flex-col gap-1.5 pt-1">
+        <div className="flex items-center gap-2">
+          <span className="live-dot text-accent-green" aria-hidden="true" />
+          <ShinyText
+            text="JS LOOP & ITERATION MASTERY"
+            className="font-geist text-[10px] font-bold uppercase tracking-[0.22em]"
+          />
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <BlurText text="Command Center" />
+        </h1>
+      </header>
 
       {shouldShowBackupBanner && (
-        <div className="flex items-center justify-between bg-accent-amber/5 border border-accent-amber/20 rounded-xl px-6 py-4 backdrop-blur-md relative z-10">
-          <span className="text-text-secondary text-sm font-geist">
-            <span className="text-accent-amber font-bold mr-2 uppercase tracking-widest text-xs">Security Alert:</span>
-            Archive found: {solvedCount} solved entries. 
+        <div className="glass-card flex items-center justify-between border-accent-amber/30 rounded-2xl px-5 py-4 relative z-10">
+          <span className="text-foreground-muted text-sm font-geist">
+            <span className="text-accent-amber font-bold mr-2 uppercase tracking-widest text-xs">
+              Security Alert:
+            </span>
+            Archive found: {solvedCount} solved entries.
             <button
               type="button"
               onClick={handleExportBackup}
-              className="text-accent-amber hover:text-white font-bold ml-2 underline underline-offset-4 cursor-pointer transition-colors"
+              className="text-accent-amber hover:text-foreground font-bold ml-2 underline underline-offset-4 cursor-pointer transition-colors"
             >
               Initialize Local Backup
             </button>
@@ -88,7 +113,7 @@ export const Dashboard = (): React.JSX.Element => {
           <button
             type="button"
             onClick={() => dismissBackupBanner(nextBackupMilestone)}
-            className="text-text-tertiary hover:text-text-secondary ml-4 text-xl leading-none cursor-pointer transition-colors"
+            className="text-foreground-muted hover:text-foreground ml-4 text-xl leading-none cursor-pointer transition-colors"
           >
             ×
           </button>
@@ -97,62 +122,81 @@ export const Dashboard = (): React.JSX.Element => {
 
       <PracticeNextCard />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
         <DailyWidget />
         <DailyInsightWidget />
       </div>
 
-      <div className="flex flex-col gap-6 relative z-10">
+      {/* System Clusters */}
+      <div className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.3em] font-geist opacity-60">System Clusters</h2>
-          <div className="h-px bg-white/5 flex-1 mx-6" />
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist">Status: Online</span>
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+            System Clusters
+          </h2>
+          <div className="h-px bg-line flex-1 mx-5" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+            Status: Online
+          </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {collections.map(col => {
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {collections.map((col) => {
             const totalInCol = collectionCounts[col.id] ?? 0
             return (
               <Card
                 key={col.id}
-                onClick={() => navigate('/problems', { 
-                  state: { 
-                    filters: { 
-                      search: '',
-                      difficulty: 'all',
-                      category: 'all',
-                      collectionId: col.id,
-                      status: 'all',
-                      type: 'coding'
-                    } 
-                  } 
-                })}
-                className={`p-4 sm:p-6 group/col relative overflow-hidden transition-all duration-500 border-white/5 hover:border-white/20`}
+                spotlightColor={col.color}
+                onClick={() =>
+                  navigate('/problems', {
+                    state: {
+                      filters: {
+                        search: '',
+                        difficulty: 'all',
+                        category: 'all',
+                        collectionId: col.id,
+                        status: 'all',
+                        type: 'coding',
+                      },
+                    },
+                  })
+                }
+                className="p-5 sm:p-6 group/col"
               >
-                <div className={`absolute top-0 right-0 w-48 h-48 ${col.bg} blur-[60px] rounded-full -mr-20 -mt-20 opacity-40 group-hover/col:opacity-100 transition-opacity duration-700`} />
+                <div
+                  className="pointer-events-none absolute top-0 right-0 -mr-20 -mt-20 h-48 w-48 rounded-full blur-[60px] opacity-15 group-hover/col:opacity-35 transition-opacity duration-700"
+                  style={{ backgroundColor: col.color }}
+                />
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-text-primary text-lg font-bold tracking-tighter font-geist">
+                    <h3 className="text-foreground text-xl font-bold tracking-tight font-display">
                       {col.title}
                     </h3>
-                    <div className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border border-white/10 bg-white/5 text-text-tertiary`}>
+                    <div className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-foreground-muted font-geist">
                       Data Set
                     </div>
                   </div>
-                  <p className="text-text-secondary text-xs leading-relaxed mb-6 max-w-[85%] font-medium">
+                  <p className="text-foreground-muted text-xs leading-relaxed mb-6 max-w-[85%]">
                     {col.description}
                   </p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
-                            <div 
-                                className="h-full bg-current transition-all duration-1000 ease-out shadow-[0_0_8px_currentColor]" 
-                                style={{ width: totalInCol > 0 ? '100%' : '0%', color: col.color }} 
-                            />
-                        </div>
-                        <span className="text-text-tertiary text-[10px] font-bold font-geist uppercase tracking-tighter">{totalInCol} Problem Nodes</span>
+                      <div className="h-1 w-24 bg-white/10 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-current transition-all duration-1000 ease-out"
+                          style={{
+                            width: totalInCol > 0 ? '100%' : '0%',
+                            color: col.color,
+                            boxShadow: `0 0 8px ${col.color}`,
+                          }}
+                        />
+                      </div>
+                      <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase tracking-wider tnum">
+                        {totalInCol} Problem Nodes
+                      </span>
                     </div>
-                    <span className={`${col.text} text-[10px] font-bold uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-2`}>
-                        ACCESS_LIST <span className="text-lg leading-none">→</span>
+                    <span
+                      className={`${col.text} text-[10px] font-bold font-geist uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-1.5`}
+                    >
+                      ACCESS_LIST <span className="text-base leading-none">→</span>
                     </span>
                   </div>
                 </div>
@@ -162,29 +206,35 @@ export const Dashboard = (): React.JSX.Element => {
         </div>
       </div>
 
+      {/* KPI Stat Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
         <StatCard
           label="Nodes Verified"
           value={`${solvedCount}/${total}`}
-          accentColor="#22c55e"
+          accentColor="#2dd4a0"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#a855f7" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#3b82f6" />
+        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#9b7bff" />
+        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#4f8dff" />
         <StatCard
           label="Sector Coverage"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
-          accentColor="#f59e0b"
+          accentColor="#ffb347"
         />
       </div>
 
-      <div className="flex flex-col gap-6 relative z-10">
+      {/* Intelligence Sectors */}
+      <div className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.3em] font-geist opacity-60">Intelligence Sectors</h2>
-          <div className="h-px bg-white/5 flex-1 mx-6" />
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist">Real-time sync</span>
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+            Intelligence Sectors
+          </h2>
+          <div className="h-px bg-line flex-1 mx-5" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+            Real-time sync
+          </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {CATEGORIES.map((category) => {
+          {CATEGORIES.map((category, index) => {
             const categoryTotal = byCategory[category.slug] ?? 0
             const categorySolved = Object.entries(solvedProblems).filter(
               ([id, entry]) =>
@@ -193,43 +243,62 @@ export const Dashboard = (): React.JSX.Element => {
             const progress = categoryTotal > 0 ? Math.round((categorySolved / categoryTotal) * 100) : 0
 
             return (
-              <Card
-                key={category.slug}
-                onClick={() => navigate(`/category/${category.slug}`)}
-                className="p-4 sm:p-5 transition-all duration-300 hover:border-white/20 relative overflow-hidden"
-                style={{ borderLeftColor: category.accentColor, borderLeftWidth: '2px' }}
-              >
-                <div 
-                  className="absolute top-0 right-0 w-32 h-32 blur-3xl opacity-0 group-hover/card:opacity-15 transition-opacity duration-500 rounded-full pointer-events-none"
-                  style={{ backgroundColor: category.accentColor }} 
-                />
-                <div className="flex items-start justify-between gap-4 relative z-10">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: category.accentColor, boxShadow: `0 0 6px ${category.accentColor}` }} />
-                      <h3 className="text-text-primary text-xs font-bold uppercase tracking-wider font-geist truncate">{category.title}</h3>
-                    </div>
-                    <p className="text-text-tertiary text-[11px] leading-relaxed line-clamp-2 font-medium mb-4">
-                      {category.description}
-                    </p>
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full rounded-full transition-all duration-1000 ease-out" 
-                          style={{ width: `${progress}%`, backgroundColor: category.accentColor, boxShadow: `0 0 8px ${category.accentColor}` }} 
+              <AnimatedListItem key={category.slug} index={index}>
+                <Card
+                  spotlightColor={category.accentColor}
+                  onClick={() => navigate(`/category/${category.slug}`)}
+                  className="p-4 sm:p-5 h-full"
+                  style={{ borderLeftColor: category.accentColor, borderLeftWidth: '2px' }}
+                >
+                  <div
+                    className="pointer-events-none absolute top-0 right-0 h-32 w-32 rounded-full blur-3xl opacity-0 group-hover/card:opacity-15 transition-opacity duration-500"
+                    style={{ backgroundColor: category.accentColor }}
+                  />
+                  <div className="flex items-start justify-between gap-4 relative z-10">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{
+                            backgroundColor: category.accentColor,
+                            boxShadow: `0 0 6px ${category.accentColor}`,
+                          }}
                         />
+                        <h3 className="text-foreground text-xs font-bold uppercase tracking-wider font-geist truncate">
+                          {category.title}
+                        </h3>
                       </div>
-                      <span className="text-text-secondary text-[10px] font-bold font-geist whitespace-nowrap">
-                        <span className="text-white">{categorySolved}</span>
-                        <span className="text-text-tertiary">/{categoryTotal}</span>
-                      </span>
+                      <p className="text-foreground-muted text-[11px] leading-relaxed line-clamp-2 mb-4">
+                        {category.description}
+                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-1000 ease-out"
+                            style={{
+                              width: `${progress}%`,
+                              backgroundColor: category.accentColor,
+                              boxShadow: `0 0 8px ${category.accentColor}`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-foreground-muted text-[10px] font-bold font-geist whitespace-nowrap tnum">
+                          <span className="text-foreground">{categorySolved}</span>
+                          <span className="text-foreground-muted/60">/{categoryTotal}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 flex items-center justify-center p-1">
+                      <ProgressRing
+                        progress={progress}
+                        size={40}
+                        strokeWidth={2.5}
+                        color={category.accentColor}
+                      />
                     </div>
                   </div>
-                  <div className="shrink-0 flex items-center justify-center p-1">
-                    <ProgressRing progress={progress} size={40} strokeWidth={2.5} color={category.accentColor} />
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              </AnimatedListItem>
             )
           })}
         </div>

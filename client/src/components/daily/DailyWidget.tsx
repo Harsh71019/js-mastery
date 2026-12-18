@@ -17,27 +17,32 @@ export const DailyWidget = (): React.JSX.Element => {
 
   if (isLoading || !daily) {
     return (
-      <div className="h-20 bg-bg-secondary rounded-xl border border-border-default animate-pulse" />
+      <div className="glass-card h-28 rounded-2xl animate-pulse" />
     )
   }
 
   return (
     <Card
+      spotlightColor="#4f8dff"
       onClick={() => navigate('/daily')}
-      className="p-4 sm:p-6 hover:bg-white/[0.03] border-white/10 hover:border-accent-blue/40 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
+      className="p-5 sm:p-6 flex flex-col justify-between group"
     >
-      <div className="absolute top-0 right-0 w-48 h-48 bg-accent-blue/10 blur-[50px] rounded-full -mr-20 -mt-20 pointer-events-none" />
+      <div className="pointer-events-none absolute top-0 right-0 -mr-20 -mt-20 h-44 w-44 rounded-full bg-accent/15 blur-[55px]" />
       <div className="flex items-center justify-between mb-4 relative z-10">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-accent-blue/10 flex items-center justify-center text-accent-blue">
-            <CalendarDays size={14} />
+          <div className="grid h-6 w-6 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent">
+            <CalendarDays size={13} />
           </div>
-          <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest font-geist">Daily Challenge Objective</span>
+          <span className="text-[10px] font-bold text-accent uppercase tracking-[0.18em] font-geist">
+            Daily Challenge Objective
+          </span>
         </div>
         {dailyStreak > 0 && (
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-amber/[0.08] border border-accent-amber/20">
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-amber/10 border border-accent-amber/25">
             <Flame size={12} className="text-accent-amber fill-accent-amber/30" />
-            <span className="text-[10px] font-bold text-accent-amber font-geist">{dailyStreak}D STREAK</span>
+            <span className="text-[10px] font-bold text-accent-amber font-geist tnum">
+              {dailyStreak}D STREAK
+            </span>
           </div>
         )}
       </div>
@@ -49,21 +54,23 @@ export const DailyWidget = (): React.JSX.Element => {
             {daily.problem.type && daily.problem.type !== 'coding' && (
               <TypeBadge type={daily.problem.type} />
             )}
-            <span className="text-text-tertiary text-[10px] font-bold font-geist uppercase">{daily.problem.estimatedMinutes}M</span>
+            <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase">
+              {daily.problem.estimatedMinutes}M
+            </span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-text-primary tracking-tight font-geist truncate group-hover:text-accent-blue transition-colors">
+          <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight font-display truncate group-hover:text-accent transition-colors">
             {daily.problem.title}
           </h3>
         </div>
 
         <div className="shrink-0 flex items-center">
           {isCompleted ? (
-            <div className="flex items-center gap-2 text-accent-green bg-accent-green/[0.08] px-3.5 py-1.5 rounded-lg border border-accent-green/20 font-geist">
-              <CheckCircle2 size={16} />
+            <div className="flex items-center gap-1.5 text-accent-green bg-accent-green/10 px-3.5 py-1.5 rounded-full border border-accent-green/25 font-geist">
+              <CheckCircle2 size={14} />
               <span className="text-[10px] font-bold uppercase tracking-wider">Solved</span>
             </div>
           ) : (
-            <div className="bg-accent-blue text-white text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-accent-blue/90 transition-all duration-300 shadow-[0_0_12px_rgba(59,130,246,0.3)] font-geist">
+            <div className="bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full group-hover:bg-accent-strong transition-all duration-300 shadow-glow font-geist">
               Solve Now →
             </div>
           )}

@@ -6,7 +6,7 @@ import { useProblems, type ProblemFilters } from '@/hooks/useProblems'
 import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Glow } from '@/components/ui/Glow'
+import { BlurText, CountUp } from '@/components/bits'
 
 const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -46,19 +46,20 @@ export const ProblemsPage = (): React.JSX.Element => {
     setPage(1)
   }
 
-
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-20">
-      <Glow color="var(--color-accent-blue)" size="xl" className="-top-40 -right-20 opacity-[0.06]" />
-      
+    <PageContainer className="flex flex-col gap-7 relative pb-20">
       <div className="flex items-center justify-between px-1 relative z-10">
-        <h1 className="text-text-primary text-xl font-bold tracking-tight">Problems</h1>
-        <div className="h-px bg-white/5 flex-1 mx-6" />
-        <span className="text-[9px] font-bold text-text-tertiary uppercase font-geist whitespace-nowrap">{pagination.total} total</span>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+          <BlurText text="Problems" />
+        </h1>
+        <div className="h-px bg-line flex-1 mx-6" />
+        <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist whitespace-nowrap tnum">
+          <CountUp value={pagination.total} /> total
+        </span>
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-panel rounded-t-xl border-b-0">
+        <div className="glass-card rounded-t-2xl border-b-0">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}
@@ -73,7 +74,7 @@ export const ProblemsPage = (): React.JSX.Element => {
           error={error}
           startIndex={(page - 1) * pagination.limit}
         />
-        
+
         <ProblemPagination pagination={pagination} onPageChange={setPage} />
       </div>
     </PageContainer>
