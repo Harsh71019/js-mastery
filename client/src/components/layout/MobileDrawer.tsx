@@ -36,17 +36,17 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/',         label: 'Dashboard',   description: 'Overview & system clusters',   icon: <LayoutDashboard size={18} /> },
-  { to: '/daily',    label: 'Daily',       description: 'Daily challenge objective',     icon: <CalendarDays size={18} /> },
-  { to: '/problems', label: 'Problems',    description: 'Browse coding exercises',     icon: <Code2 size={18} /> },
-  { to: '/study-plans', label: 'Study Plans', description: 'Follow an ordered practice track', icon: <ListChecks size={18} /> },
-  { to: '/lists',    label: 'Study Lists', description: 'Bookmarks & custom playlists', icon: <Bookmark size={18} /> },
-  { to: '/quiz',     label: 'Quiz Hub',    description: 'MCQs & JavaScript trivia',      icon: <HelpCircle size={18} /> },
-  { to: '/review',   label: 'Review Queue', description: 'Active recall spaced repetition', icon: <RefreshCw size={18} /> },
-  { to: '/patterns', label: 'Patterns',    description: 'Algorithmic loop patterns',     icon: <Tag size={18} /> },
-  { to: '/insights', label: 'Insights',    description: 'Real-world tech postmortems',   icon: <BookOpen size={18} /> },
-  { to: '/progress', label: 'Progress',    description: 'Heatmaps & solve logs',         icon: <BarChart2 size={18} /> },
-  { to: '/stats',    label: 'Analytics',   description: 'Performance telemetry',         icon: <LineChart size={18} /> },
+  { to: '/', label: 'Dashboard', description: 'Overview & system clusters', icon: <LayoutDashboard size={17} /> },
+  { to: '/daily', label: 'Daily', description: 'Daily challenge objective', icon: <CalendarDays size={17} /> },
+  { to: '/problems', label: 'Problems', description: 'Browse coding exercises', icon: <Code2 size={17} /> },
+  { to: '/study-plans', label: 'Study Plans', description: 'Follow an ordered practice track', icon: <ListChecks size={17} /> },
+  { to: '/lists', label: 'Study Lists', description: 'Bookmarks & custom playlists', icon: <Bookmark size={17} /> },
+  { to: '/quiz', label: 'Quiz Hub', description: 'MCQs & JavaScript trivia', icon: <HelpCircle size={17} /> },
+  { to: '/review', label: 'Review Queue', description: 'Active recall spaced repetition', icon: <RefreshCw size={17} /> },
+  { to: '/patterns', label: 'Patterns', description: 'Algorithmic loop patterns', icon: <Tag size={17} /> },
+  { to: '/insights', label: 'Insights', description: 'Real-world tech postmortems', icon: <BookOpen size={17} /> },
+  { to: '/progress', label: 'Progress', description: 'Heatmaps & solve logs', icon: <BarChart2 size={17} /> },
+  { to: '/stats', label: 'Analytics', description: 'Performance telemetry', icon: <LineChart size={17} /> },
 ]
 
 export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.Element | null => {
@@ -54,11 +54,10 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
   const { total } = useProblemCounts()
   const rank = getMasteryRank(solvedCount)
 
-  // Rank progress calculation
   const currentRankIndex = MASTERY_RANKS.findIndex((r) => r.level === rank.level)
   const nextRank = currentRankIndex > 0 ? MASTERY_RANKS[currentRankIndex - 1] : null
   const prevThreshold = rank.minSolved
-  const nextThreshold = nextRank ? nextRank.minSolved : (rank.minSolved || 1)
+  const nextThreshold = nextRank ? nextRank.minSolved : rank.minSolved || 1
   const rankProgress = nextRank
     ? Math.min(100, Math.max(0, Math.round(((solvedCount - prevThreshold) / (nextThreshold - prevThreshold)) * 100)))
     : 100
@@ -66,14 +65,14 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
   useEffect(() => {
     if (!isOpen) return
     const desktop = window.matchMedia('(min-width: 64rem)')
-    const closeOnDesktop = () => {
+    const closeOnDesktop = (): void => {
       if (desktop.matches) onClose()
     }
     desktop.addEventListener('change', closeOnDesktop)
     return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [isOpen, onClose])
 
-  const openSearch = () => {
+  const openSearch = (): void => {
     onClose()
     window.dispatchEvent(new CustomEvent('open-command-palette'))
   }
@@ -81,45 +80,46 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
   if (!isOpen) return null
 
   return (
-    <OverlayDialog label="Navigation menu" onDismiss={onClose} dismissOnBackdrop className="flex lg:hidden pl-[env(safe-area-inset-left)] bg-black/70 backdrop-blur-sm">
-
-      {/* Drawer Content */}
-      <div className="relative w-[85%] max-w-sm h-full bg-[#070707] border-r border-white/10 shadow-2xl flex flex-col z-10 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] border-b border-white/[0.08] bg-white/[0.02]">
+    <OverlayDialog
+      label="Navigation menu"
+      onDismiss={onClose}
+      dismissOnBackdrop
+      className="flex lg:hidden pl-[env(safe-area-inset-left)] bg-black/65 backdrop-blur-md"
+    >
+      <div className="glass-card relative my-2 ml-2 w-[85%] max-w-sm h-[calc(100%-1rem)] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] border-b border-line bg-surface-muted/40">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent-blue shadow-[0_0_8px_var(--color-accent-blue)]" />
-            <span className="text-xs font-bold uppercase tracking-wider font-geist text-white">
-              Navigation Menu
+            <span className="h-2 w-2 rounded-full bg-accent shadow-glow-sm" />
+            <span className="font-geist text-xs font-bold uppercase tracking-wider text-foreground">
+              Navigation
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-text-tertiary hover:text-white transition-colors cursor-pointer"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X size={16} />
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 no-scrollbar">
           {/* Clearance Rank Card */}
-          <div className="glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 relative overflow-hidden">
+          <div className="rounded-2xl border border-line bg-surface-muted/50 p-3.5 flex flex-col gap-2.5 relative overflow-hidden">
             <div
-              className="absolute top-0 right-0 w-24 h-24 blur-2xl opacity-15 rounded-full -mr-12 -mt-12 pointer-events-none"
+              className="pointer-events-none absolute top-0 right-0 -mr-12 -mt-12 h-24 w-24 rounded-full blur-2xl opacity-20"
               style={{ backgroundColor: rank.color }}
             />
             <div className="flex items-center justify-between relative z-10">
               <div className="flex items-center gap-1.5">
                 <Shield size={13} style={{ color: rank.color }} />
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-text-tertiary font-geist">
+                <span className="font-geist text-[9px] font-bold uppercase tracking-[0.2em] text-foreground-muted">
                   Clearance
                 </span>
               </div>
               <span
-                className="text-[10px] font-bold font-geist px-1.5 py-0.5 rounded border bg-white/5"
+                className="rounded-md border bg-surface-elevated/80 px-1.5 py-0.5 font-geist text-[10px] font-bold"
                 style={{ color: rank.color, borderColor: `${rank.color}40` }}
               >
                 {rank.level}
@@ -127,39 +127,37 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
             </div>
 
             <div className="flex flex-col gap-1.5 relative z-10">
-              <span className="text-xs font-bold font-geist tracking-tight text-white uppercase truncate">
+              <span className="truncate font-geist text-xs font-bold tracking-tight text-foreground uppercase">
                 {rank.label.replace(/_/g, ' ')}
               </span>
               <div className="flex items-center gap-2">
-                <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_8px_currentColor]"
-                    style={{ width: `${rankProgress}%`, backgroundColor: rank.color, color: rank.color }}
+                    className="h-full rounded-full transition-all duration-1000 ease-out"
+                    style={{ width: `${rankProgress}%`, backgroundColor: rank.color, boxShadow: `0 0 8px ${rank.color}` }}
                   />
                 </div>
-                <span className="text-[9px] font-bold font-geist text-text-tertiary shrink-0">
+                <span className="shrink-0 font-geist text-[9px] font-bold text-foreground-muted tnum">
                   {nextRank ? `${solvedCount}/${nextRank.minSolved}` : 'MAX'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Quick Search Button */}
           <button
             type="button"
             onClick={openSearch}
-            className="w-full flex items-center text-left px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-text-secondary hover:text-white transition-all cursor-pointer font-geist text-xs"
+            className="w-full flex items-center text-left px-3.5 py-2.5 rounded-2xl border border-line bg-surface-muted/50 hover:border-line-strong text-foreground-muted hover:text-foreground transition-all cursor-pointer font-geist text-xs"
           >
             <div className="flex items-center gap-2.5">
-              <Search size={14} className="text-accent-blue" />
+              <Search size={14} className="text-accent" />
               <span>Search commands & problems</span>
             </div>
-            <kbd className="hidden sm:block ml-auto text-[9px] bg-white/5 border border-white/10 px-1.5 py-0.5 rounded text-text-tertiary uppercase font-bold">
+            <kbd className="hidden sm:block ml-auto rounded-full border border-line bg-surface-elevated/80 px-1.5 py-0.5 text-[9px] text-foreground-muted uppercase font-bold">
               ⌘K
             </kbd>
           </button>
 
-          {/* Nav Links */}
           <nav className="flex flex-col gap-1 pt-1">
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -168,10 +166,10 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
                 end={item.to === '/'}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all font-geist group select-none ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl transition-all group select-none ${
                     isActive
-                      ? 'bg-accent-blue/10 text-white border border-accent-blue/30 shadow-[0_0_12px_rgba(59,130,246,0.2)]'
-                      : 'text-text-secondary hover:text-white hover:bg-white/[0.03] border border-transparent'
+                      ? 'border border-line-strong bg-surface-elevated/90 text-foreground shadow-glow-sm'
+                      : 'text-foreground-muted hover:text-foreground hover:bg-surface-muted/50 border border-transparent'
                   }`
                 }
               >
@@ -179,21 +177,21 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
                   <>
                     <span
                       className={`shrink-0 transition-colors ${
-                        isActive ? 'text-accent-blue' : 'text-text-tertiary group-hover:text-text-secondary'
+                        isActive ? 'text-accent' : 'text-foreground-muted group-hover:text-foreground'
                       }`}
                     >
                       {item.icon}
                     </span>
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-xs font-bold tracking-tight uppercase">
+                      <span className="text-xs font-semibold tracking-tight">
                         {item.label}
                       </span>
-                      <span className="text-[10px] text-text-tertiary truncate font-normal">
+                      <span className="text-[10px] text-foreground-muted/80 truncate">
                         {item.description}
                       </span>
                     </div>
                     {isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent-blue shadow-[0_0_6px_var(--color-accent-blue)] shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-glow-sm shrink-0" />
                     )}
                   </>
                 )}
@@ -202,20 +200,19 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           </nav>
         </div>
 
-        {/* Footer Telemetry */}
-        <div className="p-4 border-t border-white/[0.08] bg-white/[0.01] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-accent-amber/[0.06] border border-accent-amber/20 flex-1">
-            <Flame size={14} className="text-accent-amber fill-accent-amber/20" />
+        <div className="p-4 border-t border-line bg-surface-muted/30 flex items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-accent-amber/10 border border-accent-amber/20 flex-1">
+            <Flame size={14} className="text-accent-amber fill-accent-amber/25" />
             <div className="flex flex-col">
-              <span className="text-[8px] font-bold tracking-wider text-text-tertiary uppercase font-geist">Streak</span>
-              <span className="text-accent-amber text-xs font-bold font-geist">{currentStreak}D</span>
+              <span className="text-[8px] font-bold tracking-wider text-foreground-muted uppercase font-geist">Streak</span>
+              <span className="text-accent-amber text-xs font-bold font-geist tnum">{currentStreak}D</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-accent-green/[0.06] border border-accent-green/20 flex-1">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-accent-green/10 border border-accent-green/20 flex-1">
             <CheckCircle2 size={14} className="text-accent-green" />
             <div className="flex flex-col">
-              <span className="text-[8px] font-bold tracking-wider text-text-tertiary uppercase font-geist">Verified</span>
-              <span className="text-accent-green text-xs font-bold font-geist">
+              <span className="text-[8px] font-bold tracking-wider text-foreground-muted uppercase font-geist">Verified</span>
+              <span className="text-accent-green text-xs font-bold font-geist tnum">
                 {solvedCount}{total > 0 && <span className="text-text-tertiary">/{total}</span>}
               </span>
             </div>

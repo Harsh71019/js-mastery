@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Glow } from '@/components/ui/Glow'
+import { BlurText, CountUp } from '@/components/bits'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { StudyListModal } from '@/components/lists/StudyListModal'
 import { useProgress } from '@/hooks/useProgress'
@@ -140,25 +140,21 @@ export const ListsPage = (): React.JSX.Element => {
 
   return (
     <PageContainer className="flex flex-col gap-8 relative pb-20">
-      <Glow
-        color="var(--color-accent-amber)"
-        size="xl"
-        className="-top-40 -right-20 opacity-[0.06]"
-      />
-
       {/* Page Header */}
       <div className="flex items-center justify-between gap-4 px-1 relative z-10 flex-wrap">
         <div className="flex items-center gap-3">
-          <h1 className="text-text-primary text-xl font-bold tracking-tight">Study Lists</h1>
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist px-2 py-0.5 rounded bg-white/[0.04] border border-white/10">
-            {totalUniqueSaved} Saved
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            <BlurText text="Study Lists" />
+          </h1>
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum">
+            <CountUp value={totalUniqueSaved} /> Saved
           </span>
         </div>
-        <div className="hidden sm:block h-px bg-white/5 flex-1 mx-4" />
+        <div className="hidden sm:block h-px bg-line flex-1 mx-4" />
         <button
           type="button"
           onClick={() => setModalMode('create')}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-accent-blue text-white text-xs font-bold uppercase tracking-wider hover:bg-accent-blue/90 transition-colors cursor-pointer font-geist shadow-[0_0_16px_rgba(59,130,246,0.3)]"
+          className="active-press inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase tracking-wider hover:bg-accent-strong transition-all cursor-pointer font-geist shadow-glow hover:shadow-glow-strong"
         >
           <Plus size={14} />
           <span>New List</span>
@@ -184,10 +180,10 @@ export const ListsPage = (): React.JSX.Element => {
                   setSelectedId(list.id)
                   setConfirmDeleteId(null)
                 }}
-                className={`w-full text-left rounded-xl p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
+                className={`w-full text-left rounded-2xl p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
                   isSelected
-                    ? 'bg-white/[0.06] border-white/20 shadow-[0_0_20px_-6px_rgba(59,130,246,0.3)]'
-                    : 'bg-[#0a0a0a] border-white/[0.08] hover:border-white/15 hover:bg-white/[0.03]'
+                    ? 'glass-card border-accent/45 shadow-glow'
+                    : 'glass-card hover:border-line-strong'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -332,18 +328,18 @@ export const ListsPage = (): React.JSX.Element => {
           )}
 
           {!isProblemsLoading && !problemsError && problems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 bg-[#0a0a0a] border border-white/[0.08] rounded-b-xl px-4 text-center gap-3">
+            <div className="glass-card flex flex-col items-center justify-center py-20 rounded-b-2xl border-t-0 px-4 text-center gap-3">
               <Bookmark size={28} className="text-white/20" />
-              <p className="text-text-secondary font-bold uppercase tracking-widest text-xs font-geist">
+              <p className="text-foreground-muted font-bold uppercase tracking-widest text-xs font-geist">
                 This list is empty
               </p>
-              <p className="text-text-tertiary text-xs max-w-sm">
+              <p className="text-foreground-muted/70 text-xs max-w-sm">
                 Click the bookmark icon on any problem in the directory or while solving to save it here.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/problems')}
-                className="mt-2 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-bold uppercase tracking-wider text-white transition-colors cursor-pointer font-geist"
+                className="active-press mt-2 px-4 py-2 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-xs font-bold uppercase tracking-wider text-foreground transition-colors cursor-pointer font-geist"
               >
                 Browse Problems
               </button>

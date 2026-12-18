@@ -238,7 +238,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (isLoading) {
     return (
-      <div className="rounded-b-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">
+      <div className="glass-card rounded-b-2xl border-t-0 overflow-hidden">
         {/* Mobile Skeleton Cards */}
         <div className="block md:hidden">
           {Array.from({ length: 6 }).map((_, index) => (
@@ -273,7 +273,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (error) {
     return (
-      <p role="alert" className="rounded-b-xl border border-white/10 bg-bg-secondary px-4 py-8 text-center text-sm text-accent-red">
+      <p role="alert" className="glass-card rounded-b-2xl border-t-0 px-4 py-8 text-center text-sm text-accent-red">
         Could not load problems. Change the filters or reload to try again.
       </p>
     )
@@ -281,7 +281,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (problems.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 sm:py-24 bg-white/[0.015] border border-white/5 rounded-b-xl backdrop-blur-md px-4 text-center">
+      <div className="glass-card flex flex-col items-center justify-center py-20 sm:py-24 rounded-b-2xl border-t-0 px-4 text-center">
         <span className="text-3xl mb-3 opacity-30">🔍</span>
         <p className="text-text-secondary font-bold uppercase tracking-widest text-xs font-geist">No problem nodes found</p>
         <p className="text-text-tertiary text-[11px] mt-1 font-medium">Try broadening your search or resetting filters</p>
@@ -294,7 +294,7 @@ export const ProblemTable = memo(function ProblemTable({
       tabIndex={0} 
       role="region" 
       aria-label="Problems directory"
-      className="rounded-b-xl border border-white/[0.08] bg-[#0a0a0a] shadow-sm relative focus:outline-none focus:ring-1 focus:ring-accent-blue/30 overflow-hidden"
+      className="glass-card rounded-b-2xl border-t-0 relative focus:outline-none focus:ring-1 focus:ring-accent/30 overflow-hidden"
     >
       {/* Mobile View: Clean Card List */}
       <div className="block md:hidden divide-y divide-white/[0.04]">

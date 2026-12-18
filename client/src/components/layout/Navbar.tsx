@@ -3,6 +3,7 @@ import { useMatch, useNavigate } from 'react-router-dom'
 import { Repeat2, Flame, CheckCircle2, Search, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
+import { AppearancePopover } from '@/components/ui/AppearancePopover'
 import { NavbarProblemSection } from './NavbarProblemSection'
 import { NavbarPageSection } from './NavbarPageSection'
 
@@ -25,33 +26,33 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
 
   const problemId = problemMatch?.params.id
 
-  const openSearch = () => {
+  const openSearch = (): void => {
     window.dispatchEvent(new CustomEvent('open-command-palette'))
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-(--app-header-height) pt-[env(safe-area-inset-top)] bg-[#050505]/95 backdrop-blur-md border-b border-white/[0.08] flex items-center pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] lg:px-6 gap-2.5 sm:gap-6 z-50">
+    <header className="fixed top-0 left-0 right-0 h-(--app-header-height) pt-[env(safe-area-inset-top)] bg-surface/75 backdrop-blur-xl border-b border-line flex items-center pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] lg:px-5 gap-2.5 sm:gap-5 z-50">
       {/* Mobile Menu Toggle */}
       {onOpenDrawer && (
         <button
           type="button"
           onClick={onOpenDrawer}
-          className="lg:hidden p-2.5 min-h-11 min-w-11 grid place-items-center -ml-1 rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          className="lg:hidden grid h-10 w-10 place-items-center -ml-1 rounded-full border border-line bg-surface-muted/50 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
           aria-label="Open navigation menu"
         >
-          <Menu size={18} />
+          <Menu size={17} />
         </button>
       )}
 
       <button
         type="button"
-        className="hidden lg:flex shrink-0 p-1.5 -ml-2 -mr-3 rounded-lg text-text-secondary hover:text-white hover:bg-white/5 cursor-pointer"
+        className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/50 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
         onClick={onToggleSidebar}
         aria-expanded={!collapsed}
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
       </button>
 
       {/* Brand Logo */}
@@ -59,17 +60,17 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
         type="button"
         onClick={() => navigate('/')}
         aria-label="JS Mastery home"
-        className={`${problemId ? 'hidden lg:flex' : 'flex'} items-center gap-2 shrink-0 cursor-pointer group`}
+        className={`${problemId ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 shrink-0 cursor-pointer group`}
       >
-        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-accent-blue/10 border border-accent-blue/20 flex items-center justify-center text-accent-blue group-hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] group-hover:bg-accent-blue/20 transition-all duration-300">
+        <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent shadow-sm group-hover:shadow-glow transition-all duration-300">
           <Repeat2 size={14} className="sm:scale-110" />
         </div>
-        <span className="text-text-primary text-xs sm:text-sm font-bold tracking-tight font-geist uppercase bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent">
-          JS Mastery
+        <span className="font-display text-xs sm:text-[13px] font-bold tracking-[0.1em] text-foreground uppercase">
+          js.mastery
         </span>
       </button>
 
-      <div className="h-4 w-px bg-white/10 shrink-0 hidden sm:block" />
+      <div className="h-4 w-px bg-line-strong shrink-0 hidden sm:block" />
 
       {/* Center Section: Breadcrumbs / Page indicator */}
       <div className="flex-1 min-w-0 flex items-center overflow-hidden">
@@ -87,52 +88,55 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
         )}
       </div>
 
-      {/* Right Section: Search & Telemetry */}
-      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+      {/* Right Section: Search, Appearance, & Telemetry */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* Mobile Search Button */}
         <button
           type="button"
           onClick={openSearch}
-          className="grid place-items-center min-h-11 min-w-11 sm:hidden rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          className="grid h-9 w-9 place-items-center sm:hidden rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
           title="Search"
           aria-label="Search"
         >
-          <Search size={16} />
+          <Search size={15} />
         </button>
 
-        {/* Desktop Search Button */}
+        {/* Desktop Search Pill */}
         <button
           type="button"
           onClick={openSearch}
-          className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 text-text-tertiary hover:text-text-primary transition-all duration-200 cursor-pointer text-xs font-geist"
+          className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface-muted/60 px-3.5 text-xs font-geist text-foreground-muted transition-all duration-200 hover:border-line-strong hover:text-foreground cursor-pointer active-press"
           title="Search commands and problems"
         >
-          <Search size={13} className="text-text-secondary" />
-          <span className="text-text-secondary">Search</span>
-          <kbd className="text-[10px] bg-white/5 border border-white/10 px-1 py-0.5 rounded text-text-tertiary font-geist uppercase font-bold">⌘K</kbd>
+          <Search size={13} className="text-foreground-muted" />
+          <span>Search</span>
+          <kbd className="rounded-full border border-line bg-surface-elevated/80 px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase">
+            ⌘K
+          </kbd>
         </button>
 
-        {/* Streak Indicator */}
+        {/* Appearance Customizer (Aurora, Accent, Glass Opacity) */}
+        <AppearancePopover />
+
+        {/* Streak Pill */}
         {currentStreak > 0 && (
-          <div className="hidden lg:flex flex-col items-end gap-0">
-            <span className="hidden sm:inline-block text-text-tertiary text-[9px] font-bold uppercase tracking-widest leading-none mb-0.5 font-geist">Streak</span>
-            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-md bg-accent-amber/[0.08] border border-accent-amber/20 shadow-[0_0_10px_-3px_rgba(245,158,11,0.3)]">
-              <Flame size={12} className="text-accent-amber fill-accent-amber/30 animate-pulse" />
-              <span className="text-accent-amber text-[11px] sm:text-xs font-bold tracking-tight font-geist">{currentStreak}D</span>
-            </div>
+          <div
+            title={`${currentStreak} day streak`}
+            className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-amber/25 bg-accent-amber/10 px-3 font-geist text-xs font-bold text-accent-amber tnum"
+          >
+            <Flame size={13} className="fill-accent-amber/30" />
+            <span>{currentStreak}D</span>
           </div>
         )}
 
-        {/* Mastery Indicator */}
-        <div className="hidden lg:flex flex-col items-end gap-0 border-l border-white/10 pl-2 sm:pl-4">
-          <span className="hidden sm:inline-block text-text-tertiary text-[9px] font-bold uppercase tracking-widest leading-none mb-0.5 font-geist">Mastery</span>
-          <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-md bg-accent-green/[0.08] border border-accent-green/20">
-            <CheckCircle2 size={12} className="text-accent-green" />
-            <span className="text-text-secondary text-[11px] sm:text-xs font-bold tracking-tight font-geist">
-              <span className="text-accent-green">{solvedCount}</span>
-              {total > 0 && <span className="text-text-tertiary">/{total}</span>}
-            </span>
-          </div>
+        {/* Mastery Pill */}
+        <div
+          title={`${solvedCount} solved${total > 0 ? ` out of ${total}` : ''}`}
+          className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-green/25 bg-accent-green/10 px-3 font-geist text-xs font-bold text-foreground-muted tnum"
+        >
+          <CheckCircle2 size={13} className="text-accent-green" />
+          <span className="text-accent-green">{solvedCount}</span>
+          {total > 0 && <span className="text-text-tertiary">/{total}</span>}
         </div>
       </div>
     </header>
