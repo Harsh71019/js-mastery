@@ -5,7 +5,7 @@ import { useProblems } from '@/hooks/useProblems'
 import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Glow } from '@/components/ui/Glow'
+import { BlurText, CountUp } from '@/components/bits'
 import { ProblemPagination } from '@/components/problems/ProblemPagination'
 
 const DEFAULT_FILTERS: FilterState = {
@@ -45,29 +45,26 @@ export const PatternPage = (): React.JSX.Element => {
 
   if (!tag) return <Navigate to="/patterns" replace />
 
-
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-20">
-      <Glow color="var(--color-accent-amber)" size="xl" className="-top-40 -right-20 opacity-[0.06]" />
-
-      <div className="flex flex-col gap-4 relative z-10">
-        <div className="flex items-center gap-2 mb-2">
-          <span 
-            className="text-[10px] font-bold uppercase tracking-[0.4em] font-geist opacity-60 px-2 py-0.5 rounded border border-accent-amber/20 bg-accent-amber/5 text-accent-amber"
-          >
+    <PageContainer className="flex flex-col gap-8 relative pb-20">
+      <div className="flex flex-col gap-3 relative z-10">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-[0.26em] font-geist px-2.5 py-0.5 rounded-full border border-accent-amber/30 bg-accent-amber/10 text-accent-amber">
             Logic Pattern Archetype
           </span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="text-text-primary text-2xl sm:text-4xl font-bold font-geist tracking-tighter uppercase">{tag}</h1>
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist mb-1 sm:mb-2">
-            Active Nodes: {pagination.total}
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <BlurText text={tag} />
+          </h1>
+          <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum self-start sm:self-auto">
+            Active Nodes: <CountUp value={pagination.total} />
           </span>
         </div>
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-panel rounded-t-xl border-b-0">
+        <div className="glass-card rounded-t-2xl border-b-0 overflow-hidden">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

@@ -16,8 +16,8 @@ import { ArticleCard } from '@/components/insights/ArticleCard'
 import { ArticleReaderModal } from '@/components/insights/ArticleReaderModal'
 import { useProgressStore } from '@/store/useProgressStore'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Glow } from '@/components/ui/Glow'
 import { Select } from '@/components/ui/Select'
+import { BlurText, ShinyText } from '@/components/bits'
 import type { Article, ArticleDomain } from '@/types/article'
 
 const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
@@ -133,9 +133,6 @@ export const InsightsPage: React.FC = () => {
 
   return (
     <PageContainer className="flex flex-col gap-10 relative pb-24">
-      <Glow color="var(--color-accent-purple)" size="xl" className="-top-40 -right-20 opacity-[0.06]" />
-      <Glow color="var(--color-accent-blue)" size="lg" className="top-1/2 -left-20 opacity-[0.04]" />
-
       {/* Reader Modal */}
       {activeArticleId && (
         <ArticleReaderModal
@@ -150,12 +147,13 @@ export const InsightsPage: React.FC = () => {
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between relative z-10">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.3em] font-geist text-accent-purple bg-accent-purple/10 px-2 py-0.5 rounded border border-accent-purple/20">
-              Knowledge Repository & Interactive Reader
-            </span>
+            <ShinyText
+              text="KNOWLEDGE REPOSITORY & INTERACTIVE READER"
+              className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
+            />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-geist tracking-tight text-white uppercase">
-            Engineering Insights & System Architecture Hub
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <BlurText text="Engineering Insights & System Architecture" />
           </h1>
           <p className="text-text-tertiary text-sm max-w-xl leading-relaxed font-medium">
             Curated architectural postmortems, performance breakdowns, JavaScript internals, and system design patterns from world-class engineering teams. Read in-depth, inspect production code, take notes, and verify retention with knowledge quizzes.

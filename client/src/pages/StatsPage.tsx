@@ -18,9 +18,9 @@ import { ConsistencyScore } from '@/components/stats/ConsistencyScore'
 import { CategoryTimeline } from '@/components/stats/CategoryTimeline'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { Glow } from '@/components/ui/Glow'
 import { Tabs } from '@/components/ui/Tabs'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { BlurText, ShinyText } from '@/components/bits'
 
 export const StatsPage = (): React.JSX.Element => {
   const activity = useActivityGraph()
@@ -60,20 +60,28 @@ export const StatsPage = (): React.JSX.Element => {
   }, [solvedProblems])
 
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-32">
-      <Glow color="var(--color-accent-blue)" size="xl" className="-top-40 -left-20 opacity-[0.06]" />
-      <Glow color="var(--color-accent-purple)" size="lg" className="top-1/4 -right-20 opacity-[0.04]" />
-
+    <PageContainer className="flex flex-col gap-8 relative pb-32">
       {/* Header Telemetry */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 relative z-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1 relative z-10">
         <div className="flex flex-col gap-1">
-          <span className="text-accent-blue text-[10px] font-bold uppercase tracking-[0.4em] font-geist opacity-60">Intelligence Analytics</span>
-          <h1 className="text-text-primary text-xl sm:text-2xl font-bold font-geist tracking-tighter uppercase">System Intelligence Analytics</h1>
+          <div className="flex items-center gap-2">
+            <span className="live-dot text-accent-green" aria-hidden="true" />
+            <ShinyText
+              text="INTELLIGENCE ANALYTICS"
+              className="font-geist text-[10px] font-bold uppercase tracking-[0.26em]"
+            />
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <BlurText text="System Analytics" />
+          </h1>
         </div>
-        <div className="h-px bg-white/5 flex-1 mx-10 hidden md:block" />
-        <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2">
-          <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist">Sync_Status: Online</span>
-          <span className="text-[10px] font-bold text-accent-green uppercase font-geist animate-pulse">Real-time Telemetry Active</span>
+        <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-1.5">
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist">
+            Sync_Status: Online
+          </span>
+          <span className="text-[10px] font-bold text-accent-green uppercase font-geist">
+            Real-time Telemetry Active
+          </span>
         </div>
       </div>
 
@@ -153,8 +161,7 @@ export const StatsPage = (): React.JSX.Element => {
                   title="Neural Coverage"
                   accent="purple"
                 />
-                <Card className="p-6 bg-white/[0.01] flex-1 flex items-center justify-center relative overflow-hidden">
-                  <Glow color="var(--color-accent-purple)" size="md" className="opacity-10" />
+                <Card spotlightColor="#9b7bff" className="p-6 flex-1 flex items-center justify-center relative overflow-hidden">
                   <MasteryRadar scores={coverage} size={260} />
                 </Card>
               </section>

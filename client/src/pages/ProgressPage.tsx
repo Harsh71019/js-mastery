@@ -9,7 +9,7 @@ import { CalendarHeatmap } from '@/components/progress/CalendarHeatmap'
 import { SolveHistory } from '@/components/progress/SolveHistory'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { Glow } from '@/components/ui/Glow'
+import { BlurText, ShinyText } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 
 export const ProgressPage = (): React.JSX.Element => {
@@ -45,14 +45,23 @@ export const ProgressPage = (): React.JSX.Element => {
   ).length
 
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-20">
-      <Glow color="var(--color-accent-blue)" size="xl" className="-top-40 -left-20 opacity-[0.06]" />
-      <Glow color="var(--color-accent-purple)" size="lg" className="top-1/2 -right-20 opacity-[0.04]" />
-
-      <div className="flex items-center justify-between px-1 relative z-10">
-        <h1 className="text-text-primary text-xs font-bold uppercase tracking-[0.3em] font-geist opacity-60">System Progress Metrics</h1>
-        <div className="h-px bg-white/5 flex-1 mx-6" />
-        <span className="text-[10px] font-bold text-text-tertiary uppercase font-geist">Sync Status: Active</span>
+    <PageContainer className="flex flex-col gap-8 relative pb-20">
+      <div className="flex flex-col gap-1 px-1 relative z-10">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="live-dot text-accent-green" aria-hidden="true" />
+            <ShinyText
+              text="SYSTEM PROGRESS METRICS"
+              className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
+            />
+          </div>
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist">
+            Sync Status: Active
+          </span>
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <BlurText text="Progress & Activity" />
+        </h1>
       </div>
 
       <TrackerPairing />

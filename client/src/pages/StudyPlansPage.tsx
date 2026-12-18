@@ -4,6 +4,7 @@ import { ArrowRight, Check, Circle } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { PageContainer } from '@/components/ui/PageContainer'
+import { BlurText, ShinyText } from '@/components/bits'
 import { useProgress } from '@/hooks/useProgress'
 import { useProgressStore } from '@/store/useProgressStore'
 import type { ProblemSummary } from '@/types/problem'
@@ -61,9 +62,17 @@ export const StudyPlansPage = () => {
 
   return (
     <PageContainer className="flex flex-col gap-6 pb-12">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-text-primary">Study Plans</h1>
-        <p className="mt-2 text-sm text-text-secondary">Follow an ordered set of exercises. Problems you’ve already solved count toward each plan.</p>
+      <header className="flex flex-col gap-1.5">
+        <ShinyText
+          text="STRUCTURED TRACKS"
+          className="font-geist text-[10px] font-bold uppercase tracking-[0.22em]"
+        />
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <BlurText text="Study Plans" />
+        </h1>
+        <p className="mt-1 text-sm text-foreground-muted">
+          Follow an ordered set of exercises. Problems you’ve already solved count toward each plan.
+        </p>
       </header>
 
       {(catalog.status === 'loading' || (catalog.status === 'ready' && !progressLoaded)) && (
@@ -96,7 +105,7 @@ export const StudyPlansPage = () => {
                   to={`?plan=${plan.id}`}
                   preventScrollReset
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue ${active ? 'border-accent-blue/40 bg-accent-blue/10' : 'border-white/10 hover:border-white/25 hover:bg-white/5'}`}
+                  className={`glass-card rounded-2xl p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/50 shadow-glow' : 'hover:border-line-strong'}`}
                 >
                   <span className="block text-sm font-semibold text-text-primary">{plan.title}</span>
                   <span className="mt-1 block text-xs text-text-secondary">{completed} / {problems.length} solved</span>
