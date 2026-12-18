@@ -108,7 +108,7 @@ export const FilterBar = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.08] bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-10">
+    <div className="flex flex-col gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md sticky top-0 z-10">
       {/* Top Search & Mobile Action Row */}
       <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
         {/* Search Input with Clear Button */}

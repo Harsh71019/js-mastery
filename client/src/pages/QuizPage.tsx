@@ -6,8 +6,8 @@ import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Tabs } from '@/components/ui/Tabs'
-import { Glow } from '@/components/ui/Glow'
 import { StatCard } from '@/components/progress/StatCard'
+import { BlurText, ShinyText } from '@/components/bits'
 
 interface QuizStatsData {
   totalQuizzes: number
@@ -87,13 +87,20 @@ export const QuizPage = (): React.JSX.Element => {
 
 
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-20">
-      <Glow color="var(--color-accent-purple)" size="xl" className="-top-40 -left-20 opacity-[0.06]" />
-
-      <div className="flex items-center justify-between px-1 relative z-10">
-        <h1 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.3em] font-geist opacity-60">Intelligence Assessment Hub</h1>
-        <div className="h-px bg-white/5 flex-1 mx-6" />
-        <span className="text-[9px] font-bold text-text-tertiary uppercase font-geist whitespace-nowrap">Session: Quiz_Mode</span>
+    <PageContainer className="flex flex-col gap-8 relative pb-20">
+      <div className="flex flex-col gap-1 px-1 relative z-10">
+        <div className="flex items-center justify-between gap-4">
+          <ShinyText
+            text="INTELLIGENCE ASSESSMENT HUB"
+            className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
+          />
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist whitespace-nowrap">
+            Session: Quiz_Mode
+          </span>
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <BlurText text="Quiz Hub" />
+        </h1>
       </div>
 
       {stats && (

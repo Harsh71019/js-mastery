@@ -1,6 +1,8 @@
 import { useLocalText } from '@/hooks/useLocalText'
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { Aurora } from '@/components/bits'
+import { getAuroraStops, useAppearanceStore } from '@/store/useAppearanceStore'
 import { Navbar } from './Navbar'
 import { Sidebar } from './Sidebar'
 import { MobileTabBar } from './MobileTabBar'
@@ -14,30 +16,79 @@ export const Layout = (): React.JSX.Element => {
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false)
   const isProblemRoute = location.pathname.startsWith('/problem/')
 
+  const auroraPreset = useAppearanceStore((s) => s.auroraPreset)
+  const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
+  const auroraStops = getAuroraStops(auroraPreset)
+
+  useEffect(() => {
+    hydrateAppearance()
+  }, [hydrateAppearance])
+
   useLayoutEffect(() => {
     if (navigationType === 'PUSH') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
 
+  const hideSidebarCompletely = isProblemRoute && collapsed
+
   return (
-    <div className="min-h-dvh bg-bg-primary">
+    <div className="relative isolate min-h-dvh overflow-x-clip bg-surface text-foreground">
+      {/* Ambient WebGL2 Aurora sky backdrop */}
+      <div
+        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] transition-opacity duration-500 ${
+          isProblemRoute ? 'opacity-25' : 'opacity-60'
+        }`}
+        aria-hidden="true"
+      >
+        <Aurora
+          colorStops={auroraStops}
+          amplitude={0.9}
+          blend={0.6}
+          speed={0.5}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 42%, transparent) 55%, var(--color-surface) 100%)',
+          }}
+        />
+      </div>
+
       <Navbar
         collapsed={collapsed}
         onToggleSidebar={() => save(collapsed ? 'expanded' : 'collapsed')}
         onOpenDrawer={() => setIsMobileDrawerOpen(true)}
       />
-      {!collapsed && <Sidebar />}
+
       <MobileDrawer
         isOpen={isMobileDrawerOpen}
         onClose={() => setIsMobileDrawerOpen(false)}
       />
+
       {!isProblemRoute && (
         <MobileTabBar onOpenDrawer={() => setIsMobileDrawerOpen(true)} />
       )}
-      <main className={`${collapsed ? '' : 'lg:pl-60'} pt-(--app-header-height) ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] ${isProblemRoute ? 'pb-0' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0'}`}>
-        <div key={location.pathname} className="motion-safe:page-transition">
-          <Outlet />
-        </div>
-      </main>
+
+      <div className="flex min-h-dvh w-full pt-(--app-header-height)">
+        {!hideSidebarCompletely && (
+          <Sidebar
+            compact={collapsed}
+            onToggleCompact={() => save(collapsed ? 'expanded' : 'collapsed')}
+          />
+        )}
+
+        <main
+          className={`min-w-0 flex-1 ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] ${
+            isProblemRoute
+              ? 'pb-0'
+              : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-6'
+          }`}
+        >
+          <div key={location.pathname} className="motion-safe:page-transition">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
