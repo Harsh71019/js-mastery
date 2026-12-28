@@ -6,7 +6,6 @@ const EnvSchema = z.object({
   MONGODB_URI:      z.string().min(1),
   ALLOWED_ORIGINS:  z.string().optional(),
   ADMIN_TOKEN:      z.string().optional(),
-  OWNER_TOKEN:      z.string().optional(),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(8).default(0),
 })
 
