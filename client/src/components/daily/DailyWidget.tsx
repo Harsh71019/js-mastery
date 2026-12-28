@@ -5,6 +5,7 @@ import { useDaily } from '@/hooks/useDaily'
 import { useProgress } from '@/hooks/useProgress'
 import { Card } from '@/components/ui/Card'
 import { DifficultyBadge, TypeBadge } from '@/components/ui/Badge'
+import { GlareHover } from '@/components/bits'
 
 export const DailyWidget = (): React.JSX.Element => {
   const navigate = useNavigate()
@@ -70,9 +71,19 @@ export const DailyWidget = (): React.JSX.Element => {
               <span className="text-[10px] font-bold uppercase tracking-wider">Solved</span>
             </div>
           ) : (
-            <div className="bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full group-hover:bg-accent-strong transition-all duration-300 shadow-glow font-geist">
+            <GlareHover
+              width="auto"
+              height="auto"
+              background="var(--color-accent)"
+              borderRadius="999px"
+              borderColor="rgba(255,255,255,0.18)"
+              glareColor="#ffffff"
+              glareOpacity={0.35}
+              variant="streak"
+              className="text-accent-foreground text-[10px] font-bold uppercase tracking-widest px-4 py-2 shadow-glow font-geist"
+            >
               Solve Now →
-            </div>
+            </GlareHover>
           )}
         </div>
       </div>

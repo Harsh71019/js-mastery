@@ -1,7 +1,7 @@
 import { useLocalText } from '@/hooks/useLocalText'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
-import { Aurora } from '@/components/bits'
+import { Aurora, ClickSpark } from '@/components/bits'
 import { getAuroraStops, useAppearanceStore } from '@/store/useAppearanceStore'
 import { Navbar } from './Navbar'
 import { Sidebar } from './Sidebar'
@@ -31,7 +31,16 @@ export const Layout = (): React.JSX.Element => {
   const hideSidebarCompletely = isProblemRoute && collapsed
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-clip bg-surface text-foreground">
+    <ClickSpark
+      sparkColor={['#4f8dff', '#9b7bff', '#2dd4a0']}
+      sparkSize={8}
+      sparkRadius={16}
+      sparkCount={7}
+      duration={360}
+      shape="streak"
+      glow={0.35}
+      className="relative isolate min-h-dvh overflow-x-clip bg-surface text-foreground"
+    >
       {/* Ambient WebGL2 Aurora sky backdrop */}
       <div
         className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] transition-opacity duration-500 ${
@@ -89,6 +98,6 @@ export const Layout = (): React.JSX.Element => {
           </div>
         </main>
       </div>
-    </div>
+    </ClickSpark>
   )
 }

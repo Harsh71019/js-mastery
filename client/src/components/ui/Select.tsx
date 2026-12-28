@@ -1,28 +1,49 @@
 import React from 'react'
+import { GlideSelect } from '@/components/bits'
 
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   readonly options: readonly { value: string; label: string }[]
+  readonly size?: 'sm' | 'md' | 'lg'
 }
 
-export const Select = ({ options, className = '', ...props }: SelectProps): React.JSX.Element => {
+export const Select = ({
+  options,
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  className = '',
+  size = 'sm',
+  'aria-label': ariaLabel,
+}: SelectProps): React.JSX.Element => {
+  const stringValue = value !== undefined ? String(value) : undefined
+  const stringDefault = defaultValue !== undefined ? String(defaultValue) : undefined
+
+  const handleSelectChange = (nextValue: string): void => {
+    if (!onChange) return
+    const syntheticEvent = {
+      target: { value: nextValue },
+      currentTarget: { value: nextValue },
+    } as React.ChangeEvent<HTMLSelectElement>
+    onChange(syntheticEvent)
+  }
+
   return (
-    <select
-      className={`
-        bg-surface-muted/70 border border-line text-foreground text-base sm:text-xs font-geist rounded-full
-        px-3.5 py-2 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25
-        transition-all duration-200 cursor-pointer appearance-none pr-9 bg-no-repeat bg-[right_0.75rem_center] backdrop-blur-sm
-        ${className}
-      `}
-      style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23a1a8ba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-      }}
-      {...props}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value} className="bg-surface-elevated text-foreground">
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <GlideSelect
+      options={options.map((o) => ({ value: o.value, label: o.label }))}
+      value={stringValue}
+      defaultValue={stringDefault}
+      onChange={handleSelectChange}
+      disabled={disabled}
+      ariaLabel={ariaLabel}
+      size={size}
+      radius={999}
+      menuWidth={210}
+      surfaceColor="var(--panel-base)"
+      highlightColor="var(--color-surface-elevated)"
+      accentColor="var(--color-accent)"
+      textColor="var(--color-foreground)"
+      className={className}
+    />
   )
 }
