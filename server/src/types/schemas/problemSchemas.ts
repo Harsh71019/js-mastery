@@ -12,6 +12,8 @@ const TestCaseSchema = z.object({
   isAsyncGenerator: z.boolean().optional(),
   isAsyncIterable:  z.boolean().optional(),
   take:             z.number().optional(),
+  testRunnerWrapper: z.string().optional(),
+  spreadInput:      z.boolean().optional(),
 })
 
 const TraceTableSchema = z.object({

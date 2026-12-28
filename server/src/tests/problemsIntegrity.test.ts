@@ -1,0 +1,374 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import vm from 'node:vm'
+import { Problem } from '../models/Problem'
+
+interface RawTestCase {
+  input: unknown
+  expected?: unknown
+  label?: string
+  hidden?: boolean
+  isEval?: boolean
+  isGenerator?: boolean
+  isIterable?: boolean
+  isAsyncGenerator?: boolean
+  isAsyncIterable?: boolean
+  take?: number
+  testRunnerWrapper?: string
+  spreadInput?: boolean
+}
+
+interface RawProblem {
+  id: string
+  title: string
+  type?: 'coding' | 'mcq' | 'trick'
+  functionName?: string
+  starterCode?: string
+  solution?: string
+  testRunnerWrapper?: string
+  tests?: RawTestCase[]
+  options?: string[]
+  correctIndex?: number
+}
+
+const PROBLEMS_DIR = path.resolve(__dirname, '../../data/problems')
+
+const getAllJsonFiles = (dir: string): string[] => {
+  let results: string[] = []
+  for (const file of fs.readdirSync(dir)) {
+    const filePath = path.join(dir, file)
+    if (fs.statSync(filePath).isDirectory()) {
+      results = results.concat(getAllJsonFiles(filePath))
+    } else if (file.endsWith('.json')) {
+      results.push(filePath)
+    }
+  }
+  return results.sort()
+}
+
+const deepEqual = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true
+  if ((a === null || a === undefined) && (b === null || b === undefined)) return true
+  if (a === null || a === undefined || b === null || b === undefined) return false
+  if (typeof a === 'number' && typeof b === 'number' && Number.isNaN(a) && Number.isNaN(b)) return true
+  if (typeof a !== typeof b) return false
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime()
+  if (a instanceof RegExp && b instanceof RegExp) return a.source === b.source && a.flags === b.flags
+  if (a instanceof Set && b instanceof Set) {
+    if (a.size !== b.size) return false
+    for (const sa of a) {
+      let found = false
+      for (const sb of b) {
+        if (deepEqual(sa, sb)) {
+          found = true
+          break
+        }
+      }
+      if (!found) return false
+    }
+    return true
+  }
+  if (a instanceof Map && b instanceof Map) {
+    if (a.size !== b.size) return false
+    for (const [mk, mv] of a) {
+      if (!b.has(mk) || !deepEqual(mv, b.get(mk))) return false
+    }
+    return true
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false
+    for (let i = 0; i < a.length; i++) {
+      if (!deepEqual(a[i], b[i])) return false
+    }
+    return true
+  }
+  if (typeof a === 'object' && typeof b === 'object') {
+    const recA = a as Record<string, unknown>
+    const recB = b as Record<string, unknown>
+    const ak = Object.keys(recA).sort()
+    const bk = Object.keys(recB).sort()
+    if (ak.length !== bk.length) return false
+    for (let i = 0; i < ak.length; i++) {
+      const k = ak[i]!
+      if (k !== bk[i]) return false
+      if (!deepEqual(recA[k], recB[k])) return false
+    }
+    return true
+  }
+  return false
+}
+
+function ListNode(this: { val: unknown; next: unknown }, val?: unknown, next?: unknown) {
+  this.val = val === undefined ? 0 : val
+  this.next = next === undefined ? null : next
+}
+
+function TreeNode(
+  this: { val: unknown; left: unknown; right: unknown },
+  val?: unknown,
+  left?: unknown,
+  right?: unknown,
+) {
+  this.val = val === undefined ? 0 : val
+  this.left = left === undefined ? null : left
+  this.right = right === undefined ? null : right
+}
+
+const executeProblemTests = async (
+  problem: RawProblem,
+  tests: RawTestCase[],
+): Promise<string[]> => {
+  const failures: string[] = []
+  const fnName = problem.functionName!
+  const code = problem.solution!
+
+  const sandbox: Record<string, unknown> = {
+    console: { log() {}, info() {}, warn() {}, error() {} },
+    ListNode,
+    TreeNode,
+    setTimeout,
+    clearTimeout,
+    AbortController,
+    structuredClone,
+  }
+  sandbox.window = sandbox
+  sandbox.globalThis = sandbox
+
+  const ctx = vm.createContext(sandbox)
+
+  vm.runInContext(
+    `${code}\ntry { if (typeof ${fnName} === 'function') window[${JSON.stringify(fnName)}] = ${fnName}; } catch (_) {}`,
+    ctx,
+    { timeout: 3000 },
+  )
+
+  let targetFn: ((...args: unknown[]) => unknown) | null =
+    typeof sandbox[fnName] === 'function' ? (sandbox[fnName] as (...args: unknown[]) => unknown) : null
+  let isPrototypeMethod = false
+
+  if (!targetFn) {
+    const protoHosts: unknown[] = [
+      vm.runInContext('Array.prototype', ctx),
+      vm.runInContext('String.prototype', ctx),
+      vm.runInContext('Function.prototype', ctx),
+      vm.runInContext('Object.prototype', ctx),
+      vm.runInContext('Promise', ctx),
+    ]
+    for (let i = 0; i < protoHosts.length; i++) {
+      const host = protoHosts[i] as Record<string, unknown> | undefined
+      if (host && typeof host[fnName] === 'function') {
+        targetFn = host[fnName] as (...args: unknown[]) => unknown
+        isPrototypeMethod = i < 4
+        break
+      }
+    }
+  }
+
+  if (!targetFn) {
+    failures.push(`Function "${fnName}" is not defined by solution`)
+    return failures
+  }
+
+  for (let i = 0; i < tests.length; i++) {
+    const t = tests[i]!
+    try {
+      const rawArgs = Array.isArray(t.input) ? t.input : [t.input]
+      let args: unknown[]
+      try {
+        args = vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(rawArgs))})`, ctx) as unknown[]
+      } catch {
+        args = rawArgs.slice()
+      }
+
+      if (t.isEval) {
+        args = args.map((arg) => {
+          if (typeof arg === 'string') {
+            try {
+              return vm.runInContext(`(${arg})`, ctx, { timeout: 1000 })
+            } catch {
+              return arg
+            }
+          }
+          return arg
+        })
+      }
+
+      if (t.spreadInput && args.length === 1 && Array.isArray(args[0])) {
+        args = args[0]
+      }
+
+      const activeWrapper = t.testRunnerWrapper || problem.testRunnerWrapper
+      let actual: unknown
+      if (activeWrapper) {
+        const runner = vm.runInContext(
+          `(function(fn, input) { ${activeWrapper}\nreturn runner(fn, input); })`,
+          ctx,
+          { timeout: 3000 },
+        ) as (fn: unknown, input: unknown[]) => unknown
+        actual = await Promise.race([
+          Promise.resolve(runner(targetFn, args)),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+        ])
+      } else if (isPrototypeMethod) {
+        actual = await Promise.race([
+          Promise.resolve(targetFn.apply(args[0], args.slice(1))),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+        ])
+      } else {
+        actual = await Promise.race([
+          Promise.resolve(targetFn.apply(null, args)),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+        ])
+      }
+
+      if (actual && typeof actual === 'object') {
+        const obj = actual as Record<PropertyKey, unknown>
+        const isGen = Boolean(t.isGenerator)
+        const isIter =
+          Boolean(t.isIterable) ||
+          (typeof obj[Symbol.iterator] === 'function' && (isGen || Boolean(t.take)))
+        const isAsyncGen = Boolean(t.isAsyncGenerator)
+        const isAsyncIter =
+          Boolean(t.isAsyncIterable) ||
+          (typeof obj[Symbol.asyncIterator] === 'function' && (isAsyncGen || Boolean(t.take)))
+
+        if (isGen || isIter) {
+          const iterArr: unknown[] = []
+          const iterLimit = t.take || 100
+          for (const item of actual as Iterable<unknown>) {
+            iterArr.push(item)
+            if (iterArr.length >= iterLimit) break
+          }
+          actual = iterArr
+        } else if (isAsyncGen || isAsyncIter) {
+          const iterArr: unknown[] = []
+          const iterLimit = t.take || 100
+          for await (const item of actual as AsyncIterable<unknown>) {
+            iterArr.push(item)
+            if (iterArr.length >= iterLimit) break
+          }
+          actual = iterArr
+        }
+      }
+
+      if (!deepEqual(actual, t.expected)) {
+        failures.push(
+          `Test[${i}] failed: expected=${JSON.stringify(t.expected)}, actual=${JSON.stringify(actual)}`,
+        )
+      }
+    } catch (err) {
+      failures.push(`Test[${i}] threw: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
+
+  return failures
+}
+
+describe('Problems Dataset Integrity (Run & Submit)', () => {
+  const files = getAllJsonFiles(PROBLEMS_DIR)
+  const allProblems: Array<{ file: string; problem: RawProblem }> = []
+
+  for (const file of files) {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf-8')) as RawProblem | RawProblem[]
+    const list = Array.isArray(raw) ? raw : [raw]
+    const rel = path.relative(PROBLEMS_DIR, file)
+    for (const problem of list) {
+      allProblems.push({ file: rel, problem })
+    }
+  }
+
+  it('has unique problem IDs and unique titles across all dataset files', () => {
+    const ids = new Map<string, string>()
+    const titles = new Map<string, string>()
+    const errors: string[] = []
+
+    for (const { file, problem } of allProblems) {
+      if (ids.has(problem.id)) {
+        errors.push(`Duplicate id "${problem.id}" in ${file} and ${ids.get(problem.id)}`)
+      } else {
+        ids.set(problem.id, file)
+      }
+      if (titles.has(problem.title)) {
+        errors.push(`Duplicate title "${problem.title}" in ${file} and ${titles.get(problem.title)}`)
+      } else {
+        titles.set(problem.title, file)
+      }
+    }
+
+    assert.deepEqual(errors, [])
+  })
+
+  it('preserves all test case metadata fields in Mongoose Problem schema', () => {
+    const testsSchema = Problem.schema.path('tests') as unknown as {
+      schema: { paths: Record<string, unknown> }
+    }
+    const allowedTestFields = new Set(Object.keys(testsSchema.schema.paths))
+    const strippedErrors: string[] = []
+
+    for (const { file, problem } of allProblems) {
+      if (problem.type === 'mcq' || problem.type === 'trick') continue
+      for (const [i, t] of (problem.tests ?? []).entries()) {
+        for (const key of Object.keys(t)) {
+          if (!allowedTestFields.has(key)) {
+            strippedErrors.push(`[${file}] ${problem.id} test[${i}] has unmapped key "${key}"`)
+          }
+        }
+      }
+    }
+
+    assert.deepEqual(strippedErrors, [])
+  })
+
+  it('passes all visible (Run) and full (Submit) tests for every coding problem solution', async () => {
+    const failures: string[] = []
+
+    for (const { file, problem } of allProblems) {
+      if (problem.type === 'mcq' || problem.type === 'trick') {
+        if (!Array.isArray(problem.options) || problem.options.length < 2) {
+          failures.push(`[${file}] ${problem.id}: invalid options`)
+        }
+        if (
+          typeof problem.correctIndex !== 'number' ||
+          problem.correctIndex < 0 ||
+          (problem.options && problem.correctIndex >= problem.options.length)
+        ) {
+          failures.push(`[${file}] ${problem.id}: invalid correctIndex`)
+        }
+        continue
+      }
+
+      const fullTests = problem.tests ?? []
+      const visibleTests = fullTests.filter((t) => !t.hidden)
+
+      if (fullTests.length === 0) {
+        failures.push(`[${file}] ${problem.id}: has no submit tests`)
+        continue
+      }
+      if (visibleTests.length === 0) {
+        failures.push(`[${file}] ${problem.id}: has no visible run tests`)
+        continue
+      }
+
+      // Simulate Mongoose round-trip on tests + testRunnerWrapper to verify Submit & Run parity
+      const doc = new Problem(problem)
+      const persisted = doc.toObject() as unknown as RawProblem
+      const persistedFullTests = persisted.tests ?? []
+      const persistedVisibleTests = persistedFullTests.filter((t) => !t.hidden)
+
+      const runFailures = await executeProblemTests(persisted, persistedVisibleTests)
+      if (runFailures.length > 0) {
+        failures.push(`[${file}] ${problem.id} (RUN): ${runFailures.join(' | ')}`)
+      }
+
+      const submitFailures = await executeProblemTests(persisted, persistedFullTests)
+      if (submitFailures.length > 0) {
+        failures.push(`[${file}] ${problem.id} (SUBMIT): ${submitFailures.join(' | ')}`)
+      }
+    }
+
+    assert.deepEqual(failures, [])
+  })
+})

@@ -789,8 +789,7 @@
           }
         ],
         "expected": true,
-        "label": "Verify object is frozen",
-        "isFrozenCheck": true
+        "label": "Verify object is frozen"
       },
       {
         "input": [
@@ -799,11 +798,10 @@
           }
         ],
         "expected": true,
-        "label": "Verify status object is frozen",
-        "isFrozenCheck": true
+        "label": "Verify status object is frozen"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input);\n  return Object.isFrozen(result);\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0]);\n  return Object.isFrozen(result);\n}",
     "traceTable": {
       "inputLabel": "makeImmutable({ a: 1 })",
       "columns": [
@@ -847,8 +845,7 @@
           }
         ],
         "expected": true,
-        "label": "Verify object is sealed",
-        "isSealedCheck": true
+        "label": "Verify object is sealed"
       },
       {
         "input": [
@@ -858,11 +855,10 @@
           }
         ],
         "expected": true,
-        "label": "Verify coordinates are sealed",
-        "isSealedCheck": true
+        "label": "Verify coordinates are sealed"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input);\n  return Object.isSealed(result) && !Object.isFrozen(result);\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0]);\n  return Object.isSealed(result) && !Object.isFrozen(result);\n}",
     "traceTable": {
       "inputLabel": "makeSealed({ a: 1 })",
       "columns": [
@@ -918,7 +914,7 @@
         "label": "Inherited type"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input);\n  return result.greet || result.type;\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0]);\n  return result.greet || result.type;\n}",
     "traceTable": {
       "inputLabel": "createWithProto({ x: 1 })",
       "columns": [
@@ -1337,19 +1333,17 @@
           {}
         ],
         "expected": true,
-        "label": "Plain object has Object.prototype",
-        "isChainCheck": true
+        "label": "Plain object has Object.prototype"
       },
       {
         "input": [
           []
         ],
         "expected": true,
-        "label": "Array has Array.prototype and Object.prototype",
-        "isChainCheck": true
+        "label": "Array has Array.prototype and Object.prototype"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const chain = fn(input);\n  if (Array.isArray(input)) {\n    return chain.length >= 2 && chain[0] === Array.prototype && chain[1] === Object.prototype;\n  }\n  return chain.length >= 1 && chain[0] === Object.prototype;\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const target = input[0];\n  const chain = fn(target);\n  if (Array.isArray(target)) {\n    return chain.length >= 2 && chain[0] === Array.prototype && chain[1] === Object.prototype;\n  }\n  return chain.length >= 1 && chain[0] === Object.prototype;\n}",
     "traceTable": {
       "inputLabel": "getPrototypeChain({})",
       "columns": [
@@ -1468,7 +1462,7 @@
         "label": "Lion instance eats"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const Animal = fn();\n  const instance = new Animal(input);\n  return instance.eat();\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const Animal = fn();\n  const instance = new Animal(input[0]);\n  return instance.eat();\n}",
     "traceTable": {
       "inputLabel": "setupConstructor()",
       "columns": [
@@ -1886,7 +1880,7 @@
         "label": "Indirect circle"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, type) {\n  if (type === 'circular') {\n    const obj = {};\n    obj.self = obj;\n    return fn(obj);\n  }\n  if (type === 'indirect') {\n    const a = { b: {} };\n    a.b.a = a;\n    return fn(a);\n  }\n  return fn({ a: 1 });\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const type = input[0];\n  if (type === 'circular') {\n    const obj = {};\n    obj.self = obj;\n    return fn(obj);\n  }\n  if (type === 'indirect') {\n    const a = { b: {} };\n    a.b.a = a;\n    return fn(a);\n  }\n  return fn(type);\n}",
     "traceTable": {
       "inputLabel": "isCircular(obj_with_cycle)",
       "columns": [
@@ -1955,7 +1949,7 @@
         "label": "Block prototype pollution"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  if (input === 'pollute') {\n    const malicious = JSON.parse('{\"__proto__\": {\"polluted\": true}}');\n    const target = {};\n    fn(target, malicious);\n    return ({}).polluted === undefined;\n  }\n  return fn(input[0], input[1]);\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  if (input[0] === 'pollute' || input[1] === 'pollute') {\n    const malicious = JSON.parse('{\"__proto__\": {\"polluted\": true}}');\n    const target = {};\n    fn(target, malicious);\n    return ({}).polluted === undefined;\n  }\n  return fn(input[0], input[1]);\n}",
     "traceTable": {
       "inputLabel": "safeMerge({}, { __proto__: { x: 1 } })",
       "columns": [
@@ -2012,7 +2006,7 @@
         ],
         "expected": true,
         "label": "Symbol key is not a string",
-        "isSymbolCheck": true
+        "testRunnerWrapper": "function runner(fn, input) {\n  const obj = fn(input[0], input[1], input[2]);\n  const symbols = Object.getOwnPropertySymbols(obj);\n  return symbols.length > 0 && typeof symbols[0] === 'symbol';\n}"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const obj = fn(input[0], input[1], input[2]);\n  const symbols = Object.getOwnPropertySymbols(obj);\n  if (input[3] === true || (typeof input[2] === 'boolean' && input[2] === true)) {\n      return symbols.length > 0 && typeof symbols[0] === 'symbol';\n  }\n  return symbols.length > 0 ? obj[symbols[0]] : null;\n}",

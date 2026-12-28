@@ -37,6 +37,7 @@ interface TestCase {
   readonly isAsyncGenerator?: boolean
   readonly isAsyncIterable?: boolean
   readonly testRunnerWrapper?: string
+  readonly spreadInput?: boolean
   readonly take?: number
 }
 
@@ -108,9 +109,11 @@ const buildSandboxHtml = (
   userCode: string,
   functionName: string,
   tests: readonly TestCase[],
+  problemTestRunnerWrapper?: string,
 ): string => {
   const serializedTests = JSON.stringify(tests)
   const safeFnName = JSON.stringify(functionName)
+  const safeProblemWrapper = JSON.stringify(problemTestRunnerWrapper ?? null)
   const safeUserCode = userCode.replace(/<\/script/gi, '<\\/script')
   const closeScript = '</' + 'script>'
 
@@ -118,6 +121,7 @@ const buildSandboxHtml = (
 <script>
 window.__tests__ = ${serializedTests};
 window.__fnName__ = ${safeFnName};
+window.__problemWrapper__ = ${safeProblemWrapper};
 window.__results__ = [];
 window.__error__ = null;
 window.__currentLogs__ = [];
@@ -227,7 +231,20 @@ ${DEEP_EQUAL_FN}
     return;
   }
 
-  if (typeof window[fnName] !== 'function') {
+  var targetFn = typeof window[fnName] === 'function' ? window[fnName] : null;
+  var isPrototypeMethod = false;
+  if (!targetFn) {
+    var protoHosts = [Array.prototype, String.prototype, Function.prototype, Object.prototype, Promise];
+    for (var pi = 0; pi < protoHosts.length; pi++) {
+      if (protoHosts[pi] && typeof protoHosts[pi][fnName] === 'function') {
+        targetFn = protoHosts[pi][fnName];
+        isPrototypeMethod = protoHosts[pi] !== Promise;
+        break;
+      }
+    }
+  }
+
+  if (!targetFn) {
     tests.forEach(function (t) {
       results.push({
         input: t.input,
@@ -271,12 +288,19 @@ ${DEEP_EQUAL_FN}
         });
       }
 
+      if (t.spreadInput && args.length === 1 && Array.isArray(args[0])) {
+        args = args[0];
+      }
+
       var actual;
-      if (t.testRunnerWrapper) {
-        var wrapper = new Function('fn', 'input', t.testRunnerWrapper + '\\nreturn runner(fn, input);');
-        actual = await wrapper(window[fnName], args);
+      var activeWrapper = t.testRunnerWrapper || window.__problemWrapper__;
+      if (activeWrapper) {
+        var wrapper = new Function('fn', 'input', activeWrapper + '\\nreturn runner(fn, input);');
+        actual = await wrapper(targetFn, args);
+      } else if (isPrototypeMethod) {
+        actual = await targetFn.apply(args[0], args.slice(1));
       } else {
-        actual = await window[fnName].apply(null, args);
+        actual = await targetFn.apply(null, args);
       }
 
       if (actual && typeof actual === 'object') {
@@ -384,6 +408,7 @@ export const runTests = (
   userCode: string,
   functionName: string,
   tests: readonly TestCase[],
+  problemTestRunnerWrapper?: string,
 ): Promise<ExecutionResult> =>
   new Promise((resolve) => {
     const iframe = document.createElement('iframe')
@@ -469,5 +494,5 @@ export const runTests = (
 
     window.addEventListener('message', onMessage)
     document.body.appendChild(iframe)
-    iframe.srcdoc = buildSandboxHtml(userCode, functionName, tests)
+    iframe.srcdoc = buildSandboxHtml(userCode, functionName, tests, problemTestRunnerWrapper)
   })

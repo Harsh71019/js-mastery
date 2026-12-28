@@ -12,8 +12,10 @@ const TestCaseSchema = new Schema(
     isAsyncGenerator: { type: Boolean },
     isAsyncIterable: { type: Boolean },
     take: { type: Number },
+    testRunnerWrapper: { type: String },
+    spreadInput: { type: Boolean },
   },
-  { _id: false },
+  { _id: false, minimize: false },
 )
 
 const TraceTableSchema = new Schema(
@@ -22,7 +24,7 @@ const TraceTableSchema = new Schema(
     columns: { type: [String], required: true },
     rows: { type: [Schema.Types.Mixed], required: true },
   },
-  { _id: false },
+  { _id: false, minimize: false },
 )
 
 const ProblemSchema = new Schema(
@@ -62,7 +64,7 @@ const ProblemSchema = new Schema(
     codeSnippet: { type: String },
     gotchaExplanation: { type: String },
   },
-  { timestamps: true },
+  { timestamps: true, minimize: false },
 )
 
 ProblemSchema.index({ status: 1, category: 1, difficulty: 1 })

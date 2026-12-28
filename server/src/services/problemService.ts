@@ -242,7 +242,11 @@ export const getProblemWorkspace = async (id: string) => {
 
 export const getSubmitTests = async (id: string) => {
   const problem = await problemRepo.findTestsById(id)
-  return problem ? (problem.tests ?? []) : null
+  if (!problem) return null
+  return {
+    tests: problem.tests ?? [],
+    ...(problem.testRunnerWrapper ? { testRunnerWrapper: problem.testRunnerWrapper } : {}),
+  }
 }
 
 export const createProblem = async (doc: Record<string, unknown>) => {

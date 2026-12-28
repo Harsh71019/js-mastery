@@ -239,8 +239,8 @@
     },
     "tests": [
       {
-        "input": ["function(b) { return this.a + b; }", "{ \"a\": 5 }", 10],
-        "expected": 30,
+        "input": ["function(b, c) { return this.a + b + c; }", "{ \"a\": 5 }", 10],
+        "expected": 35,
         "label": "Bind with pre-applied args",
         "isEval": true,
         "testRunnerWrapper": "function runner(fn, input) {\n  const [func, context, ...args] = input;\n  const bound = fn(func, context, ...args);\n  return bound(20);\n}"
@@ -622,7 +622,7 @@
         "expected": 1,
         "label": "Inherits property",
         "isEval": true,
-        "testRunnerWrapper": "function runner(fn, input) {\n  const proto = JSON.parse(input[0]);\n  const obj = fn(proto);\n  return obj.a;\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  const proto = typeof input[0] === 'string' ? JSON.parse(input[0]) : input[0];\n  const obj = fn(proto);\n  return obj.a;\n}"
       },
       {
         "input": ["{ \"sayHi\": \"function() { return 'hi'; }\" }"],
@@ -671,14 +671,14 @@
         "expected": { "a": 1, "b": 2, "c": 3 },
         "label": "Merge multiple objects",
         "isEval": true,
-        "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => JSON.parse(i));\n  return fn(...args);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => typeof i === 'string' ? JSON.parse(i) : i);\n  return fn(...args);\n}"
       },
       {
         "input": ["{ \"a\": 1 }", "{ \"a\": 2 }"],
         "expected": { "a": 2 },
         "label": "Overwriting existing keys",
         "isEval": true,
-        "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => JSON.parse(i));\n  return fn(...args);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => typeof i === 'string' ? JSON.parse(i) : i);\n  return fn(...args);\n}"
       }
     ],
     "patternTag": "Object Manipulation",
@@ -972,7 +972,7 @@
     ],
     "starterCode": "function myJSONStringify(value) {\n  // your code here\n}",
     "skeletonHint": "function myJSONStringify(value) {\n  if (value === null) return 'null';\n  if (typeof value === 'string') return `\"${value}\"`;\n  if (typeof value !== 'object') return String(value);\n\n  if (Array.isArray(value)) {\n    const items = value.map(item => {\n      const res = myJSONStringify(item);\n      return res === undefined ? 'null' : res;\n    });\n    return `[${items.join(',')}]`;\n  }\n\n  const pairs = [];\n  for (const key in value) {\n    if (Object.prototype.hasOwnProperty.call(value, key)) {\n      const val = myJSONStringify(value[key]);\n      if (val !== undefined) {\n        pairs.push(`\"${key}\":${val}`);\n      }\n    }\n  }\n  return `{${pairs.join(',')}}`;\n}",
-    "solution": "function myJSONStringify(value) {\n  const type = typeof value;\n\n  if (type !== 'object' || value === null) {\n    if (type === 'string') return `\"${value}\"`;\n    return String(value);\n  }\n\n  if (Array.isArray(value)) {\n    const arr = value.map(item => {\n      const res = myJSONStringify(item);\n      return (typeof item === 'function' || typeof item === 'symbol' || res === undefined) ? 'null' : res;\n    });\n    return `[${arr.join(',')}]`;\n  }\n\n  const pairs = [];\n  Object.keys(value).forEach(key => {\n    const val = value[key];\n    if (typeof val !== 'function' && typeof val !== 'symbol' && val !== undefined) {\n      pairs.push(`\"${key}\":${myJSONStringify(val)}`);\n    }\n  });\n\n  return `{${pairs.join(',')}}`;\n}",
+    "solution": "function myJSONStringify(value) {\n  const type = typeof value;\n\n  if (type === 'undefined' || type === 'function' || type === 'symbol') {\n    return undefined;\n  }\n\n  if (type !== 'object' || value === null) {\n    if (type === 'string') return `\"${value}\"`;\n    return String(value);\n  }\n\n  if (Array.isArray(value)) {\n    const arr = value.map(item => {\n      const res = myJSONStringify(item);\n      return (typeof item === 'function' || typeof item === 'symbol' || res === undefined) ? 'null' : res;\n    });\n    return `[${arr.join(',')}]`;\n  }\n\n  const pairs = [];\n  Object.keys(value).forEach(key => {\n    const val = value[key];\n    if (typeof val !== 'function' && typeof val !== 'symbol' && val !== undefined) {\n      pairs.push(`\"${key}\":${myJSONStringify(val)}`);\n    }\n  });\n\n  return `{${pairs.join(',')}}`;\n}",
     "traceTable": {
       "inputLabel": "myJSONStringify({a: 1, b: 'hi'})",
       "columns": ["Key", "Value", "Action", "Result"],
@@ -1079,7 +1079,7 @@
         "input": [],
         "expected": 5,
         "label": "Compose functions",
-        "testRunnerWrapper": "function runner(_, compose) {\n  const add1 = x => x + 1;\n  const double = x => x * 2;\n  return compose(add1, double)(2);\n}"
+        "testRunnerWrapper": "function runner() {\n  const add1 = x => x + 1;\n  const double = x => x * 2;\n  return compose(add1, double)(2);\n}"
       }
     ],
     "patternTag": "Functional Programming",
@@ -1122,13 +1122,13 @@
         "input": [[1, 2, 3, 4]],
         "expected": "4321",
         "label": "String concatenation right-to-left",
-        "testRunnerWrapper": "function runner(arr) {\n  return arr.myReduceRight((acc, curr) => acc + curr, \"\");\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myReduceRight((acc, curr) => acc + curr, \"\");\n}"
       },
       {
         "input": [[10, 20, 30]],
         "expected": 0,
         "label": "Subtract from right",
-        "testRunnerWrapper": "function runner(arr) {\n  return arr.myReduceRight((acc, curr) => acc - curr);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myReduceRight((acc, curr) => acc - curr);\n}"
       }
     ],
     "patternTag": "Array Iteration",
@@ -1169,13 +1169,13 @@
         "input": [[5, 12, 8, 130, 44]],
         "expected": 12,
         "label": "Find first number > 10",
-        "testRunnerWrapper": "function runner(arr) {\n  return arr.myFind(element => element > 10);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFind(element => element > 10);\n}"
       },
       {
         "input": [[5, 8, 4]],
         "expected": "undefined",
         "label": "No element matches",
-        "testRunnerWrapper": "function runner(arr) {\n  const res = arr.myFind(element => element > 10);\n  return res === undefined ? 'undefined' : res;\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  const res = input[0].myFind(element => element > 10);\n  return res === undefined ? 'undefined' : res;\n}"
       }
     ],
     "patternTag": "Array Iteration",
@@ -1216,13 +1216,13 @@
         "input": [[5, 12, 8, 130, 44]],
         "expected": 1,
         "label": "Find index of first number > 10",
-        "testRunnerWrapper": "function runner(arr) {\n  return arr.myFindIndex(element => element > 10);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFindIndex(element => element > 10);\n}"
       },
       {
         "input": [[5, 8, 4]],
         "expected": -1,
         "label": "No element matches",
-        "testRunnerWrapper": "function runner(arr) {\n  return arr.myFindIndex(element => element > 10);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFindIndex(element => element > 10);\n}"
       }
     ],
     "patternTag": "Array Iteration",
@@ -1263,13 +1263,13 @@
         "input": ["abc", 3],
         "expected": "abcabcabc",
         "label": "Repeat 3 times",
-        "testRunnerWrapper": "function runner(s, count) {\n  return s.myRepeat(count);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myRepeat(input[1]);\n}"
       },
       {
         "input": ["*", 5],
         "expected": "*****",
         "label": "Repeat character 5 times",
-        "testRunnerWrapper": "function runner(s, count) {\n  return s.myRepeat(count);\n}"
+        "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myRepeat(input[1]);\n}"
       }
     ],
     "patternTag": "String Manipulation",
@@ -1320,6 +1320,7 @@
         "label": "Case sensitivity check"
       }
     ],
+    "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myStartsWith(input[1], input[2]);\n}",
     "patternTag": "String Comparison",
     "patternExplanation": "String.startsWith is a common utility for prefix matching. It illustrates basic string slicing and comparison logic.",
     "estimatedMinutes": 5,

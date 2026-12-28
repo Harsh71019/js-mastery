@@ -112,7 +112,7 @@
         "label": "Multiply 2 twice"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('x', 'return ' + input[0]);\n  return fn(callback, input[1]);\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('return (' + input[0] + ')')();\n  return fn(callback, input[1]);\n}",
     "traceTable": {
       "inputLabel": "executeTwice(x => x * 2, 3)",
       "columns": ["Step", "Action", "Result"],
@@ -388,11 +388,11 @@
     "tests": [
       {
         "input": ["(n) => n * n", [5, 5, 2]],
-        "expected": [25, 25, 4, 1],
+        "expected": [25, 25, 4, 2],
         "label": "Memoize square function (called with 5 twice, then 2)"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  let callCount = 0;\n  const originalFn = new Function('n', 'this.calls++; return ' + input[0]);\n  const context = { calls: 0 };\n  const boundFn = originalFn.bind(context);\n  const memoized = fn(boundFn);\n  \n  const results = input[1].map(arg => memoized(arg));\n  return [...results, context.calls];\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const inner = new Function('return (' + input[0] + ')')();\n  const context = { calls: 0 };\n  const boundFn = function(...args) {\n    context.calls++;\n    return inner(...args);\n  };\n  const memoized = fn(boundFn);\n  const results = input[1].map(arg => memoized(arg));\n  return [...results, context.calls];\n}",
     "traceTable": {
       "inputLabel": "memoizedSquare(5)",
       "columns": ["Call", "Arg", "Cache Hit", "Internal Calls", "Result"],
@@ -576,7 +576,7 @@
         "label": "pipe(upper, exclaim)('hello')"
       }
     ],
-    "testRunnerWrapper": "function runner(fn, input) {\n  const functions = input.slice(0, input.length - 1).map(s => new Function('x', 'return ' + s));\n  const initialValue = input[input.length - 1];\n  return fn(...functions)(initialValue);\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const functions = input.slice(0, input.length - 1).map(s => new Function('return (' + s + ')')());\n  const initialValue = input[input.length - 1];\n  return fn(...functions)(initialValue);\n}",
     "traceTable": {
       "inputLabel": "pipe(add1, double)(5)",
       "columns": ["Function", "Input", "Output"],
