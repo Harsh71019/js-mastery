@@ -248,7 +248,7 @@
   },
   {
     "id": "sliding-window-3",
-    "title": "Longest Substring Without Repeating Characters",
+    "title": "Longest Substring Without Repeating Characters (Sliding Window)",
     "category": "sliding-window",
     "difficulty": "Medium",
     "functionName": "lengthOfLongestSubstring",
@@ -784,7 +784,7 @@
   },
   {
     "id": "sliding-window-min-window-substring",
-    "title": "Minimum Window Substring",
+    "title": "Minimum Window Substring (Sliding Window)",
     "category": "sliding-window",
     "difficulty": "Hard",
     "functionName": "minWindow",

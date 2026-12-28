@@ -46,6 +46,8 @@ export interface TestCase {
   readonly isAsyncGenerator?: boolean
   readonly isAsyncIterable?: boolean
   readonly take?: number
+  readonly testRunnerWrapper?: string
+  readonly spreadInput?: boolean
   readonly custom?: boolean
 }
 

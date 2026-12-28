@@ -1,7 +1,7 @@
 [
   {
     "id": "tricky-patterns-1",
-    "title": "FizzBuzz",
+    "title": "FizzBuzz (Tricky Patterns)",
     "category": "tricky-patterns",
     "difficulty": "Beginner",
     "functionName": "fizzBuzz",

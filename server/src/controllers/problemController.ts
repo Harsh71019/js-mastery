@@ -34,11 +34,11 @@ export const quizStats = catchAsync(async (_req: Request, res: Response) => {
 })
 
 export const submitTests = catchAsync(async (req: Request, res: Response) => {
-  const tests = await problemService.getSubmitTests(param(req, 'id'))
-  if (tests === null) {
+  const data = await problemService.getSubmitTests(param(req, 'id'))
+  if (data === null) {
     throw new NotFoundError('Problem not found')
   }
-  res.json(success({ tests }))
+  res.json(success(data))
 })
 
 export const getById = catchAsync(async (req: Request, res: Response) => {

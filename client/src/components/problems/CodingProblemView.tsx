@@ -70,11 +70,19 @@ const formatInlineCode = (text: string): React.ReactNode => {
   })
 }
 
-const fetchFullTests = async (problemId: string): Promise<readonly TestCase[]> => {
+interface SubmitTestsPayload {
+  readonly tests: readonly TestCase[]
+  readonly testRunnerWrapper?: string
+}
+
+const fetchFullTests = async (problemId: string): Promise<SubmitTestsPayload> => {
   const response = await fetchWithRetry(`/api/problems/${encodeURIComponent(problemId)}/submit-tests`)
   if (!response.ok) throw new Error(`Failed to fetch submit tests: ${response.status}`)
-  const { data } = (await response.json()) as { success: boolean; data: { tests: TestCase[] } }
-  return data.tests
+  const { data } = (await response.json()) as {
+    success: boolean
+    data: { tests: TestCase[]; testRunnerWrapper?: string }
+  }
+  return { tests: data.tests, testRunnerWrapper: data.testRunnerWrapper }
 }
 
 const formatTimer = (totalSeconds: number): string => {
@@ -124,7 +132,7 @@ export const CodingProblemView = ({
   const isRecallMode = searchParams.get('mode') === 'recall'
   const editorRef = useRef<CodeEditorHandle>(null)
   const pendingSubmission = useRef<PendingSubmission | null>(null)
-  const fullTestsCacheRef = useRef<{ problemId: string; tests: readonly TestCase[] } | null>(null)
+  const fullTestsCacheRef = useRef<{ problemId: string; payload: SubmitTestsPayload } | null>(null)
   const { value: draft, save: saveDraft, saveFailed } = useLocalText(
     `js-trainer-draft:${isRecallMode ? 'recall' : 'practice'}:${problem.id}`,
   )
@@ -301,7 +309,7 @@ export const CodingProblemView = ({
 
     try {
       const start = Date.now()
-      const execution = await runTests(code, problem.functionName, testcases)
+      const execution = await runTests(code, problem.functionName, testcases, problem.testRunnerWrapper)
       const elapsed = Date.now() - start
       if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
 
@@ -371,14 +379,19 @@ export const CodingProblemView = ({
     try {
       if (!submission || submission.problemId !== problem.id || submission.code !== code || submission.recall !== isRecallMode) {
         setVerdict(null)
-        const fullTests =
+        const submitPayload =
           fullTestsCacheRef.current?.problemId === problem.id
-            ? fullTestsCacheRef.current.tests
+            ? fullTestsCacheRef.current.payload
             : await fetchFullTests(problem.id)
-        fullTestsCacheRef.current = { problemId: problem.id, tests: fullTests }
+        fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
 
         const start = Date.now()
-        const execution = await runTests(code, problem.functionName, fullTests)
+        const execution = await runTests(
+          code,
+          problem.functionName,
+          submitPayload.tests,
+          submitPayload.testRunnerWrapper ?? problem.testRunnerWrapper,
+        )
         const elapsed = Date.now() - start
         if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
 

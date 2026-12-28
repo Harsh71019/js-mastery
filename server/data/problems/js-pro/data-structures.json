@@ -742,8 +742,8 @@
     "skeletonHint": "function setIntersection(setA, setB) {\n  return new Set([...setA].filter(x => setB.____(x)));\n}",
     "solution": "function setIntersection(setA, setB) {\n  const intersection = new Set();\n  for (const item of setA) {\n    if (setB.has(item)) {\n      intersection.add(item);\n    }\n  }\n  return intersection;\n}",
     "tests": [
-      { "input": ["new Set([1, 2, 3])", "new Set([2, 3, 4])"], "expected": [2, 3], "label": "Common numbers", "isEval": true, "isSetOutput": true },
-      { "input": ["new Set(['a', 'b'])", "new Set(['c', 'd'])"], "expected": [], "label": "No common elements", "isEval": true, "isSetOutput": true }
+      { "input": ["new Set([1, 2, 3])", "new Set([2, 3, 4])"], "expected": [2, 3], "label": "Common numbers", "isEval": true },
+      { "input": ["new Set(['a', 'b'])", "new Set(['c', 'd'])"], "expected": [], "label": "No common elements", "isEval": true }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0], input[1]);\n  return Array.from(result).sort();\n}",
     "traceTable": {
@@ -777,8 +777,8 @@
     "skeletonHint": "function setUnion(setA, setB) {\n  return new Set([...____, ...____]);\n}",
     "solution": "function setUnion(setA, setB) {\n  return new Set([...setA, ...setB]);\n}",
     "tests": [
-      { "input": ["new Set([1, 2])", "new Set([2, 3])"], "expected": [1, 2, 3], "label": "Union of numbers", "isEval": true, "isSetOutput": true },
-      { "input": ["new Set(['apple'])", "new Set(['banana', 'apple'])"], "expected": ["apple", "banana"], "label": "Union of strings", "isEval": true, "isSetOutput": true }
+      { "input": ["new Set([1, 2])", "new Set([2, 3])"], "expected": [1, 2, 3], "label": "Union of numbers", "isEval": true },
+      { "input": ["new Set(['apple'])", "new Set(['banana', 'apple'])"], "expected": ["apple", "banana"], "label": "Union of strings", "isEval": true }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0], input[1]);\n  return Array.from(result).sort();\n}",
     "traceTable": {
@@ -811,8 +811,8 @@
     "skeletonHint": "function setDifference(setA, setB) {\n  return new Set([...setA].filter(x => !setB.____(x)));\n}",
     "solution": "function setDifference(setA, setB) {\n  const difference = new Set();\n  for (const item of setA) {\n    if (!setB.has(item)) {\n      difference.add(item);\n    }\n  }\n  return difference;\n}",
     "tests": [
-      { "input": ["new Set([1, 2, 3])", "new Set([2, 4])"], "expected": [1, 3], "label": "Difference of numbers", "isEval": true, "isSetOutput": true },
-      { "input": ["new Set(['a', 'b'])", "new Set(['a', 'b'])"], "expected": [], "label": "Empty difference", "isEval": true, "isSetOutput": true }
+      { "input": ["new Set([1, 2, 3])", "new Set([2, 4])"], "expected": [1, 3], "label": "Difference of numbers", "isEval": true },
+      { "input": ["new Set(['a', 'b'])", "new Set(['a', 'b'])"], "expected": [], "label": "Empty difference", "isEval": true }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0], input[1]);\n  return Array.from(result).sort();\n}",
     "traceTable": {
@@ -847,8 +847,8 @@
     "skeletonHint": "function symmetricDifference(setA, setB) {\n  const diffA = [...setA].filter(x => !setB.____(x));\n  const diffB = [...setB].filter(x => !setA.____(x));\n  return new Set([...____, ...____]);\n}",
     "solution": "function symmetricDifference(setA, setB) {\n  const diffA = [...setA].filter(x => !setB.has(x));\n  const diffB = [...setB].filter(x => !setA.has(x));\n  return new Set([...diffA, ...diffB]);\n}",
     "tests": [
-      { "input": ["new Set([1, 2, 3])", "new Set([2, 3, 4])"], "expected": [1, 4], "label": "Symmetric difference of numbers", "isEval": true, "isSetOutput": true },
-      { "input": ["new Set(['a', 'b'])", "new Set(['b', 'c'])"], "expected": ["a", "c"], "label": "Symmetric difference of strings", "isEval": true, "isSetOutput": true }
+      { "input": ["new Set([1, 2, 3])", "new Set([2, 3, 4])"], "expected": [1, 4], "label": "Symmetric difference of numbers", "isEval": true },
+      { "input": ["new Set(['a', 'b'])", "new Set(['b', 'c'])"], "expected": ["a", "c"], "label": "Symmetric difference of strings", "isEval": true }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const result = fn(input[0], input[1]);\n  return Array.from(result).sort();\n}",
     "traceTable": {

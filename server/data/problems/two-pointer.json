@@ -203,7 +203,7 @@
   },
   {
     "id": "two-pointer-3",
-    "title": "Valid Palindrome",
+    "title": "Valid Palindrome (Two Pointer)",
     "category": "two-pointer",
     "difficulty": "Easy",
     "functionName": "isPalindrome",
@@ -295,7 +295,7 @@
   },
   {
     "id": "two-pointer-4",
-    "title": "Container With Most Water",
+    "title": "Container With Most Water (Two Pointer)",
     "category": "two-pointer",
     "difficulty": "Medium",
     "functionName": "maxArea",
