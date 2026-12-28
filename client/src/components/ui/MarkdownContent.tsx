@@ -4,10 +4,32 @@ interface MarkdownContentProps {
   readonly content: string
 }
 
+const renderInlineFormatting = (text: string): React.ReactNode => {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g)
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-text-primary">
+          {token.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      return (
+        <em key={idx} className="italic text-text-primary/90">
+          {token.slice(1, -1)}
+        </em>
+      )
+    }
+    return <React.Fragment key={idx}>{token}</React.Fragment>
+  })
+}
+
 /**
  * A lightweight component to render simple Markdown patterns found in problems:
  * - Triple backticks (```js ... ```) for code blocks
  * - Single backticks (`code`) for inline code
+ * - **bold** and *italic* emphasis
  * - Newlines for line breaks
  */
 export const MarkdownContent = ({ content }: MarkdownContentProps): React.JSX.Element | null => {
@@ -44,7 +66,7 @@ export const MarkdownContent = ({ content }: MarkdownContentProps): React.JSX.El
             </code>
           )
         } else {
-          return <span key={index} className="whitespace-pre-line">{part}</span>
+          return <span key={index} className="whitespace-pre-line">{renderInlineFormatting(part)}</span>
         }
       })}
     </div>

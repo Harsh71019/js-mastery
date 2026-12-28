@@ -34,6 +34,7 @@ export interface SubmissionData {
   requestHash?: string
   problemId: string
   submissionId: string
+  sessionId?: string
   verdict: string
   code: string
   executionTimeMs?: number
@@ -43,12 +44,49 @@ export interface SubmissionData {
   beatsRuntime?: number
   beatsMemory?: number
   submittedAt: string
+  passedTests?: number
+  totalTests?: number
+  firstFailedTestIndex?: number
+  errorType?: string
+  errorMessage?: string
+  codeLines?: number
+  codeChars?: number
+  solveDurationMs?: number
+  usedHint?: boolean
+  viewedSolution?: boolean
+  usedMentor?: boolean
+}
+
+export interface SubmissionReflectionUpdate {
+  confidence?: 'shaky' | 'solid' | 'mastered'
+  perceivedDifficulty?: 'easy' | 'fair' | 'hard'
+  approach?: 'optimal' | 'brute-force' | 'needed-hint'
 }
 
 export const createOne = async (data: SubmissionData, session?: ClientSession) => {
   const [submission] = await Submission.create([{ userId: USER_ID, ...data }], { session })
   return submission!
 }
+
+export const updateReflection = (
+  problemId: string,
+  submissionId: string,
+  reflection: SubmissionReflectionUpdate,
+) =>
+  Submission.findOneAndUpdate(
+    { userId: USER_ID, problemId, submissionId },
+    { $set: reflection },
+    { new: true, projection: { _id: 0, code: 0, __v: 0 } },
+  ).lean()
+
+export const findAllByUserForTelemetry = (limit = 1000) =>
+  Submission.find(
+    { userId: USER_ID },
+    { _id: 0, code: 0, __v: 0 },
+  )
+    .sort({ submittedAt: -1 })
+    .limit(limit)
+    .lean()
 
 export const findBySubmissionId = (submissionId: string, session?: ClientSession) =>
   Submission.findOne({ userId: USER_ID, submissionId }, null, { session })

@@ -1,0 +1,74 @@
+import { Schema, model } from 'mongoose'
+
+const CodingSessionSchema = new Schema(
+  {
+    userId: { type: String, required: true, default: 'default' },
+    sessionId: { type: String, required: true, unique: true },
+    problemId: { type: String, required: true },
+    problemTitle: { type: String },
+    category: { type: String },
+    difficulty: { type: String },
+    patternTag: { type: String },
+    mode: { type: String, enum: ['practice', 'recall'], default: 'practice' },
+
+    startedAt: { type: String, required: true },
+    endedAt: { type: String, required: true },
+    activeDurationMs: { type: Number, default: 0 },
+    totalDurationMs: { type: Number, default: 0 },
+    firstKeystrokeMs: { type: Number },
+    timeToFirstRunMs: { type: Number },
+    timeToFirstPassMs: { type: Number },
+
+    // Editor & coding behavior
+    keystrokeCount: { type: Number, default: 0 },
+    pasteCount: { type: Number, default: 0 },
+    pasteCharsTotal: { type: Number, default: 0 },
+    resetCount: { type: Number, default: 0 },
+    formatCount: { type: Number, default: 0 },
+    copyCount: { type: Number, default: 0 },
+    finalCodeLines: { type: Number, default: 0 },
+    finalCodeChars: { type: Number, default: 0 },
+    peakCodeChars: { type: Number, default: 0 },
+
+    // Learning & assistance signals
+    viewedThinking: { type: Boolean, default: false },
+    thinkingTimeMs: { type: Number, default: 0 },
+    viewedSimulation: { type: Boolean, default: false },
+    simulationTimeMs: { type: Number, default: 0 },
+    viewedSolution: { type: Boolean, default: false },
+    solutionTimeMs: { type: Number, default: 0 },
+    viewedSolutionBeforeSolve: { type: Boolean, default: false },
+    openedSkeletonHint: { type: Boolean, default: false },
+    openedMentorCount: { type: Number, default: 0 },
+    openedNotes: { type: Boolean, default: false },
+    customTestCasesAdded: { type: Number, default: 0 },
+    tabSwitchCount: { type: Number, default: 0 },
+
+    // Execution & outcome signals
+    runCount: { type: Number, default: 0 },
+    submitCount: { type: Number, default: 0 },
+    runsPassedCount: { type: Number, default: 0 },
+    runsFailedCount: { type: Number, default: 0 },
+    verdicts: { type: [String], default: [] },
+    errorTypes: { type: [String], default: [] },
+    bestRuntimeMs: { type: Number },
+    bestMemoryMb: { type: Number },
+
+    solved: { type: Boolean, default: false },
+    solvedIndependently: { type: Boolean, default: false },
+    isFinal: { type: Boolean, default: false },
+
+    // Optional post-solve reflection
+    confidence: { type: String, enum: ['shaky', 'solid', 'mastered'] },
+    perceivedDifficulty: { type: String, enum: ['easy', 'fair', 'hard'] },
+    approach: { type: String, enum: ['optimal', 'brute-force', 'needed-hint'] },
+  },
+  { timestamps: true },
+)
+
+CodingSessionSchema.index({ userId: 1, startedAt: -1 })
+CodingSessionSchema.index({ userId: 1, problemId: 1, startedAt: -1 })
+CodingSessionSchema.index({ userId: 1, patternTag: 1 })
+CodingSessionSchema.index({ userId: 1, category: 1 })
+
+export const CodingSession = model('CodingSession', CodingSessionSchema)

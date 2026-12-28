@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { CategorySlug, Difficulty, ProblemType } from '@/types/problem'
+import { fetchWithRetry } from '@/utils/apiClient'
 
 export interface RunTiming {
   readonly ms: number
@@ -57,8 +58,9 @@ interface ProgressState {
 
 interface ProgressActions {
   loadProgress:           () => Promise<void>
+  applyServerProgress:    (data: Omit<ProgressState, 'isLoaded'>) => void
   markSolved:             (id: string, meta?: ProblemMeta, executionTimeMs?: number, code?: string, memoryUsageMb?: number, memoryBytes?: number) => void
-  incrementAttempts:      (id: string, executionTimeMs?: number, memoryUsageMb?: number, memoryBytes?: number) => void
+  incrementAttempts:      (id: string, executionTimeMs?: number, memoryUsageMb?: number, memoryBytes?: number, meta?: ProblemMeta) => void
   completeRecall:         (id: string) => Promise<void>
   skipRecall:             (id: string) => Promise<void>
   resetProgress:          () => void
@@ -101,14 +103,18 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
 
   loadProgress: async () => {
     try {
-      const response = await fetch('/api/progress')
+      const response = await fetchWithRetry('/api/progress')
       if (!response.ok) throw new Error(`Server error: ${response.status}`)
       const { data } = (await response.json()) as { success: boolean; data: Omit<ProgressState, 'isLoaded'> }
-      set({ ...applyServerState(data), isLoaded: true })
+      if (data) set({ ...applyServerState(data), isLoaded: true })
     } catch (error: unknown) {
       console.error('Failed to load progress:', error)
       set({ isLoaded: true })
     }
+  },
+
+  applyServerProgress: (data) => {
+    set({ ...applyServerState(data), isLoaded: true })
   },
 
   markSolved: (id, meta, executionTimeMs, code, memoryUsageMb, memoryBytes) => {
@@ -136,13 +142,17 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
     }
     set({ solvedProblems: { ...state.solvedProblems, [id]: optimistic } })
 
-    fetch(`/api/progress/solve/${id}`, {
+    fetchWithRetry(`/api/progress/solve/${encodeURIComponent(id)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...(meta ?? {}), executionTimeMs, memoryUsageMb, memoryBytes, acceptedCode: code }),
     })
-      .then((r) => r.json() as Promise<{ success: boolean; data: Omit<ProgressState, 'isLoaded'> }>)
+      .then((r) => {
+        if (!r.ok) throw new Error(`Server error: ${r.status}`)
+        return r.json() as Promise<{ success: boolean; data: Omit<ProgressState, 'isLoaded'> }>
+      })
       .then(({ data: serverData }) => {
+        if (!serverData?.solvedProblems) return
         const localSolved = get().solvedProblems
         const mergedSolved = Object.fromEntries(
           Object.entries(serverData.solvedProblems as Record<string, SolvedEntry>).map(([k, v]) => [
@@ -155,7 +165,7 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
       .catch((error: unknown) => console.error('Failed to sync solve:', error))
   },
 
-  incrementAttempts: (id, executionTimeMs, memoryUsageMb, memoryBytes) => {
+  incrementAttempts: (id, executionTimeMs, memoryUsageMb, memoryBytes, meta) => {
     const state = get()
     const existing = state.solvedProblems[id]
 
@@ -167,9 +177,10 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
     const optimistic: SolvedEntry = {
       solvedAt:        existing?.solvedAt ?? '',
       attempts:        (existing?.attempts ?? 0) + 1,
-      title:           existing?.title,
-      category:        existing?.category,
-      difficulty:      existing?.difficulty,
+      title:           meta?.title ?? existing?.title,
+      category:        meta?.category ?? existing?.category,
+      difficulty:      meta?.difficulty ?? existing?.difficulty,
+      type:            meta?.type ?? existing?.type ?? 'coding',
       executionTimeMs: existing?.executionTimeMs,
       memoryUsageMb:   memoryUsageMb ?? existing?.memoryUsageMb,
       memoryBytes:     memoryBytes ?? existing?.memoryBytes,
@@ -177,13 +188,18 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
     }
     set({ solvedProblems: { ...state.solvedProblems, [id]: optimistic } })
 
-    fetch(`/api/progress/attempt/${id}`, {
+    fetchWithRetry(`/api/progress/attempt/${encodeURIComponent(id)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ executionTimeMs, memoryUsageMb, memoryBytes }),
+      body: JSON.stringify({ ...(meta ?? {}), executionTimeMs, memoryUsageMb, memoryBytes }),
     })
-      .then((r) => r.json() as Promise<{ success: boolean; data: Omit<ProgressState, 'isLoaded'> }>)
-      .then(({ data }) => set({ ...applyServerState(data), isLoaded: true }))
+      .then((r) => {
+        if (!r.ok) throw new Error(`Server error: ${r.status}`)
+        return r.json() as Promise<{ success: boolean; data: Omit<ProgressState, 'isLoaded'> }>
+      })
+      .then(({ data }) => {
+        if (data) set({ ...applyServerState(data), isLoaded: true })
+      })
       .catch((error: unknown) => console.error('Failed to sync attempt:', error))
   },
 

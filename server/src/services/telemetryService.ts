@@ -1,0 +1,470 @@
+import * as telemetryRepo from '../repositories/telemetryRepository'
+import * as submissionRepo from '../repositories/submissionRepository'
+import * as progressRepo from '../repositories/progressRepository'
+import { Verdict } from '../constants'
+import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
+
+export interface TelemetrySessionDoc {
+  sessionId: string
+  problemId: string
+  problemTitle?: string | null
+  category?: string | null
+  difficulty?: string | null
+  patternTag?: string | null
+  mode?: string | null
+  startedAt: string
+  endedAt: string
+  activeDurationMs: number
+  totalDurationMs: number
+  firstKeystrokeMs?: number | null
+  timeToFirstRunMs?: number | null
+  timeToFirstPassMs?: number | null
+  keystrokeCount: number
+  pasteCount: number
+  pasteCharsTotal: number
+  resetCount: number
+  formatCount: number
+  copyCount: number
+  finalCodeLines: number
+  finalCodeChars: number
+  peakCodeChars: number
+  viewedThinking: boolean
+  thinkingTimeMs: number
+  viewedSimulation: boolean
+  simulationTimeMs: number
+  viewedSolution: boolean
+  solutionTimeMs: number
+  viewedSolutionBeforeSolve: boolean
+  openedSkeletonHint: boolean
+  openedMentorCount: number
+  openedNotes: boolean
+  customTestCasesAdded: number
+  tabSwitchCount: number
+  runCount: number
+  submitCount: number
+  runsPassedCount: number
+  runsFailedCount: number
+  verdicts: string[]
+  errorTypes: string[]
+  bestRuntimeMs?: number | null
+  bestMemoryMb?: number | null
+  solved: boolean
+  solvedIndependently: boolean
+  confidence?: string | null
+  perceivedDifficulty?: string | null
+  approach?: string | null
+}
+
+export interface TelemetrySubmissionDoc {
+  problemId: string
+  submissionId: string
+  sessionId?: string | null
+  verdict: string
+  executionTimeMs?: number | null
+  memoryUsageMb?: number | null
+  beatsRuntime?: number | null
+  beatsMemory?: number | null
+  submittedAt: string
+  passedTests?: number | null
+  totalTests?: number | null
+  errorType?: string | null
+  codeLines?: number | null
+  codeChars?: number | null
+  solveDurationMs?: number | null
+  usedHint?: boolean | null
+  viewedSolution?: boolean | null
+  usedMentor?: boolean | null
+  confidence?: string | null
+  perceivedDifficulty?: string | null
+  approach?: string | null
+}
+
+export const recordSession = (sessionId: string, data: UpsertCodingSessionInput) =>
+  telemetryRepo.upsertSession(sessionId, data)
+
+const median = (values: number[]): number | null => {
+  if (values.length === 0) return null
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  if (sorted.length % 2 === 1) return sorted[mid]!
+  return Math.round(((sorted[mid - 1]! + sorted[mid]!) / 2) * 10) / 10
+}
+
+const avg = (values: number[]): number | null => {
+  if (values.length === 0) return null
+  return Math.round((values.reduce((sum, v) => sum + v, 0) / values.length) * 10) / 10
+}
+
+/**
+ * Pure aggregation function so it can be thoroughly unit-tested without MongoDB.
+ */
+export const buildTelemetryDashboard = (
+  sessions: readonly TelemetrySessionDoc[],
+  submissions: readonly TelemetrySubmissionDoc[],
+) => {
+  const totalSessions = sessions.length
+  const totalActiveMs = sessions.reduce((sum, s) => sum + (s.activeDurationMs || 0), 0)
+  const totalElapsedMs = sessions.reduce((sum, s) => sum + (s.totalDurationMs || 0), 0)
+  const totalKeystrokes = sessions.reduce((sum, s) => sum + (s.keystrokeCount || 0), 0)
+  const totalPastes = sessions.reduce((sum, s) => sum + (s.pasteCount || 0), 0)
+  const totalPasteChars = sessions.reduce((sum, s) => sum + (s.pasteCharsTotal || 0), 0)
+  const totalResets = sessions.reduce((sum, s) => sum + (s.resetCount || 0), 0)
+  const totalFormats = sessions.reduce((sum, s) => sum + (s.formatCount || 0), 0)
+  const totalTabSwitches = sessions.reduce((sum, s) => sum + (s.tabSwitchCount || 0), 0)
+  const totalRuns = sessions.reduce((sum, s) => sum + (s.runCount || 0), 0)
+  const totalSubmitsFromSessions = sessions.reduce((sum, s) => sum + (s.submitCount || 0), 0)
+  const totalCustomCases = sessions.reduce((sum, s) => sum + (s.customTestCasesAdded || 0), 0)
+  const totalMentorOpens = sessions.reduce((sum, s) => sum + (s.openedMentorCount || 0), 0)
+
+  const solvedSessions = sessions.filter((s) => s.solved)
+  const independentSolves = solvedSessions.filter((s) => s.solvedIndependently).length
+  const hintAssistedSolves = solvedSessions.filter(
+    (s) => !s.solvedIndependently && !s.viewedSolutionBeforeSolve && (s.openedSkeletonHint || s.viewedThinking || s.viewedSimulation || s.openedMentorCount > 0),
+  ).length
+  const solutionPeekedSolves = solvedSessions.filter((s) => s.viewedSolutionBeforeSolve).length
+
+  const solveTimesMs = solvedSessions
+    .map((s) => s.timeToFirstPassMs ?? s.activeDurationMs)
+    .filter((v): v is number => typeof v === 'number' && v > 0)
+
+  const thinkTimesMs = sessions
+    .map((s) => s.firstKeystrokeMs)
+    .filter((v): v is number => typeof v === 'number' && v > 0)
+
+  const timeToFirstRunValues = sessions
+    .map((s) => s.timeToFirstRunMs)
+    .filter((v): v is number => typeof v === 'number' && v > 0)
+
+  // Submissions breakdown
+  const totalSubmissions = submissions.length
+  const acceptedSubmissions = submissions.filter((s) => s.verdict === Verdict.Accepted)
+  const acceptanceRate = totalSubmissions > 0
+    ? Math.round((acceptedSubmissions.length / totalSubmissions) * 1000) / 10
+    : 0
+
+  // First-try acceptance rate per problem (using chronological submission order)
+  const firstSubByProblem = new Map<string, string>()
+  for (let i = submissions.length - 1; i >= 0; i--) {
+    const sub = submissions[i]!
+    if (!firstSubByProblem.has(sub.problemId)) {
+      firstSubByProblem.set(sub.problemId, sub.verdict)
+    }
+  }
+  const firstTrySolved = [...firstSubByProblem.values()].filter((v) => v === Verdict.Accepted).length
+  const firstTryRate = firstSubByProblem.size > 0
+    ? Math.round((firstTrySolved / firstSubByProblem.size) * 1000) / 10
+    : 0
+
+  // Focus score: active ratio penalized gently by excessive tab switches & pastes
+  const focusRatio = totalElapsedMs > 0 ? Math.min(1, totalActiveMs / totalElapsedMs) : 1
+  const avgTabSwitchesPerSession = totalSessions > 0 ? Math.round((totalTabSwitches / totalSessions) * 10) / 10 : 0
+  const pasteRatio = totalKeystrokes + totalPasteChars > 0
+    ? Math.round((totalPasteChars / (totalKeystrokes + totalPasteChars)) * 1000) / 10
+    : 0
+  const focusScore = totalSessions > 0
+    ? Math.max(0, Math.min(100, Math.round(focusRatio * 100 - Math.min(25, avgTabSwitchesPerSession * 3))))
+    : 0
+
+  // Error DNA: combine errorTypes from sessions + errorType/verdict from failed submissions
+  const errorCounts = new Map<string, number>()
+  for (const s of sessions) {
+    for (const err of s.errorTypes ?? []) {
+      const normalized = err.trim()
+      if (normalized) errorCounts.set(normalized, (errorCounts.get(normalized) ?? 0) + 1)
+    }
+  }
+  if (errorCounts.size === 0) {
+    for (const sub of submissions) {
+      if (sub.verdict !== Verdict.Accepted) {
+        const key = sub.errorType || sub.verdict
+        errorCounts.set(key, (errorCounts.get(key) ?? 0) + 1)
+      }
+    }
+  }
+  const errorDna = [...errorCounts.entries()]
+    .map(([type, count]) => ({ type, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10)
+
+  // Weakness / Struggle Detector by patternTag
+  const patternMap = new Map<string, {
+    patternTag: string
+    category: string
+    sessions: number
+    solved: number
+    independent: number
+    viewedSolution: number
+    usedHint: number
+    totalActiveMs: number
+    totalRuns: number
+    totalFailedRuns: number
+    resets: number
+    tabSwitches: number
+    problemIds: Set<string>
+  }>()
+
+  for (const s of sessions) {
+    const tag = s.patternTag || s.category || 'General'
+    const entry = patternMap.get(tag) ?? {
+      patternTag: tag,
+      category: s.category || 'general',
+      sessions: 0,
+      solved: 0,
+      independent: 0,
+      viewedSolution: 0,
+      usedHint: 0,
+      totalActiveMs: 0,
+      totalRuns: 0,
+      totalFailedRuns: 0,
+      resets: 0,
+      tabSwitches: 0,
+      problemIds: new Set<string>(),
+    }
+    entry.sessions++
+    if (s.solved) entry.solved++
+    if (s.solvedIndependently) entry.independent++
+    if (s.viewedSolutionBeforeSolve || s.viewedSolution) entry.viewedSolution++
+    if (s.openedSkeletonHint || s.viewedThinking) entry.usedHint++
+    entry.totalActiveMs += s.activeDurationMs || 0
+    entry.totalRuns += s.runCount || 0
+    entry.totalFailedRuns += s.runsFailedCount || 0
+    entry.resets += s.resetCount || 0
+    entry.tabSwitches += s.tabSwitchCount || 0
+    entry.problemIds.add(s.problemId)
+    patternMap.set(tag, entry)
+  }
+
+  const patternBreakdown = [...patternMap.values()]
+    .map((p) => {
+      const avgTimeMs = p.sessions > 0 ? Math.round(p.totalActiveMs / p.sessions) : 0
+      const failRate = p.totalRuns > 0 ? p.totalFailedRuns / p.totalRuns : 0
+      const solutionRate = p.sessions > 0 ? p.viewedSolution / p.sessions : 0
+      const solveRate = p.sessions > 0 ? p.solved / p.sessions : 0
+      const independentRate = p.solved > 0 ? Math.round((p.independent / p.solved) * 100) : 0
+      // Struggle score 0-100: higher means you struggle more on this pattern
+      const struggleScore = Math.min(
+        100,
+        Math.round(
+          (1 - solveRate) * 35 +
+          solutionRate * 30 +
+          failRate * 20 +
+          Math.min(1, avgTimeMs / (15 * 60 * 1000)) * 15,
+        ),
+      )
+      return {
+        patternTag: p.patternTag,
+        category: p.category,
+        sessions: p.sessions,
+        uniqueProblems: p.problemIds.size,
+        solved: p.solved,
+        independentRate,
+        solutionPeekRate: Math.round(solutionRate * 100),
+        avgActiveMs: avgTimeMs,
+        failRate: Math.round(failRate * 100),
+        struggleScore,
+      }
+    })
+    .sort((a, b) => b.struggleScore - a.struggleScore)
+
+  // Daily velocity trend (last 14 days with activity)
+  const dailyMap = new Map<string, {
+    date: string
+    sessions: number
+    activeMinutes: number
+    solved: number
+    independent: number
+    runs: number
+    submits: number
+  }>()
+
+  for (const s of sessions) {
+    const date = (s.startedAt || '').slice(0, 10)
+    if (!date) continue
+    const d = dailyMap.get(date) ?? {
+      date,
+      sessions: 0,
+      activeMinutes: 0,
+      solved: 0,
+      independent: 0,
+      runs: 0,
+      submits: 0,
+    }
+    d.sessions++
+    d.activeMinutes += (s.activeDurationMs || 0) / 60000
+    if (s.solved) d.solved++
+    if (s.solvedIndependently) d.independent++
+    d.runs += s.runCount || 0
+    d.submits += s.submitCount || 0
+    dailyMap.set(date, d)
+  }
+
+  const dailyTrend = [...dailyMap.values()]
+    .map((d) => ({ ...d, activeMinutes: Math.round(d.activeMinutes * 10) / 10 }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-14)
+
+  // Hourly performance heatmap (0-23)
+  const hourly = Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    sessions: 0,
+    solved: 0,
+    activeMinutes: 0,
+    submissions: 0,
+    acceptedSubmissions: 0,
+  }))
+
+  for (const s of sessions) {
+    const hour = new Date(s.startedAt).getHours()
+    if (Number.isInteger(hour) && hour >= 0 && hour < 24) {
+      hourly[hour]!.sessions++
+      if (s.solved) hourly[hour]!.solved++
+      hourly[hour]!.activeMinutes += (s.activeDurationMs || 0) / 60000
+    }
+  }
+  for (const sub of submissions) {
+    const hour = new Date(sub.submittedAt).getHours()
+    if (Number.isInteger(hour) && hour >= 0 && hour < 24) {
+      hourly[hour]!.submissions++
+      if (sub.verdict === Verdict.Accepted) hourly[hour]!.acceptedSubmissions++
+    }
+  }
+  const hourlyPerformance = hourly.map((h) => ({
+    ...h,
+    activeMinutes: Math.round(h.activeMinutes * 10) / 10,
+    acceptanceRate: h.submissions > 0 ? Math.round((h.acceptedSubmissions / h.submissions) * 100) : 0,
+  }))
+
+  // Confidence & reflection breakdown
+  const reflectionCounts = {
+    confidence: { shaky: 0, solid: 0, mastered: 0 },
+    perceivedDifficulty: { easy: 0, fair: 0, hard: 0 },
+    approach: { optimal: 0, 'brute-force': 0, 'needed-hint': 0 },
+  }
+  for (const sub of submissions) {
+    if (sub.confidence && sub.confidence in reflectionCounts.confidence) {
+      reflectionCounts.confidence[sub.confidence as keyof typeof reflectionCounts.confidence]++
+    }
+    if (sub.perceivedDifficulty && sub.perceivedDifficulty in reflectionCounts.perceivedDifficulty) {
+      reflectionCounts.perceivedDifficulty[sub.perceivedDifficulty as keyof typeof reflectionCounts.perceivedDifficulty]++
+    }
+    if (sub.approach && sub.approach in reflectionCounts.approach) {
+      reflectionCounts.approach[sub.approach as keyof typeof reflectionCounts.approach]++
+    }
+  }
+
+  return {
+    overview: {
+      totalSessions,
+      totalActiveMs,
+      totalActiveMinutes: Math.round(totalActiveMs / 60000),
+      avgSolveTimeMs: avg(solveTimesMs),
+      medianSolveTimeMs: median(solveTimesMs),
+      medianThinkTimeMs: median(thinkTimesMs),
+      avgTimeToFirstRunMs: avg(timeToFirstRunValues),
+      independentSolveRate: solvedSessions.length > 0
+        ? Math.round((independentSolves / solvedSessions.length) * 1000) / 10
+        : 0,
+      firstTryRate,
+      acceptanceRate,
+      focusScore,
+      avgTabSwitchesPerSession,
+      pasteRatio,
+      totalSubmissions,
+      totalRuns,
+      totalSubmitsFromSessions,
+      totalKeystrokes,
+      totalPastes,
+      totalResets,
+      totalFormats,
+      totalCustomCases,
+      totalMentorOpens,
+    },
+    independence: {
+      totalSolvedSessions: solvedSessions.length,
+      independent: independentSolves,
+      hintAssisted: hintAssistedSolves,
+      solutionPeeked: solutionPeekedSolves,
+    },
+    errorDna,
+    patternBreakdown,
+    dailyTrend,
+    hourlyPerformance,
+    reflections: reflectionCounts,
+    recentSessions: sessions.slice(0, 25).map((s) => ({
+      sessionId: s.sessionId,
+      problemId: s.problemId,
+      problemTitle: s.problemTitle || s.problemId,
+      category: s.category || '',
+      difficulty: s.difficulty || '',
+      patternTag: s.patternTag || '',
+      mode: s.mode || 'practice',
+      startedAt: s.startedAt,
+      activeDurationMs: s.activeDurationMs,
+      firstKeystrokeMs: s.firstKeystrokeMs ?? null,
+      runCount: s.runCount,
+      submitCount: s.submitCount,
+      keystrokeCount: s.keystrokeCount,
+      tabSwitchCount: s.tabSwitchCount,
+      viewedSolution: s.viewedSolution,
+      openedSkeletonHint: s.openedSkeletonHint,
+      solved: s.solved,
+      solvedIndependently: s.solvedIndependently,
+      bestRuntimeMs: s.bestRuntimeMs ?? null,
+      confidence: s.confidence ?? null,
+    })),
+  }
+}
+
+export const getTelemetryDashboard = async () => {
+  const [sessions, submissions, progress] = await Promise.all([
+    telemetryRepo.findAllSessions(500),
+    submissionRepo.findAllByUserForTelemetry(1000),
+    progressRepo.findOneLean(),
+  ])
+
+  const dashboard = buildTelemetryDashboard(
+    sessions as unknown as TelemetrySessionDoc[],
+    submissions as unknown as TelemetrySubmissionDoc[],
+  )
+
+  const solvedCount = progress?.solvedProblems
+    ? Object.values(
+        progress.solvedProblems instanceof Map
+          ? Object.fromEntries(progress.solvedProblems.entries())
+          : (progress.solvedProblems as Record<string, { solvedAt?: string }>),
+      ).filter((e) => Boolean(e && typeof e === 'object' && 'solvedAt' in e && (e as { solvedAt?: string }).solvedAt)).length
+    : 0
+
+  return {
+    ...dashboard,
+    solvedProblemsCount: solvedCount,
+  }
+}
+
+export const getProblemTelemetry = async (problemId: string) => {
+  const [sessions, submissions] = await Promise.all([
+    telemetryRepo.findSessionsByProblem(problemId, 50),
+    submissionRepo.findByProblem(problemId),
+  ])
+
+  const totalActiveMs = sessions.reduce((sum, s) => sum + (s.activeDurationMs || 0), 0)
+  const totalRuns = sessions.reduce((sum, s) => sum + (s.runCount || 0), 0)
+  const solvedIndependentlyEver = sessions.some((s) => s.solvedIndependently)
+  const acceptedSubs = submissions.filter((s) => s.verdict === Verdict.Accepted)
+  const bestRuntimeMs = acceptedSubs.reduce<number | null>(
+    (min, s) => (typeof s.executionTimeMs === 'number' ? (min === null ? s.executionTimeMs : Math.min(min, s.executionTimeMs)) : min),
+    null,
+  )
+
+  return {
+    problemId,
+    sessionCount: sessions.length,
+    totalActiveMs,
+    totalRuns,
+    submissionCount: submissions.length,
+    acceptedCount: acceptedSubs.length,
+    bestRuntimeMs,
+    solvedIndependentlyEver,
+    lastSessionAt: sessions[0]?.startedAt ?? null,
+  }
+}

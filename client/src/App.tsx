@@ -19,6 +19,7 @@ const PatternsPage = lazy(() => import('@/pages/PatternsPage').then((m) => ({ de
 const PatternPage = lazy(() => import('@/pages/PatternPage').then((m) => ({ default: m.PatternPage })))
 const DailyChallengePage = lazy(() => import('@/pages/DailyChallengePage').then((m) => ({ default: m.DailyChallengePage })))
 const StatsPage = lazy(() => import('@/pages/StatsPage').then((m) => ({ default: m.StatsPage })))
+const TelemetryPage = lazy(() => import('@/pages/TelemetryPage').then((m) => ({ default: m.TelemetryPage })))
 const InsightsPage = lazy(() => import('@/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })))
 const ListsPage = lazy(() => import('@/pages/ListsPage').then((m) => ({ default: m.ListsPage })))
 
@@ -88,6 +89,7 @@ const Trainer = (): React.JSX.Element => {
               <Route path="insights/:id" element={<InsightsPage />} />
               <Route path="progress" element={<ProgressPage />} />
               <Route path="stats" element={<StatsPage />} />
+              <Route path="telemetry" element={<TelemetryPage />} />
             </Route>
           </Routes>
         </Suspense>

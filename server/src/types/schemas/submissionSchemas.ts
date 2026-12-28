@@ -3,6 +3,7 @@ import { Verdict } from '../../constants'
 
 export const CreateSubmissionSchema = z.object({
   submissionId: z.uuid().optional(),
+  sessionId: z.uuid().optional(),
   recall: z.boolean().optional(),
   verdict: z.enum([
     Verdict.Accepted,
@@ -11,11 +12,32 @@ export const CreateSubmissionSchema = z.object({
     Verdict.TimeLimitExceeded,
     Verdict.MemoryLimitExceeded,
   ]),
-  code: z.string().min(1),
+  code: z.string().min(1).max(200_000),
   executionTimeMs: z.number().min(0).optional(),
   cpuTimeMs: z.number().min(0).optional(),
   memoryBytes: z.number().min(0).optional(),
   memoryUsageMb: z.number().min(0).optional(),
+  passedTests: z.number().int().min(0).optional(),
+  totalTests: z.number().int().min(0).optional(),
+  firstFailedTestIndex: z.number().int().min(0).nullable().optional(),
+  errorType: z.string().max(64).optional(),
+  errorMessage: z.string().max(500).optional(),
+  codeLines: z.number().int().min(0).optional(),
+  codeChars: z.number().int().min(0).optional(),
+  solveDurationMs: z.number().min(0).optional(),
+  usedHint: z.boolean().optional(),
+  viewedSolution: z.boolean().optional(),
+  usedMentor: z.boolean().optional(),
 })
 
+export const SubmissionReflectionSchema = z.object({
+  confidence: z.enum(['shaky', 'solid', 'mastered']).optional(),
+  perceivedDifficulty: z.enum(['easy', 'fair', 'hard']).optional(),
+  approach: z.enum(['optimal', 'brute-force', 'needed-hint']).optional(),
+}).refine(
+  (data) => data.confidence !== undefined || data.perceivedDifficulty !== undefined || data.approach !== undefined,
+  { message: 'At least one reflection field is required' },
+)
+
 export type CreateSubmissionInput = z.infer<typeof CreateSubmissionSchema>
+export type SubmissionReflectionInput = z.infer<typeof SubmissionReflectionSchema>

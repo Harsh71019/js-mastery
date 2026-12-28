@@ -19,6 +19,8 @@ import {
   AlignLeft,
   StickyNote,
   Sparkles,
+  Clock,
+  RefreshCw,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -26,6 +28,8 @@ import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { usePanelResize } from '@/hooks/usePanelResize'
 import { useVerticalResize } from '@/hooks/useVerticalResize'
 import { usePatternArticles } from '@/hooks/usePatternArticles'
+import { useCodingTelemetry, extractErrorType } from '@/hooks/useCodingTelemetry'
+import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
 import { ResultsPanel } from '@/components/editor/ResultsPanel'
@@ -67,10 +71,16 @@ const formatInlineCode = (text: string): React.ReactNode => {
 }
 
 const fetchFullTests = async (problemId: string): Promise<readonly TestCase[]> => {
-  const response = await fetch(`/api/problems/${problemId}/submit-tests`)
+  const response = await fetchWithRetry(`/api/problems/${encodeURIComponent(problemId)}/submit-tests`)
   if (!response.ok) throw new Error(`Failed to fetch submit tests: ${response.status}`)
   const { data } = (await response.json()) as { success: boolean; data: { tests: TestCase[] } }
   return data.tests
+}
+
+const formatTimer = (totalSeconds: number): string => {
+  const mins = Math.floor(totalSeconds / 60)
+  const secs = totalSeconds % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
 const toServerVerdict = (verdict: Verdict): string => {
@@ -114,12 +124,19 @@ export const CodingProblemView = ({
   const isRecallMode = searchParams.get('mode') === 'recall'
   const editorRef = useRef<CodeEditorHandle>(null)
   const pendingSubmission = useRef<PendingSubmission | null>(null)
+  const fullTestsCacheRef = useRef<{ problemId: string; tests: readonly TestCase[] } | null>(null)
   const { value: draft, save: saveDraft, saveFailed } = useLocalText(
     `js-trainer-draft:${isRecallMode ? 'recall' : 'practice'}:${problem.id}`,
   )
   const [results, setResults] = useState<readonly TestResult[] | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0)
+  const [lastSubmissionId, setLastSubmissionId] = useState<string | null>(null)
+  const [reflectionConfidence, setReflectionConfidence] = useState<'shaky' | 'solid' | 'mastered' | null>(null)
+  const [reflectionApproach, setReflectionApproach] = useState<'optimal' | 'brute-force' | 'needed-hint' | null>(null)
+  const [reflectionSaved, setReflectionSaved] = useState(false)
   const [hasAttempted, setHasAttempted] = useState(false)
   const [executionError, setExecutionError] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
@@ -202,15 +219,33 @@ export const CodingProblemView = ({
   }, [handleTerminalMouseMove, handleTerminalMouseUp])
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
+  const telemetry = useCodingTelemetry(problem, isRecallMode ? 'recall' : 'practice', code)
+
+  const handleCodeChange = useCallback(
+    (nextCode: string) => {
+      telemetry.recordCodeChange(code, nextCode)
+      saveDraft(nextCode)
+    },
+    [code, saveDraft, telemetry],
+  )
+
+  const handleLeftTabChange = useCallback(
+    (tab: typeof activeLeftTab) => {
+      setActiveLeftTab(tab)
+      telemetry.recordTabChange(tab)
+    },
+    [telemetry],
+  )
 
   const handleCopyCode = useCallback(async () => {
+    telemetry.recordCopy()
     try {
       await navigator.clipboard.writeText(code)
       setCopyStatus('copied')
     } catch {
       setCopyStatus('error')
     }
-  }, [code])
+  }, [code, telemetry])
 
   useEffect(() => {
     if (copyStatus === 'idle') return
@@ -229,6 +264,7 @@ export const CodingProblemView = ({
   }, [])
 
   const handleAddCustomCase = useCallback(() => {
+    telemetry.recordCustomCaseAdded()
     const newCase: TestCase = {
       input: [],
       expected: undefined,
@@ -239,7 +275,7 @@ export const CodingProblemView = ({
       setActiveCaseIndex(updated.length - 1)
       return updated
     })
-  }, [setActiveCaseIndex])
+  }, [setActiveCaseIndex, telemetry])
 
   const handleDeleteCase = useCallback((index: number) => {
     setTestcases((prev) => prev.filter((_, i) => i !== index))
@@ -276,35 +312,88 @@ export const CodingProblemView = ({
       setBeatsRuntime(undefined)
       setBeatsMemory(undefined)
 
-      incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes)
+      telemetry.recordExecution('run', execution, code)
+      incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes, {
+        title: problem.title,
+        category: problem.category,
+        difficulty: problem.difficulty,
+        type: problem.type ?? 'coding',
+      })
     } catch {
       setResults(null)
       setExecutionError('Could not run the tests. Try running them again.')
     } finally {
       setIsRunning(false)
     }
-  }, [problem.id, problem.functionName, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, setActiveBottomTab, setMobileTab])
+  }, [problem, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
+
+  const handleSaveReflection = useCallback(
+    async (updates: {
+      confidence?: 'shaky' | 'solid' | 'mastered'
+      approach?: 'optimal' | 'brute-force' | 'needed-hint'
+    }) => {
+      if (updates.confidence) setReflectionConfidence(updates.confidence)
+      if (updates.approach) setReflectionApproach(updates.approach)
+      telemetry.recordReflection(updates)
+
+      if (!lastSubmissionId) return
+      try {
+        const res = await fetchWithRetry(
+          `/api/submissions/${encodeURIComponent(problem.id)}/${encodeURIComponent(lastSubmissionId)}/reflection`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updates),
+          },
+          { retries: 1 },
+        )
+        if (res.ok) setReflectionSaved(true)
+      } catch {
+        // Session telemetry already captured it
+      }
+    },
+    [lastSubmissionId, problem.id, telemetry],
+  )
 
   const handleSubmit = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
     setIsSubmitting(true)
     setHasAttempted(true)
     setExecutionError(null)
-    setVerdict(null)
+    setSyncError(null)
     setLastAction('submit')
     setActiveBottomTab('result')
     if (isMobile) {
       setMobileTab('results')
     }
 
+    let submission = pendingSubmission.current
     try {
-      let submission = pendingSubmission.current
       if (!submission || submission.problemId !== problem.id || submission.code !== code || submission.recall !== isRecallMode) {
-        const fullTests = await fetchFullTests(problem.id)
+        setVerdict(null)
+        const fullTests =
+          fullTestsCacheRef.current?.problemId === problem.id
+            ? fullTestsCacheRef.current.tests
+            : await fetchFullTests(problem.id)
+        fullTestsCacheRef.current = { problemId: problem.id, tests: fullTests }
+
         const start = Date.now()
         const execution = await runTests(code, problem.functionName, fullTests)
         const elapsed = Date.now() - start
         if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+
+        telemetry.recordExecution('submit', execution, code)
+        const snap = telemetry.getSnapshotForSubmission()
+        const passedTests = execution.results.filter((r) => r.passed).length
+        const firstFailedTestIndex = execution.results.findIndex((r) => !r.passed)
+        const firstErrorMessage = execution.results.find((r) => r.error)?.error ?? undefined
+
+        // Show local execution results immediately even before network sync completes
+        setResults(execution.results)
+        setVerdict(execution.verdict)
+        setExecutionTimeMs(execution.executionTimeMs)
+        setMemoryUsageMb(execution.memoryUsageMb)
+
         submission = {
           problemId: problem.id,
           code,
@@ -312,6 +401,7 @@ export const CodingProblemView = ({
           execution,
           body: JSON.stringify({
             submissionId: window.crypto.randomUUID?.() ?? newSubmissionId(),
+            sessionId: snap.sessionId,
             recall: isRecallMode,
             verdict: toServerVerdict(execution.verdict),
             code,
@@ -319,20 +409,50 @@ export const CodingProblemView = ({
             cpuTimeMs: execution.cpuTimeMs,
             memoryUsageMb: execution.memoryUsageMb,
             memoryBytes: execution.memoryBytes,
+            passedTests,
+            totalTests: execution.results.length,
+            firstFailedTestIndex: firstFailedTestIndex >= 0 ? firstFailedTestIndex : null,
+            errorType: extractErrorType(execution),
+            errorMessage: firstErrorMessage ? firstErrorMessage.slice(0, 500) : undefined,
+            codeLines: code.split('\n').length,
+            codeChars: code.length,
+            solveDurationMs: snap.solveDurationMs,
+            usedHint: snap.usedHint,
+            viewedSolution: snap.viewedSolution,
+            usedMentor: snap.usedMentor,
           }),
         }
         pendingSubmission.current = submission
       }
 
-      const response = await fetch(`/api/submissions/${problem.id}`, {
-        method: 'POST',
-        keepalive: submission.body.length < 12000,
-        headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
-        body: submission.body,
-      })
-      if (!response.ok) throw new Error('Submission could not be saved')
-      const { data } = await response.json() as { data: { beatsRuntime?: number; beatsMemory?: number } }
+      const response = await fetchWithRetry(
+        `/api/submissions/${encodeURIComponent(problem.id)}`,
+        {
+          method: 'POST',
+          keepalive: submission.body.length < 12000,
+          headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
+          body: submission.body,
+        },
+        { retries: 2 },
+      )
+      if (!response.ok) throw new Error(`Submission could not be saved (${response.status})`)
+      const { data } = await response.json() as {
+        data: {
+          submissionId?: string
+          beatsRuntime?: number
+          beatsMemory?: number
+          progress?: Parameters<ReturnType<typeof useProgressStore.getState>['applyServerProgress']>[0]
+        }
+      }
       pendingSubmission.current = null
+      setSyncError(null)
+      setSubmissionsRefreshKey((k) => k + 1)
+      if (data.submissionId) {
+        setLastSubmissionId(data.submissionId)
+        setReflectionConfidence(null)
+        setReflectionApproach(null)
+        setReflectionSaved(false)
+      }
 
       const { execution } = submission
       setResults(execution.results)
@@ -341,9 +461,13 @@ export const CodingProblemView = ({
       setMemoryUsageMb(execution.memoryUsageMb)
       setBeatsRuntime(data.beatsRuntime ?? undefined)
       setBeatsMemory(data.beatsMemory ?? undefined)
-      if (execution.verdict !== 'Accepted' || !isRecallMode) {
+
+      if (data.progress) {
+        useProgressStore.getState().applyServerProgress(data.progress)
+      } else if (execution.verdict !== 'Accepted' || !isRecallMode) {
         await useProgressStore.getState().loadProgress()
       }
+
       if (execution.verdict === 'Accepted') {
         if (isRecallMode) setIsRecallSuccess(true)
         if (!confettiFired.current) {
@@ -352,20 +476,26 @@ export const CodingProblemView = ({
         }
       }
     } catch {
-      setResults(null)
-      setExecutionError('Could not complete the submission. Try submitting again.')
+      if (submission) {
+        // Local execution succeeded, only server sync failed — keep results visible and allow 1-click retry!
+        setSyncError('Executed locally, but failed to sync submission to server.')
+      } else {
+        setResults(null)
+        setExecutionError('Could not fetch submit tests or run submission. Try submitting again.')
+      }
     } finally {
       setIsSubmitting(false)
     }
-  }, [problem, code, isRunning, isSubmitting, isMobile, isRecallMode, setActiveBottomTab, setMobileTab])
+  }, [problem, code, isRunning, isSubmitting, isMobile, isRecallMode, telemetry, setActiveBottomTab, setMobileTab])
 
   useKeyboardShortcut('Enter', handleSubmit)
   useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })
 
   const handleReset = useCallback((): void => {
+    telemetry.recordReset()
     saveDraft(isRecallMode ? '' : problem.starterCode)
     setIsResetModalOpen(false)
-  }, [problem.starterCode, isRecallMode, saveDraft, setIsResetModalOpen])
+  }, [problem.starterCode, isRecallMode, saveDraft, telemetry, setIsResetModalOpen])
 
   const handleRecallComplete = useCallback(async () => {
     if (isGaveUp) {
@@ -471,7 +601,7 @@ export const CodingProblemView = ({
                   aria-label="Problem section"
                   className="h-11 w-full bg-transparent text-base text-text-primary"
                   value={activeLeftTab}
-                  onChange={event => setActiveLeftTab(event.target.value as typeof activeLeftTab)}
+                  onChange={event => handleLeftTabChange(event.target.value as typeof activeLeftTab)}
                 >
                   {sections.map(tab => (
                     <option key={tab.id} value={tab.id}>
@@ -484,7 +614,7 @@ export const CodingProblemView = ({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveLeftTab(tab.id as typeof activeLeftTab)}
+                  onClick={() => handleLeftTabChange(tab.id as typeof activeLeftTab)}
                   className={`px-3 py-2.5 text-xs font-semibold font-geist uppercase tracking-wider transition-all border-b-2 -mb-px flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     activeLeftTab === tab.id
                       ? 'text-accent-blue border-accent-blue bg-white/[0.04]'
@@ -553,7 +683,7 @@ export const CodingProblemView = ({
                   {!isRecallMode && (
                     <div className="flex flex-col gap-3">
                       <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Quick Skeleton Logic</h2>
-                      <SkeletonHint hint={problem.skeletonHint} />
+                      <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
                     </div>
                   )}
                 </div>
@@ -601,7 +731,7 @@ export const CodingProblemView = ({
                   <Divider className="opacity-20" />
                   <div className="flex flex-col gap-3">
                     <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Skeleton Logic</h2>
-                    <SkeletonHint hint={problem.skeletonHint} />
+                    <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
                   </div>
                 </div>
               )}
@@ -635,6 +765,7 @@ export const CodingProblemView = ({
                 <div className="flex flex-col gap-4">
                   <SubmissionsPanel
                     problemId={problem.id}
+                    refreshKey={submissionsRefreshKey}
                     onLoadCode={value => {
                       saveDraft(value)
                       if (isMobile) setMobileTab('code')
@@ -715,6 +846,13 @@ export const CodingProblemView = ({
                 <span className="hidden @[800px]:inline">JavaScript (ES2024)</span>
                 <span className="@[800px]:hidden">JS</span>
               </span>
+              <span
+                title="Active session coding timer (pauses automatically when idle or tab hidden)"
+                className="hidden @[540px]:inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-text-tertiary tnum"
+              >
+                <Clock size={10} className="text-accent-blue/80" />
+                {formatTimer(telemetry.activeSeconds)}
+              </span>
               {isFocusMode && (
                 <span className="text-accent-blue text-[9px] font-bold uppercase tracking-wider bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20 animate-pulse font-geist">Focus Active</span>
               )}
@@ -738,7 +876,10 @@ export const CodingProblemView = ({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => editorRef.current?.format()}
+                  onClick={() => {
+                    telemetry.recordFormat()
+                    editorRef.current?.format()
+                  }}
                   className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
                   title="Format code"
                 >
@@ -780,7 +921,10 @@ export const CodingProblemView = ({
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => setIsMentorOpen(true)}
+                onClick={() => {
+                  telemetry.recordMentorOpen()
+                  setIsMentorOpen(true)
+                }}
                 className="text-accent-amber hover:text-white bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-bold uppercase tracking-wider font-geist flex items-center gap-1.5 px-2.5 sm:px-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
                 title="Inspect code with JavaScript Code Mentor"
               >
@@ -848,17 +992,17 @@ export const CodingProblemView = ({
                 autoCorrect="off"
                 spellCheck={false}
                 value={code}
-                onChange={event => saveDraft(event.currentTarget.value)}
+                onChange={event => handleCodeChange(event.currentTarget.value)}
                 onKeyDown={event => {
                   if (event.key !== 'Tab' || event.shiftKey || event.nativeEvent.isComposing) return
                   event.preventDefault()
                   const input = event.currentTarget
                   input.setRangeText('  ', input.selectionStart, input.selectionEnd, 'end')
-                  saveDraft(input.value)
+                  handleCodeChange(input.value)
                 }}
               />
             ) : (
-              <CodeEditor ref={editorRef} value={code} onChange={saveDraft} />
+              <CodeEditor ref={editorRef} value={code} onChange={handleCodeChange} />
             )}
           </div>
 
@@ -907,12 +1051,72 @@ export const CodingProblemView = ({
             }`}
             style={isMobile ? undefined : { height: `${terminalHeight}px` }}
           >
-            {isAccepted && (
-              <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 bg-accent-green/5 border-b border-accent-green/20 relative overflow-hidden shrink-0">
-                <div className="absolute top-0 left-0 w-full h-full bg-accent-green/5 animate-pulse pointer-events-none" />
-                <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist relative z-10 truncate mr-2">
-                  Accepted — All passed
+            {syncError && (
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2 bg-accent-amber/10 border-b border-accent-amber/25 shrink-0">
+                <span className="text-accent-amber text-[11px] font-geist font-medium truncate">
+                  {syncError}
                 </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleSubmit}
+                  disabled={isSubmitting}
+                  className="text-[10px] font-geist font-bold uppercase tracking-wider px-2.5 py-1 flex items-center gap-1 shrink-0 border-accent-amber/30 text-accent-amber hover:bg-accent-amber/15"
+                >
+                  <RefreshCw size={11} />
+                  <span>Retry Save</span>
+                </Button>
+              </div>
+            )}
+            {isAccepted && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2 bg-accent-green/5 border-b border-accent-green/20 relative overflow-hidden shrink-0">
+                <div className="absolute top-0 left-0 w-full h-full bg-accent-green/5 animate-pulse pointer-events-none" />
+                <div className="flex flex-wrap items-center gap-3 relative z-10">
+                  <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist">
+                    Accepted — All passed
+                  </span>
+                  {lastSubmissionId && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-geist">
+                      <span className="text-text-tertiary uppercase tracking-wider">Confidence:</span>
+                      {(['shaky', 'solid', 'mastered'] as const).map((level) => (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => void handleSaveReflection({ confidence: level })}
+                          className={`px-2 py-0.5 rounded border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                            reflectionConfidence === level
+                              ? 'bg-accent-green/20 border-accent-green/50 text-accent-green'
+                              : 'bg-white/[0.03] border-white/10 text-text-tertiary hover:text-text-primary'
+                          }`}
+                        >
+                          {level}
+                        </button>
+                      ))}
+                      <span className="text-text-tertiary uppercase tracking-wider ml-1.5">Approach:</span>
+                      {([
+                        { id: 'optimal', label: 'Optimal' },
+                        { id: 'brute-force', label: 'Brute' },
+                        { id: 'needed-hint', label: 'Hint' },
+                      ] as const).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => void handleSaveReflection({ approach: item.id })}
+                          className={`px-2 py-0.5 rounded border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                            reflectionApproach === item.id
+                              ? 'bg-accent-blue/20 border-accent-blue/50 text-accent-blue'
+                              : 'bg-white/[0.03] border-white/10 text-text-tertiary hover:text-text-primary'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                      {reflectionSaved && (
+                        <span className="text-accent-green/80 ml-1">✓ Saved</span>
+                      )}
+                    </div>
+                  )}
+                </div>
                 {nextId && (
                   <Button
                     variant="ghost"

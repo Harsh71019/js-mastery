@@ -61,7 +61,8 @@ export const Dashboard = (): React.JSX.Element => {
   const categoriesStarted = CATEGORIES.filter((category) =>
     Object.entries(solvedProblems).some(
       ([id, entry]) =>
-        entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
+        Boolean(entry.solvedAt) &&
+        (entry.category === category.slug || (!entry.category && id.startsWith(category.slug))),
     ),
   ).length
 
@@ -238,7 +239,8 @@ export const Dashboard = (): React.JSX.Element => {
             const categoryTotal = byCategory[category.slug] ?? 0
             const categorySolved = Object.entries(solvedProblems).filter(
               ([id, entry]) =>
-                entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
+                Boolean(entry.solvedAt) &&
+                (entry.category === category.slug || (!entry.category && id.startsWith(category.slug))),
             ).length
             const progress = categoryTotal > 0 ? Math.round((categorySolved / categoryTotal) * 100) : 0
 

@@ -16,6 +16,7 @@ import {
   Bookmark,
   ListChecks,
   ChevronLeft,
+  Activity,
 } from 'lucide-react'
 import { LineSidebar, type LineSidebarGroup } from '@/components/bits'
 import { useProgress } from '@/hooks/useProgress'
@@ -65,6 +66,7 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
     items: [
       { to: '/progress', label: 'Progress', icon: <BarChart2 size={15} /> },
       { to: '/stats', label: 'Stats', icon: <LineChart size={15} /> },
+      { to: '/telemetry', label: 'Coding Lab', icon: <Activity size={15} /> },
     ],
   },
 ]

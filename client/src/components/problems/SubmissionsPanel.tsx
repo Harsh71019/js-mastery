@@ -18,6 +18,7 @@ import { formatDistanceToNow } from 'date-fns'
 
 interface SubmissionsPanelProps {
   readonly problemId: string
+  readonly refreshKey?: number
   readonly onLoadCode?: (code: string) => void
 }
 
@@ -55,11 +56,15 @@ const getVerdictConfig = (verdict: string) => {
   }
 }
 
-export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, onLoadCode }) => {
+export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, refreshKey = 0, onLoadCode }) => {
   const { submissions, isLoading, error, refetch } = useSubmissions(problemId)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [submissionCodeMap, setSubmissionCodeMap] = useState<Record<string, string>>({})
   const [loadingCodeId, setLoadingCodeId] = useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (refreshKey > 0) refetch()
+  }, [refreshKey, refetch])
 
   const handleToggleExpand = async (item: SubmissionSummary) => {
     if (expandedId === item.submissionId) {

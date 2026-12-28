@@ -1,0 +1,230 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { UpsertCodingSessionSchema } from '../types/schemas/telemetrySchemas'
+import { CreateSubmissionSchema, SubmissionReflectionSchema } from '../types/schemas/submissionSchemas'
+import {
+  buildTelemetryDashboard,
+  type TelemetrySessionDoc,
+  type TelemetrySubmissionDoc,
+} from '../services/telemetryService'
+
+describe('Telemetry & Submission Schemas', () => {
+  it('validates a coding session payload and applies defaults', () => {
+    const parsed = UpsertCodingSessionSchema.parse({
+      problemId: 'valid-anagram',
+      problemTitle: 'Valid Anagram',
+      category: 'frequency-map',
+      difficulty: 'Easy',
+      patternTag: 'Frequency Map',
+      startedAt: '2026-12-28T10:00:00.000Z',
+      endedAt: '2026-12-28T10:05:00.000Z',
+      activeDurationMs: 180000,
+      totalDurationMs: 300000,
+      firstKeystrokeMs: 12000,
+      keystrokeCount: 240,
+      runCount: 3,
+      submitCount: 1,
+      solved: true,
+      solvedIndependently: true,
+    })
+
+    assert.equal(parsed.problemId, 'valid-anagram')
+    assert.equal(parsed.pasteCount, 0)
+    assert.equal(parsed.viewedSolution, false)
+    assert.deepEqual(parsed.errorTypes, [])
+  })
+
+  it('rejects negative durations or invalid timestamps in coding session', () => {
+    assert.throws(() =>
+      UpsertCodingSessionSchema.parse({
+        problemId: 'valid-anagram',
+        startedAt: 'not-a-date',
+        endedAt: '2026-12-28T10:05:00.000Z',
+        activeDurationMs: -10,
+      }),
+    )
+  })
+
+  it('validates enriched submission payload and reflection payload', () => {
+    const sub = CreateSubmissionSchema.parse({
+      verdict: 'accepted',
+      code: 'function isAnagram(s, t) { return true; }',
+      executionTimeMs: 0.42,
+      passedTests: 8,
+      totalTests: 8,
+      usedHint: false,
+      viewedSolution: false,
+    })
+    assert.equal(sub.executionTimeMs, 0.42)
+    assert.equal(sub.passedTests, 8)
+
+    const reflection = SubmissionReflectionSchema.parse({
+      confidence: 'solid',
+      perceivedDifficulty: 'fair',
+      approach: 'optimal',
+    })
+    assert.equal(reflection.confidence, 'solid')
+
+    assert.throws(() => SubmissionReflectionSchema.parse({}))
+  })
+})
+
+describe('Telemetry Dashboard Aggregation (buildTelemetryDashboard)', () => {
+  it('handles empty sessions and submissions cleanly', () => {
+    const dashboard = buildTelemetryDashboard([], [])
+    assert.equal(dashboard.overview.totalSessions, 0)
+    assert.equal(dashboard.overview.independentSolveRate, 0)
+    assert.equal(dashboard.overview.focusScore, 0)
+    assert.deepEqual(dashboard.errorDna, [])
+    assert.deepEqual(dashboard.patternBreakdown, [])
+    assert.equal(dashboard.hourlyPerformance.length, 24)
+  })
+
+  it('computes overview KPIs, struggle scores, error DNA, and independence accurately', () => {
+    const sessions: TelemetrySessionDoc[] = [
+      {
+        sessionId: 's1',
+        problemId: 'valid-anagram',
+        problemTitle: 'Valid Anagram',
+        category: 'object-loops',
+        difficulty: 'Easy',
+        patternTag: 'Frequency Map',
+        mode: 'practice',
+        startedAt: '2026-12-27T10:00:00.000Z',
+        endedAt: '2026-12-27T10:04:00.000Z',
+        activeDurationMs: 180000,
+        totalDurationMs: 240000,
+        firstKeystrokeMs: 10000,
+        timeToFirstRunMs: 90000,
+        timeToFirstPassMs: 150000,
+        keystrokeCount: 200,
+        pasteCount: 0,
+        pasteCharsTotal: 0,
+        resetCount: 0,
+        formatCount: 1,
+        copyCount: 0,
+        finalCodeLines: 14,
+        finalCodeChars: 280,
+        peakCodeChars: 300,
+        viewedThinking: false,
+        thinkingTimeMs: 0,
+        viewedSimulation: false,
+        simulationTimeMs: 0,
+        viewedSolution: false,
+        solutionTimeMs: 0,
+        viewedSolutionBeforeSolve: false,
+        openedSkeletonHint: false,
+        openedMentorCount: 0,
+        openedNotes: false,
+        customTestCasesAdded: 1,
+        tabSwitchCount: 0,
+        runCount: 2,
+        submitCount: 1,
+        runsPassedCount: 2,
+        runsFailedCount: 0,
+        verdicts: ['accepted'],
+        errorTypes: [],
+        bestRuntimeMs: 0.45,
+        bestMemoryMb: 44.1,
+        solved: true,
+        solvedIndependently: true,
+        confidence: 'mastered',
+      },
+      {
+        sessionId: 's2',
+        problemId: 'min-window-substring',
+        problemTitle: 'Min Window Substring',
+        category: 'sliding-window',
+        difficulty: 'Hard',
+        patternTag: 'Sliding Window',
+        mode: 'practice',
+        startedAt: '2026-12-28T14:00:00.000Z',
+        endedAt: '2026-12-28T14:20:00.000Z',
+        activeDurationMs: 900000,
+        totalDurationMs: 1200000,
+        firstKeystrokeMs: 45000,
+        timeToFirstRunMs: 300000,
+        timeToFirstPassMs: 850000,
+        keystrokeCount: 600,
+        pasteCount: 1,
+        pasteCharsTotal: 50,
+        resetCount: 1,
+        formatCount: 2,
+        copyCount: 0,
+        finalCodeLines: 32,
+        finalCodeChars: 800,
+        peakCodeChars: 820,
+        viewedThinking: true,
+        thinkingTimeMs: 60000,
+        viewedSimulation: true,
+        simulationTimeMs: 45000,
+        viewedSolution: true,
+        solutionTimeMs: 120000,
+        viewedSolutionBeforeSolve: true,
+        openedSkeletonHint: true,
+        openedMentorCount: 1,
+        openedNotes: true,
+        customTestCasesAdded: 2,
+        tabSwitchCount: 3,
+        runCount: 6,
+        submitCount: 3,
+        runsPassedCount: 1,
+        runsFailedCount: 5,
+        verdicts: ['wrong-answer', 'error', 'accepted'],
+        errorTypes: ['TypeError', 'Wrong Answer', 'TypeError'],
+        bestRuntimeMs: 4.2,
+        bestMemoryMb: 46.5,
+        solved: true,
+        solvedIndependently: false,
+        confidence: 'shaky',
+      },
+    ]
+
+    const submissions: TelemetrySubmissionDoc[] = [
+      {
+        problemId: 'min-window-substring',
+        submissionId: 'sub-3',
+        verdict: 'accepted',
+        executionTimeMs: 4.2,
+        submittedAt: '2026-12-28T14:18:00.000Z',
+        confidence: 'shaky',
+        perceivedDifficulty: 'hard',
+        approach: 'needed-hint',
+      },
+      {
+        problemId: 'min-window-substring',
+        submissionId: 'sub-2',
+        verdict: 'wrong-answer',
+        errorType: 'Wrong Answer',
+        submittedAt: '2026-12-28T14:10:00.000Z',
+      },
+      {
+        problemId: 'valid-anagram',
+        submissionId: 'sub-1',
+        verdict: 'accepted',
+        executionTimeMs: 0.45,
+        submittedAt: '2026-12-27T10:03:00.000Z',
+        confidence: 'mastered',
+        perceivedDifficulty: 'easy',
+        approach: 'optimal',
+      },
+    ]
+
+    const dashboard = buildTelemetryDashboard(sessions, submissions)
+
+    assert.equal(dashboard.overview.totalSessions, 2)
+    assert.equal(dashboard.overview.independentSolveRate, 50)
+    assert.equal(dashboard.overview.firstTryRate, 50)
+    assert.equal(dashboard.overview.acceptanceRate, 66.7)
+    assert.equal(dashboard.independence.independent, 1)
+    assert.equal(dashboard.independence.solutionPeeked, 1)
+    assert.equal(dashboard.errorDna[0]?.type, 'TypeError')
+    assert.equal(dashboard.errorDna[0]?.count, 2)
+    // Sliding Window had higher struggle score than Frequency Map
+    assert.equal(dashboard.patternBreakdown[0]?.patternTag, 'Sliding Window')
+    assert.ok(dashboard.patternBreakdown[0]!.struggleScore > dashboard.patternBreakdown[1]!.struggleScore)
+    assert.equal(dashboard.dailyTrend.length, 2)
+    assert.equal(dashboard.reflections.confidence.mastered, 1)
+    assert.equal(dashboard.reflections.confidence.shaky, 1)
+  })
+})

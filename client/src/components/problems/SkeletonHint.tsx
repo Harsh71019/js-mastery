@@ -2,16 +2,24 @@ import React, { useState } from 'react'
 
 interface SkeletonHintProps {
   readonly hint: string
+  readonly onReveal?: () => void
 }
 
-export const SkeletonHint = ({ hint }: SkeletonHintProps): React.JSX.Element => {
+export const SkeletonHint = ({ hint, onReveal }: SkeletonHintProps): React.JSX.Element => {
   const [isRevealed, setIsRevealed] = useState(false)
+
+  const handleToggle = () => {
+    setIsRevealed((prev) => {
+      if (!prev) onReveal?.()
+      return !prev
+    })
+  }
 
   return (
     <div>
       <button
         type="button"
-        onClick={() => setIsRevealed((prev) => !prev)}
+        onClick={handleToggle}
         className="text-accent-blue text-xs hover:underline cursor-pointer"
       >
         {isRevealed ? 'Hide hint' : "I don't know where to start"}

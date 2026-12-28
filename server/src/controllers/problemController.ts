@@ -49,6 +49,14 @@ export const getById = catchAsync(async (req: Request, res: Response) => {
   res.json(success(problem))
 })
 
+export const getWorkspace = catchAsync(async (req: Request, res: Response) => {
+  const workspace = await problemService.getProblemWorkspace(param(req, 'id'))
+  if (!workspace) {
+    throw new NotFoundError('Problem not found')
+  }
+  res.json(success(workspace))
+})
+
 export const createOne = catchAsync(async (req: Request, res: Response) => {
   const { id, created } = await problemService.createProblem(req.body as Record<string, unknown>)
   res.status(created ? 201 : 200).json(success({ id }))
