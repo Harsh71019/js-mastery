@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { Router, type Request } from 'express'
 import mongoose from 'mongoose'
+import { env } from '../config/env'
 import { catchAsync } from '../middleware/catchAsync'
 import { strictLimiter } from '../middleware/rateLimiter'
 
@@ -38,7 +39,7 @@ tracker.post('/pair', strictLimiter, catchAsync(async (req, res) => {
   }
   res.cookie(cookieName, token, {
     path: '/api', sameSite: 'strict', httpOnly: true, maxAge,
-    secure: req.secure || req.headers.origin?.startsWith('https://') === true,
+    secure: env.NODE_ENV === 'production' || req.secure,
   }).json({ paired: true })
 }))
 

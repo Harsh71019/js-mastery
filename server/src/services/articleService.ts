@@ -12,10 +12,12 @@ export interface ListArticlesOptions {
   difficulty?: string
   domain?: string
   search?: string
+  page?: number
+  limit?: number
 }
 
 export const listArticles = async (options: ListArticlesOptions) => {
-  const { company, region, tag, difficulty, domain, search } = options
+  const { company, region, tag, difficulty, domain, search, page, limit } = options
   const filter: Record<string, unknown> = {}
   if (company) filter.company = company
   if (region) filter.region = region
@@ -34,24 +36,35 @@ export const listArticles = async (options: ListArticlesOptions) => {
     ]
   }
 
-  return articleRepo.findPublished(filter)
+  const pagination = limit
+    ? { limit, skip: ((page ?? 1) - 1) * limit }
+    : undefined
+
+  return articleRepo.findPublished(filter, pagination)
 }
 
 export const getDailyArticle = async () => {
   const today = practiceDate()
-  const allArticles = await articleRepo.findAllPublishedSortedById()
+  const allArticles = await articleRepo.findAllPublishedIdsAndDomains()
 
   if (allArticles.length === 0) {
     throw new NotFoundError('No articles available')
   }
 
   const index = selectDailyIndex(allArticles.length, today)
-  const article = allArticles[index]
+  const selected = allArticles[index]
+  if (!selected) {
+    throw new NotFoundError('No articles available')
+  }
+
+  const [article, progress] = await Promise.all([
+    articleRepo.findByIdPublished(selected.id),
+    progressRepo.findOneLean(),
+  ])
   if (!article) {
     throw new NotFoundError('No articles available')
   }
 
-  const progress = await progressRepo.findOneLean()
   const readArticles = (progress?.readArticles as string[]) ?? []
   const isRead = readArticles.includes(article.id)
 
@@ -283,7 +296,7 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
 
 export const getArticleStats = async () => {
   const [allArticles, progress] = await Promise.all([
-    articleRepo.findAllPublishedSortedById(),
+    articleRepo.findAllPublishedIdsAndDomains(),
     progressRepo.findOneLean(),
   ])
 

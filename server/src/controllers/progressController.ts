@@ -60,11 +60,12 @@ export const executionTimes = catchAsync(async (_req: Request, res: Response) =>
 })
 
 export const dismissBanner = catchAsync(async (req: Request, res: Response) => {
-  const milestone = parseInt(param(req, 'milestone'))
-  if (isNaN(milestone) || milestone < 0) {
+  const rawMilestone = param(req, 'milestone')
+  if (!/^\d+$/.test(rawMilestone)) {
     res.status(400).json({ error: 'milestone must be a non-negative integer' })
     return
   }
+  const milestone = Number(rawMilestone)
   res.json(success(await progressService.dismissBanner(milestone)))
 })
 

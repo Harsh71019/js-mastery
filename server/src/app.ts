@@ -26,10 +26,16 @@ import telemetryRouter from './routes/telemetry'
 export const app = express()
 app.set('trust proxy', env.TRUST_PROXY_HOPS)
 
+const allowedOrigins = (env.ALLOWED_ORIGINS ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
 app.use(helmet())
 app.use(
   cors({
-    origin: env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',') : '*',
+    origin: allowedOrigins.length > 0 ? allowedOrigins : env.NODE_ENV === 'production' ? false : '*',
+    credentials: allowedOrigins.length > 0,
   }),
 )
 app.use(requestId)
@@ -45,10 +51,16 @@ app.use(
     },
   }),
 )
+const defaultJsonParser = express.json({ limit: '1mb' })
 app.use(defaultLimiter)
 app.use(requestTimeout)
-app.post('/api/progress/import', ownerAuth, express.json({ limit: '16mb' }))
-app.use(express.json({ limit: '1mb' }))
+app.use((req, res, next) => {
+  if (req.method === 'POST' && req.path === '/api/progress/import') {
+    next()
+    return
+  }
+  defaultJsonParser(req, res, next)
+})
 
 app.get('/api/health', (_req: Request, res: Response) => {
   const dbState = mongoose.connection.readyState

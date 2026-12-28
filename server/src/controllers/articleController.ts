@@ -5,8 +5,8 @@ import { success } from '../utils/apiResponse'
 import { param } from '../utils/param'
 import {
   ArticleQuerySchema,
-  ArticleNoteSchema,
-  ArticleQuizSubmissionSchema,
+  type ArticleNoteInput,
+  type ArticleQuizSubmissionInput,
 } from '../types/schemas/articleSchemas'
 
 export const getArticles = catchAsync(async (req: Request, res: Response) => {
@@ -18,6 +18,8 @@ export const getArticles = catchAsync(async (req: Request, res: Response) => {
     difficulty: parsed.difficulty,
     domain: parsed.domain,
     search: parsed.search,
+    page: parsed.page,
+    limit: parsed.limit,
   })
   res.json(success(articles))
 })
@@ -52,14 +54,14 @@ export const toggleBookmarkArticle = catchAsync(async (req: Request, res: Respon
 
 export const saveArticleNote = catchAsync(async (req: Request, res: Response) => {
   const id = param(req, 'id')
-  const { note } = ArticleNoteSchema.parse(req.body)
+  const { note } = req.body as ArticleNoteInput
   const result = await articleService.saveArticleNote(id, note)
   res.json(success(result))
 })
 
 export const submitArticleQuiz = catchAsync(async (req: Request, res: Response) => {
   const id = param(req, 'id')
-  const { answers } = ArticleQuizSubmissionSchema.parse(req.body)
+  const { answers } = req.body as ArticleQuizSubmissionInput
   const result = await articleService.submitArticleQuiz(id, answers)
   res.json(success(result))
 })

@@ -201,31 +201,39 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
 
     const submission = await saveSubmission({ ...payload, archive }, submissionId, requestHash, session)
     let updatedProgress: object | undefined
-    if (input.verdict !== Verdict.Accepted) {
-      updatedProgress = await attemptProgress(
-        input.problemId,
-        input.executionTimeMs,
-        input.memoryUsageMb,
-        input.memoryBytes,
-        session,
-        {
+    try {
+      if (input.verdict !== Verdict.Accepted) {
+        updatedProgress = await attemptProgress(
+          input.problemId,
+          input.executionTimeMs,
+          input.memoryUsageMb,
+          input.memoryBytes,
+          session,
+          {
+            title: problem.title,
+            category: problem.category,
+            difficulty: problem.difficulty,
+            type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+          },
+        )
+      } else if (!input.recall) {
+        updatedProgress = await solveProgress(input.problemId, {
           title: problem.title,
           category: problem.category,
           difficulty: problem.difficulty,
           type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
-        },
-      )
-    } else if (!input.recall) {
-      updatedProgress = await solveProgress(input.problemId, {
-        title: problem.title,
-        category: problem.category,
-        difficulty: problem.difficulty,
-        type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
-        executionTimeMs: input.executionTimeMs,
-        memoryBytes: input.memoryBytes,
-        memoryUsageMb: input.memoryUsageMb,
-        acceptedCode: input.code,
-      }, session)
+          executionTimeMs: input.executionTimeMs,
+          memoryBytes: input.memoryBytes,
+          memoryUsageMb: input.memoryUsageMb,
+          acceptedCode: input.code,
+        }, session)
+      }
+    } catch (progressError) {
+      // Without a replica-set transaction, roll back the submission so retries don't skip progress updates.
+      if (!session) {
+        await submissionRepo.deleteBySubmissionId(submissionId).catch(() => undefined)
+      }
+      throw progressError
     }
     return summarize(submission, updatedProgress)
   }

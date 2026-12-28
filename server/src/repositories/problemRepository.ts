@@ -103,6 +103,25 @@ export const upsertOne = (id: string, doc: Record<string, unknown>) =>
     { upsert: true },
   )
 
+export const bulkUpsertOnInsert = async (docs: Record<string, unknown>[]) => {
+  if (docs.length === 0) return { inserted: 0, skipped: 0 }
+  const ops = docs.map((doc) => ({
+    updateOne: {
+      filter: { id: doc.id as string },
+      update: {
+        $setOnInsert: {
+          ...doc,
+          status: (doc.status as 'draft' | 'published' | undefined) ?? 'draft',
+        },
+      },
+      upsert: true,
+    },
+  })) as Parameters<typeof Problem.bulkWrite>[0]
+  const result = await Problem.bulkWrite(ops, { ordered: false })
+  const inserted = result.upsertedCount
+  return { inserted, skipped: docs.length - inserted }
+}
+
 // Admin
 export const findAdmin = (filter: FilterQuery<unknown>, pagination: PaginationParams) =>
   Promise.all([
@@ -128,19 +147,43 @@ export const aggregateAdminStats = () =>
 export const findAdminById = (id: string) =>
   Problem.findOne({ id }, { _id: 0, __v: 0 }).lean()
 
-export const findDuplicate = (id: string, title: string, functionName: string) =>
-  Problem.findOne({
-    $or: [
-      { id },
-      { title: { $regex: `^${title}$`, $options: 'i' } },
-      { functionName },
-    ],
-  })
+export const findDuplicate = (id: string, escapedTitle: string, functionName?: string) => {
+  const conditions: Record<string, unknown>[] = [
+    { id },
+    { title: { $regex: `^${escapedTitle}$`, $options: 'i' } },
+  ]
+  if (functionName && functionName.trim()) {
+    conditions.push({ functionName: functionName.trim() })
+  }
+  return Problem.findOne({ $or: conditions })
     .select('id title functionName -_id')
     .lean()
+}
+
+export const findDuplicatesBatch = (
+  ids: string[],
+  escapedTitles: string[],
+  functionNames: string[],
+) => {
+  const conditions: Record<string, unknown>[] = []
+  if (ids.length > 0) conditions.push({ id: { $in: ids } })
+  if (escapedTitles.length > 0) {
+    conditions.push({ title: { $in: escapedTitles.map((t) => new RegExp(`^${t}$`, 'i')) } })
+  }
+  if (functionNames.length > 0) conditions.push({ functionName: { $in: functionNames } })
+  if (conditions.length === 0) return Promise.resolve([])
+  return Problem.find({ $or: conditions })
+    .select('id title functionName -_id')
+    .lean()
+}
 
 export const createOne = (doc: Record<string, unknown>) =>
   Problem.create({ ...doc, status: doc.status ?? 'draft' })
+
+export const createMany = (docs: Record<string, unknown>[]) =>
+  docs.length === 0
+    ? Promise.resolve([])
+    : Problem.insertMany(docs.map((doc) => ({ ...doc, status: doc.status ?? 'draft' })), { ordered: false })
 
 export const patchOne = (id: string, updates: Record<string, unknown>) =>
   Problem.findOneAndUpdate(

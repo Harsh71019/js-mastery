@@ -5,6 +5,7 @@ import * as studyListRepo from '../repositories/studyListRepository'
 import * as noteRepo from '../repositories/noteRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
+import { invalidateDailyProblemCache } from './dailyService'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
 import { parsePagination } from '../utils/pagination'
 import { resolveProblemIdFilter } from '../utils/studyList'
@@ -246,20 +247,14 @@ export const getSubmitTests = async (id: string) => {
 
 export const createProblem = async (doc: Record<string, unknown>) => {
   const result = await problemRepo.upsertOne(doc.id as string, doc)
+  if (result.upsertedCount > 0) invalidateDailyProblemCache()
   return { id: doc.id, created: result.upsertedCount > 0 }
 }
 
 export const bulkCreateProblems = async (problems: Record<string, unknown>[]) => {
-  let inserted = 0
-  let skipped  = 0
-
-  for (const doc of problems) {
-    const result = await problemRepo.upsertOne(doc.id as string, doc)
-    if (result.upsertedCount > 0) inserted++
-    else skipped++
-  }
-
-  return { inserted, skipped }
+  const result = await problemRepo.bulkUpsertOnInsert(problems)
+  if (result.inserted > 0) invalidateDailyProblemCache()
+  return result
 }
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
@@ -304,10 +299,11 @@ export const adminCreateProblem = async (doc: CreateProblemInput) => {
   if (errors.length > 0) return { errors }
 
   const escapedTitle = escapeRegex(doc.title)
-  const duplicate = await problemRepo.findDuplicate(doc.id, escapedTitle, doc.functionName ?? '')
+  const duplicate = await problemRepo.findDuplicate(doc.id, escapedTitle, doc.functionName)
   if (duplicate) return { duplicate }
 
   const problem = await problemRepo.createOne(doc as Record<string, unknown>)
+  invalidateDailyProblemCache()
   return { id: problem.id }
 }
 
@@ -316,6 +312,7 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
   const duplicates: Array<{ index: number; id: string; matchedId: string }> = []
   const invalid:    Array<{ index: number; id?: string; errors: ValidationError[] }> = []
 
+  const validItems: Array<{ index: number; doc: CreateProblemInput }> = []
   for (let i = 0; i < items.length; i++) {
     const doc = items[i]
     if (!doc) continue
@@ -325,16 +322,50 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
       invalid.push({ index: i, id: doc.id, errors })
       continue
     }
+    validItems.push({ index: i, doc })
+  }
 
-    const escapedTitle = escapeRegex(doc.title)
-    const duplicate = await problemRepo.findDuplicate(doc.id, escapedTitle, doc.functionName ?? '')
-    if (duplicate) {
-      duplicates.push({ index: i, id: doc.id, matchedId: duplicate.id })
+  const existing = await problemRepo.findDuplicatesBatch(
+    validItems.map(({ doc }) => doc.id),
+    validItems.map(({ doc }) => escapeRegex(doc.title)),
+    validItems
+      .map(({ doc }) => doc.functionName?.trim())
+      .filter((fn): fn is string => Boolean(fn)),
+  )
+
+  const seenIds = new Map<string, string>()
+  const seenTitles = new Map<string, string>()
+  const seenFunctions = new Map<string, string>()
+  for (const row of existing) {
+    seenIds.set(row.id, row.id)
+    seenTitles.set(row.title.toLowerCase(), row.id)
+    if (row.functionName) seenFunctions.set(row.functionName, row.id)
+  }
+
+  const toInsert: Record<string, unknown>[] = []
+  for (const { index, doc } of validItems) {
+    const fn = doc.functionName?.trim()
+    const matchedId =
+      seenIds.get(doc.id) ??
+      seenTitles.get(doc.title.toLowerCase()) ??
+      (fn ? seenFunctions.get(fn) : undefined)
+
+    if (matchedId) {
+      duplicates.push({ index, id: doc.id, matchedId })
       continue
     }
 
-    await problemRepo.createOne(doc as Record<string, unknown>)
+    seenIds.set(doc.id, doc.id)
+    seenTitles.set(doc.title.toLowerCase(), doc.id)
+    if (fn) seenFunctions.set(fn, doc.id)
+
+    toInsert.push(doc as Record<string, unknown>)
     inserted.push(doc.id)
+  }
+
+  if (toInsert.length > 0) {
+    await problemRepo.createMany(toInsert)
+    invalidateDailyProblemCache()
   }
 
   return {
@@ -350,7 +381,14 @@ export const adminGetProblemById = (id: string) => problemRepo.findAdminById(id)
 export const adminPatchProblem = (id: string, updates: PatchProblemInput) =>
   problemRepo.patchOne(id, updates as Record<string, unknown>)
 
-export const adminDeleteProblem = (id: string) => problemRepo.deleteOne(id)
+export const adminDeleteProblem = async (id: string) => {
+  const result = await problemRepo.deleteOne(id)
+  if (result.deletedCount > 0) invalidateDailyProblemCache()
+  return result
+}
 
-export const adminSetStatus = (id: string, status: 'published' | 'draft') =>
-  problemRepo.setStatus(id, status)
+export const adminSetStatus = async (id: string, status: 'published' | 'draft') => {
+  const updated = await problemRepo.setStatus(id, status)
+  if (updated) invalidateDailyProblemCache()
+  return updated
+}

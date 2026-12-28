@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import express, { Router } from 'express'
 import * as progressController from '../controllers/progressController'
 import { validate } from '../middleware/validate'
 import { SolveBodySchema, AttemptBodySchema, ImportBodySchema } from '../types/schemas/progressSchemas'
@@ -16,7 +16,7 @@ router.get('/practice-next',            progressController.practiceNext)
 router.get('/activity',                  progressController.activity)
 router.get('/execution-times',           progressController.executionTimes)
 router.put('/dismiss-banner/:milestone', progressController.dismissBanner)
-router.post('/import',                   validate(ImportBodySchema),  progressController.importProg)
+router.post('/import',                   express.json({ limit: '16mb' }), validate(ImportBodySchema), progressController.importProg)
 router.get('/export',                    progressController.exportProg)
 
 export default router
