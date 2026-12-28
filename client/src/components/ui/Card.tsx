@@ -28,7 +28,7 @@ export const Card = ({
       hoverable={isInteractive}
       spotlightColor={spotlightColor ?? 'var(--color-accent)'}
       className={`
-        rounded-2xl group/card
+        rounded-3xl group/card
         ${onClick ? 'text-left cursor-pointer w-full active-press' : ''}
         ${className}
       `}

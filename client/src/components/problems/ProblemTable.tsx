@@ -102,7 +102,7 @@ const ProblemCard = memo(({
             }}
             aria-label={`Remove ${problem.title} from list`}
             title="Remove from list"
-            className="p-1.5 rounded-md text-text-tertiary hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-foreground-muted hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
           >
             <X size={14} />
           </button>
@@ -128,7 +128,7 @@ const ProblemCard = memo(({
         color={getCategoryColor(problem.category)}
       />
       <DifficultyBadge difficulty={problem.difficulty} />
-      <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/5 rounded px-1.5 py-0.5 font-geist">
+      <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-wider bg-surface-muted/70 border border-line rounded-full px-2.5 py-0.5 font-geist">
         {problem.patternTag}
       </span>
       <span className="text-text-tertiary text-[10px] font-bold font-geist ml-auto">
@@ -215,7 +215,7 @@ const ProblemRow = memo(({
           onClick={() => onRemoveFromList(problem.id)}
           aria-label={`Remove ${problem.title} from list`}
           title="Remove from list"
-          className="inline-flex items-center justify-center p-1.5 rounded-md text-text-tertiary hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center p-1.5 rounded-full text-foreground-muted hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
         >
           <X size={14} />
         </button>
@@ -238,7 +238,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (isLoading) {
     return (
-      <div className="glass-card rounded-b-2xl border-t-0 overflow-hidden">
+      <div className="glass-card rounded-b-3xl border-t-0 overflow-hidden">
         {/* Mobile Skeleton Cards */}
         <div className="block md:hidden">
           {Array.from({ length: 6 }).map((_, index) => (
@@ -273,7 +273,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (error) {
     return (
-      <p role="alert" className="glass-card rounded-b-2xl border-t-0 px-4 py-8 text-center text-sm text-accent-red">
+      <p role="alert" className="glass-card rounded-b-3xl border-t-0 px-4 py-8 text-center text-sm text-accent-red">
         Could not load problems. Change the filters or reload to try again.
       </p>
     )
@@ -281,7 +281,7 @@ export const ProblemTable = memo(function ProblemTable({
 
   if (problems.length === 0) {
     return (
-      <div className="glass-card flex flex-col items-center justify-center py-20 sm:py-24 rounded-b-2xl border-t-0 px-4 text-center">
+      <div className="glass-card flex flex-col items-center justify-center py-20 sm:py-24 rounded-b-3xl border-t-0 px-4 text-center">
         <span className="text-3xl mb-3 opacity-30">🔍</span>
         <p className="text-text-secondary font-bold uppercase tracking-widest text-xs font-geist">No problem nodes found</p>
         <p className="text-text-tertiary text-[11px] mt-1 font-medium">Try broadening your search or resetting filters</p>
@@ -294,7 +294,7 @@ export const ProblemTable = memo(function ProblemTable({
       tabIndex={0} 
       role="region" 
       aria-label="Problems directory"
-      className="glass-card rounded-b-2xl border-t-0 relative focus:outline-none focus:ring-1 focus:ring-accent/30 overflow-hidden"
+      className="glass-card rounded-b-3xl border-t-0 relative focus:outline-none focus:ring-1 focus:ring-accent/30 overflow-hidden"
     >
       {/* Mobile View: Clean Card List */}
       <div className="block md:hidden divide-y divide-white/[0.04]">
@@ -318,7 +318,7 @@ export const ProblemTable = memo(function ProblemTable({
       {/* Desktop View: Full 7-column Table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-collapse">
-          <thead className="sticky top-0 z-10 bg-[#0c0c0c]">
+          <thead className="sticky top-0 z-10 bg-surface-muted/90 backdrop-blur-md">
             <tr className="bg-white/[0.03] text-text-tertiary text-[10px] uppercase tracking-wider border-b border-white/[0.08]">
               <th className="text-left px-6 py-3 w-10 font-bold font-geist">#</th>
               <th className="text-left px-3 py-3 font-bold font-geist">Problem</th>

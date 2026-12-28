@@ -166,7 +166,7 @@ export const McqProblemView = ({
         {/* Problem Header */}
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-accent-purple text-[10px] font-bold uppercase tracking-widest bg-accent-purple/10 px-2 py-0.5 rounded border border-accent-purple/20">
+            <span className="text-accent-purple text-[10px] font-bold uppercase tracking-widest bg-accent-purple/10 px-2.5 py-0.5 rounded-full border border-accent-purple/25">
               Multiple Choice
             </span>
             <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest">
@@ -181,7 +181,7 @@ export const McqProblemView = ({
             <h1 className="text-text-primary text-2xl font-bold flex items-center gap-3">
               {problem.title}
               {isAlreadySolved && (
-                <span className="text-accent-green bg-accent-green/10 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest border border-accent-green/20">
+                <span className="text-accent-green bg-accent-green/10 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-accent-green/25">
                   Solved
                 </span>
               )}
@@ -270,7 +270,7 @@ export const McqProblemView = ({
               <h2 className="text-text-primary text-sm font-bold uppercase tracking-wider">
                 Concept Analysis
               </h2>
-              <div className="bg-bg-secondary border border-border-default rounded-xl p-5 flex flex-col gap-2">
+              <div className="glass-card rounded-3xl p-5 flex flex-col gap-2">
                 <Link
                   to={`/patterns/${encodeURIComponent(problem.patternTag)}`}
                   className="text-accent-blue text-sm font-bold hover:underline inline-block"

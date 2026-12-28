@@ -61,12 +61,12 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
     >
       <div className="flex justify-between items-start mb-3 gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-bold text-accent-purple uppercase tracking-wider font-geist px-2 py-0.5 rounded bg-accent-purple/10 border border-accent-purple/20">
+          <span className="text-[10px] font-bold text-accent-purple uppercase tracking-wider font-geist px-2.5 py-0.5 rounded-full bg-accent-purple/10 border border-accent-purple/25">
             {article.company}
           </span>
           {userNote && (
             <span
-              className="text-[9px] font-bold font-geist px-1.5 py-0.5 rounded bg-accent-blue/10 text-accent-blue border border-accent-blue/20 flex items-center gap-1"
+              className="text-[9px] font-bold font-geist px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/25 flex items-center gap-1"
               title="Personal notes saved"
             >
               <Edit3 size={10} />
@@ -75,7 +75,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
           )}
           {quizScore && (
             <span
-              className="text-[9px] font-bold font-geist px-1.5 py-0.5 rounded bg-accent-green/10 text-accent-green border border-accent-green/20 flex items-center gap-1"
+              className="text-[9px] font-bold font-geist px-2 py-0.5 rounded-full bg-accent-green/10 text-accent-green border border-accent-green/25 flex items-center gap-1"
               title="Knowledge Check Passed"
             >
               <Sparkles size={10} />
@@ -85,7 +85,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={`text-[9px] px-2 py-0.5 rounded border font-bold uppercase tracking-wider font-geist ${difficultyColors[article.difficulty]}`}>
+          <span className={`text-[9px] px-2.5 py-0.5 rounded-full border font-bold uppercase tracking-wider font-geist ${difficultyColors[article.difficulty]}`}>
             {article.difficulty}
           </span>
           {isRead && (
@@ -106,7 +106,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
 
       {/* Key Takeaways Preview if available */}
       {article.takeaways && article.takeaways.length > 0 && (
-        <div className="mb-4 p-2.5 rounded-lg bg-accent-purple/[0.03] border border-accent-purple/15 text-[11px] text-text-secondary line-clamp-2 leading-relaxed">
+        <div className="mb-4 p-3 rounded-2xl bg-accent-purple/[0.04] border border-accent-purple/20 text-[11px] text-foreground-muted line-clamp-2 leading-relaxed">
           <span className="text-[9px] font-bold text-accent-purple uppercase tracking-wider block font-geist mb-0.5">
             Key Architecture Takeaway:
           </span>
@@ -116,7 +116,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
 
       <div className="flex flex-wrap gap-1.5 mb-4">
         {article.tags.slice(0, 3).map(tag => (
-          <span key={tag} className="text-[9px] font-geist font-medium text-text-secondary px-2 py-0.5 rounded bg-white/[0.03] border border-white/5">
+          <span key={tag} className="text-[9px] font-geist font-medium text-foreground-muted px-2.5 py-0.5 rounded-full bg-surface-muted/60 border border-line">
             #{tag}
           </span>
         ))}
@@ -138,21 +138,21 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
           <button
             type="button"
             onClick={handleToggleBookmark}
-            className={`p-1.5 min-h-10 min-w-10 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
+            className={`active-press grid h-9 w-9 place-items-center rounded-full border transition-all cursor-pointer ${
               isBookmarked
-                ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/30 shadow-sm'
-                : 'text-text-tertiary border-transparent hover:text-white hover:bg-white/10'
+                ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/35 shadow-sm'
+                : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated'
             }`}
             title={isBookmarked ? 'Remove bookmark' : 'Bookmark article'}
           >
-            <Bookmark size={15} className={isBookmarked ? 'fill-accent-purple' : ''} />
+            <Bookmark size={14} className={isBookmarked ? 'fill-accent-purple' : ''} />
           </button>
 
           {!isRead ? (
             <button
               type="button"
               onClick={handleComplete}
-              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:underline cursor-pointer min-h-10 px-2.5 py-1 rounded-md bg-accent-green/10 border border-accent-green/20 transition-colors active:scale-95"
+              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:bg-accent-green/20 cursor-pointer h-9 px-3.5 rounded-full bg-accent-green/10 border border-accent-green/25 transition-colors"
             >
               Mark Read
             </button>
@@ -160,7 +160,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             <button
               type="button"
               onClick={() => onOpenReader && onOpenReader(article)}
-              className="text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:underline cursor-pointer min-h-10 px-2 py-1 rounded-md bg-accent-purple/10 border border-accent-purple/20 transition-colors flex items-center gap-1"
+              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:bg-accent-purple/20 cursor-pointer h-9 px-3.5 rounded-full bg-accent-purple/10 border border-accent-purple/25 transition-colors flex items-center gap-1.5"
             >
               <BookOpen size={11} />
               <span>Read</span>
@@ -172,10 +172,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             target="_blank"
             rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
-            className="p-1.5 min-h-10 min-w-10 rounded-lg text-text-tertiary hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
+            className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
             title="Open external original blog"
           >
-            <ArrowUpRight size={16} />
+            <ArrowUpRight size={15} />
           </a>
         </div>
       </div>

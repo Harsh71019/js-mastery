@@ -1,67 +1,56 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Code2,
+  CalendarDays,
+  ListChecks,
+  HelpCircle,
+  BookOpen,
+  BarChart2,
+} from 'lucide-react'
 import { CATEGORIES } from '@/data/categories'
+import { PillNav, type PillNavItem } from '@/components/bits'
 import { TechnicalBreadcrumbs } from '@/components/ui/TechnicalBreadcrumbs'
 
 interface NavbarPageSectionProps {
   readonly categorySlug: string | undefined
-  readonly hasProblemsList: boolean
-  readonly hasQuiz: boolean
-  readonly hasProgress: boolean
 }
 
 const getCategoryTitle = (slug: string): string =>
   CATEGORIES.find((c) => c.slug === slug)?.title ?? slug
 
-const TABS = [
-  { label: 'Problems', path: '/problems' },
-  { label: 'Quiz',     path: '/quiz' },
-  { label: 'Progress', path: '/progress' },
-] as const
+const TOP_NAV_ITEMS: readonly PillNavItem[] = [
+  { to: '/', label: 'Home', icon: <LayoutDashboard size={13} /> },
+  { to: '/problems', label: 'Problems', icon: <Code2 size={13} /> },
+  { to: '/daily', label: 'Daily', icon: <CalendarDays size={13} /> },
+  { to: '/study-plans', label: 'Plans', icon: <ListChecks size={13} /> },
+  { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={13} /> },
+  { to: '/insights', label: 'Insights', icon: <BookOpen size={13} /> },
+  { to: '/progress', label: 'Progress', icon: <BarChart2 size={13} /> },
+]
 
 export const NavbarPageSection = ({
   categorySlug,
-  hasProblemsList,
-  hasQuiz,
-  hasProgress,
 }: NavbarPageSectionProps): React.JSX.Element => {
-  const navigate = useNavigate()
+  const location = useLocation()
 
   if (categorySlug !== undefined) {
     return (
-      <TechnicalBreadcrumbs
-        items={[
-          { label: 'SECTORS', path: '/problems' },
-          { label: getCategoryTitle(categorySlug), active: true },
-        ]}
-      />
+      <div className="hidden lg:flex items-center min-w-0">
+        <TechnicalBreadcrumbs
+          items={[
+            { label: 'Problems', path: '/problems' },
+            { label: getCategoryTitle(categorySlug), active: true },
+          ]}
+        />
+      </div>
     )
   }
 
-  const breadcrumbItems = []
-  if (hasProblemsList) breadcrumbItems.push({ label: 'SECTORS', active: true })
-  if (hasQuiz) breadcrumbItems.push({ label: 'INTELLIGENCE_HUB', active: true })
-  if (hasProgress) breadcrumbItems.push({ label: 'TELEMETRY_DASH', active: true })
-  if (breadcrumbItems.length === 0) breadcrumbItems.push({ label: 'SYSTEM_MAIN', active: true })
-
   return (
-    <div className="flex items-center gap-6">
-      <TechnicalBreadcrumbs items={breadcrumbItems} />
-      
-      {!hasProblemsList && !hasQuiz && !hasProgress && (
-        <div className="flex items-center gap-1">
-          {TABS.map(({ label, path }) => (
-            <button
-              key={path}
-              type="button"
-              onClick={() => navigate(path)}
-              className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-text-tertiary hover:text-text-secondary transition-colors duration-150 cursor-pointer font-geist"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="hidden lg:flex items-center min-w-0">
+      <PillNav items={TOP_NAV_ITEMS} activePath={location.pathname} />
     </div>
   )
 }

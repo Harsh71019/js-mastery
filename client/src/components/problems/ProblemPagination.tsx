@@ -16,13 +16,13 @@ export const ProblemPagination = ({ pagination, onPageChange }: ProblemPaginatio
   }
 
   return (
-    <nav aria-label="Problem pages" className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-b-xl px-3 py-2 sm:px-5">
-      <span className="text-xs text-text-secondary font-geist">Page {page} of {totalPages}</span>
+    <nav aria-label="Problem pages" className="glass-card mt-3 flex flex-wrap items-center justify-between gap-2 rounded-full px-4 py-2 sm:px-5">
+      <span className="text-xs text-foreground-muted font-geist">Page {page} of {totalPages}</span>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" size="sm" className="min-h-11" disabled={page === 1} onClick={() => changePage(page - 1)}>
+        <Button variant="secondary" size="sm" disabled={page === 1} onClick={() => changePage(page - 1)}>
           Previous
         </Button>
-        <Button variant="secondary" size="sm" className="min-h-11" disabled={page >= totalPages} onClick={() => changePage(page + 1)}>
+        <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => changePage(page + 1)}>
           Next
         </Button>
       </div>

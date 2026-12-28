@@ -163,7 +163,7 @@ export const TrickQuestionView = ({
         {/* Problem Header */}
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-accent-amber text-[10px] font-bold uppercase tracking-widest bg-accent-amber/10 px-2 py-0.5 rounded border border-accent-amber/20">
+            <span className="text-accent-amber text-[10px] font-bold uppercase tracking-widest bg-accent-amber/10 px-2.5 py-0.5 rounded-full border border-accent-amber/25">
               Trick Question
             </span>
             <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest">
@@ -178,7 +178,7 @@ export const TrickQuestionView = ({
             <h1 className="text-text-primary text-2xl font-bold flex items-center gap-3">
               {problem.title}
               {isAlreadySolved && (
-                <span className="text-accent-green bg-accent-green/10 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest border border-accent-green/20">
+                <span className="text-accent-green bg-accent-green/10 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-accent-green/25">
                   Solved
                 </span>
               )}
@@ -196,7 +196,7 @@ export const TrickQuestionView = ({
             <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest">
               Output prediction
             </span>
-            <span className="text-[10px] font-bold text-accent-amber bg-accent-amber/10 px-2 py-0.5 rounded border border-accent-amber/20 font-geist">
+            <span className="text-[10px] font-bold text-accent-amber bg-accent-amber/10 px-2.5 py-0.5 rounded-full border border-accent-amber/25 font-geist">
               JS
             </span>
           </div>
@@ -284,7 +284,7 @@ export const TrickQuestionView = ({
               <h2 className="text-text-primary text-sm font-bold uppercase tracking-wider">
                 Concept Analysis
               </h2>
-              <div className="bg-bg-secondary border border-border-default rounded-xl p-5 flex flex-col gap-2">
+              <div className="glass-card rounded-3xl p-5 flex flex-col gap-2">
                 <Link
                   to={`/patterns/${encodeURIComponent(problem.patternTag)}`}
                   className="text-accent-amber text-sm font-bold hover:underline inline-block"

@@ -201,7 +201,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="amber"
             meta="Ranked by Struggle Score"
           />
-          <Card className="p-5 bg-white/[0.01] flex flex-col gap-3">
+          <Card className="p-5 flex flex-col gap-3">
             {patternBreakdown.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
                 Complete coding sessions to rank your weakest patterns automatically.
@@ -234,7 +234,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                         <td className="py-2.5 px-2 text-right font-mono text-accent-amber tnum">{row.solutionPeekRate}%</td>
                         <td className="py-2.5 px-2 text-right font-mono text-text-secondary tnum">{formatDuration(row.avgActiveMs)}</td>
                         <td className="py-2.5 px-2 text-right">
-                          <span className={`inline-block px-2 py-0.5 rounded border text-[10px] font-bold font-mono tnum ${struggleColor(row.struggleScore)}`}>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-bold font-mono tnum ${struggleColor(row.struggleScore)}`}>
                             {row.struggleScore}
                           </span>
                         </td>
@@ -242,7 +242,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                           <button
                             type="button"
                             onClick={() => navigate(`/patterns/${encodeURIComponent(row.patternTag)}`)}
-                            className="text-[10px] font-bold uppercase tracking-wider text-accent-blue hover:underline cursor-pointer font-geist"
+                            className="rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent hover:bg-accent/20 transition-colors cursor-pointer font-geist"
                           >
                             Drill →
                           </button>
@@ -262,11 +262,11 @@ export const TelemetryPage = (): React.JSX.Element => {
             title="Independence & Confidence"
             accent="green"
           />
-          <Card className="p-5 bg-white/[0.01] flex flex-col gap-5 flex-1">
+          <Card className="p-5 flex flex-col gap-5 flex-1">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-[11px] font-geist">
-                <span className="text-text-tertiary uppercase tracking-wider font-bold">Solve Independence</span>
-                <span className="text-text-secondary font-mono">{independence.totalSolvedSessions} solved sessions</span>
+                <span className="text-foreground-muted uppercase tracking-wider font-bold">Solve Independence</span>
+                <span className="text-foreground-muted font-mono">{independence.totalSolvedSessions} solved sessions</span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-white/5 overflow-hidden flex">
                 <div className="bg-accent-green h-full transition-all" style={{ width: `${soloPct}%` }} title={`Solo: ${soloPct}%`} />
@@ -274,37 +274,37 @@ export const TelemetryPage = (): React.JSX.Element => {
                 <div className="bg-accent-red h-full transition-all" style={{ width: `${peekPct}%` }} title={`Solution Peeked: ${peekPct}%`} />
               </div>
               <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                <div className="rounded-lg bg-accent-green/5 border border-accent-green/20 p-2">
+                <div className="rounded-2xl bg-accent-green/5 border border-accent-green/20 p-2.5">
                   <div className="text-[9px] uppercase font-bold text-accent-green font-geist">Solo</div>
-                  <div className="text-base font-bold font-mono text-text-primary tnum">{independence.independent}</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.independent}</div>
                 </div>
-                <div className="rounded-lg bg-accent-amber/5 border border-accent-amber/20 p-2">
+                <div className="rounded-2xl bg-accent-amber/5 border border-accent-amber/20 p-2.5">
                   <div className="text-[9px] uppercase font-bold text-accent-amber font-geist">Hint</div>
-                  <div className="text-base font-bold font-mono text-text-primary tnum">{independence.hintAssisted}</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.hintAssisted}</div>
                 </div>
-                <div className="rounded-lg bg-accent-red/5 border border-accent-red/20 p-2">
+                <div className="rounded-2xl bg-accent-red/5 border border-accent-red/20 p-2.5">
                   <div className="text-[9px] uppercase font-bold text-accent-red font-geist">Peeked</div>
-                  <div className="text-base font-bold font-mono text-text-primary tnum">{independence.solutionPeeked}</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.solutionPeeked}</div>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-white/10 pt-4 flex flex-col gap-2.5">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-text-tertiary font-geist">
+            <div className="border-t border-line pt-4 flex flex-col gap-2.5">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-foreground-muted font-geist">
                 Post-Solve Self-Confidence
               </span>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
+                <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
                   <div className="text-[10px] text-accent-red font-bold uppercase font-geist">Shaky</div>
-                  <div className="text-lg font-bold font-mono text-text-primary tnum">{reflections.confidence.shaky}</div>
+                  <div className="text-lg font-bold font-mono text-foreground tnum">{reflections.confidence.shaky}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
-                  <div className="text-[10px] text-accent-blue font-bold uppercase font-geist">Solid</div>
-                  <div className="text-lg font-bold font-mono text-text-primary tnum">{reflections.confidence.solid}</div>
+                <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                  <div className="text-[10px] text-accent font-bold uppercase font-geist">Solid</div>
+                  <div className="text-lg font-bold font-mono text-foreground tnum">{reflections.confidence.solid}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
+                <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
                   <div className="text-[10px] text-accent-green font-bold uppercase font-geist">Mastered</div>
-                  <div className="text-lg font-bold font-mono text-text-primary tnum">{reflections.confidence.mastered}</div>
+                  <div className="text-lg font-bold font-mono text-foreground tnum">{reflections.confidence.mastered}</div>
                 </div>
               </div>
             </div>
@@ -332,7 +332,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="purple"
             meta="Most frequent failure modes"
           />
-          <Card className="p-5 bg-white/[0.01] flex flex-col gap-3">
+          <Card className="p-5 flex flex-col gap-3">
             {errorDna.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
                 No runtime or logic errors recorded yet.
@@ -366,52 +366,52 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="blue"
             meta="Deep behavioral signals"
           />
-          <Card className="p-5 bg-white/[0.01] grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+          <Card className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Keyboard size={11} /> Keystrokes
               </span>
-              <span className="text-lg font-bold font-mono text-text-primary tnum">
+              <span className="text-lg font-bold font-mono text-foreground tnum">
                 {overview.totalKeystrokes.toLocaleString()}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Activity size={11} /> Runs / Submits
               </span>
-              <span className="text-lg font-bold font-mono text-accent-blue tnum">
+              <span className="text-lg font-bold font-mono text-accent tnum">
                 {overview.totalRuns} / {overview.totalSubmissions}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Gauge size={11} /> Acceptance
               </span>
               <span className="text-lg font-bold font-mono text-accent-green tnum">
                 {overview.acceptanceRate}%
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Eye size={11} /> Tab Switches / Sess
               </span>
               <span className="text-lg font-bold font-mono text-accent-amber tnum">
                 {overview.avgTabSwitchesPerSession}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Sparkles size={11} /> Mentor / Resets
               </span>
-              <span className="text-lg font-bold font-mono text-purple-400 tnum">
+              <span className="text-lg font-bold font-mono text-accent-purple tnum">
                 {overview.totalMentorOpens} / {overview.totalResets}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-bold text-text-tertiary font-geist flex items-center gap-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-bold text-foreground-muted font-geist flex items-center gap-1">
                 <Brain size={11} /> Paste Ratio
               </span>
-              <span className="text-lg font-bold font-mono text-text-primary tnum">
+              <span className="text-lg font-bold font-mono text-foreground tnum">
                 {overview.pasteRatio}%
               </span>
             </div>
@@ -428,7 +428,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="green"
             meta="Last 14 active days"
           />
-          <Card className="p-5 bg-white/[0.01]">
+          <Card className="p-5">
             {dailyTrend.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
                 Daily coding velocity appears once sessions are logged.
@@ -465,7 +465,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="amber"
             meta={peakHour ? `Peak: ${String(peakHour.hour).padStart(2, '0')}:00 (${peakHour.acceptanceRate}% AC)` : 'Hourly distribution'}
           />
-          <Card className="p-5 bg-white/[0.01]">
+          <Card className="p-5">
             <div className="flex items-end gap-1 h-40 pt-4">
               {hourlyPerformance.map((h) => {
                 const activity = h.sessions + h.submissions
@@ -502,7 +502,7 @@ export const TelemetryPage = (): React.JSX.Element => {
           accent="blue"
           meta={`${recentSessions.length} latest sessions`}
         />
-        <Card className="p-5 bg-white/[0.01] overflow-x-auto">
+        <Card className="p-5 overflow-x-auto">
           {recentSessions.length === 0 ? (
             <div className="py-10 text-center text-xs text-text-tertiary font-geist">
               No coding sessions recorded yet.
@@ -531,7 +531,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                       <div className="font-semibold text-text-primary flex items-center gap-1.5">
                         <span>{s.problemTitle}</span>
                         {s.mode === 'recall' && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-accent-amber/10 text-accent-amber border border-accent-amber/20 uppercase font-geist">
+                          <span className="text-[9px] px-2 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber border border-accent-amber/25 uppercase font-geist">
                             Recall
                           </span>
                         )}
@@ -549,7 +549,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                     <td className="py-2.5 px-2 text-right">
                       {s.solved ? (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold uppercase font-geist ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase font-geist ${
                             s.solvedIndependently
                               ? 'text-accent-green bg-accent-green/10 border-accent-green/30'
                               : 'text-accent-amber bg-accent-amber/10 border-accent-amber/30'
@@ -559,7 +559,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                           {s.solvedIndependently ? 'Solo' : s.viewedSolution ? 'Peeked' : 'Assisted'}
                         </span>
                       ) : (
-                        <span className="inline-block px-2 py-0.5 rounded border border-white/10 bg-white/[0.03] text-[10px] font-bold uppercase text-text-tertiary font-geist">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-[10px] font-bold uppercase text-foreground-muted font-geist">
                           In Progress
                         </span>
                       )}

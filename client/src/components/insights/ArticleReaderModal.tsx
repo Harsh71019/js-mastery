@@ -150,54 +150,56 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const domainLabel = DOMAIN_LABELS[domainKey] || 'Engineering Architecture'
 
   return (
-    <OverlayDialog label={article?.title ?? "Article reader"} onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] flex flex-col bg-[#0e0e11] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-text-primary">
+    <OverlayDialog label={article?.title ?? "Article reader"} onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md">
+      <div className="glass-card relative w-full max-w-5xl h-[92dvh] max-h-[900px] flex flex-col border-line-strong rounded-3xl shadow-2xl overflow-hidden text-foreground">
         
         {/* Reading Progress Bar */}
         <div className="w-full bg-white/5 h-1">
           <div
-            className="h-full bg-gradient-to-r from-accent-purple via-accent-blue to-accent-green transition-all duration-150"
+            className="h-full bg-gradient-to-r from-accent-purple via-accent to-accent-green transition-all duration-150"
             style={{ width: `${scrollProgress}%` }}
           />
         </div>
 
         {/* Modal Top Header */}
-        <div className="px-3 sm:px-5 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 flex-wrap shrink-0 bg-[#121217]">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="text-[10px] font-bold text-accent-purple uppercase tracking-wider font-geist px-2 py-0.5 rounded bg-accent-purple/10 border border-accent-purple/20 shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 border-b border-line flex items-center justify-between gap-2 flex-wrap shrink-0 bg-surface-muted/60">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-[10px] font-bold text-accent-purple uppercase tracking-wider font-geist px-2.5 py-0.5 rounded-full bg-accent-purple/10 border border-accent-purple/25 shrink-0">
               {article?.company || 'Engineering'}
             </span>
-            <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider font-geist px-2 py-0.5 rounded bg-white/[0.03] border border-white/5 hidden sm:inline-block truncate">
+            <span className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider font-geist px-2.5 py-0.5 rounded-full bg-surface-elevated/70 border border-line hidden sm:inline-block truncate">
               {domainLabel}
             </span>
-            <h2 className="text-sm sm:text-base font-bold font-geist text-white truncate">
+            <h2 className="text-sm sm:text-base font-bold font-display text-foreground truncate">
               {article?.title}
             </h2>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => articleId && toggleBookmarkArticle(articleId)}
-              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+              className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer active-press ${
                 isBookmarked
-                  ? 'text-accent-purple bg-accent-purple/10 border-accent-purple/30'
-                  : 'text-text-tertiary border-white/5 hover:text-white hover:bg-white/5'
+                  ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/35'
+                  : 'text-foreground-muted border-line bg-surface-muted/60 hover:text-foreground hover:border-line-strong'
               }`}
               title={isBookmarked ? 'Remove Bookmark' : 'Bookmark Article'}
             >
-              <Bookmark size={15} className={isBookmarked ? 'fill-current' : ''} />
+              <Bookmark size={14} className={isBookmarked ? 'fill-current' : ''} />
             </button>
 
             {!isRead ? (
               <button
+                type="button"
                 onClick={() => articleId && completeArticle(articleId)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-geist font-bold uppercase tracking-wider bg-accent-green/10 text-accent-green border border-accent-green/20 hover:bg-accent-green/20 transition-all cursor-pointer active:scale-95"
+                className="active-press flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-geist font-bold uppercase tracking-wider bg-accent-green/12 text-accent-green border border-accent-green/25 hover:bg-accent-green/20 transition-all cursor-pointer"
               >
                 <CheckCircle2 size={14} />
                 <span className="hidden sm:inline">Mark Read</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-geist font-bold text-accent-green bg-accent-green/10 border border-accent-green/20">
+              <div className="flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-geist font-bold text-accent-green bg-accent-green/12 border border-accent-green/25">
                 <CheckCircle2 size={14} />
                 <span className="hidden sm:inline">Read</span>
               </div>
@@ -208,31 +210,33 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 href={article.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-lg text-text-tertiary hover:text-white border border-white/5 hover:bg-white/5 transition-colors"
+                className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground border border-line bg-surface-muted/60 hover:border-line-strong transition-colors"
                 title="Open Original External Blog"
               >
-                <ExternalLink size={15} />
+                <ExternalLink size={14} />
               </a>
             )}
 
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-text-tertiary hover:text-white hover:bg-white/10 transition-colors cursor-pointer ml-1"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer ml-1"
               title="Close Reader (Esc)"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 px-4 py-2 border-b border-white/[0.06] bg-[#0c0c0f] overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-line bg-surface-muted/40 overflow-x-auto no-scrollbar shrink-0">
           <button
+            type="button"
             onClick={() => setActiveTab('deep-dive')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
               activeTab === 'deep-dive'
-                ? 'bg-accent-purple/20 text-white font-bold border border-accent-purple/30 shadow-sm'
-                : 'text-text-tertiary hover:text-white'
+                ? 'bg-accent-purple/20 text-foreground font-bold border-accent-purple/35 shadow-sm'
+                : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
             }`}
           >
             <BookOpen size={14} />
@@ -241,11 +245,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
           {codeSnippets.length > 0 && (
             <button
+              type="button"
               onClick={() => setActiveTab('code')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'code'
-                  ? 'bg-accent-blue/20 text-white font-bold border border-accent-blue/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
+                  ? 'bg-accent/20 text-foreground font-bold border-accent/35 shadow-sm'
+                  : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
               }`}
             >
               <Code2 size={14} />
@@ -255,11 +260,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
           {interviewQuestions.length > 0 && (
             <button
+              type="button"
               onClick={() => setActiveTab('interview')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'interview'
-                  ? 'bg-accent-amber/20 text-white font-bold border border-accent-amber/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
+                  ? 'bg-accent-amber/20 text-foreground font-bold border-accent-amber/35 shadow-sm'
+                  : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
               }`}
             >
               <HelpCircle size={14} />
@@ -269,17 +275,18 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
           {knowledgeQuestions.length > 0 && (
             <button
+              type="button"
               onClick={() => setActiveTab('quiz')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'quiz'
-                  ? 'bg-accent-green/20 text-white font-bold border border-accent-green/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
+                  ? 'bg-accent-green/20 text-foreground font-bold border-accent-green/35 shadow-sm'
+                  : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
               }`}
             >
               <Sparkles size={14} />
               <span>Knowledge Check</span>
               {(existingQuizScore || quizResult) && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-green/30 text-white font-bold font-geist">
+                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-accent-green/30 text-foreground font-bold font-geist">
                   {quizResult ? `${quizResult.score}/${quizResult.total}` : `${existingQuizScore?.score}/${existingQuizScore?.total}`}
                 </span>
               )}
@@ -287,11 +294,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           )}
 
           <button
+            type="button"
             onClick={() => setActiveTab('notes')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ml-auto ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ml-auto border ${
               activeTab === 'notes'
-                ? 'bg-accent-purple/20 text-white font-bold border border-accent-purple/30 shadow-sm'
-                : 'text-text-tertiary hover:text-white'
+                ? 'bg-accent-purple/20 text-foreground font-bold border-accent-purple/35 shadow-sm'
+                : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
             }`}
           >
             <Edit3 size={14} />

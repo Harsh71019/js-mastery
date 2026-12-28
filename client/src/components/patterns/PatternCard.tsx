@@ -13,22 +13,22 @@ export const PatternCard = ({ pattern }: PatternCardProps): React.JSX.Element =>
     to={`/patterns/${encodeURIComponent(pattern.tag)}`}
     className="group block"
   >
-    <Card className="flex items-center justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-4 sm:py-5 transition-all duration-300 hover:translate-x-1 border-white/5 hover:border-white/20">
+    <Card hoverable className="flex items-center justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-4 sm:py-5 transition-all duration-300">
       <div className="flex items-center gap-4 min-w-0">
-        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-text-tertiary group-hover:text-accent-blue transition-colors duration-500">
-          <Cpu size={18} className="opacity-60 group-hover:opacity-100" />
+        <div className="w-10 h-10 rounded-2xl bg-surface-muted/70 border border-line flex items-center justify-center text-foreground-muted group-hover:text-accent group-hover:border-accent/35 transition-colors duration-300">
+          <Cpu size={18} className="opacity-75 group-hover:opacity-100" />
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <p className="text-text-primary text-[11px] font-bold uppercase tracking-[0.2em] font-geist truncate group-hover:text-accent-blue transition-colors">{pattern.tag}</p>
-          <p className="text-text-tertiary text-[9px] font-bold uppercase tracking-widest font-geist opacity-60">
-            Nodes Indexed: {pattern.count}
+          <p className="text-foreground text-xs font-bold uppercase tracking-[0.16em] font-geist truncate group-hover:text-accent transition-colors">{pattern.tag}</p>
+          <p className="text-foreground-muted/70 text-[10px] font-semibold uppercase tracking-wider font-geist">
+            {pattern.count} Problem{pattern.count === 1 ? '' : 's'}
           </p>
         </div>
       </div>
-      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-text-tertiary group-hover:bg-accent-blue group-hover:text-white transition-all duration-500 border border-white/5 shadow-inner">
+      <div className="w-8 h-8 rounded-full bg-surface-muted/70 border border-line flex items-center justify-center text-foreground-muted group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent transition-all duration-300">
         <ArrowRight
           size={14}
-          className="transition-transform duration-500 group-hover:translate-x-0.5"
+          className="transition-transform duration-300 group-hover:translate-x-0.5"
         />
       </div>
     </Card>

@@ -3,6 +3,7 @@ import { Search, X, RotateCcw, SlidersHorizontal, ChevronDown } from 'lucide-rea
 import type { Difficulty, CategorySlug, ProblemType } from '@/types/problem'
 import { CATEGORIES } from '@/data/categories'
 import { Select } from '@/components/ui/Select'
+import { RubberSegment } from '@/components/bits'
 import { useStudyListsStore } from '@/store/useStudyListsStore'
 
 type StatusFilter = 'all' | 'solved' | 'unsolved'
@@ -44,14 +45,18 @@ const CATEGORY_OPTIONS = [
   ...CATEGORIES.map((c) => ({ value: c.slug, label: c.title })),
 ]
 
-const TYPES: readonly (ProblemType | 'all')[] = ['all', 'coding', 'mcq', 'trick']
+const STATUS_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'solved', label: 'Solved' },
+  { value: 'unsolved', label: 'Unsolved' },
+]
 
-const segmentClass = (isActive: boolean): string =>
-  `px-2.5 sm:px-3 py-1.5 text-xs font-semibold uppercase tracking-wider font-geist transition-all duration-200 cursor-pointer ${
-    isActive 
-      ? 'bg-accent-blue text-white shadow-[0_0_12px_rgba(59,130,246,0.35)]' 
-      : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
-  }`
+const TYPE_OPTIONS: readonly { value: ProblemType | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'coding', label: 'Coding' },
+  { value: 'mcq', label: 'MCQ' },
+  { value: 'trick', label: 'Trick' },
+]
 
 export const FilterBar = ({
   filters,
@@ -77,12 +82,12 @@ export const FilterBar = ({
     onFiltersChange({ ...filters, ...partial })
 
   const isFiltered = Boolean(
-    filters.search || 
-    filters.difficulty !== 'all' || 
-    filters.category !== 'all' || 
-    filters.collectionId !== 'all' || 
+    filters.search ||
+    filters.difficulty !== 'all' ||
+    filters.category !== 'all' ||
+    filters.collectionId !== 'all' ||
     activeStudyListId !== 'all' ||
-    filters.status !== 'all' || 
+    filters.status !== 'all' ||
     (filters.type !== 'all' && filters.type !== 'coding')
   )
 
@@ -108,12 +113,12 @@ export const FilterBar = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md sticky top-0 z-10">
+    <div className="flex flex-col gap-3 px-4 sm:px-6 py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md sticky top-0 z-10 rounded-t-3xl">
       {/* Top Search & Mobile Action Row */}
       <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
         {/* Search Input with Clear Button */}
         <div className="relative flex-1 min-w-[200px] sm:w-64 sm:flex-initial">
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary">
+          <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
             <Search size={14} />
           </div>
           <input
@@ -121,13 +126,14 @@ export const FilterBar = ({
             placeholder="Search problems..."
             value={filters.search}
             onChange={(event) => update({ search: event.target.value })}
-            className="w-full bg-white/[0.04] border border-white/10 text-text-primary text-xs font-geist rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/40 transition-all placeholder:text-text-tertiary"
+            className="w-full bg-surface-muted/70 border border-line text-foreground text-xs font-geist rounded-full pl-9 pr-8 py-2 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all placeholder:text-foreground-muted/60"
           />
           {filters.search && (
             <button
               type="button"
               onClick={() => update({ search: '' })}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-white p-0.5 cursor-pointer"
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground p-1 rounded-full cursor-pointer"
             >
               <X size={12} />
             </button>
@@ -138,16 +144,16 @@ export const FilterBar = ({
         <button
           type="button"
           onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
-          className={`md:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-geist transition-all cursor-pointer ${
+          className={`md:hidden flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-geist transition-all cursor-pointer active-press ${
             activeFilterCount > 0 || isMobileFiltersOpen
-              ? 'bg-accent-blue/15 text-accent-blue border-accent-blue/30'
-              : 'bg-white/[0.04] text-text-secondary border-white/10 hover:text-white'
+              ? 'bg-accent/15 text-accent border-accent/35 shadow-glow-sm'
+              : 'bg-surface-muted/70 text-foreground-muted border-line hover:text-foreground'
           }`}
         >
           <SlidersHorizontal size={13} />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-accent-blue text-white text-[9px] font-bold flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full bg-accent text-accent-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -162,7 +168,7 @@ export const FilterBar = ({
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 text-xs font-geist transition-colors border border-dashed border-white/10 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated text-xs font-geist transition-colors border border-line hover:border-line-strong cursor-pointer active-press"
             title="Reset all filters"
           >
             <RotateCcw size={12} />
@@ -172,8 +178,8 @@ export const FilterBar = ({
 
         {/* Result Count Pill */}
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-text-tertiary text-[10px] sm:text-[11px] font-bold font-geist px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 whitespace-nowrap">
-            <span className="text-white">{resultCount}</span> Problems
+          <span className="text-foreground-muted text-[10px] sm:text-[11px] font-bold font-geist px-3 py-1 rounded-full bg-surface-muted/70 border border-line whitespace-nowrap tnum">
+            <span className="text-foreground">{resultCount}</span> Problems
           </span>
         </div>
       </div>
@@ -189,7 +195,7 @@ export const FilterBar = ({
           value={filters.difficulty}
           onChange={(event) => update({ difficulty: event.target.value as Difficulty | 'all' })}
           options={DIFFICULTIES}
-          className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
+          className="text-xs font-geist flex-1 sm:flex-initial"
         />
 
         {/* Collection Select */}
@@ -197,7 +203,7 @@ export const FilterBar = ({
           value={filters.collectionId}
           onChange={(event) => update({ collectionId: event.target.value })}
           options={COLLECTIONS}
-          className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
+          className="text-xs font-geist flex-1 sm:flex-initial"
         />
 
         {/* Study List Select */}
@@ -206,7 +212,7 @@ export const FilterBar = ({
             value={activeStudyListId}
             onChange={(event) => update({ studyListId: event.target.value })}
             options={studyListOptions}
-            className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
+            className="text-xs font-geist flex-1 sm:flex-initial"
           />
         )}
 
@@ -216,38 +222,28 @@ export const FilterBar = ({
             value={filters.category}
             onChange={(event) => update({ category: event.target.value as CategorySlug | 'all' })}
             options={CATEGORY_OPTIONS}
-            className="text-xs font-geist py-2 bg-white/[0.04] border-white/10 flex-1 sm:flex-initial"
+            className="text-xs font-geist flex-1 sm:flex-initial"
           />
         )}
 
-        {/* Status Filter */}
-        <div className="flex items-center p-0.5 bg-white/[0.04] border border-white/10 rounded-lg">
-          {(['all', 'solved', 'unsolved'] as const).map((statusOption) => (
-            <button
-              key={statusOption}
-              type="button"
-              onClick={() => update({ status: statusOption })}
-              className={`${segmentClass(filters.status === statusOption)} rounded-md`}
-            >
-              {statusOption}
-            </button>
-          ))}
-        </div>
+        {/* Status Filter (React Bits RubberSegment) */}
+        <RubberSegment
+          options={STATUS_OPTIONS}
+          value={filters.status}
+          onChange={(status) => update({ status })}
+          ariaLabel="Filter by status"
+          size="sm"
+        />
 
-        {/* Type Filter */}
+        {/* Type Filter (React Bits RubberSegment) */}
         {!hideTypeFilter && (
-          <div className="flex items-center p-0.5 bg-white/[0.04] border border-white/10 rounded-lg">
-            {TYPES.map((typeOption) => (
-              <button
-                key={typeOption}
-                type="button"
-                onClick={() => update({ type: typeOption })}
-                className={`${segmentClass(filters.type === typeOption)} rounded-md`}
-              >
-                {typeOption === 'all' ? 'All' : typeOption.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            options={TYPE_OPTIONS}
+            value={filters.type}
+            onChange={(type) => update({ type })}
+            ariaLabel="Filter by problem type"
+            size="sm"
+          />
         )}
       </div>
     </div>

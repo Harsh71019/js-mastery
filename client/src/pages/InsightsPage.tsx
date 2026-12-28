@@ -6,7 +6,6 @@ import {
   Info,
   BookOpen,
   RotateCcw,
-  Bookmark,
   Search,
   Sparkles,
   Edit3,
@@ -17,7 +16,7 @@ import { ArticleReaderModal } from '@/components/insights/ArticleReaderModal'
 import { useProgressStore } from '@/store/useProgressStore'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Select } from '@/components/ui/Select'
-import { BlurText, ShinyText } from '@/components/bits'
+import { BlurText, RubberSegment, ShinyText } from '@/components/bits'
 import type { Article, ArticleDomain } from '@/types/article'
 
 const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
@@ -161,43 +160,43 @@ export const InsightsPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-2.5 sm:gap-3 w-full xl:w-auto shrink-0">
-          <div className="glass-panel rounded-xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 border-white/10 shadow-sm">
-            <div className="w-8 h-8 rounded-lg bg-accent-purple/10 flex items-center justify-center text-accent-purple shrink-0">
+          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-accent-purple/10 flex items-center justify-center text-accent-purple shrink-0">
               <Flame size={17} className="fill-accent-purple/30 animate-pulse" />
             </div>
             <div>
-              <div className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist">Streak</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-white">{readingStreak}D</div>
+              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Streak</div>
+              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readingStreak}D</div>
             </div>
           </div>
 
-          <div className="glass-panel rounded-xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 border-white/10 shadow-sm">
-            <div className="w-8 h-8 rounded-lg bg-accent-amber/10 flex items-center justify-center text-accent-amber shrink-0">
+          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-accent-amber/10 flex items-center justify-center text-accent-amber shrink-0">
               <Trophy size={17} />
             </div>
             <div>
-              <div className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist">Read</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-white">{readArticlesCount}</div>
+              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Read</div>
+              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readArticlesCount}</div>
             </div>
           </div>
 
-          <div className="glass-panel rounded-xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 border-white/10 shadow-sm">
-            <div className="w-8 h-8 rounded-lg bg-accent-green/10 flex items-center justify-center text-accent-green shrink-0">
+          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-accent-green/10 flex items-center justify-center text-accent-green shrink-0">
               <Sparkles size={17} />
             </div>
             <div>
-              <div className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist">Mastered</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-white">{quizzesPassedCount}</div>
+              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Mastered</div>
+              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{quizzesPassedCount}</div>
             </div>
           </div>
 
-          <div className="glass-panel rounded-xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 border-white/10 shadow-sm">
-            <div className="w-8 h-8 rounded-lg bg-accent-blue/10 flex items-center justify-center text-accent-blue shrink-0">
+          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
               <Edit3 size={17} />
             </div>
             <div>
-              <div className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist">Notes</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-white">{notesCount}</div>
+              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Notes</div>
+              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{notesCount}</div>
             </div>
           </div>
         </div>
@@ -210,11 +209,12 @@ export const InsightsPage: React.FC = () => {
           return (
             <button
               key={opt.value}
+              type="button"
               onClick={() => setFilters(prev => ({ ...prev, domain: opt.value }))}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-geist font-medium transition-all whitespace-nowrap cursor-pointer ${
+              className={`active-press px-4 py-1.5 rounded-full text-xs font-geist font-medium transition-all whitespace-nowrap cursor-pointer ${
                 isSelected
-                  ? 'bg-accent-purple/20 text-white font-bold border border-accent-purple/40 shadow-sm'
-                  : 'bg-white/[0.02] text-text-tertiary hover:text-white border border-white/5 hover:border-white/15'
+                  ? 'bg-accent-purple/20 text-foreground font-bold border border-accent-purple/45 shadow-sm'
+                  : 'bg-surface-muted/60 text-foreground-muted hover:text-foreground border border-line hover:border-line-strong'
               }`}
             >
               {opt.label}
@@ -226,100 +226,79 @@ export const InsightsPage: React.FC = () => {
       {/* View Tabs & Search Bar */}
       <div className="flex flex-col gap-3 relative z-10">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1 glass-panel rounded-xl border-white/[0.08] bg-white/[0.02] w-fit max-w-full flex-wrap">
-            <button
-              onClick={() => setViewMode('all')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer ${
-                viewMode === 'all'
-                  ? 'bg-accent-purple/20 text-white font-bold border border-accent-purple/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
-              }`}
-            >
-              All Articles ({articles.length})
-            </button>
-            <button
-              onClick={() => setViewMode('saved')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                viewMode === 'saved'
-                  ? 'bg-accent-blue/20 text-white font-bold border border-accent-blue/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
-              }`}
-            >
-              <Bookmark size={13} className={bookmarkedCount > 0 ? "fill-current" : ""} />
-              <span>Bookmarked ({bookmarkedCount})</span>
-            </button>
-            <button
-              onClick={() => setViewMode('unread')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-geist font-medium transition-all cursor-pointer ${
-                viewMode === 'unread'
-                  ? 'bg-accent-green/20 text-white font-bold border border-accent-green/30 shadow-sm'
-                  : 'text-text-tertiary hover:text-white'
-              }`}
-            >
-              Unread
-            </button>
-          </div>
+          <RubberSegment
+            options={[
+              { value: 'all', label: `All (${articles.length})` },
+              { value: 'saved', label: `Saved (${bookmarkedCount})` },
+              { value: 'unread', label: 'Unread' },
+            ]}
+            value={viewMode}
+            onChange={(val) => setViewMode(val as 'all' | 'saved' | 'unread')}
+            ariaLabel="Filter articles by reading state"
+            size="sm"
+          />
 
           <div className="relative flex-1 sm:max-w-xs">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
+            <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search articles, architecture, topics..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs font-geist rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-text-tertiary focus:outline-none focus:border-accent-purple/40"
+              className="w-full pl-9 pr-4 py-2 text-xs font-geist rounded-full bg-surface-muted/70 border border-line text-foreground placeholder:text-foreground-muted/60 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all"
             />
           </div>
         </div>
 
         {/* Filter Section */}
-        <div className="glass-panel rounded-xl p-3.5 sm:p-4 flex flex-wrap gap-3 sm:gap-4 items-end border-white/[0.08]">
-          <div className="flex flex-col gap-1 flex-1 min-w-[130px] sm:flex-initial">
-            <label className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist ml-0.5">Company</label>
+        <div className="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap gap-3 sm:gap-4 items-end">
+          <div className="flex flex-col gap-1.5 flex-1 min-w-[130px] sm:flex-initial">
+            <label className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist ml-2">Company</label>
             <Select
               value={filters.company}
               onChange={e => setFilters(prev => ({ ...prev, company: e.target.value }))}
               options={companyOptions}
-              className="text-xs font-geist bg-white/[0.03] border-white/10 w-full sm:w-40"
+              className="text-xs font-geist w-full sm:w-40"
             />
           </div>
 
-          <div className="flex flex-col gap-1 flex-1 min-w-[130px] sm:flex-initial">
-            <label className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist ml-0.5">Region</label>
+          <div className="flex flex-col gap-1.5 flex-1 min-w-[130px] sm:flex-initial">
+            <label className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist ml-2">Region</label>
             <Select
               value={filters.region}
               onChange={e => setFilters(prev => ({ ...prev, region: e.target.value }))}
               options={regionOptions}
-              className="text-xs font-geist bg-white/[0.03] border-white/10 w-full sm:w-36"
+              className="text-xs font-geist w-full sm:w-36"
             />
           </div>
 
-          <div className="flex flex-col gap-1 flex-1 min-w-[130px] sm:flex-initial">
-            <label className="text-[9px] text-text-tertiary uppercase font-bold tracking-widest font-geist ml-0.5">Difficulty</label>
+          <div className="flex flex-col gap-1.5 flex-1 min-w-[130px] sm:flex-initial">
+            <label className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist ml-2">Difficulty</label>
             <Select
               value={filters.difficulty}
               onChange={e => setFilters(prev => ({ ...prev, difficulty: e.target.value }))}
               options={difficultyOptions}
-              className="text-xs font-geist bg-white/[0.03] border-white/10 w-full sm:w-40"
+              className="text-xs font-geist w-full sm:w-40"
             />
           </div>
 
           {isFiltered && (
             <button
+              type="button"
               onClick={() => {
                 setFilters({ company: '', region: '', difficulty: '', domain: '' })
                 setSearchQuery('')
                 setViewMode('all')
               }}
-              className="mt-5 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-geist text-text-tertiary hover:text-white hover:bg-white/5 border border-dashed border-white/10 transition-colors cursor-pointer"
+              className="active-press mt-5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-geist text-foreground-muted hover:text-foreground hover:bg-surface-elevated border border-line hover:border-line-strong transition-colors cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Reset</span>
             </button>
           )}
 
-          <div className="ml-auto mt-5 text-[11px] font-bold font-geist text-text-tertiary">
-            <span className="text-white">{filteredArticles.length}</span> / {articles.length} Showing
+          <div className="ml-auto mt-5 rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[11px] font-bold font-geist text-foreground-muted tnum">
+            <span className="text-foreground">{filteredArticles.length}</span> / {articles.length} Showing
           </div>
         </div>
       </div>
@@ -329,17 +308,17 @@ export const InsightsPage: React.FC = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-60 glass-panel rounded-xl border border-dashed border-white/10 animate-pulse" />
+              <div key={i} className="h-60 glass-card rounded-3xl border border-dashed border-line animate-pulse" />
             ))}
           </div>
         ) : error ? (
-          <div className="bg-accent-red/5 border border-accent-red/20 rounded-xl p-10 text-center backdrop-blur-md">
+          <div className="bg-accent-red/5 border border-accent-red/25 rounded-3xl p-10 text-center backdrop-blur-md">
             <Info className="text-accent-red mx-auto mb-3" size={28} />
             <p className="text-accent-red font-bold font-geist text-sm mb-1">{error}</p>
-            <p className="text-text-tertiary text-xs">Failed to load articles from the knowledge repository.</p>
+            <p className="text-foreground-muted text-xs">Failed to load articles from the knowledge repository.</p>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="glass-panel rounded-xl p-16 text-center flex flex-col items-center gap-3">
+          <div className="glass-card rounded-3xl p-16 text-center flex flex-col items-center gap-3">
             <BookOpen size={32} className="text-text-tertiary opacity-40" />
             <p className="text-text-secondary font-bold font-geist uppercase text-xs tracking-wider">
               {viewMode === 'saved' ? 'No Bookmarked Articles' : 'No matching articles'}

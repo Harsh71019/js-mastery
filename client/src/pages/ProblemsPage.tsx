@@ -59,7 +59,7 @@ export const ProblemsPage = (): React.JSX.Element => {
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-2xl border-b-0">
+        <div className="glass-card rounded-t-3xl border-b-0">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

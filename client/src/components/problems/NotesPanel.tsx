@@ -5,8 +5,6 @@ import {
   Trash2,
   Copy,
   Check,
-  Eye,
-  Edit3,
   Clock,
   Sparkles,
   AlertCircle,
@@ -14,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useProblemNote } from '@/hooks/useProblemNote'
 import { Button } from '@/components/ui/Button'
+import { RubberSegment } from '@/components/bits'
 import { formatDistanceToNow } from 'date-fns'
 
 interface NotesPanelProps {
@@ -309,32 +308,16 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
         {/* Action Buttons */}
         <div className="flex items-center gap-1.5">
           {/* Mode Switcher */}
-          <div className="flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs">
-            <button
-              type="button"
-              onClick={() => setMode('write')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                mode === 'write'
-                  ? 'bg-accent-blue text-white shadow-sm'
-                  : 'text-text-tertiary hover:text-text-secondary'
-              }`}
-            >
-              <Edit3 size={11} />
-              Write
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('preview')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                mode === 'preview'
-                  ? 'bg-accent-blue text-white shadow-sm'
-                  : 'text-text-tertiary hover:text-text-secondary'
-              }`}
-            >
-              <Eye size={11} />
-              Preview
-            </button>
-          </div>
+          <RubberSegment
+            options={[
+              { value: 'write', label: 'Write' },
+              { value: 'preview', label: 'Preview' },
+            ]}
+            value={mode}
+            onChange={(val) => setMode(val as 'write' | 'preview')}
+            ariaLabel="Notes mode"
+            size="sm"
+          />
 
           {/* Copy Button */}
           <Button
@@ -363,7 +346,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
 
           {/* Clear Button */}
           {isConfirmingClear ? (
-            <div className="flex items-center gap-1 bg-accent-red/10 border border-accent-red/30 px-2 py-0.5 rounded-md">
+            <div className="flex items-center gap-1 bg-accent-red/10 border border-accent-red/30 px-2.5 py-1 rounded-full">
               <span className="text-[10px] text-accent-red font-medium">Delete?</span>
               <button
                 type="button"
@@ -375,7 +358,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
               <button
                 type="button"
                 onClick={() => setIsConfirmingClear(false)}
-                className="text-[10px] text-text-tertiary hover:text-text-secondary px-1 cursor-pointer"
+                className="text-[10px] text-foreground-muted hover:text-foreground px-1 cursor-pointer"
               >
                 Cancel
               </button>
@@ -406,7 +389,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
               key={tmpl.id}
               type="button"
               onClick={() => insertSnippet(tmpl.snippet)}
-              className="px-2 py-0.5 rounded-md bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-[11px] text-text-secondary hover:text-text-primary transition-all font-geist cursor-pointer"
+              className="active-press px-3 py-1 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-[11px] text-foreground-muted hover:text-foreground transition-all font-geist cursor-pointer"
             >
               {tmpl.label}
             </button>
@@ -417,17 +400,17 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
       {/* Editor or Preview Pane */}
       <div className="flex-1 flex flex-col min-h-[300px]">
         {mode === 'write' ? (
-          <div className="flex-1 flex flex-col relative rounded-xl border border-white/10 bg-[#080808] overflow-hidden focus-within:border-accent-blue/50 transition-colors">
+          <div className="flex-1 flex flex-col relative rounded-2xl border border-line bg-surface-muted/60 overflow-hidden focus-within:border-accent/50 transition-colors">
             <textarea
               value={content}
               onChange={(e) => updateContent(e.target.value)}
               placeholder="Jot down notes, pattern intuition, tricky loop invariants, or edge cases to watch out for... (Markdown supported)"
-              className="w-full flex-1 p-4 bg-transparent text-text-primary font-mono text-xs leading-relaxed resize-none focus:outline-none placeholder:text-text-tertiary/50 scrollbar-thin"
+              className="w-full flex-1 p-4 bg-transparent text-foreground font-mono text-xs leading-relaxed resize-none focus:outline-none placeholder:text-foreground-muted/50 scrollbar-thin"
               rows={14}
             />
           </div>
         ) : (
-          <div className="flex-1 p-5 rounded-xl border border-white/10 bg-[#080808] overflow-y-auto scrollbar-thin">
+          <div className="flex-1 p-5 rounded-2xl border border-line bg-surface-muted/60 overflow-y-auto scrollbar-thin">
             {renderMarkdownPreview(content)}
           </div>
         )}

@@ -41,22 +41,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-bg-primary text-text-primary">
-          <div className="max-w-md w-full p-6 rounded-2xl bg-[#0e0e0e] border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)] flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-accent-red/10 border border-accent-red/20 flex items-center justify-center text-accent-red mb-4">
-              <AlertTriangle size={24} />
+        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-surface text-foreground">
+          <div className="glass-card max-w-md w-full p-7 rounded-3xl border-line-strong shadow-2xl flex flex-col items-center text-center">
+            <div className="w-12 h-12 rounded-2xl bg-accent-red/10 border border-accent-red/25 flex items-center justify-center text-accent-red mb-4">
+              <AlertTriangle size={22} />
             </div>
-            
-            <h2 className="text-base font-bold font-geist uppercase tracking-wider text-white mb-2">
+
+            <h2 className="text-base font-bold font-display tracking-tight text-foreground mb-2">
               Something went wrong
             </h2>
-            
-            <p className="text-xs text-text-tertiary mb-6 leading-relaxed">
+
+            <p className="text-xs text-foreground-muted mb-6 leading-relaxed">
               An unexpected client error occurred while rendering this view. You can reload the component or return to the dashboard.
             </p>
 
             {this.state.error?.message && (
-              <div className="w-full mb-6 p-3 rounded-lg bg-black/60 border border-white/5 text-left font-mono text-[11px] text-accent-red/90 break-words max-h-32 overflow-y-auto">
+              <div className="w-full mb-6 p-3.5 rounded-2xl bg-surface-muted/80 border border-line text-left font-mono text-[11px] text-accent-red/90 break-words max-h-32 overflow-y-auto">
                 {this.state.error.message}
               </div>
             )}
@@ -66,7 +66,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 variant="secondary"
                 size="md"
                 onClick={this.handleReset}
-                className="flex-1 flex items-center justify-center gap-1.5 font-geist text-xs"
+                className="flex-1 text-xs font-geist"
               >
                 <RefreshCw size={14} />
                 <span>Try Again</span>
@@ -75,7 +75,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 variant="primary"
                 size="md"
                 onClick={this.handleGoHome}
-                className="flex-1 flex items-center justify-center gap-1.5 font-geist text-xs"
+                className="flex-1 text-xs font-geist"
               >
                 <Home size={14} />
                 <span>Dashboard</span>

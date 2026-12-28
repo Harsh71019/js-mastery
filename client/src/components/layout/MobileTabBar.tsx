@@ -13,7 +13,7 @@ const PRIMARY_TABS = [
   { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={17} /> },
 ] as const
 
-const SECONDARY_ROUTES = ['/study-plans', '/lists', '/review', '/patterns', '/insights', '/progress', '/stats']
+const SECONDARY_ROUTES = ['/study-plans', '/lists', '/review', '/patterns', '/insights', '/progress', '/stats', '/telemetry']
 
 export const MobileTabBar = ({ onOpenDrawer }: MobileTabBarProps): React.JSX.Element => {
   const location = useLocation()

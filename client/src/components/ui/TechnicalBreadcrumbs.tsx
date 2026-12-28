@@ -1,5 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 
 interface BreadcrumbItem {
   readonly label: string
@@ -16,33 +17,35 @@ export const TechnicalBreadcrumbs = ({ items, className = '' }: TechnicalBreadcr
   const navigate = useNavigate()
 
   return (
-    <div className={`flex items-center gap-2 overflow-hidden ${className}`}>
-      <div className="flex items-center gap-2 shrink-0">
-        <span className="text-text-tertiary text-[10px] font-bold font-geist">ROOT_DB</span>
-        <span className="text-white/10 text-xs">/</span>
-      </div>
-      
-      <div className="flex items-center gap-2 min-w-0">
+    <nav aria-label="Breadcrumb" className={`flex items-center gap-1.5 overflow-hidden ${className}`}>
+      <div className="flex items-center gap-1.5 min-w-0">
         {items.map((item, idx) => (
           <React.Fragment key={idx}>
             {item.path && !item.active ? (
               <button
+                type="button"
                 onClick={() => navigate(item.path!)}
-                className="text-text-secondary text-[11px] font-bold font-geist hover:text-accent-blue transition-colors duration-200 cursor-pointer uppercase tracking-tight whitespace-nowrap"
+                className="rounded-full px-2.5 py-1 text-[11px] font-semibold font-geist text-foreground-muted hover:text-foreground hover:bg-surface-muted/80 transition-colors duration-150 cursor-pointer whitespace-nowrap"
               >
-                {item.label.replace(/-/g, '_')}
+                {item.label}
               </button>
             ) : (
-              <span className={`text-[11px] font-bold font-geist uppercase tracking-tight whitespace-nowrap ${item.active ? 'text-text-primary' : 'text-text-tertiary'}`}>
-                {item.label.replace(/-/g, '_')}
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold font-geist truncate ${
+                  item.active
+                    ? 'bg-surface-elevated/80 border border-line text-foreground'
+                    : 'text-foreground-muted'
+                }`}
+              >
+                {item.label}
               </span>
             )}
             {idx < items.length - 1 && (
-              <span className="text-white/10 text-xs">/</span>
+              <ChevronRight size={12} className="text-foreground-muted/40 shrink-0" aria-hidden="true" />
             )}
           </React.Fragment>
         ))}
       </div>
-    </div>
+    </nav>
   )
 }

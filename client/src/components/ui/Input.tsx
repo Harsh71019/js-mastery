@@ -8,16 +8,16 @@ export const Input = ({ icon, className = '', ...props }: InputProps): React.JSX
   return (
     <div className="relative">
       {icon && (
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary">
+        <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
           {icon}
         </div>
       )}
       <input
         className={`
-          bg-white/[0.04] border border-white/10 text-text-primary text-base sm:text-xs font-geist rounded-lg 
-          ${icon ? 'pl-9' : 'px-3'} py-2 
-          hover:border-white/20 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/40
-          transition-all duration-200 placeholder:text-text-tertiary
+          bg-surface-muted/70 border border-line text-foreground text-base sm:text-xs font-geist rounded-full
+          ${icon ? 'pl-9 pr-4' : 'px-4'} py-2
+          hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25
+          transition-all duration-200 placeholder:text-foreground-muted/60 backdrop-blur-sm
           ${className}
         `}
         {...props}

@@ -1,4 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Repeat2 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 
 interface SessionStatus {
   authenticated: boolean
@@ -58,28 +61,49 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
   if (status?.authenticated) return children
 
   return (
-    <main className="grid min-h-dvh place-items-center p-6">
-      <section className="w-full max-w-sm space-y-4 rounded-xl border border-border-default bg-bg-secondary p-6">
-        <h1 className="text-xl font-semibold">Sign in to YeetCode</h1>
-        {!window.isSecureContext && <p>Open YeetCode over HTTPS to sign in securely.</p>}
+    <main className="grid min-h-dvh place-items-center bg-surface p-6 text-foreground">
+      <section className="glass-card w-full max-w-sm space-y-5 rounded-3xl p-7 shadow-2xl">
+        <div className="flex items-center gap-3">
+          <div className="grid h-9 w-9 place-items-center rounded-full border border-line-strong bg-surface-elevated text-accent shadow-glow-sm">
+            <Repeat2 size={16} />
+          </div>
+          <h1 className="font-display text-xl font-bold tracking-tight">Sign in to YeetCode</h1>
+        </div>
+        {!window.isSecureContext && <p className="text-sm text-foreground-muted">Open YeetCode over HTTPS to sign in securely.</p>}
         {window.isSecureContext && status?.configured && (
-          <form className="space-y-3" onSubmit={signIn}>
-            <label className="block text-sm" htmlFor="email">Email</label>
-            <input id="email" className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2"
-              type="email" autoComplete="username" required value={email}
-              onChange={event => setEmail(event.target.value)} />
-            <label className="block text-sm" htmlFor="password">Password</label>
-            <input id="password" className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2"
-              type="password" autoComplete="current-password" required value={password}
-              onChange={event => setPassword(event.target.value)} />
-            <button className="rounded-md bg-accent-blue px-4 py-2 font-medium text-white" disabled={pending}>
+          <form className="space-y-4" onSubmit={signIn}>
+            <div className="space-y-1.5">
+              <label className="block font-geist text-[11px] font-semibold uppercase tracking-wider text-foreground-muted" htmlFor="email">Email</label>
+              <Input
+                id="email"
+                className="w-full"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={event => setEmail(event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block font-geist text-[11px] font-semibold uppercase tracking-wider text-foreground-muted" htmlFor="password">Password</label>
+              <Input
+                id="password"
+                className="w-full"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={event => setPassword(event.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="primary" size="md" className="w-full" isLoading={pending}>
               {pending ? 'Signing in…' : 'Sign in'}
-            </button>
+            </Button>
           </form>
         )}
-        {status?.configured === false && <p>Sign-in is not configured on the server.</p>}
-        {!status && !error && <p role="status">Checking session…</p>}
-        {error && <p role="alert">{error}</p>}
+        {status?.configured === false && <p className="text-sm text-foreground-muted">Sign-in is not configured on the server.</p>}
+        {!status && !error && <p role="status" className="text-sm text-foreground-muted">Checking session…</p>}
+        {error && <p role="alert" className="rounded-2xl border border-accent-red/25 bg-accent-red/10 px-3.5 py-2.5 text-xs text-accent-red">{error}</p>}
       </section>
     </main>
   )

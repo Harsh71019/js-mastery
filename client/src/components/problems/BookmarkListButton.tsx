@@ -112,12 +112,12 @@ export const BookmarkListButton = ({
         aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark problem'}
         aria-pressed={isBookmarked}
         title={isBookmarked ? 'Bookmarked (click to remove)' : 'Bookmark problem'}
-        className={`inline-flex items-center justify-center rounded-md transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center rounded-full transition-all cursor-pointer active-press ${
           compact ? 'p-1.5' : 'p-2'
         } ${
           isBookmarked
-            ? 'text-accent-amber bg-accent-amber/10 hover:bg-accent-amber/20'
-            : 'text-white/25 hover:text-accent-amber hover:bg-white/5'
+            ? 'text-accent-amber bg-accent-amber/12 hover:bg-accent-amber/20'
+            : 'text-foreground-muted/50 hover:text-accent-amber hover:bg-surface-elevated'
         }`}
       >
         <Bookmark
@@ -134,17 +134,17 @@ export const BookmarkListButton = ({
       className="relative inline-flex items-center"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center bg-white/5 rounded-lg border border-white/10 p-0.5">
+      <div className="flex items-center bg-surface-muted/70 rounded-full border border-line p-0.5">
         <button
           type="button"
           onClick={handleBookmarkClick}
           aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark problem'}
           aria-pressed={isBookmarked}
           title={isBookmarked ? 'Bookmarked' : 'Bookmark problem'}
-          className={`flex items-center gap-1.5 min-h-9 lg:min-h-0 px-2 lg:px-2 lg:py-1.5 rounded-md transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 h-8 lg:h-7 px-2.5 rounded-full transition-colors cursor-pointer ${
             isBookmarked
               ? 'text-accent-amber'
-              : 'text-text-secondary hover:text-accent-amber'
+              : 'text-foreground-muted hover:text-accent-amber'
           }`}
         >
           <Bookmark size={13} className={isBookmarked ? 'fill-accent-amber' : ''} />
@@ -154,7 +154,7 @@ export const BookmarkListButton = ({
             </span>
           )}
         </button>
-        <div className="w-px h-3 bg-white/10 mx-0.5" />
+        <div className="w-px h-3 bg-line mx-0.5" />
         <button
           type="button"
           onClick={(event) => {
@@ -165,7 +165,7 @@ export const BookmarkListButton = ({
           aria-label="Manage study lists for this problem"
           aria-expanded={isOpen}
           title="Add to study list"
-          className="min-h-9 lg:min-h-0 px-1.5 lg:p-1.5 text-text-tertiary hover:text-white transition-colors cursor-pointer"
+          className="grid h-8 w-7 lg:h-7 lg:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
         >
           <ChevronDown
             size={12}
@@ -175,15 +175,15 @@ export const BookmarkListButton = ({
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-[#0c0c0c] border border-white/15 shadow-2xl z-50 overflow-hidden">
-          <div className="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="glass-card animate-popover-in absolute right-0 top-full mt-2 w-64 rounded-2xl border-line-strong shadow-2xl z-50 overflow-hidden">
+          <div className="px-3.5 py-2.5 border-b border-line flex items-center justify-between bg-surface-muted/50">
             <div className="flex items-center gap-1.5">
-              <ListPlus size={13} className="text-accent-blue" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-text-secondary font-geist">
+              <ListPlus size={13} className="text-accent" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-foreground-muted font-geist">
                 Study Lists
               </span>
             </div>
-            <span className="text-[10px] font-bold text-text-tertiary font-geist">
+            <span className="text-[10px] font-bold text-foreground-muted/70 font-geist">
               {savedListsCount} selected
             </span>
           </div>
@@ -197,10 +197,10 @@ export const BookmarkListButton = ({
                   key={list.id}
                   type="button"
                   onClick={(e) => handleToggleList(e, list.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                     checked
-                      ? 'bg-white/[0.07] text-white'
-                      : 'text-text-secondary hover:bg-white/[0.04] hover:text-white'
+                      ? 'bg-surface-elevated text-foreground'
+                      : 'text-foreground-muted hover:bg-surface-muted/70 hover:text-foreground'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -208,17 +208,17 @@ export const BookmarkListButton = ({
                     <span className="text-xs font-medium truncate font-geist">{list.name}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] text-text-tertiary font-geist">
+                    <span className="text-[10px] text-foreground-muted/70 font-geist">
                       {list.problemIds.length}
                     </span>
                     <span
-                      className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                      className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
                         checked
-                          ? 'bg-accent-blue border-accent-blue text-white'
-                          : 'border-white/20 bg-transparent'
+                          ? 'bg-accent border-accent text-accent-foreground'
+                          : 'border-line-strong bg-transparent'
                       }`}
                     >
-                      {checked && <Check size={11} strokeWidth={3} />}
+                      {checked && <Check size={10} strokeWidth={3} />}
                     </span>
                   </div>
                 </button>
@@ -227,12 +227,12 @@ export const BookmarkListButton = ({
           </div>
 
           {menuError && (
-            <p className="px-3 py-1.5 text-[11px] text-accent-red border-t border-white/[0.06]">
+            <p className="px-3 py-1.5 text-[11px] text-accent-red border-t border-line">
               {menuError}
             </p>
           )}
 
-          <div className="p-2 border-t border-white/[0.08] bg-white/[0.01]">
+          <div className="p-2 border-t border-line bg-surface-muted/30">
             {isAdding ? (
               <form onSubmit={handleQuickCreate} className="flex items-center gap-1.5">
                 <input
@@ -242,12 +242,12 @@ export const BookmarkListButton = ({
                   value={newListName}
                   onChange={(e) => setNewListName(e.target.value)}
                   placeholder="New list name..."
-                  className="flex-1 min-w-0 bg-white/[0.05] border border-white/15 rounded-md px-2.5 py-1.5 text-xs text-white placeholder:text-text-tertiary focus:outline-none focus:border-accent-blue font-geist"
+                  className="flex-1 min-w-0 bg-surface-muted/80 border border-line-strong rounded-full px-3 py-1.5 text-xs text-foreground placeholder:text-foreground-muted/60 focus:outline-none focus:border-accent font-geist"
                 />
                 <button
                   type="submit"
                   disabled={!newListName.trim() || isBusy}
-                  className="px-2.5 py-1.5 rounded-md bg-accent-blue text-white text-[10px] font-bold uppercase tracking-wider font-geist disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-wider font-geist disabled:opacity-40 cursor-pointer"
                 >
                   Add
                 </button>
@@ -260,7 +260,7 @@ export const BookmarkListButton = ({
                   e.stopPropagation()
                   setIsAdding(true)
                 }}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-accent-blue hover:bg-accent-blue/10 transition-colors cursor-pointer font-geist"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider text-accent hover:bg-accent/10 transition-colors cursor-pointer font-geist"
               >
                 <Plus size={13} />
                 <span>New Study List</span>

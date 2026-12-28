@@ -38,7 +38,7 @@ export const StatCard = ({ label, value, accentColor }: StatCardProps): React.JS
   return (
     <SpotlightCard
       spotlightColor={accentColor}
-      className="rounded-2xl px-4 sm:px-5 py-4 sm:py-5 flex flex-col justify-between gap-2.5 sm:gap-3 group"
+      className="rounded-3xl px-4 sm:px-5 py-4 sm:py-5 flex flex-col justify-between gap-2.5 sm:gap-3 group"
     >
       <div
         className="absolute left-0 top-3 bottom-3 w-0.5 rounded-full opacity-80 transition-all duration-300 group-hover:w-1 group-hover:opacity-100"

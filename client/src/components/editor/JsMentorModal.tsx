@@ -78,7 +78,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
                   JavaScript Code Mentor
                 </h2>
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                     analysis.score === 'Critical Issues'
                       ? 'text-accent-red border-accent-red/30 bg-accent-red/10'
                       : analysis.score === 'Needs Attention'
@@ -112,10 +112,10 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'all'
-                  ? 'bg-white/10 text-white'
-                  : 'text-text-tertiary hover:text-text-secondary'
+                  ? 'bg-surface-elevated text-foreground border-line-strong'
+                  : 'text-foreground-muted border-transparent hover:text-foreground'
               }`}
             >
               All ({analysis.findings.length})
@@ -123,10 +123,10 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('issues')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'issues'
-                  ? 'bg-accent-amber/20 text-accent-amber border border-accent-amber/30'
-                  : 'text-text-tertiary hover:text-text-secondary'
+                  ? 'bg-accent-amber/20 text-accent-amber border-accent-amber/35'
+                  : 'text-foreground-muted border-transparent hover:text-foreground'
               }`}
             >
               Pitfalls ({analysis.errorCount + analysis.warningCount})
@@ -134,10 +134,10 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('optimal')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'optimal'
-                  ? 'bg-accent-green/20 text-accent-green border border-accent-green/30'
-                  : 'text-text-tertiary hover:text-text-secondary'
+                  ? 'bg-accent-green/20 text-accent-green border-accent-green/35'
+                  : 'text-foreground-muted border-transparent hover:text-foreground'
               }`}
             >
               Patterns ({analysis.optimalCount})
