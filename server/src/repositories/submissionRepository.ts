@@ -11,8 +11,59 @@ export interface PracticeAttempt {
   lastAcceptedAt: string | null
 }
 
+export interface SolvedSubmissionTelemetry {
+  problemId: string
+  lastAcceptedAt: string | null
+  confidence: 'shaky' | 'solid' | 'mastered' | null
+  perceivedDifficulty: 'easy' | 'fair' | 'hard' | null
+  approach: 'optimal' | 'brute-force' | 'needed-hint' | null
+  usedHint: boolean | null
+  viewedSolution: boolean | null
+  usedMentor: boolean | null
+  failedCount: number
+}
+
 export const findAttemptedProblemIds = () =>
   Submission.distinct('problemId', { userId: USER_ID })
+
+export const summarizeSolvedTelemetry = (problemIds: readonly string[]) => {
+  if (problemIds.length === 0) return Promise.resolve<SolvedSubmissionTelemetry[]>([])
+  return Submission.aggregate<SolvedSubmissionTelemetry>([
+    { $match: { userId: USER_ID, problemId: { $in: [...problemIds] } } },
+    { $sort: { submittedAt: -1, _id: -1 } },
+    {
+      $group: {
+        _id: '$problemId',
+        lastAcceptedAt: {
+          $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] },
+        },
+        confidence: { $first: '$confidence' },
+        perceivedDifficulty: { $first: '$perceivedDifficulty' },
+        approach: { $first: '$approach' },
+        usedHint: { $first: '$usedHint' },
+        viewedSolution: { $first: '$viewedSolution' },
+        usedMentor: { $first: '$usedMentor' },
+        failedCount: {
+          $sum: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, 1, 0] },
+        },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        problemId: '$_id',
+        lastAcceptedAt: 1,
+        confidence: { $ifNull: ['$confidence', null] },
+        perceivedDifficulty: { $ifNull: ['$perceivedDifficulty', null] },
+        approach: { $ifNull: ['$approach', null] },
+        usedHint: { $ifNull: ['$usedHint', null] },
+        viewedSolution: { $ifNull: ['$viewedSolution', null] },
+        usedMentor: { $ifNull: ['$usedMentor', null] },
+        failedCount: 1,
+      },
+    },
+  ])
+}
 
 export const summarizeRecentAttempts = (since: string) =>
   Submission.aggregate<PracticeAttempt>([
