@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
-import { BorderGlow } from '@/components/bits'
+import { BorderGlow, StarBorder } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import type { Difficulty, ProblemSummary } from '@/types/problem'
 
@@ -135,12 +135,20 @@ export const PracticeNextCard = (): React.JSX.Element => {
                 {explain(recommendation, topic)}
               </p>
             </div>
-            <Link
+            <StarBorder
+              as={Link}
               to={`/problem/${encodeURIComponent(problem.id)}`}
-              className="active-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-glow transition-all hover:bg-accent-strong hover:shadow-glow-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              radius={999}
+              color="#4f8dff"
+              trailColor="#9b7bff"
+              backgroundColor="var(--color-surface-elevated)"
+              textColor="var(--color-foreground)"
+              hover="lap"
+              clickPulse
+              className="active-press min-h-11 shrink-0 px-5 py-2.5 text-sm font-semibold shadow-glow hover:shadow-glow-strong"
             >
               Start practice <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </StarBorder>
           </div>
         )}
       </BorderGlow>
