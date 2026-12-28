@@ -8,9 +8,24 @@ import { serializeProgress } from '../utils/serializeProgress'
 
 type ProgressDocument = Awaited<ReturnType<typeof progressRepo.findOrCreate>>
 
+const DAILY_ID_CACHE_TTL_MS = 5 * 60 * 1000
+let cachedDailyProblem: { date: string; id: string; expiresAt: number } | null = null
+
+export const invalidateDailyProblemCache = (): void => {
+  cachedDailyProblem = null
+}
+
 export const getDailyProblemId = async (date: string, session?: ClientSession) => {
+  const now = Date.now()
+  if (!session && cachedDailyProblem && cachedDailyProblem.date === date && cachedDailyProblem.expiresAt > now) {
+    return cachedDailyProblem.id
+  }
   const ids = await problemRepo.findAllPublishedIds(session)
-  return ids[selectDailyIndex(ids.length, date)]?.id
+  const id = ids[selectDailyIndex(ids.length, date)]?.id
+  if (id) {
+    cachedDailyProblem = { date, id, expiresAt: now + DAILY_ID_CACHE_TTL_MS }
+  }
+  return id
 }
 
 export const getDailyProblem = async () => {

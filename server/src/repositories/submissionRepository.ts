@@ -68,6 +68,9 @@ export const createOne = async (data: SubmissionData, session?: ClientSession) =
   return submission!
 }
 
+export const deleteBySubmissionId = (submissionId: string) =>
+  Submission.deleteOne({ userId: USER_ID, submissionId })
+
 export const updateReflection = (
   problemId: string,
   submissionId: string,

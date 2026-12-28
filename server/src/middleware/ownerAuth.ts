@@ -1,11 +1,18 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { Router, type Request, type RequestHandler } from 'express'
-import { Owner, hashPassword } from '../models/Owner'
+import { Owner, getOwnerSessionKey, hashPassword, rotateOwnerSessionKey } from '../models/Owner'
 import { env } from '../config/env'
 import { strictLimiter } from './rateLimiter'
 
 const sessionCookie = 'yeetcode_session'
 const sessionLifetimeMs = 30 * 24 * 60 * 60 * 1000
+
+const cookieOptions = (req: Request) => ({
+  path: '/api',
+  httpOnly: true,
+  sameSite: 'strict' as const,
+  secure: env.NODE_ENV === 'production' || req.secure,
+})
 
 export const matchesSecret = (value: string, expected: string): boolean =>
   timingSafeEqual(
@@ -25,12 +32,10 @@ const isOwner = (req: Request, key?: string): boolean => {
     Number(expiry) > Date.now() && matchesSecret(signature, signExpiry(expiry, key)))
 }
 
-const getKey = async () => (await Owner.findById('owner').select('sessionKey').lean())?.sessionKey
-
 export const ownerAuth: RequestHandler = async (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   try {
-    if (isOwner(req, await getKey())) next()
+    if (isOwner(req, await getOwnerSessionKey())) next()
     else res.status(401).json({ error: 'Sign-in required' })
   } catch (error) { next(error) }
 }
@@ -38,8 +43,23 @@ export const ownerAuth: RequestHandler = async (req, res, next) => {
 export const ownerSessions = Router()
 ownerSessions.get('/', async (req, res, next) => {
   try {
-    const key = await getKey()
+    const key = await getOwnerSessionKey()
     res.set('Cache-Control', 'no-store').json({ authenticated: isOwner(req, key), configured: Boolean(key) })
+  } catch (error) { next(error) }
+})
+
+ownerSessions.delete('/', async (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  try {
+    if (req.query.all === 'true') {
+      const key = await getOwnerSessionKey()
+      if (!isOwner(req, key)) {
+        res.status(401).json({ error: 'Sign-in required' })
+        return
+      }
+      await rotateOwnerSessionKey()
+    }
+    res.clearCookie(sessionCookie, cookieOptions(req)).json({ authenticated: false })
   } catch (error) { next(error) }
 })
 
@@ -90,8 +110,8 @@ ownerSessions.post('/', strictLimiter, async (req, res, next) => {
     }
     const expiry = String(now + sessionLifetimeMs)
     res.cookie(sessionCookie, expiry + '.' + signExpiry(expiry, owner.sessionKey), {
-      path: '/api', httpOnly: true, sameSite: 'strict',
-      secure: env.NODE_ENV === 'production' || req.secure, maxAge: sessionLifetimeMs,
+      ...cookieOptions(req),
+      maxAge: sessionLifetimeMs,
     }).json({ authenticated: true, configured: true })
   } catch (error) { next(error) }
 })

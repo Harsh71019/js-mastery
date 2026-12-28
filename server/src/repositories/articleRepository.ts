@@ -9,13 +9,37 @@ export interface ArticleFilters {
   search?: string
 }
 
-export const findPublished = (filter: Record<string, unknown>) =>
-  Article.find({ ...filter, status: 'published' })
-    .sort({ createdAt: -1 })
-    .lean()
+export interface ArticlePaginationOptions {
+  skip?: number
+  limit?: number
+}
+
+const LIST_PROJECTION = {
+  _id: 0,
+  __v: 0,
+  content: 0,
+  codeSnippets: 0,
+  knowledgeCheck: 0,
+  interviewQuestions: 0,
+} as const
+
+export const findPublished = (
+  filter: Record<string, unknown>,
+  pagination?: ArticlePaginationOptions,
+) => {
+  const query = Article.find({ ...filter, status: 'published' }, LIST_PROJECTION).sort({ createdAt: -1 })
+  if (pagination?.skip) query.skip(pagination.skip)
+  if (pagination?.limit) query.limit(pagination.limit)
+  return query.lean()
+}
 
 export const findAllPublishedSortedById = () =>
-  Article.find({ status: 'published' })
+  Article.find({ status: 'published' }, LIST_PROJECTION)
+    .sort({ id: 1 })
+    .lean()
+
+export const findAllPublishedIdsAndDomains = () =>
+  Article.find({ status: 'published' }, { _id: 0, id: 1, domain: 1 })
     .sort({ id: 1 })
     .lean()
 

@@ -16,6 +16,8 @@ export const ArticleQuerySchema = z.object({
   difficulty: z.enum(['Intro', 'Intermediate', 'Advanced']).optional(),
   domain: ArticleDomainSchema.optional(),
   search: z.string().optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
 export const ArticleNoteSchema = z.object({
