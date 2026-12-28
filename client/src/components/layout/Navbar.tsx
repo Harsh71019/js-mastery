@@ -59,14 +59,14 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
       <button
         type="button"
         onClick={() => navigate('/')}
-        aria-label="JS Mastery home"
+        aria-label="YeetCode home"
         className={`${problemId ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 shrink-0 cursor-pointer group`}
       >
         <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent shadow-sm group-hover:shadow-glow transition-all duration-300">
           <Repeat2 size={14} className="sm:scale-110" />
         </div>
-        <span className="font-display text-xs sm:text-[13px] font-bold tracking-[0.1em] text-foreground uppercase">
-          js.mastery
+        <span className="font-display text-xs sm:text-[13px] font-bold tracking-[0.1em] text-foreground">
+          YeetCode
         </span>
       </button>
 

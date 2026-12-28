@@ -4,6 +4,7 @@ import { once } from 'node:events'
 import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import mongoose from 'mongoose'
+import { Owner, setOwner } from '../models/Owner'
 import { Problem } from '../models/Problem'
 import { Progress } from '../models/Progress'
 import { Submission } from '../models/Submission'
@@ -27,7 +28,6 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
   process.env.NODE_ENV = 'production'
   process.env.MONGODB_URI = mongoUri
   process.env.TRUST_PROXY_HOPS = '1'
-  delete process.env.OWNER_TOKEN
   delete process.env.ADMIN_TOKEN
   const { app } = await import('../app')
   const { env } = await import('../config/env')
@@ -64,16 +64,29 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     assert.equal((await request('/tracker')).status, 401)
     assert.equal((await request('/problems')).status, 401)
     env.ADMIN_TOKEN = randomUUID()
-    env.OWNER_TOKEN = randomUUID()
+    const email = 'test@example.org'
+    const password = randomUUID()
+    await setOwner(email, password)
     assert.equal((await request('/admin/problems')).status, 401)
     assert.equal((await request('/admin/problems', {
       headers: { Authorization: 'Bearer ' + env.ADMIN_TOKEN },
     })).status, 200)
-    const response = await request('/owner-session', {
+    const login = (body: object) => request('/owner-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: env.OWNER_TOKEN }),
+      body: JSON.stringify(body),
     })
+    assert.equal((await login({ token: password })).status, 400)
+    assert.equal((await login({ email: 'other@example.org', password })).status, 401)
+    assert.equal((await login({ email, password })).status, 200)
+    for (const expected of [401, 401, 429]) {
+      assert.equal((await login({ email, password: 'wrong' })).status, expected)
+    }
+    const blocked = await login({ email, password })
+    assert.equal(blocked.status, 429)
+    assert.ok(Number(blocked.headers.get('retry-after')) >= 895)
+    await Owner.updateOne({ _id: 'owner' }, { lockedUntil: Date.now() - 1 })
+    const response = await login({ email, password })
     assert.equal(response.status, 200)
     const setCookie = response.headers.get('set-cookie') ?? ''
     assert.match(setCookie, /HttpOnly/)

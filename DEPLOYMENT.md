@@ -193,7 +193,13 @@ ssh root@192.168.0.226 "chmod +x /opt/apps/<name>/deploy.sh && cd /opt/apps/<nam
 
 ## Backend settings for production
 
-- Set a random `OWNER_TOKEN` in the deployment environment. The browser uses it for owner sign-in over HTTPS. Production API routes require that session. Rotating the token expires existing sessions. Local development without an owner token remains accessible.
+- Configure the single YeetCode account in the server container with this command from a Bash terminal. Replace the example email. Resetting the password invalidates all sessions and clears the lock. Use HTTPS and forward browser cookies and Set-Cookie through the proxy. Three consecutive failures lock sign-in for 15 minutes across devices.
+
+  ```bash
+  read -rs -p "Password " password
+  printf '%s' "$password" | docker compose exec -T server node dist/setOwner.js owner@example.com
+  unset password
+  ```
 - Set a separate random `ADMIN_TOKEN` if you use catalog administration or scripts that write to the catalog. Admin routes stay disabled until this token is configured. Send it as a bearer token.
 - Set `TRUST_PROXY_HOPS` to the verified number of trusted HTTP proxies between the browser and Express. The Compose default is one for direct Nginx ingress. When an additional reverse proxy is in front, configure the complete chain and restrict access so traffic cannot bypass a trusted hop.
 - `PRACTICE_TIME_ZONE` defaults to `Asia/Kolkata`. It controls the date used for streaks, daily problems, and reviews.
