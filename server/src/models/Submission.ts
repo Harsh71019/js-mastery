@@ -16,11 +16,29 @@ const SubmissionSchema = new Schema(
     beatsRuntime: { type: Number },
     beatsMemory: { type: Number },
     submittedAt: { type: String, required: true },
+    // Enriched telemetry fields
+    sessionId: { type: String },
+    passedTests: { type: Number },
+    totalTests: { type: Number },
+    firstFailedTestIndex: { type: Number },
+    errorType: { type: String },
+    errorMessage: { type: String },
+    codeLines: { type: Number },
+    codeChars: { type: Number },
+    solveDurationMs: { type: Number },
+    usedHint: { type: Boolean },
+    viewedSolution: { type: Boolean },
+    usedMentor: { type: Boolean },
+    // Optional post-solve self-reflection
+    confidence: { type: String, enum: ['shaky', 'solid', 'mastered'] },
+    perceivedDifficulty: { type: String, enum: ['easy', 'fair', 'hard'] },
+    approach: { type: String, enum: ['optimal', 'brute-force', 'needed-hint'] },
   },
   { timestamps: false },
 )
 
 SubmissionSchema.index({ userId: 1, problemId: 1 })
+SubmissionSchema.index({ userId: 1, submittedAt: -1 })
 SubmissionSchema.index({ submittedAt: -1 })
 SubmissionSchema.index({ problemId: 1, verdict: 1, executionTimeMs: 1 })
 SubmissionSchema.index({ problemId: 1, verdict: 1, memoryUsageMb: 1 })

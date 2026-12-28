@@ -17,6 +17,7 @@ router.get('/categories/counts',     problemController.categoryCounts)
 router.get('/collections/counts',    problemController.collectionCounts)
 router.get('/study-plans',           problemController.studyPlans)
 router.get('/quiz/stats',            problemController.quizStats)
+router.get('/:id/workspace',         problemController.getWorkspace)
 router.get('/:id/submit-tests',      problemController.submitTests)
 router.get('/:id',                   problemController.getById)
 

@@ -29,6 +29,18 @@ export type SolveBody = {
   acceptedCode?: string
 }
 
+export type AttemptMeta = {
+  title?: string
+  category?: string
+  difficulty?: string
+  type?: 'coding' | 'mcq' | 'trick'
+}
+
+const normalizeExecutionMs = (ms?: number): number | undefined =>
+  typeof ms === 'number' && Number.isFinite(ms) && ms > 0
+    ? +ms.toFixed(2)
+    : undefined
+
 export const getProgress = async () => {
   const doc = await progressRepo.findOrCreate()
   return serializeProgress(doc)
@@ -42,10 +54,7 @@ export const solveProgress = (problemId: string, body: SolveBody, session?: Clie
 const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSession) => {
   const { title, category, difficulty, executionTimeMs, memoryBytes, memoryUsageMb, acceptedCode } = body
 
-  const validExecutionTimeMs =
-    typeof executionTimeMs === 'number' && Number.isFinite(executionTimeMs) && executionTimeMs > 0
-      ? Math.round(executionTimeMs)
-      : undefined
+  const validExecutionTimeMs = normalizeExecutionMs(executionTimeMs)
 
   const now = new Date()
   const today = practiceDate(now)
@@ -55,7 +64,7 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
   const isFirstSolve = !existing?.solvedAt
 
   const prevTimings  = (existing?.runTimings ?? []) as RunTiming[]
-  const nextTimings: RunTiming[] = validExecutionTimeMs
+  const nextTimings: RunTiming[] = validExecutionTimeMs !== undefined
     ? [...prevTimings, { ms: validExecutionTimeMs, memoryMb: memoryUsageMb, accepted: true }].slice(-20)
     : prevTimings
 
@@ -107,8 +116,9 @@ export const attemptProgress = (
   memoryUsageMb?: number,
   memoryBytes?: number,
   session?: ClientSession,
+  meta?: AttemptMeta,
 ) => {
-  const attempt = () => saveAttempt(problemId, executionTimeMs, memoryUsageMb, memoryBytes, session)
+  const attempt = () => saveAttempt(problemId, executionTimeMs, memoryUsageMb, memoryBytes, session, meta)
   return session ? attempt() : progressRepo.retryProgressWrite(attempt)
 }
 
@@ -118,27 +128,25 @@ const saveAttempt = async (
   memoryUsageMb?: number,
   memoryBytes?: number,
   session?: ClientSession,
+  meta?: AttemptMeta,
 ) => {
-  const validMs =
-    typeof executionTimeMs === 'number' && Number.isFinite(executionTimeMs) && executionTimeMs > 0
-      ? Math.round(executionTimeMs)
-      : undefined
+  const validMs = normalizeExecutionMs(executionTimeMs)
 
   const doc      = await progressRepo.findOrCreate(session)
   const existing = doc.solvedProblems.get(problemId)
 
   const prevTimings = (existing?.runTimings ?? []) as RunTiming[]
-  const nextTimings: RunTiming[] = validMs
+  const nextTimings: RunTiming[] = validMs !== undefined
     ? [...prevTimings, { ms: validMs, memoryMb: memoryUsageMb, accepted: false }].slice(-20)
     : prevTimings
 
   doc.solvedProblems.set(problemId, {
     solvedAt:        existing?.solvedAt ?? '',
     attempts:        (existing?.attempts ?? 0) + 1,
-    title:           existing?.title,
-    category:        existing?.category,
-    difficulty:      existing?.difficulty,
-    type:            ((existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
+    title:           meta?.title ?? existing?.title,
+    category:        meta?.category ?? existing?.category,
+    difficulty:      meta?.difficulty ?? existing?.difficulty,
+    type:            (meta?.type ?? (existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
     reviewInterval:  existing?.reviewInterval ?? 1,
     lastReviewedAt:  existing?.lastReviewedAt,
     nextReviewDue:   existing?.nextReviewDue,

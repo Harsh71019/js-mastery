@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { AnyProblem } from '@/types/problem'
+import { fetchWithRetry } from '@/utils/apiClient'
 
 interface UseProblemResult {
   readonly problem: AnyProblem | null
@@ -17,16 +18,24 @@ export const useProblem = (id: string): UseProblemResult => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    let cancelled = false
+    if (!id) {
+      setIsLoading(false)
+      setError('not_found')
+      return
+    }
 
-    fetch(`/api/problems/${id}`)
+    const controller = new AbortController()
+    setIsLoading(true)
+    setError(null)
+
+    fetchWithRetry(`/api/problems/${encodeURIComponent(id)}`, { signal: controller.signal })
       .then((response) => {
         if (response.status === 404) throw new Error('not_found')
         if (!response.ok) throw new Error(`Server error: ${response.status}`)
         return response.json() as Promise<{ success: boolean; data: AnyProblem & { prevId: string | null; nextId: string | null } }>
       })
       .then(({ data }) => {
-        if (cancelled) return
+        if (controller.signal.aborted) return
         const { prevId: prev, nextId: next, ...rest } = data
         setProblem(rest as AnyProblem)
         setPrevId(prev)
@@ -34,12 +43,12 @@ export const useProblem = (id: string): UseProblemResult => {
         setIsLoading(false)
       })
       .catch((err: unknown) => {
-        if (cancelled) return
+        if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : 'Failed to load problem')
         setIsLoading(false)
       })
 
-    return () => { cancelled = true }
+    return () => { controller.abort() }
   }, [id])
 
   return { problem, prevId, nextId, isLoading, error }

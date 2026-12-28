@@ -18,6 +18,7 @@ import {
   Shield,
   X,
   Search,
+  Activity,
 } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
@@ -47,6 +48,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/insights', label: 'Insights', description: 'Real-world tech postmortems', icon: <BookOpen size={17} /> },
   { to: '/progress', label: 'Progress', description: 'Heatmaps & solve logs', icon: <BarChart2 size={17} /> },
   { to: '/stats', label: 'Analytics', description: 'Performance telemetry', icon: <LineChart size={17} /> },
+  { to: '/telemetry', label: 'Coding Lab', description: 'Deep session & weakness telemetry', icon: <Activity size={17} /> },
 ]
 
 export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.Element | null => {

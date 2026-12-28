@@ -10,6 +10,7 @@ import { Verdict } from '../constants'
 export interface CreateSubmissionInput {
   archive?: boolean
   submissionId?: string
+  sessionId?: string
   recall?: boolean
   problemId: string
   verdict: string
@@ -18,7 +19,33 @@ export interface CreateSubmissionInput {
   cpuTimeMs?: number
   memoryBytes?: number
   memoryUsageMb?: number
+  passedTests?: number
+  totalTests?: number
+  firstFailedTestIndex?: number | null
+  errorType?: string
+  errorMessage?: string
+  codeLines?: number
+  codeChars?: number
+  solveDurationMs?: number
+  usedHint?: boolean
+  viewedSolution?: boolean
+  usedMentor?: boolean
 }
+
+const isTransactionUnsupportedError = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false
+  const err = error as { code?: number; codeName?: string; message?: string }
+  return (
+    err.code === 20 ||
+    err.codeName === 'IllegalOperation' ||
+    (typeof err.message === 'string' && err.message.includes('Transaction numbers are only allowed on a replica set'))
+  )
+}
+
+const normalizeDurationMs = (ms?: number): number | undefined =>
+  typeof ms === 'number' && Number.isFinite(ms) && ms >= 0
+    ? +ms.toFixed(2)
+    : undefined
 
 const computeBaselineBeats = (timeMs?: number, memMb?: number) => {
   let beatsRuntime = 85.0
@@ -45,9 +72,12 @@ const computeBaselineBeats = (timeMs?: number, memMb?: number) => {
 
 type SavedSubmission = NonNullable<Awaited<ReturnType<typeof submissionRepo.findBySubmissionId>>>
 
-const summarize = (submission: Pick<SavedSubmission,
-  'submissionId' | 'submittedAt' | 'verdict' | 'executionTimeMs' | 'memoryUsageMb' | 'beatsRuntime' | 'beatsMemory'
->) => ({
+const summarize = (
+  submission: Pick<SavedSubmission,
+    'submissionId' | 'submittedAt' | 'verdict' | 'executionTimeMs' | 'memoryUsageMb' | 'beatsRuntime' | 'beatsMemory'
+  > & { passedTests?: number | null; totalTests?: number | null; errorType?: string | null },
+  progress?: object,
+) => ({
   submissionId: submission.submissionId,
   submittedAt: submission.submittedAt,
   verdict: submission.verdict,
@@ -55,6 +85,10 @@ const summarize = (submission: Pick<SavedSubmission,
   memoryUsageMb: submission.memoryUsageMb,
   beatsRuntime: submission.beatsRuntime,
   beatsMemory: submission.beatsMemory,
+  ...(typeof submission.passedTests === 'number' ? { passedTests: submission.passedTests } : {}),
+  ...(typeof submission.totalTests === 'number' ? { totalTests: submission.totalTests } : {}),
+  ...(submission.errorType ? { errorType: submission.errorType } : {}),
+  ...(progress ? { progress } : {}),
 })
 
 const saveSubmission = async (
@@ -63,8 +97,32 @@ const saveSubmission = async (
   requestHash?: string,
   session?: ClientSession,
 ) => {
-  const { problemId, verdict, code, executionTimeMs, cpuTimeMs, memoryBytes, memoryUsageMb } = input
+  const {
+    problemId,
+    sessionId,
+    verdict,
+    code,
+    executionTimeMs,
+    cpuTimeMs,
+    memoryBytes,
+    memoryUsageMb,
+    passedTests,
+    totalTests,
+    firstFailedTestIndex,
+    errorType,
+    errorMessage,
+    codeLines,
+    codeChars,
+    solveDurationMs,
+    usedHint,
+    viewedSolution,
+    usedMentor,
+  } = input
   const submittedAt = new Date().toISOString()
+  const normalizedExecMs = normalizeDurationMs(executionTimeMs)
+  const normalizedMemMb = typeof memoryUsageMb === 'number' && Number.isFinite(memoryUsageMb)
+    ? +memoryUsageMb.toFixed(2)
+    : undefined
 
   let beatsRuntime: number | undefined
   let beatsMemory: number | undefined
@@ -73,16 +131,16 @@ const saveSubmission = async (
     const totalAccepted = await submissionRepo.countAccepted(problemId, session)
 
     if (totalAccepted >= 2) {
-      if (typeof executionTimeMs === 'number') {
-        const slower = await submissionRepo.countSlower(problemId, executionTimeMs, session)
+      if (typeof normalizedExecMs === 'number') {
+        const slower = await submissionRepo.countSlower(problemId, normalizedExecMs, session)
         beatsRuntime = Math.min(99.9, Math.max(1.0, +(((slower + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
-      if (typeof memoryUsageMb === 'number') {
-        const higher = await submissionRepo.countHigherMemory(problemId, memoryUsageMb, session)
+      if (typeof normalizedMemMb === 'number') {
+        const higher = await submissionRepo.countHigherMemory(problemId, normalizedMemMb, session)
         beatsMemory = Math.min(99.9, Math.max(1.0, +(((higher + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
     } else {
-      const baseline = computeBaselineBeats(executionTimeMs, memoryUsageMb)
+      const baseline = computeBaselineBeats(normalizedExecMs, normalizedMemMb)
       beatsRuntime = baseline.beatsRuntime
       beatsMemory = baseline.beatsMemory
     }
@@ -93,15 +151,27 @@ const saveSubmission = async (
     archive: input.archive === true && verdict === Verdict.Accepted,
     problemId,
     submissionId,
+    sessionId,
     verdict,
     code,
-    executionTimeMs: typeof executionTimeMs === 'number' ? Math.round(executionTimeMs) : undefined,
-    cpuTimeMs: typeof cpuTimeMs === 'number' ? +cpuTimeMs.toFixed(2) : undefined,
-    memoryBytes: typeof memoryBytes === 'number' ? Math.round(memoryBytes) : undefined,
-    memoryUsageMb: typeof memoryUsageMb === 'number' ? +memoryUsageMb.toFixed(2) : undefined,
+    executionTimeMs: normalizedExecMs,
+    cpuTimeMs: typeof cpuTimeMs === 'number' && Number.isFinite(cpuTimeMs) ? +cpuTimeMs.toFixed(2) : undefined,
+    memoryBytes: typeof memoryBytes === 'number' && Number.isFinite(memoryBytes) ? Math.round(memoryBytes) : undefined,
+    memoryUsageMb: normalizedMemMb,
     beatsRuntime,
     beatsMemory,
     submittedAt,
+    passedTests,
+    totalTests,
+    firstFailedTestIndex: typeof firstFailedTestIndex === 'number' ? firstFailedTestIndex : undefined,
+    errorType,
+    errorMessage: errorMessage ? errorMessage.slice(0, 500) : undefined,
+    codeLines: typeof codeLines === 'number' ? codeLines : code.split('\n').length,
+    codeChars: typeof codeChars === 'number' ? codeChars : code.length,
+    solveDurationMs: typeof solveDurationMs === 'number' && Number.isFinite(solveDurationMs) ? Math.round(solveDurationMs) : undefined,
+    usedHint,
+    viewedSolution,
+    usedMentor,
   }, session)
 }
 
@@ -125,28 +195,47 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   // Create the shared progress record outside the transaction if this is the first run.
   await progressRepo.findOrCreate()
 
-  try {
-    return await mongoose.connection.transaction(async (session) => {
-      const saved = await submissionRepo.findBySubmissionId(submissionId, session)
-      if (saved) return replay(saved)
+  const persist = async (session?: ClientSession) => {
+    const saved = await submissionRepo.findBySubmissionId(submissionId, session)
+    if (saved) return replay(saved)
 
-      const submission = await saveSubmission({ ...payload, archive }, submissionId, requestHash, session)
-      if (input.verdict !== Verdict.Accepted) {
-        await attemptProgress(input.problemId, input.executionTimeMs, input.memoryUsageMb, input.memoryBytes, session)
-      } else if (!input.recall) {
-        await solveProgress(input.problemId, {
+    const submission = await saveSubmission({ ...payload, archive }, submissionId, requestHash, session)
+    let updatedProgress: object | undefined
+    if (input.verdict !== Verdict.Accepted) {
+      updatedProgress = await attemptProgress(
+        input.problemId,
+        input.executionTimeMs,
+        input.memoryUsageMb,
+        input.memoryBytes,
+        session,
+        {
           title: problem.title,
           category: problem.category,
           difficulty: problem.difficulty,
-          executionTimeMs: input.executionTimeMs,
-          memoryBytes: input.memoryBytes,
-          memoryUsageMb: input.memoryUsageMb,
-          acceptedCode: input.code,
-        }, session)
-      }
-      return summarize(submission)
-    })
+          type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+        },
+      )
+    } else if (!input.recall) {
+      updatedProgress = await solveProgress(input.problemId, {
+        title: problem.title,
+        category: problem.category,
+        difficulty: problem.difficulty,
+        type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+        executionTimeMs: input.executionTimeMs,
+        memoryBytes: input.memoryBytes,
+        memoryUsageMb: input.memoryUsageMb,
+        acceptedCode: input.code,
+      }, session)
+    }
+    return summarize(submission, updatedProgress)
+  }
+
+  try {
+    return await mongoose.connection.transaction(async (session) => persist(session))
   } catch (error) {
+    if (isTransactionUnsupportedError(error)) {
+      return await persist(undefined)
+    }
     if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
       const saved = await submissionRepo.findBySubmissionId(submissionId)
       if (saved) return replay(saved)
@@ -155,67 +244,96 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   }
 }
 
+export const saveReflection = (
+  problemId: string,
+  submissionId: string,
+  reflection: submissionRepo.SubmissionReflectionUpdate,
+) => submissionRepo.updateReflection(problemId, submissionId, reflection)
+
 export const listSubmissions = (problemId: string) =>
   submissionRepo.findByProblem(problemId).then((submissions) => ({ submissions }))
 
 export const getSubmission = (problemId: string, submissionId: string) =>
   submissionRepo.findOne(problemId, submissionId)
 
+const percentile = (sorted: number[], p: number): number | null => {
+  if (sorted.length === 0) return null
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))
+  return sorted[idx] ?? null
+}
+
 export const getProblemDistribution = async (problemId: string) => {
   const accepted = await submissionRepo.findAcceptedByProblem(problemId)
   const totalAccepted = accepted.length
 
-  // Bins for runtime histogram (in ms)
-  const runtimeBins = [
+  // Bins for runtime histogram (in ms) — use null instead of Infinity for clean JSON serialization
+  const runtimeBins: Array<{ label: string; min: number; max: number | null; count: number }> = [
     { label: '< 5 ms', min: 0, max: 5, count: 0 },
     { label: '5-15 ms', min: 5, max: 15, count: 0 },
     { label: '15-30 ms', min: 15, max: 30, count: 0 },
     { label: '30-60 ms', min: 30, max: 60, count: 0 },
     { label: '60-100 ms', min: 60, max: 100, count: 0 },
     { label: '100-200 ms', min: 100, max: 200, count: 0 },
-    { label: '> 200 ms', min: 200, max: Infinity, count: 0 },
+    { label: '> 200 ms', min: 200, max: null, count: 0 },
   ]
 
   // Bins for memory histogram (in MB)
-  const memoryBins = [
+  const memoryBins: Array<{ label: string; min: number; max: number | null; count: number }> = [
     { label: '< 45 MB', min: 0, max: 45, count: 0 },
     { label: '45-48 MB', min: 45, max: 48, count: 0 },
     { label: '48-52 MB', min: 48, max: 52, count: 0 },
     { label: '52-56 MB', min: 52, max: 56, count: 0 },
     { label: '56-62 MB', min: 56, max: 62, count: 0 },
-    { label: '> 62 MB', min: 62, max: Infinity, count: 0 },
+    { label: '> 62 MB', min: 62, max: null, count: 0 },
   ]
 
-  // If no submissions exist, populate a representative baseline curve
+  // If no submissions exist, populate a representative baseline curve explicitly flagged as baseline
   if (totalAccepted === 0) {
     const defaultRuntimeWeights = [12, 28, 22, 14, 8, 4, 2]
     const defaultMemoryWeights = [8, 32, 26, 16, 7, 3]
 
     return {
       problemId,
-      totalAccepted: 90,
+      totalAccepted: 0,
+      isBaseline: true,
+      summary: { bestRuntimeMs: null, p50RuntimeMs: null, p90RuntimeMs: null, bestMemoryMb: null },
       runtimeDistribution: runtimeBins.map((bin, i) => ({ ...bin, count: defaultRuntimeWeights[i] || 0 })),
       memoryDistribution: memoryBins.map((bin, i) => ({ ...bin, count: defaultMemoryWeights[i] || 0 })),
     }
   }
 
+  const runtimes: number[] = []
+  const memories: number[] = []
+
   for (const s of accepted) {
     if (typeof s.executionTimeMs === 'number') {
       const ms = s.executionTimeMs
-      const bin = runtimeBins.find((b) => ms >= b.min && ms < b.max) || runtimeBins[runtimeBins.length - 1]
+      runtimes.push(ms)
+      const bin = runtimeBins.find((b) => ms >= b.min && (b.max === null || ms < b.max)) || runtimeBins[runtimeBins.length - 1]
       if (bin) bin.count++
     }
 
     if (typeof s.memoryUsageMb === 'number') {
       const mb = s.memoryUsageMb
-      const bin = memoryBins.find((b) => mb >= b.min && mb < b.max) || memoryBins[memoryBins.length - 1]
+      memories.push(mb)
+      const bin = memoryBins.find((b) => mb >= b.min && (b.max === null || mb < b.max)) || memoryBins[memoryBins.length - 1]
       if (bin) bin.count++
     }
   }
 
+  runtimes.sort((a, b) => a - b)
+  memories.sort((a, b) => a - b)
+
   return {
     problemId,
     totalAccepted,
+    isBaseline: false,
+    summary: {
+      bestRuntimeMs: runtimes[0] ?? null,
+      p50RuntimeMs: percentile(runtimes, 50),
+      p90RuntimeMs: percentile(runtimes, 90),
+      bestMemoryMb: memories[0] ?? null,
+    },
     runtimeDistribution: runtimeBins,
     memoryDistribution: memoryBins,
   }

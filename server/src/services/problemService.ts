@@ -2,6 +2,8 @@ import { type Types } from 'mongoose'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as studyListRepo from '../repositories/studyListRepository'
+import * as noteRepo from '../repositories/noteRepository'
+import * as submissionRepo from '../repositories/submissionRepository'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
 import { parsePagination } from '../utils/pagination'
@@ -199,15 +201,12 @@ export const getQuizStats = async () => {
 }
 
 export const getProblemById = async (id: string) => {
-  const [problem, meta] = await Promise.all([
-    problemRepo.findByIdPublished(id),
-    problemRepo.findMongoIdByProblemId(id),
-  ])
+  const doc = await problemRepo.findByIdPublishedWithMongoId(id)
+  if (!doc) return null
 
-  if (!problem || !meta) return null
-
+  const { _id, ...problem } = doc
   const { prevId, nextId } = await problemRepo.findPrevNext(
-    meta._id as Types.ObjectId,
+    _id as Types.ObjectId,
     problem.type as string | undefined,
   )
 
@@ -218,6 +217,25 @@ export const getProblemById = async (id: string) => {
       : problem.tests,
     prevId,
     nextId,
+  }
+}
+
+export const getProblemWorkspace = async (id: string) => {
+  const problemData = await getProblemById(id)
+  if (!problemData) return null
+
+  const [note, submissions] = await Promise.all([
+    noteRepo.findByProblem(id).catch(() => null),
+    submissionRepo.findByProblem(id).catch(() => []),
+  ])
+
+  const { prevId, nextId, ...problem } = problemData
+  return {
+    problem,
+    prevId,
+    nextId,
+    note: note ?? null,
+    submissions,
   }
 }
 

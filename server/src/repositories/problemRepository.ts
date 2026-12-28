@@ -24,6 +24,12 @@ export const findByIdPublished = (id: string) =>
     { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
   ).lean()
 
+export const findByIdPublishedWithMongoId = (id: string) =>
+  Problem.findOne(
+    { id, status: 'published' },
+    { __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+  ).lean()
+
 export const findMongoIdByProblemId = (id: string) =>
   Problem.findOne({ id, status: 'published' }, { _id: 1 }).lean()
 

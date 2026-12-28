@@ -15,7 +15,7 @@ export const solve = catchAsync(async (req: Request, res: Response) => {
 })
 
 export const attempt = catchAsync(async (req: Request, res: Response) => {
-  const { executionTimeMs, memoryUsageMb, memoryBytes } = req.body as AttemptBodyInput
+  const { executionTimeMs, memoryUsageMb, memoryBytes, title, category, difficulty, type } = req.body as AttemptBodyInput
   res.json(
     success(
       await progressService.attemptProgress(
@@ -23,6 +23,8 @@ export const attempt = catchAsync(async (req: Request, res: Response) => {
         executionTimeMs,
         memoryUsageMb,
         memoryBytes,
+        undefined,
+        { title, category, difficulty, type },
       ),
     ),
   )

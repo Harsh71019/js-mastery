@@ -6,7 +6,7 @@ import { NotFoundError } from '../middleware/AppError'
 import * as submissionService from '../services/submissionService'
 import { success } from '../utils/apiResponse'
 import { param } from '../utils/param'
-import { type CreateSubmissionInput } from '../types/schemas/submissionSchemas'
+import { type CreateSubmissionInput, type SubmissionReflectionInput } from '../types/schemas/submissionSchemas'
 
 export const create = catchAsync(async (req: Request, res: Response) => {
   const body = req.body as CreateSubmissionInput
@@ -35,4 +35,16 @@ export const getOne = catchAsync(async (req: Request, res: Response) => {
 export const getDistribution = catchAsync(async (req: Request, res: Response) => {
   const distribution = await submissionService.getProblemDistribution(param(req, 'problemId'))
   res.json(success(distribution))
+})
+
+export const saveReflection = catchAsync(async (req: Request, res: Response) => {
+  const updated = await submissionService.saveReflection(
+    param(req, 'problemId'),
+    param(req, 'submissionId'),
+    req.body as SubmissionReflectionInput,
+  )
+  if (!updated) {
+    throw new NotFoundError('Submission not found')
+  }
+  res.json(success(updated))
 })
