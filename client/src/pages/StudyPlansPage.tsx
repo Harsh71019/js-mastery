@@ -81,7 +81,7 @@ export const StudyPlansPage = () => {
       {catalog.status === 'error' && (
         <Card className="flex flex-wrap items-center gap-4 p-4 text-sm">
           <p role="alert" className="text-text-secondary">Couldn’t load the study plans.</p>
-          <button type="button" className="min-h-11 cursor-pointer text-accent-blue underline" onClick={() => {
+          <button type="button" className="rounded-full border border-line bg-surface-muted/70 px-4 py-2 text-xs font-semibold text-accent hover:border-line-strong transition-colors cursor-pointer" onClick={() => {
             setCatalog({ status: 'loading' })
             setRetry((request) => request + 1)
           }}>
@@ -105,7 +105,7 @@ export const StudyPlansPage = () => {
                   to={`?plan=${plan.id}`}
                   preventScrollReset
                   aria-current={active ? 'page' : undefined}
-                  className={`glass-card rounded-2xl p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/50 shadow-glow' : 'hover:border-line-strong'}`}
+                  className={`glass-card rounded-3xl p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/50 shadow-glow' : 'hover:border-line-strong'}`}
                 >
                   <span className="block text-sm font-semibold text-text-primary">{plan.title}</span>
                   <span className="mt-1 block text-xs text-text-secondary">{completed} / {problems.length} solved</span>
@@ -134,7 +134,7 @@ export const StudyPlansPage = () => {
               {next ? (
                 <Link
                   to={problemPath(next.id)}
-                  className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                  className="active-press mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground border border-white/15 shadow-glow hover:bg-accent-strong hover:shadow-glow-strong transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span>{solvedCount ? 'Continue' : 'Start'} · {next.title}</span>
                   <ArrowRight size={16} aria-hidden="true" className="shrink-0" />

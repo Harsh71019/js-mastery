@@ -542,17 +542,17 @@ export const CodingProblemView = ({
   ]
 
   return (
-    <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-var(--app-header-height))] overflow-hidden bg-bg-primary">
+    <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-var(--app-header-height))] overflow-hidden bg-surface">
       {/* Mobile Workspace Switcher */}
-      <div className="flex lg:hidden items-center border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 px-2 py-1.5 gap-1.5 z-20">
+      <div className="flex lg:hidden items-center border-b border-line bg-surface-muted/80 backdrop-blur-md shrink-0 px-2.5 py-2 gap-1.5 z-20">
         <button
           type="button"
           aria-pressed={mobileTab === 'problem'}
           onClick={() => setMobileTab('problem')}
-          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'problem'
-              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
-              : 'text-text-tertiary hover:text-text-secondary border border-transparent'
+              ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
           }`}
         >
           <FileText size={13} />
@@ -562,10 +562,10 @@ export const CodingProblemView = ({
           type="button"
           aria-pressed={mobileTab === 'code'}
           onClick={() => setMobileTab('code')}
-          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'code'
-              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
-              : 'text-text-tertiary hover:text-text-secondary border border-transparent'
+              ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
           }`}
         >
           <Code2 size={13} />
@@ -575,10 +575,10 @@ export const CodingProblemView = ({
           type="button"
           aria-pressed={mobileTab === 'results'}
           onClick={() => setMobileTab('results')}
-          className={`flex-1 min-h-10 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
+          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
             mobileTab === 'results'
-              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
-              : 'text-text-tertiary hover:text-text-secondary border border-transparent'
+              ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
           }`}
         >
           <Zap size={13} />
@@ -602,22 +602,22 @@ export const CodingProblemView = ({
       >
         {!isFocusMode && (
           <div
-            className={`flex-col min-h-0 min-w-0 border-r border-white/[0.08] relative bg-[#0a0a0a] ${
+            className={`flex-col min-h-0 min-w-0 border-r border-line relative bg-surface ${
               mobileTab === 'problem' ? 'flex flex-1 w-full' : 'hidden'
             } lg:flex`}
             style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
-            <div className="flex items-center px-4 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 gap-1 overflow-x-auto no-scrollbar">
+            <div className="flex items-center px-3 py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 gap-1 overflow-x-auto no-scrollbar">
               {isMobile && (
                 <select
                   aria-label="Problem section"
-                  className="h-11 w-full bg-transparent text-base text-text-primary"
+                  className="h-10 w-full rounded-full border border-line bg-surface-elevated/80 px-3 text-sm text-foreground"
                   value={activeLeftTab}
                   onChange={event => handleLeftTabChange(event.target.value as typeof activeLeftTab)}
                 >
                   {sections.map(tab => (
-                    <option key={tab.id} value={tab.id}>
+                    <option key={tab.id} value={tab.id} className="bg-surface-elevated text-foreground">
                       {tab.id === 'description' ? 'Description' : tab.label}
                     </option>
                   ))}
@@ -628,19 +628,19 @@ export const CodingProblemView = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleLeftTabChange(tab.id as typeof activeLeftTab)}
-                  className={`px-3 py-2.5 text-xs font-semibold font-geist uppercase tracking-wider transition-all border-b-2 -mb-px flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
                     activeLeftTab === tab.id
-                      ? 'text-accent-blue border-accent-blue bg-white/[0.04]'
-                      : 'text-text-tertiary border-transparent hover:text-text-secondary hover:bg-white/[0.02]'
+                      ? 'text-foreground border-accent/35 bg-surface-elevated shadow-glow-sm'
+                      : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/50'
                   }`}
                 >
-                  {tab.icon}
+                  <span className={activeLeftTab === tab.id ? 'text-accent' : ''}>{tab.icon}</span>
                   <span>{tab.label}</span>
                   {'hasIndicator' in tab && tab.hasIndicator && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-blue shadow-[0_0_6px_var(--color-accent-blue)]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-glow-sm" />
                   )}
                   {'count' in tab && tab.count !== undefined && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/5 border border-white/10 text-text-tertiary">{tab.count}</span>
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-surface-muted border border-line text-foreground-muted">{tab.count}</span>
                   )}
                 </button>
               ))}
@@ -653,21 +653,21 @@ export const CodingProblemView = ({
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-3">
                       <DifficultyBadge difficulty={problem.difficulty} />
-                      <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded border border-white/10 font-geist">
+                      <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-wider bg-surface-muted/70 px-2.5 py-0.5 rounded-full border border-line font-geist">
                         {problem.patternTag}
                       </span>
                       {isSolved && (
-                        <span className="text-accent-green bg-accent-green/10 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border border-accent-green/20 font-geist flex items-center gap-1">
+                        <span className="text-accent-green bg-accent-green/10 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-accent-green/25 font-geist flex items-center gap-1">
                           <CheckCircle2 size={12} /> Solved
                         </span>
                       )}
                     </div>
-                    <h1 className="text-text-primary text-2xl font-bold mb-4 tracking-tight">
+                    <h1 className="font-display text-foreground text-2xl font-bold mb-4 tracking-tight">
                       {problem.title}
                     </h1>
                     <MarkdownContent content={problem.description} />
 
-                    <div className="mt-6 bg-white/[0.02] border border-white/10 rounded-xl p-5 font-geist text-xs text-text-secondary leading-relaxed shadow-inner">
+                    <div className="mt-6 glass-card rounded-2xl p-5 font-geist text-xs text-foreground-muted leading-relaxed">
                       <p className="text-text-tertiary mb-3 font-bold uppercase tracking-wider text-[10px]">Example Test Case</p>
                       {problem.tests[0] && (
                         <div className="flex flex-col gap-2.5 [overflow-wrap:anywhere]">
@@ -852,25 +852,25 @@ export const CodingProblemView = ({
           )}
 
           {/* Top Bar for Code */}
-          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} flex-wrap items-center gap-2 px-2 @lg:px-3 whitespace-nowrap py-2 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 z-10`}>
+          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} flex-wrap items-center gap-2 px-2.5 @lg:px-3.5 whitespace-nowrap py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 z-10`}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-text-secondary text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-accent-blue shadow-[0_0_8px_var(--color-accent-blue)]" />
+              <span className="text-foreground-muted text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-accent shadow-glow-sm" />
                 <span className="hidden @[800px]:inline">JavaScript (ES2024)</span>
                 <span className="@[800px]:hidden">JS</span>
               </span>
               <span
                 title="Active session coding timer (pauses automatically when idle or tab hidden)"
-                className="hidden @[540px]:inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-text-tertiary tnum"
+                className="hidden @[540px]:inline-flex items-center gap-1 rounded-full border border-line bg-surface-elevated/60 px-2.5 py-0.5 font-mono text-[11px] text-foreground-muted tnum"
               >
-                <Clock size={10} className="text-accent-blue/80" />
+                <Clock size={10} className="text-accent" />
                 {formatTimer(telemetry.activeSeconds)}
               </span>
               {isFocusMode && (
-                <span className="text-accent-blue text-[9px] font-bold uppercase tracking-wider bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20 animate-pulse font-geist">Focus Active</span>
+                <span className="text-accent text-[9px] font-bold uppercase tracking-wider bg-accent/10 px-2.5 py-0.5 rounded-full border border-accent/25 animate-pulse font-geist">Focus Active</span>
               )}
               {isRecallMode && (
-                <span className="text-accent-amber text-[9px] font-bold uppercase tracking-wider bg-accent-amber/10 px-2 py-0.5 rounded border border-accent-amber/20 animate-pulse font-geist shadow-glow-sm">Recall Mode</span>
+                <span className="text-accent-amber text-[9px] font-bold uppercase tracking-wider bg-accent-amber/10 px-2.5 py-0.5 rounded-full border border-accent-amber/25 animate-pulse font-geist shadow-glow-sm">Recall Mode</span>
               )}
             </div>
             <div className="ml-auto flex min-w-0 flex-wrap justify-end items-center gap-1 max-lg:[&>button]:min-h-10 max-lg:[&>button]:min-w-10 max-lg:[&>button]:px-2">
@@ -1096,16 +1096,16 @@ export const CodingProblemView = ({
                           key={level}
                           type="button"
                           onClick={() => void handleSaveReflection({ confidence: level })}
-                          className={`px-2 py-0.5 rounded border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
                             reflectionConfidence === level
                               ? 'bg-accent-green/20 border-accent-green/50 text-accent-green'
-                              : 'bg-white/[0.03] border-white/10 text-text-tertiary hover:text-text-primary'
+                              : 'bg-surface-muted/60 border-line text-foreground-muted hover:text-foreground'
                           }`}
                         >
                           {level}
                         </button>
                       ))}
-                      <span className="text-text-tertiary uppercase tracking-wider ml-1.5">Approach:</span>
+                      <span className="text-foreground-muted uppercase tracking-wider ml-1.5">Approach:</span>
                       {([
                         { id: 'optimal', label: 'Optimal' },
                         { id: 'brute-force', label: 'Brute' },
@@ -1115,10 +1115,10 @@ export const CodingProblemView = ({
                           key={item.id}
                           type="button"
                           onClick={() => void handleSaveReflection({ approach: item.id })}
-                          className={`px-2 py-0.5 rounded border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
                             reflectionApproach === item.id
-                              ? 'bg-accent-blue/20 border-accent-blue/50 text-accent-blue'
-                              : 'bg-white/[0.03] border-white/10 text-text-tertiary hover:text-text-primary'
+                              ? 'bg-accent/20 border-accent/50 text-accent'
+                              : 'bg-surface-muted/60 border-line text-foreground-muted hover:text-foreground'
                           }`}
                         >
                           {item.label}

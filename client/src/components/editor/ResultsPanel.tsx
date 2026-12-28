@@ -232,30 +232,30 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
   }
 
   return (
-    <div className="h-full flex flex-col bg-[#0a0a0a] overflow-hidden text-xs">
+    <div className="h-full flex flex-col bg-surface overflow-hidden text-xs">
       {/* Top Header & Tab Switcher */}
-      <div className="flex items-center justify-between flex-wrap px-3 sm:px-5 py-1.5 border-b border-white/[0.08] bg-[#0c0c0c] shrink-0 gap-2">
-        <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex items-center justify-between flex-wrap px-3 sm:px-5 py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onTabChange('testcase')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer border ${
               activeBottomTab === 'testcase'
-                ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
-                : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:bg-white/[0.03]'
+                ? 'bg-surface-elevated text-foreground border-accent/35 shadow-glow-sm'
+                : 'text-foreground-muted hover:text-foreground border-transparent hover:bg-surface-elevated/50'
             }`}
           >
-            <Code2 size={13} />
+            <Code2 size={13} className={activeBottomTab === 'testcase' ? 'text-accent' : ''} />
             <span>Testcase</span>
           </button>
 
           <button
             type="button"
             onClick={() => onTabChange('result')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-geist uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer relative ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer relative border ${
               activeBottomTab === 'result'
-                ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
-                : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:bg-white/[0.03]'
+                ? 'bg-surface-elevated text-foreground border-accent/35 shadow-glow-sm'
+                : 'text-foreground-muted hover:text-foreground border-transparent hover:bg-surface-elevated/50'
             }`}
           >
             <Zap size={13} />
@@ -271,11 +271,11 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         {/* Telemetry pill on desktop when results exist */}
         {results && results.length > 0 && (
           <div className="flex items-center gap-2 font-mono text-[11px]">
-            <div className="flex items-center gap-1 text-accent-blue bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20">
+            <div className="flex items-center gap-1 text-accent bg-accent/10 px-2.5 py-0.5 rounded-full border border-accent/25">
               <Cpu size={11} />
               <span>{displayTimeMs.toFixed(1)} ms</span>
             </div>
-            <div className="flex items-center gap-1 text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
+            <div className="flex items-center gap-1 text-accent-purple bg-accent-purple/10 px-2.5 py-0.5 rounded-full border border-accent-purple/25">
               <HardDrive size={11} />
               <span>{displayMemoryMb.toFixed(1)} MB</span>
             </div>
@@ -298,15 +298,15 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => onSelectCase(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-geist tracking-wider transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       activeCaseIndex === idx
-                        ? 'bg-white/10 text-white border border-white/20 shadow-sm'
-                        : 'bg-white/[0.03] text-text-tertiary hover:text-text-secondary border border-white/5'
+                        ? 'bg-surface-elevated text-foreground border border-line-strong shadow-sm'
+                        : 'bg-surface-muted/60 text-foreground-muted hover:text-foreground border border-line'
                     }`}
                   >
                     <span>Case {idx + 1}</span>
                     {t.custom && (
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-accent-blue/20 text-accent-blue">
+                      <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-accent/20 text-accent">
                         Custom
                       </span>
                     )}
@@ -317,7 +317,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                   <button
                     type="button"
                     onClick={onAddCustomCase}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium font-geist text-text-tertiary hover:text-white bg-white/[0.02] hover:bg-white/5 border border-dashed border-white/10 hover:border-white/20 flex items-center gap-1 transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-full text-xs font-medium font-geist text-foreground-muted hover:text-foreground bg-surface-muted/40 hover:bg-surface-elevated border border-dashed border-line hover:border-line-strong flex items-center gap-1 transition-all cursor-pointer"
                     title="Add custom test case"
                   >
                     <Plus size={13} />
@@ -341,7 +341,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
             {/* Selected Test Case Details */}
             {currentTest ? (
-              <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#0c0c0c] p-4">
+              <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-muted/50 p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold font-geist text-text-primary uppercase tracking-wider">
@@ -399,7 +399,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         <button
                           type="button"
                           onClick={handleStartEditing}
-                          className="absolute top-2 right-2 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-geist text-text-secondary hover:text-white transition-all cursor-pointer opacity-70 group-hover:opacity-100"
+                          className="absolute top-2 right-2 px-3 py-1 rounded-full bg-surface-elevated border border-line hover:border-line-strong text-[10px] font-geist text-foreground-muted hover:text-foreground transition-all cursor-pointer opacity-80 group-hover:opacity-100"
                         >
                           Edit Input
                         </button>
@@ -478,7 +478,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     </span>
                     {verdictInfo && (
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${verdictInfo.className} font-geist`}
+                        className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border ${verdictInfo.className} font-geist`}
                       >
                         {verdictInfo.label}
                       </span>
@@ -536,16 +536,16 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                 )}
 
                 {/* Case Selection Tabs */}
-                <div className="px-4 sm:px-6 py-2 border-b border-white/5 bg-[#0c0c0c] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                <div className="px-4 sm:px-6 py-2 border-b border-line bg-surface-muted/60 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
                   {results.map((res, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => onSelectCase(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-geist flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                         activeCaseIndex === idx
-                          ? 'bg-white/10 text-white border border-white/20'
-                          : 'bg-white/[0.02] text-text-tertiary hover:text-text-secondary border border-white/5'
+                          ? 'bg-surface-elevated text-foreground border border-line-strong'
+                          : 'bg-surface-muted/50 text-foreground-muted hover:text-foreground border border-line'
                       }`}
                     >
                       {res.passed ? (

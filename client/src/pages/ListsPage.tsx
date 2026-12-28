@@ -180,7 +180,7 @@ export const ListsPage = (): React.JSX.Element => {
                   setSelectedId(list.id)
                   setConfirmDeleteId(null)
                 }}
-                className={`w-full text-left rounded-2xl p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
+                className={`w-full text-left rounded-3xl p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
                   isSelected
                     ? 'glass-card border-accent/45 shadow-glow'
                     : 'glass-card hover:border-line-strong'
@@ -189,7 +189,7 @@ export const ListsPage = (): React.JSX.Element => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${colorMeta.badgeClass}`}
+                      className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 ${colorMeta.badgeClass}`}
                     >
                       {list.isDefault ? <Bookmark size={14} /> : <FolderKanban size={14} />}
                     </span>
@@ -228,27 +228,27 @@ export const ListsPage = (): React.JSX.Element => {
         {/* Right Panel: Selected List Detail */}
         <div className="lg:col-span-8 flex flex-col">
           {activeList && activeColorMeta && (
-            <div className="glass-panel rounded-t-xl border-b-0 p-5 flex flex-col gap-4">
+            <div className="glass-card rounded-t-3xl border-b-0 p-5 flex flex-col gap-4">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                   <span
-                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${activeColorMeta.badgeClass}`}
+                    className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${activeColorMeta.badgeClass}`}
                   >
                     {activeList.isDefault ? <Bookmark size={17} /> : <FolderKanban size={17} />}
                   </span>
                   <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-base font-bold text-white tracking-tight font-geist">
+                      <h2 className="text-base font-bold text-foreground tracking-tight font-display">
                         {activeList.name}
                       </h2>
                       {activeList.isDefault && (
-                        <span className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-accent-amber/10 text-accent-amber border border-accent-amber/20 font-geist">
+                        <span className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber border border-accent-amber/25 font-geist">
                           Default
                         </span>
                       )}
                     </div>
                     {activeList.description && (
-                      <p className="text-xs text-text-secondary">{activeList.description}</p>
+                      <p className="text-xs text-foreground-muted">{activeList.description}</p>
                     )}
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export const ListsPage = (): React.JSX.Element => {
                     <button
                       type="button"
                       onClick={() => navigate(`/problem/${nextUnsolvedProblem.id}`)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-green/15 text-accent-green border border-accent-green/30 hover:bg-accent-green/25 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-geist"
+                      className="active-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent-green/15 text-accent-green border border-accent-green/30 hover:bg-accent-green/25 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-geist"
                     >
                       <Play size={12} className="fill-current" />
                       <span>Practice Next</span>
@@ -271,14 +271,14 @@ export const ListsPage = (): React.JSX.Element => {
                     onClick={() => setModalMode('edit')}
                     aria-label="Edit list"
                     title="Edit list"
-                    className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-text-secondary hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer active-press"
                   >
                     <Pencil size={13} />
                   </button>
 
                   {!activeList.isDefault &&
                     (confirmDeleteId === activeList.id ? (
-                      <div className="flex items-center gap-1.5 bg-accent-red/10 border border-accent-red/30 rounded-lg px-2 py-1">
+                      <div className="flex items-center gap-1.5 bg-accent-red/10 border border-accent-red/30 rounded-full px-3 py-1">
                         <button
                           type="button"
                           onClick={() => handleDeleteConfirm(activeList.id)}
@@ -290,7 +290,7 @@ export const ListsPage = (): React.JSX.Element => {
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           aria-label="Cancel delete"
-                          className="text-text-tertiary hover:text-white cursor-pointer"
+                          className="text-foreground-muted hover:text-foreground cursor-pointer"
                         >
                           <X size={12} />
                         </button>
@@ -301,7 +301,7 @@ export const ListsPage = (): React.JSX.Element => {
                         onClick={() => setConfirmDeleteId(activeList.id)}
                         aria-label="Delete list"
                         title="Delete list"
-                        className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-text-secondary hover:text-accent-red hover:border-accent-red/30 transition-colors cursor-pointer"
+                        className="grid h-8 w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-accent-red hover:border-accent-red/35 transition-colors cursor-pointer active-press"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -328,7 +328,7 @@ export const ListsPage = (): React.JSX.Element => {
           )}
 
           {!isProblemsLoading && !problemsError && problems.length === 0 ? (
-            <div className="glass-card flex flex-col items-center justify-center py-20 rounded-b-2xl border-t-0 px-4 text-center gap-3">
+            <div className="glass-card flex flex-col items-center justify-center py-20 rounded-b-3xl border-t-0 px-4 text-center gap-3">
               <Bookmark size={28} className="text-white/20" />
               <p className="text-foreground-muted font-bold uppercase tracking-widest text-xs font-geist">
                 This list is empty

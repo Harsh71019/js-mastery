@@ -128,7 +128,7 @@ export const QuizPage = (): React.JSX.Element => {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 glass-panel px-4 py-2.5 rounded-xl border border-white/5 text-[11px] font-geist text-text-secondary">
+          <div className="flex flex-wrap items-center gap-3 glass-card px-5 py-3 rounded-full text-[11px] font-geist text-foreground-muted">
             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-wider">Difficulty Breakdown:</span>
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
@@ -157,7 +157,7 @@ export const QuizPage = (): React.JSX.Element => {
         />
         
         <div className="flex flex-col">
-          <div className="glass-panel rounded-t-xl border-b-0">
+          <div className="glass-card rounded-t-3xl border-b-0">
             <FilterBar
               filters={filters}
               resultCount={pagination.total}

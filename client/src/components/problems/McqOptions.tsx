@@ -14,7 +14,7 @@ const getOptionClass = (
   correctIndex: number | null,
   isSubmitted: boolean,
 ): string => {
-  const base = 'w-full text-left px-3.5 sm:px-5 py-3 sm:py-4 rounded-xl border text-xs sm:text-[13px] font-medium transition-all duration-200 select-none min-h-[48px] active:scale-[0.99] '
+  const base = 'w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl border text-xs sm:text-[13px] font-medium transition-all duration-200 select-none min-h-[48px] active:scale-[0.99] '
   const isSelected = selectedIndex === index
   const isCorrect = correctIndex !== null && correctIndex === index
   const isWrongSelection = isSubmitted && isSelected && !isCorrect
@@ -83,7 +83,7 @@ export const McqOptions = ({
         className={getOptionClass(index, selectedIndex, correctIndex, isSubmitted)}
       >
         <span className="flex items-center gap-4">
-          <span className={`shrink-0 w-7 h-7 rounded-lg border border-current/20 flex items-center justify-center text-[10px] font-bold font-geist transition-all duration-300 ${selectedIndex === index ? 'bg-current/10 border-current/40' : 'bg-white/5'}`}>
+          <span className={`shrink-0 w-7 h-7 rounded-full border border-current/25 flex items-center justify-center text-[10px] font-bold font-geist transition-all duration-300 ${selectedIndex === index ? 'bg-current/15 border-current/45' : 'bg-surface-muted/70'}`}>
             {getOptionIcon(index, selectedIndex, correctIndex, isSubmitted)}
           </span>
           <span className="flex-1 leading-relaxed font-geist tracking-tight">
