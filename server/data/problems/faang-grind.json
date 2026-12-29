@@ -1,0 +1,2731 @@
+[
+  {
+    "id": "grind-min-cost-climbing-stairs",
+    "title": "Min Cost Climbing Stairs",
+    "type": "coding",
+    "category": "dp",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft"
+    ],
+    "functionName": "minCostClimbingStairs",
+    "description": "You are given an integer array `cost` where `cost[i]` is the cost of the `i`-th step on a staircase. Once you pay the cost, you can either climb one or two steps.\n\nYou can either start from the step with index `0`, or the step with index `1`.\n\nReturn the **minimum cost** to reach the top of the floor (one step past the last index of `cost`).\n\n### Examples\n\n**Input:** `cost = [10, 15, 20]`  \n**Output:** `15`  \n*Explanation:* Start at index 1, pay 15, and climb two steps to reach the top.\n\n**Input:** `cost = [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]`  \n**Output:** `6`",
+    "whatShouldHappen": [
+      "Track the minimum cost to reach the previous two steps (initially 0 and 0)",
+      "For each step i from 2 to cost.length, compute min(prev1 + cost[i - 1], prev2 + cost[i - 2])",
+      "Advance the two rolling variables and return the final minimum cost"
+    ],
+    "starterCode": "/**\n * @param {number[]} cost\n * @return {number}\n */\nfunction minCostClimbingStairs(cost) {\n  // Your code here\n}",
+    "skeletonHint": "function minCostClimbingStairs(cost) {\n  let prev2 = 0;\n  let prev1 = 0;\n  for (let i = 2; i <= cost.length; i++) {\n    const curr = Math.min(prev1 + cost[i - 1], prev2 + cost[i - 2]);\n    prev2 = prev1;\n    prev1 = curr;\n  }\n  return prev1;\n}",
+    "solution": "function minCostClimbingStairs(cost) {\n  let prev2 = 0;\n  let prev1 = 0;\n  for (let i = 2; i <= cost.length; i++) {\n    const curr = Math.min(prev1 + cost[i - 1], prev2 + cost[i - 2]);\n    prev2 = prev1;\n    prev1 = curr;\n  }\n  return prev1;\n}",
+    "traceTable": {
+      "inputLabel": "cost = [10, 15, 20]",
+      "columns": [
+        "i",
+        "prev2 + cost[i-2]",
+        "prev1 + cost[i-1]",
+        "curr"
+      ],
+      "rows": [
+        {
+          "i": 2,
+          "prev2 + cost[i-2]": "0 + 10 = 10",
+          "prev1 + cost[i-1]": "0 + 15 = 15",
+          "curr": 10
+        },
+        {
+          "i": 3,
+          "prev2 + cost[i-2]": "0 + 15 = 15",
+          "prev1 + cost[i-1]": "10 + 20 = 30",
+          "curr": 15
+        }
+      ]
+    },
+    "patternTag": "1D Dynamic Programming",
+    "patternExplanation": "To reach step i, you must come from step i-1 or step i-2. Storing only the last two minimum costs reduces space from O(n) to O(1).",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [10, 15, 20]
+        ],
+        "expected": 15,
+        "label": "three steps"
+      },
+      {
+        "input": [
+          [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]
+        ],
+        "expected": 6,
+        "label": "alternating high costs"
+      },
+      {
+        "input": [
+          [0, 0, 0, 0]
+        ],
+        "expected": 0,
+        "label": "all zero costs"
+      },
+      {
+        "input": [
+          [5, 10]
+        ],
+        "expected": 5,
+        "label": "two steps"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4, 5]
+        ],
+        "expected": 6,
+        "label": "increasing costs",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-partition-equal-subset-sum",
+    "title": "Partition Equal Subset Sum",
+    "type": "coding",
+    "category": "dp",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "google",
+      "apple",
+      "uber"
+    ],
+    "functionName": "canPartition",
+    "description": "Given an integer array `nums` of positive integers, return `true` if you can partition the array into two subsets such that the sum of the elements in both subsets is equal, or `false` otherwise.\n\n### Examples\n\n**Input:** `nums = [1, 5, 11, 5]`  \n**Output:** `true`  \n*Explanation:* The array can be partitioned as `[1, 5, 5]` and `[11]`.\n\n**Input:** `nums = [1, 2, 3, 5]`  \n**Output:** `false`",
+    "whatShouldHappen": [
+      "Compute the total sum; if it is odd, return false immediately",
+      "Set target = total / 2 and initialize a boolean DP array of size target + 1 with dp[0] = true",
+      "For each num in nums, iterate s backwards from target down to num and set dp[s] = dp[s] || dp[s - num]",
+      "Return dp[target]"
+    ],
+    "starterCode": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nfunction canPartition(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function canPartition(nums) {\n  const total = nums.reduce((a, b) => a + b, 0);\n  if (total % 2 !== 0) return false;\n  const target = total / 2;\n  const dp = new Array(target + 1).fill(false);\n  dp[0] = true;\n  for (const num of nums) {\n    for (let s = target; s >= num; s--) {\n      if (dp[s - num]) dp[s] = true;\n    }\n  }\n  return dp[target];\n}",
+    "solution": "function canPartition(nums) {\n  const total = nums.reduce((a, b) => a + b, 0);\n  if (total % 2 !== 0) return false;\n  const target = total / 2;\n  const dp = new Array(target + 1).fill(false);\n  dp[0] = true;\n\n  for (const num of nums) {\n    for (let s = target; s >= num; s--) {\n      if (dp[s - num]) dp[s] = true;\n    }\n    if (dp[target]) return true;\n  }\n\n  return dp[target];\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 5, 11, 5], target = 11",
+      "columns": [
+        "num",
+        "reachable sums"
+      ],
+      "rows": [
+        {
+          "num": "init",
+          "reachable sums": "[0]"
+        },
+        {
+          "num": 1,
+          "reachable sums": "[0, 1]"
+        },
+        {
+          "num": 5,
+          "reachable sums": "[0, 1, 5, 6]"
+        },
+        {
+          "num": 11,
+          "reachable sums": "[0, 1, 5, 6, 11]"
+        }
+      ]
+    },
+    "patternTag": "0/1 Knapsack DP",
+    "patternExplanation": "Finding a subset that sums to total/2 is a classic 0/1 knapsack decision problem. Iterating the sum backwards prevents reusing the same element multiple times.",
+    "estimatedMinutes": 25,
+    "tests": [
+      {
+        "input": [
+          [1, 5, 11, 5]
+        ],
+        "expected": true,
+        "label": "classic partition"
+      },
+      {
+        "input": [
+          [1, 2, 3, 5]
+        ],
+        "expected": false,
+        "label": "odd sum"
+      },
+      {
+        "input": [
+          [2, 2, 3, 5]
+        ],
+        "expected": false,
+        "label": "even sum but impossible"
+      },
+      {
+        "input": [
+          [1]
+        ],
+        "expected": false,
+        "label": "single element"
+      },
+      {
+        "input": [
+          [3, 3, 3, 4, 5]
+        ],
+        "expected": true,
+        "label": "non-greedy partition",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-best-time-stock-ii",
+    "title": "Best Time to Buy and Sell Stock II",
+    "type": "coding",
+    "category": "dp",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ],
+    "functionName": "maxProfitII",
+    "description": "You are given an integer array `prices` where `prices[i]` is the price of a given stock on the `i`-th day.\n\nOn each day, you may decide to buy and/or sell the stock. You can only hold **at most one** share of the stock at any time. However, you can buy it then immediately sell it on the **same day**.\n\nFind and return the **maximum profit** you can achieve.\n\n### Examples\n\n**Input:** `prices = [7, 1, 5, 3, 6, 4]`  \n**Output:** `7`  \n*Explanation:* Buy on day 2 (1) and sell on day 3 (5) for profit 4. Then buy on day 4 (3) and sell on day 5 (6) for profit 3. Total = 7.",
+    "whatShouldHappen": [
+      "Track the best profit while holding a share and while not holding a share (or sum every positive day-over-day increase)",
+      "Iterate through prices from day 1 to the end",
+      "Return the maximum profit with no share held at the end"
+    ],
+    "starterCode": "/**\n * @param {number[]} prices\n * @return {number}\n */\nfunction maxProfitII(prices) {\n  // Your code here\n}",
+    "skeletonHint": "function maxProfitII(prices) {\n  let profit = 0;\n  for (let i = 1; i < prices.length; i++) {\n    if (prices[i] > prices[i - 1]) {\n      profit += prices[i] - prices[i - 1];\n    }\n  }\n  return profit;\n}",
+    "solution": "function maxProfitII(prices) {\n  let profit = 0;\n  for (let i = 1; i < prices.length; i++) {\n    if (prices[i] > prices[i - 1]) {\n      profit += prices[i] - prices[i - 1];\n    }\n  }\n  return profit;\n}",
+    "traceTable": {
+      "inputLabel": "prices = [7, 1, 5, 3, 6, 4]",
+      "columns": [
+        "i",
+        "prices[i-1]",
+        "prices[i]",
+        "gain",
+        "profit"
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "prices[i-1]": 7,
+          "prices[i]": 1,
+          "gain": 0,
+          "profit": 0
+        },
+        {
+          "i": 2,
+          "prices[i-1]": 1,
+          "prices[i]": 5,
+          "gain": 4,
+          "profit": 4
+        },
+        {
+          "i": 3,
+          "prices[i-1]": 5,
+          "prices[i]": 3,
+          "gain": 0,
+          "profit": 4
+        },
+        {
+          "i": 4,
+          "prices[i-1]": 3,
+          "prices[i]": 6,
+          "gain": 3,
+          "profit": 7
+        },
+        {
+          "i": 5,
+          "prices[i-1]": 6,
+          "prices[i]": 4,
+          "gain": 0,
+          "profit": 7
+        }
+      ]
+    },
+    "patternTag": "State Machine DP / Greedy",
+    "patternExplanation": "With unlimited transactions and no fee, the state-machine DP (hold vs cash) collapses to capturing every consecutive upward price delta.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [7, 1, 5, 3, 6, 4]
+        ],
+        "expected": 7,
+        "label": "multiple peaks"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4, 5]
+        ],
+        "expected": 4,
+        "label": "monotonically increasing"
+      },
+      {
+        "input": [
+          [7, 6, 4, 3, 1]
+        ],
+        "expected": 0,
+        "label": "monotonically decreasing"
+      },
+      {
+        "input": [
+          [5]
+        ],
+        "expected": 0,
+        "label": "single day"
+      },
+      {
+        "input": [
+          [2, 1, 4, 5, 2, 9, 7]
+        ],
+        "expected": 11,
+        "label": "mixed swings",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-edit-distance",
+    "title": "Edit Distance",
+    "type": "coding",
+    "category": "dp",
+    "difficulty": "Hard",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "meta",
+      "microsoft",
+      "bloomberg"
+    ],
+    "functionName": "minDistance",
+    "description": "Given two strings `word1` and `word2`, return the **minimum number of operations** required to convert `word1` to `word2`.\n\nYou have the following three operations permitted on a word:\n- Insert a character\n- Delete a character\n- Replace a character\n\n### Examples\n\n**Input:** `word1 = \"horse\", word2 = \"ros\"`  \n**Output:** `3`  \n*Explanation:* `horse` -> `rorse` (replace 'h' with 'r') -> `rose` (remove 'r') -> `ros` (remove 'e').",
+    "whatShouldHappen": [
+      "Create a 2D DP table of size (m + 1) x (n + 1) where dp[i][j] is the edit distance between word1[0..i-1] and word2[0..j-1]",
+      "Initialize base cases: dp[i][0] = i and dp[0][j] = j",
+      "If characters match, take dp[i - 1][j - 1]; otherwise take 1 + min(insert, delete, replace)",
+      "Return dp[m][n]"
+    ],
+    "starterCode": "/**\n * @param {string} word1\n * @param {string} word2\n * @return {number}\n */\nfunction minDistance(word1, word2) {\n  // Your code here\n}",
+    "skeletonHint": "function minDistance(word1, word2) {\n  const m = word1.length;\n  const n = word2.length;\n  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));\n  for (let i = 0; i <= m; i++) dp[i][0] = i;\n  for (let j = 0; j <= n; j++) dp[0][j] = j;\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (word1[i - 1] === word2[j - 1]) {\n        dp[i][j] = dp[i - 1][j - 1];\n      } else {\n        dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);\n      }\n    }\n  }\n  return dp[m][n];\n}",
+    "solution": "function minDistance(word1, word2) {\n  const m = word1.length;\n  const n = word2.length;\n  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));\n\n  for (let i = 0; i <= m; i++) dp[i][0] = i;\n  for (let j = 0; j <= n; j++) dp[0][j] = j;\n\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (word1[i - 1] === word2[j - 1]) {\n        dp[i][j] = dp[i - 1][j - 1];\n      } else {\n        dp[i][j] = 1 + Math.min(\n          dp[i - 1][j],\n          dp[i][j - 1],\n          dp[i - 1][j - 1]\n        );\n      }\n    }\n  }\n\n  return dp[m][n];\n}",
+    "traceTable": {
+      "inputLabel": "word1 = \"cat\", word2 = \"cut\"",
+      "columns": [
+        "i",
+        "j",
+        "chars",
+        "dp[i][j]"
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "j": 1,
+          "chars": "'c' vs 'c'",
+          "dp[i][j]": 0
+        },
+        {
+          "i": 2,
+          "j": 2,
+          "chars": "'a' vs 'u'",
+          "dp[i][j]": 1
+        },
+        {
+          "i": 3,
+          "j": 3,
+          "chars": "'t' vs 't'",
+          "dp[i][j]": 1
+        }
+      ]
+    },
+    "patternTag": "2D String DP",
+    "patternExplanation": "Levenshtein distance breaks string alignment down into prefix subproblems where each cell transitions from delete (top), insert (left), or replace/match (diagonal).",
+    "estimatedMinutes": 30,
+    "tests": [
+      {
+        "input": ["horse", "ros"],
+        "expected": 3,
+        "label": "horse to ros"
+      },
+      {
+        "input": ["intention", "execution"],
+        "expected": 5,
+        "label": "intention to execution"
+      },
+      {
+        "input": ["", "abc"],
+        "expected": 3,
+        "label": "empty to non-empty"
+      },
+      {
+        "input": ["same", "same"],
+        "expected": 0,
+        "label": "identical strings"
+      },
+      {
+        "input": ["kitten", "sitting"],
+        "expected": 3,
+        "label": "kitten to sitting",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-target-sum-ways",
+    "title": "Target Sum Expression Ways",
+    "type": "coding",
+    "category": "dp",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "uber"
+    ],
+    "functionName": "findTargetSumWays",
+    "description": "You are given an integer array `nums` and an integer `target`.\n\nYou want to build an expression out of `nums` by adding one of the symbols `'+'` and `'-'` before each integer in `nums` and then concatenating all the integers.\n\nReturn the **number of different expressions** that you can build, which evaluates to `target`.\n\n### Examples\n\n**Input:** `nums = [1, 1, 1, 1, 1], target = 3`  \n**Output:** `5`\n\n**Input:** `nums = [1], target = 1`  \n**Output:** `1`",
+    "whatShouldHappen": [
+      "Maintain a Map of reachable running sums to the number of ways to form each sum",
+      "Start with { 0: 1 }",
+      "For each num, build the next Map by adding count ways to (sum + num) and (sum - num)",
+      "Return the count stored for target (or 0 if absent)"
+    ],
+    "starterCode": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nfunction findTargetSumWays(nums, target) {\n  // Your code here\n}",
+    "skeletonHint": "function findTargetSumWays(nums, target) {\n  let counts = new Map([[0, 1]]);\n  for (const num of nums) {\n    const next = new Map();\n    for (const [sum, ways] of counts) {\n      next.set(sum + num, (next.get(sum + num) || 0) + ways);\n      next.set(sum - num, (next.get(sum - num) || 0) + ways);\n    }\n    counts = next;\n  }\n  return counts.get(target) || 0;\n}",
+    "solution": "function findTargetSumWays(nums, target) {\n  let counts = new Map([[0, 1]]);\n\n  for (const num of nums) {\n    const next = new Map();\n    for (const [sum, ways] of counts) {\n      next.set(sum + num, (next.get(sum + num) || 0) + ways);\n      next.set(sum - num, (next.get(sum - num) || 0) + ways);\n    }\n    counts = next;\n  }\n\n  return counts.get(target) || 0;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 1, 1], target = 1",
+      "columns": [
+        "step",
+        "num",
+        "sum -> ways"
+      ],
+      "rows": [
+        {
+          "step": 0,
+          "num": "-",
+          "sum -> ways": "{0: 1}"
+        },
+        {
+          "step": 1,
+          "num": 1,
+          "sum -> ways": "{1: 1, -1: 1}"
+        },
+        {
+          "step": 2,
+          "num": 1,
+          "sum -> ways": "{2: 1, 0: 2, -2: 1}"
+        },
+        {
+          "step": 3,
+          "num": 1,
+          "sum -> ways": "{3: 1, 1: 3, -1: 3, -3: 1}"
+        }
+      ]
+    },
+    "patternTag": "Subset Sum / State Map DP",
+    "patternExplanation": "Instead of exploring 2^n branches recursively, aggregating identical intermediate sums in a hash map (or reducing to subset sum) keeps transitions polynomial.",
+    "estimatedMinutes": 25,
+    "tests": [
+      {
+        "input": [
+          [1, 1, 1, 1, 1],
+          3
+        ],
+        "expected": 5,
+        "label": "five ones targeting 3"
+      },
+      {
+        "input": [
+          [1],
+          1
+        ],
+        "expected": 1,
+        "label": "single element match"
+      },
+      {
+        "input": [
+          [1],
+          2
+        ],
+        "expected": 0,
+        "label": "unreachable target"
+      },
+      {
+        "input": [
+          [0, 0, 0, 1],
+          1
+        ],
+        "expected": 8,
+        "label": "zeros double the ways"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4, 5],
+          3
+        ],
+        "expected": 3,
+        "label": "distinct integers",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-flood-fill",
+    "title": "Flood Fill Image",
+    "type": "coding",
+    "category": "graphs",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "apple"
+    ],
+    "functionName": "floodFill",
+    "description": "You are given an `m x n` integer grid `image` representing pixel colors, along with integers `sr`, `sc`, and `color`.\n\nPerform a **flood fill** starting from `image[sr][sc]`: change the starting pixel's color to `color`, and recursively change any 4-directionally connected pixel sharing the **same original color** to `color`.\n\nReturn the modified `image`.\n\n### Examples\n\n**Input:** `image = [[1,1,1],[1,1,0],[1,0,1]], sr = 1, sc = 1, color = 2`  \n**Output:** `[[2,2,2],[2,2,0],[2,0,1]]`",
+    "whatShouldHappen": [
+      "Record the original color at image[sr][sc]",
+      "If originalColor === color, return image immediately to avoid infinite recursion",
+      "Run DFS/BFS to recolor every 4-directionally reachable cell with originalColor",
+      "Return the updated image"
+    ],
+    "starterCode": "/**\n * @param {number[][]} image\n * @param {number} sr\n * @param {number} sc\n * @param {number} color\n * @return {number[][]}\n */\nfunction floodFill(image, sr, sc, color) {\n  // Your code here\n}",
+    "skeletonHint": "function floodFill(image, sr, sc, color) {\n  const orig = image[sr][sc];\n  if (orig === color) return image;\n  function dfs(r, c) {\n    if (r < 0 || r >= image.length || c < 0 || c >= image[0].length || image[r][c] !== orig) return;\n    image[r][c] = color;\n    dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1);\n  }\n  dfs(sr, sc);\n  return image;\n}",
+    "solution": "function floodFill(image, sr, sc, color) {\n  const orig = image[sr][sc];\n  if (orig === color) return image;\n\n  const rows = image.length;\n  const cols = image[0].length;\n\n  function dfs(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols || image[r][c] !== orig) {\n      return;\n    }\n    image[r][c] = color;\n    dfs(r + 1, c);\n    dfs(r - 1, c);\n    dfs(r, c + 1);\n    dfs(r, c - 1);\n  }\n\n  dfs(sr, sc);\n  return image;\n}",
+    "traceTable": {
+      "inputLabel": "image = [[1,1],[1,0]], sr = 0, sc = 0, color = 2",
+      "columns": [
+        "cell",
+        "before",
+        "after"
+      ],
+      "rows": [
+        {
+          "cell": "(0,0)",
+          "before": 1,
+          "after": 2
+        },
+        {
+          "cell": "(1,0)",
+          "before": 1,
+          "after": 2
+        },
+        {
+          "cell": "(0,1)",
+          "before": 1,
+          "after": 2
+        },
+        {
+          "cell": "(1,1)",
+          "before": 0,
+          "after": "0 (stop)"
+        }
+      ]
+    },
+    "patternTag": "Grid DFS / Flood Fill",
+    "patternExplanation": "Connected-component traversal on a 2D grid checks bounds and color equality before recoloring and branching in the four cardinal directions.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [[1, 1, 1], [1, 1, 0], [1, 0, 1]],
+          1,
+          1,
+          2
+        ],
+        "expected": [[2, 2, 2], [2, 2, 0], [2, 0, 1]],
+        "label": "standard flood fill"
+      },
+      {
+        "input": [
+          [[0, 0, 0], [0, 0, 0]],
+          0,
+          0,
+          0
+        ],
+        "expected": [[0, 0, 0], [0, 0, 0]],
+        "label": "target color equals original"
+      },
+      {
+        "input": [
+          [[0, 0, 0], [0, 1, 1]],
+          1,
+          1,
+          1
+        ],
+        "expected": [[0, 0, 0], [0, 1, 1]],
+        "label": "no-op on matching island"
+      },
+      {
+        "input": [
+          [[5]],
+          0,
+          0,
+          9
+        ],
+        "expected": [[9]],
+        "label": "1x1 grid"
+      },
+      {
+        "input": [
+          [[2, 2, 1], [2, 1, 1], [1, 1, 2]],
+          0,
+          0,
+          4
+        ],
+        "expected": [[4, 4, 1], [4, 1, 1], [1, 1, 2]],
+        "label": "diagonal not connected",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-rotting-oranges",
+    "title": "Rotting Oranges Minutes",
+    "type": "coding",
+    "category": "graphs",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "uber",
+      "bloomberg"
+    ],
+    "functionName": "orangesRotting",
+    "description": "You are given an `m x n` `grid` where each cell can have one of three values:\n- `0`: empty cell\n- `1`: fresh orange\n- `2`: rotten orange\n\nEvery minute, any fresh orange that is **4-directionally adjacent** to a rotten orange becomes rotten.\n\nReturn the **minimum number of minutes** that must elapse until no cell has a fresh orange. If this is impossible, return `-1`.\n\n### Examples\n\n**Input:** `grid = [[2,1,1],[1,1,0],[0,1,1]]`  \n**Output:** `4`\n\n**Input:** `grid = [[2,1,1],[0,1,1],[1,0,1]]`  \n**Output:** `-1`",
+    "whatShouldHappen": [
+      "Seed a BFS queue with all initially rotten oranges (value 2) and count all fresh oranges (value 1)",
+      "Process the queue level by level (each level = 1 minute), rotting adjacent fresh oranges",
+      "Decrement the fresh counter whenever an orange rots",
+      "Return elapsed minutes if fresh === 0, otherwise -1"
+    ],
+    "starterCode": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction orangesRotting(grid) {\n  // Your code here\n}",
+    "skeletonHint": "function orangesRotting(grid) {\n  const rows = grid.length, cols = grid[0].length;\n  const queue = [];\n  let fresh = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 2) queue.push([r, c]);\n      else if (grid[r][c] === 1) fresh++;\n    }\n  }\n  // Run level-order BFS while queue has items and fresh > 0\n}",
+    "solution": "function orangesRotting(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const queue = [];\n  let fresh = 0;\n\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 2) queue.push([r, c]);\n      else if (grid[r][c] === 1) fresh++;\n    }\n  }\n\n  if (fresh === 0) return 0;\n\n  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n  let minutes = 0;\n  let head = 0;\n\n  while (head < queue.length && fresh > 0) {\n    const levelSize = queue.length - head;\n    for (let i = 0; i < levelSize; i++) {\n      const [r, c] = queue[head++];\n      for (const [dr, dc] of dirs) {\n        const nr = r + dr;\n        const nc = c + dc;\n        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 1) {\n          grid[nr][nc] = 2;\n          fresh--;\n          queue.push([nr, nc]);\n        }\n      }\n    }\n    minutes++;\n  }\n\n  return fresh === 0 ? minutes : -1;\n}",
+    "traceTable": {
+      "inputLabel": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+      "columns": [
+        "minute",
+        "newly rotten",
+        "fresh remaining"
+      ],
+      "rows": [
+        {
+          "minute": 0,
+          "newly rotten": "(0,0)",
+          "fresh remaining": 6
+        },
+        {
+          "minute": 1,
+          "newly rotten": "(0,1), (1,0)",
+          "fresh remaining": 4
+        },
+        {
+          "minute": 2,
+          "newly rotten": "(0,2), (1,1)",
+          "fresh remaining": 2
+        },
+        {
+          "minute": 3,
+          "newly rotten": "(2,1)",
+          "fresh remaining": 1
+        },
+        {
+          "minute": 4,
+          "newly rotten": "(2,2)",
+          "fresh remaining": 0
+        }
+      ]
+    },
+    "patternTag": "Multi-Source BFS",
+    "patternExplanation": "Enqueueing all starting sources at distance 0 allows Breadth-First Search to compute the shortest simultaneous propagation time across the entire grid.",
+    "estimatedMinutes": 25,
+    "tests": [
+      {
+        "input": [
+          [[2, 1, 1], [1, 1, 0], [0, 1, 1]]
+        ],
+        "expected": 4,
+        "label": "all rot in 4 minutes"
+      },
+      {
+        "input": [
+          [[2, 1, 1], [0, 1, 1], [1, 0, 1]]
+        ],
+        "expected": -1,
+        "label": "unreachable corner orange"
+      },
+      {
+        "input": [
+          [[0, 2]]
+        ],
+        "expected": 0,
+        "label": "no fresh oranges"
+      },
+      {
+        "input": [
+          [[1]]
+        ],
+        "expected": -1,
+        "label": "only fresh orange"
+      },
+      {
+        "input": [
+          [[2, 1, 0, 1, 2]]
+        ],
+        "expected": 1,
+        "label": "two rotten sources",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-find-town-judge",
+    "title": "Find the Town Judge",
+    "type": "coding",
+    "category": "graphs",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "bloomberg",
+      "apple"
+    ],
+    "functionName": "findJudge",
+    "description": "In a town, there are `n` people labeled from `1` to `n`. There is a rumor that one of these people is secretly the town judge.\n\nIf the town judge exists, then:\n1. The town judge trusts nobody.\n2. Everybody (except for the town judge) trusts the town judge.\n3. There is exactly one person that satisfies properties 1 and 2.\n\nYou are given an array `trust` where `trust[i] = [a, b]` represents that person `a` trusts person `b`. Return the label of the town judge if they exist and can be identified, or `-1` otherwise.\n\n### Examples\n\n**Input:** `n = 3, trust = [[1,3],[2,3]]`  \n**Output:** `3`\n\n**Input:** `n = 3, trust = [[1,3],[2,3],[3,1]]`  \n**Output:** `-1`",
+    "whatShouldHappen": [
+      "Maintain a net trust score array of size n + 1 initialized to 0",
+      "For each [a, b] in trust, decrement score[a] (outdegree) and increment score[b] (indegree)",
+      "Find and return the person i in 1..n whose score[i] === n - 1, or -1 if none exists"
+    ],
+    "starterCode": "/**\n * @param {number} n\n * @param {number[][]} trust\n * @return {number}\n */\nfunction findJudge(n, trust) {\n  // Your code here\n}",
+    "skeletonHint": "function findJudge(n, trust) {\n  const score = new Array(n + 1).fill(0);\n  for (const [a, b] of trust) {\n    score[a]--;\n    score[b]++;\n  }\n  for (let i = 1; i <= n; i++) {\n    if (score[i] === n - 1) return i;\n  }\n  return -1;\n}",
+    "solution": "function findJudge(n, trust) {\n  const score = new Array(n + 1).fill(0);\n  for (const [a, b] of trust) {\n    score[a]--;\n    score[b]++;\n  }\n  for (let i = 1; i <= n; i++) {\n    if (score[i] === n - 1) return i;\n  }\n  return -1;\n}",
+    "traceTable": {
+      "inputLabel": "n = 3, trust = [[1,3],[2,3]]",
+      "columns": [
+        "edge",
+        "score[1]",
+        "score[2]",
+        "score[3]"
+      ],
+      "rows": [
+        {
+          "edge": "[1, 3]",
+          "score[1]": -1,
+          "score[2]": 0,
+          "score[3]": 1
+        },
+        {
+          "edge": "[2, 3]",
+          "score[1]": -1,
+          "score[2]": -1,
+          "score[3]": 2
+        }
+      ]
+    },
+    "patternTag": "Directed Graph Degrees",
+    "patternExplanation": "Tracking net degree (indegree - outdegree) in a single pass identifies a node with indegree n - 1 and outdegree 0 without building an adjacency list.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          2,
+          [[1, 2]]
+        ],
+        "expected": 2,
+        "label": "two people"
+      },
+      {
+        "input": [
+          3,
+          [[1, 3], [2, 3]]
+        ],
+        "expected": 3,
+        "label": "three people judge 3"
+      },
+      {
+        "input": [
+          3,
+          [[1, 3], [2, 3], [3, 1]]
+        ],
+        "expected": -1,
+        "label": "cycle no judge"
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": 1,
+        "label": "single person town"
+      },
+      {
+        "input": [
+          4,
+          [[1, 3], [1, 4], [2, 3], [2, 4], [4, 3]]
+        ],
+        "expected": 3,
+        "label": "four people",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-shortest-path-binary-matrix",
+    "title": "Shortest Path in Binary Matrix",
+    "type": "coding",
+    "category": "graphs",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "uber"
+    ],
+    "functionName": "shortestPathBinaryMatrix",
+    "description": "Given an `n x n` binary matrix `grid`, return the length of the **shortest clear path** in the matrix from top-left `(0, 0)` to bottom-right `(n - 1, n - 1)`. If there is no clear path, return `-1`.\n\nA **clear path** consists only of `0` cells, and consecutive cells along the path are **8-directionally connected** (horizontally, vertically, or diagonally). The length of a clear path is the number of visited cells.\n\n### Examples\n\n**Input:** `grid = [[0,1],[1,0]]`  \n**Output:** `2`\n\n**Input:** `grid = [[0,0,0],[1,1,0],[1,1,0]]`  \n**Output:** `4`",
+    "whatShouldHappen": [
+      "Return -1 early if grid[0][0] !== 0 or grid[n-1][n-1] !== 0",
+      "Use BFS from (0, 0) with path length 1, exploring all 8 neighboring directions",
+      "Mark visited cells as 1 to avoid revisiting",
+      "Return the path length upon reaching (n - 1, n - 1), or -1 if queue empties"
+    ],
+    "starterCode": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction shortestPathBinaryMatrix(grid) {\n  // Your code here\n}",
+    "skeletonHint": "function shortestPathBinaryMatrix(grid) {\n  const n = grid.length;\n  if (grid[0][0] !== 0 || grid[n - 1][n - 1] !== 0) return -1;\n  const queue = [[0, 0, 1]];\n  grid[0][0] = 1;\n  // Explore 8 directions with BFS\n}",
+    "solution": "function shortestPathBinaryMatrix(grid) {\n  const n = grid.length;\n  if (grid[0][0] !== 0 || grid[n - 1][n - 1] !== 0) return -1;\n\n  const queue = [[0, 0, 1]];\n  grid[0][0] = 1;\n  let head = 0;\n\n  const dirs = [\n    [-1, -1], [-1, 0], [-1, 1],\n    [0, -1],           [0, 1],\n    [1, -1],  [1, 0],  [1, 1]\n  ];\n\n  while (head < queue.length) {\n    const [r, c, dist] = queue[head++];\n    if (r === n - 1 && c === n - 1) return dist;\n\n    for (const [dr, dc] of dirs) {\n      const nr = r + dr;\n      const nc = c + dc;\n      if (nr >= 0 && nr < n && nc >= 0 && nc < n && grid[nr][nc] === 0) {\n        grid[nr][nc] = 1;\n        queue.push([nr, nc, dist + 1]);\n      }\n    }\n  }\n\n  return -1;\n}",
+    "traceTable": {
+      "inputLabel": "grid = [[0,1],[1,0]]",
+      "columns": [
+        "cell",
+        "dist",
+        "action"
+      ],
+      "rows": [
+        {
+          "cell": "(0,0)",
+          "dist": 1,
+          "action": "start, enqueue diagonal neighbor (1,1)"
+        },
+        {
+          "cell": "(1,1)",
+          "dist": 2,
+          "action": "reached target, return 2"
+        }
+      ]
+    },
+    "patternTag": "8-Directional Grid BFS",
+    "patternExplanation": "In an unweighted grid, Breadth-First Search guarantees the first visit to the destination yields the shortest possible path length.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          [[0, 1], [1, 0]]
+        ],
+        "expected": 2,
+        "label": "diagonal 2x2 path"
+      },
+      {
+        "input": [
+          [[0, 0, 0], [1, 1, 0], [1, 1, 0]]
+        ],
+        "expected": 4,
+        "label": "3x3 path"
+      },
+      {
+        "input": [
+          [[1, 0, 0], [1, 1, 0], [1, 1, 0]]
+        ],
+        "expected": -1,
+        "label": "blocked start"
+      },
+      {
+        "input": [
+          [[0]]
+        ],
+        "expected": 1,
+        "label": "1x1 open grid"
+      },
+      {
+        "input": [
+          [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+        ],
+        "expected": -1,
+        "label": "blocked middle wall",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-is-graph-bipartite",
+    "title": "Is Graph Bipartite",
+    "type": "coding",
+    "category": "graphs",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "uber",
+      "microsoft"
+    ],
+    "functionName": "isBipartite",
+    "description": "There is an undirected graph with `n` nodes, where each node is numbered between `0` and `n - 1`. You are given a 2D array `graph`, where `graph[u]` is an array of nodes adjacent to node `u` (there are no self-edges or parallel edges, and the graph may not be connected).\n\nA graph is **bipartite** if the nodes can be partitioned into two independent sets `A` and `B` such that every edge connects a node in `A` to a node in `B`.\n\nReturn `true` if and only if the graph is bipartite.\n\n### Examples\n\n**Input:** `graph = [[1,2,3],[0,2],[0,1,3],[0,2]]`  \n**Output:** `false`\n\n**Input:** `graph = [[1,3],[0,2],[1,3],[0,2]]`  \n**Output:** `true`",
+    "whatShouldHappen": [
+      "Create a color array of length n initialized to 0 (uncolored)",
+      "Iterate over every node i from 0 to n - 1; if uncolored, start a BFS coloring i with 1",
+      "For each neighbor v of u: if uncolored, color with -color[u] and enqueue; if color[v] === color[u], return false",
+      "Return true if all connected components are 2-colorable"
+    ],
+    "starterCode": "/**\n * @param {number[][]} graph\n * @return {boolean}\n */\nfunction isBipartite(graph) {\n  // Your code here\n}",
+    "skeletonHint": "function isBipartite(graph) {\n  const color = new Array(graph.length).fill(0);\n  for (let i = 0; i < graph.length; i++) {\n    if (color[i] !== 0) continue;\n    color[i] = 1;\n    const queue = [i];\n    // BFS: assign -color[u] to neighbors, return false on conflict\n  }\n  return true;\n}",
+    "solution": "function isBipartite(graph) {\n  const n = graph.length;\n  const color = new Array(n).fill(0);\n\n  for (let i = 0; i < n; i++) {\n    if (color[i] !== 0) continue;\n    color[i] = 1;\n    const queue = [i];\n    let head = 0;\n\n    while (head < queue.length) {\n      const u = queue[head++];\n      for (const v of graph[u]) {\n        if (color[v] === 0) {\n          color[v] = -color[u];\n          queue.push(v);\n        } else if (color[v] === color[u]) {\n          return false;\n        }\n      }\n    }\n  }\n\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "graph = [[1,3],[0,2],[1,3],[0,2]]",
+      "columns": [
+        "node",
+        "color",
+        "neighbors"
+      ],
+      "rows": [
+        {
+          "node": 0,
+          "color": 1,
+          "neighbors": "1 -> -1, 3 -> -1"
+        },
+        {
+          "node": 1,
+          "color": -1,
+          "neighbors": "0 (1), 2 -> 1"
+        },
+        {
+          "node": 3,
+          "color": -1,
+          "neighbors": "0 (1), 2 (1)"
+        },
+        {
+          "node": 2,
+          "color": 1,
+          "neighbors": "1 (-1), 3 (-1)"
+        }
+      ]
+    },
+    "patternTag": "Graph 2-Coloring (BFS)",
+    "patternExplanation": "A graph is bipartite if and only if it contains no odd-length cycles, which is verified in O(V + E) by attempting to color neighbors with opposite signs.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          [[1, 2, 3], [0, 2], [0, 1, 3], [0, 2]]
+        ],
+        "expected": false,
+        "label": "odd cycle conflict"
+      },
+      {
+        "input": [
+          [[1, 3], [0, 2], [1, 3], [0, 2]]
+        ],
+        "expected": true,
+        "label": "4-cycle bipartite"
+      },
+      {
+        "input": [
+          [[], [2, 4, 6], [1, 4, 8, 9], [7, 8], [1, 2, 8, 9], [6, 9], [1, 5, 7, 8, 9], [3, 6, 9], [2, 3, 4, 6, 9], [2, 4, 5, 6, 7, 8]]
+        ],
+        "expected": false,
+        "label": "disconnected with conflict"
+      },
+      {
+        "input": [
+          [[1], [0], [3], [2]]
+        ],
+        "expected": true,
+        "label": "two disconnected edges"
+      },
+      {
+        "input": [
+          [[]]
+        ],
+        "expected": true,
+        "label": "single isolated node",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-search-2d-sorted-matrix",
+    "title": "Search a 2D Sorted Matrix",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "apple"
+    ],
+    "functionName": "searchSortedMatrix",
+    "description": "Write an efficient algorithm that searches for a value `target` in an `m x n` integer `matrix`. This matrix has the following properties:\n- Integers in each row are sorted in ascending order from left to right.\n- Integers in each column are sorted in ascending order from top to bottom.\n\nReturn `true` if `target` exists in `matrix`, or `false` otherwise.\n\n### Examples\n\n**Input:** `matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 5`  \n**Output:** `true`",
+    "whatShouldHappen": [
+      "Start at the top-right corner (row = 0, col = cols - 1)",
+      "If matrix[row][col] === target, return true",
+      "If matrix[row][col] > target, step left (col--); otherwise step down (row++)",
+      "Return false if pointers go out of bounds"
+    ],
+    "starterCode": "/**\n * @param {number[][]} matrix\n * @param {number} target\n * @return {boolean}\n */\nfunction searchSortedMatrix(matrix, target) {\n  // Your code here\n}",
+    "skeletonHint": "function searchSortedMatrix(matrix, target) {\n  let row = 0;\n  let col = matrix[0].length - 1;\n  while (row < matrix.length && col >= 0) {\n    if (matrix[row][col] === target) return true;\n    if (matrix[row][col] > target) col--;\n    else row++;\n  }\n  return false;\n}",
+    "solution": "function searchSortedMatrix(matrix, target) {\n  if (!matrix.length || !matrix[0].length) return false;\n  let row = 0;\n  let col = matrix[0].length - 1;\n\n  while (row < matrix.length && col >= 0) {\n    const val = matrix[row][col];\n    if (val === target) return true;\n    if (val > target) {\n      col--;\n    } else {\n      row++;\n    }\n  }\n\n  return false;\n}",
+    "traceTable": {
+      "inputLabel": "matrix = [[1,4,7],[2,5,8],[3,6,9]], target = 5",
+      "columns": [
+        "row",
+        "col",
+        "val",
+        "decision"
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "col": 2,
+          "val": 7,
+          "decision": "7 > 5 -> col--"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "val": 4,
+          "decision": "4 < 5 -> row++"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "val": 5,
+          "decision": "match -> return true"
+        }
+      ]
+    },
+    "patternTag": "Staircase Search",
+    "patternExplanation": "Starting from the top-right (or bottom-left) corner eliminates an entire row or column in O(1) at each comparison, giving O(m + n) runtime.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]],
+          5
+        ],
+        "expected": true,
+        "label": "target present"
+      },
+      {
+        "input": [
+          [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]],
+          20
+        ],
+        "expected": false,
+        "label": "target absent"
+      },
+      {
+        "input": [
+          [[-5]],
+          -5
+        ],
+        "expected": true,
+        "label": "single negative match"
+      },
+      {
+        "input": [
+          [[1, 3, 5]],
+          4
+        ],
+        "expected": false,
+        "label": "single row miss"
+      },
+      {
+        "input": [
+          [[1], [4], [7], [11]],
+          7
+        ],
+        "expected": true,
+        "label": "single column hit",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-valid-sudoku",
+    "title": "Valid Sudoku Board",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta",
+      "uber"
+    ],
+    "functionName": "isValidSudoku",
+    "description": "Determine if a `9 x 9` Sudoku `board` is valid. Only the filled cells (`\"1\"`–`\"9\"`) need to be validated according to the following rules:\n1. Each row must contain the digits `1-9` without repetition.\n2. Each column must contain the digits `1-9` without repetition.\n3. Each of the nine `3 x 3` sub-boxes of the grid must contain the digits `1-9` without repetition.\n\nEmpty cells are represented by `'.'`.\n\n### Examples\n\nA partially filled board with no duplicate digit in any row, column, or 3x3 box returns `true`.",
+    "whatShouldHappen": [
+      "Create 9 Sets each for rows, columns, and 3x3 boxes",
+      "Traverse every cell (r, c); skip '.' cells",
+      "Compute boxIndex = Math.floor(r / 3) * 3 + Math.floor(c / 3)",
+      "If the digit already exists in rows[r], cols[c], or boxes[boxIndex], return false; otherwise add it and return true at the end"
+    ],
+    "starterCode": "/**\n * @param {string[][]} board\n * @return {boolean}\n */\nfunction isValidSudoku(board) {\n  // Your code here\n}",
+    "skeletonHint": "function isValidSudoku(board) {\n  const rows = Array.from({ length: 9 }, () => new Set());\n  const cols = Array.from({ length: 9 }, () => new Set());\n  const boxes = Array.from({ length: 9 }, () => new Set());\n  for (let r = 0; r < 9; r++) {\n    for (let c = 0; c < 9; c++) {\n      const val = board[r][c];\n      if (val === '.') continue;\n      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n      // Check duplicates and insert into Sets\n    }\n  }\n  return true;\n}",
+    "solution": "function isValidSudoku(board) {\n  const rows = Array.from({ length: 9 }, () => new Set());\n  const cols = Array.from({ length: 9 }, () => new Set());\n  const boxes = Array.from({ length: 9 }, () => new Set());\n\n  for (let r = 0; r < 9; r++) {\n    for (let c = 0; c < 9; c++) {\n      const val = board[r][c];\n      if (val === '.') continue;\n\n      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n      if (rows[r].has(val) || cols[c].has(val) || boxes[b].has(val)) {\n        return false;\n      }\n      rows[r].add(val);\n      cols[c].add(val);\n      boxes[b].add(val);\n    }\n  }\n\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "board[0][0]='5', board[0][1]='3', board[1][0]='6'",
+      "columns": [
+        "(r, c)",
+        "val",
+        "box",
+        "valid?"
+      ],
+      "rows": [
+        {
+          "(r, c)": "(0, 0)",
+          "val": "5",
+          "box": 0,
+          "valid?": "true"
+        },
+        {
+          "(r, c)": "(0, 1)",
+          "val": "3",
+          "box": 0,
+          "valid?": "true"
+        },
+        {
+          "(r, c)": "(1, 0)",
+          "val": "6",
+          "box": 0,
+          "valid?": "true"
+        }
+      ]
+    },
+    "patternTag": "Hash Set Validation",
+    "patternExplanation": "Mapping (r, c) to sub-box index Math.floor(r / 3) * 3 + Math.floor(c / 3) lets you validate rows, columns, and boxes in a single 9x9 pass.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          [
+            ["5", "3", ".", ".", "7", ".", ".", ".", "."],
+            ["6", ".", ".", "1", "9", "5", ".", ".", "."],
+            [".", "9", "8", ".", ".", ".", ".", "6", "."],
+            ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
+            ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
+            ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
+            [".", "6", ".", ".", ".", ".", "2", "8", "."],
+            [".", ".", ".", "4", "1", "9", ".", ".", "5"],
+            [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+          ]
+        ],
+        "expected": true,
+        "label": "valid board"
+      },
+      {
+        "input": [
+          [
+            ["8", "3", ".", ".", "7", ".", ".", ".", "."],
+            ["6", ".", ".", "1", "9", "5", ".", ".", "."],
+            [".", "9", "8", ".", ".", ".", ".", "6", "."],
+            ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
+            ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
+            ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
+            [".", "6", ".", ".", ".", ".", "2", "8", "."],
+            [".", ".", ".", "4", "1", "9", ".", ".", "5"],
+            [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+          ]
+        ],
+        "expected": false,
+        "label": "duplicate in column and box"
+      },
+      {
+        "input": [
+          [
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+          ]
+        ],
+        "expected": true,
+        "label": "all empty board"
+      },
+      {
+        "input": [
+          [
+            ["1", "2", "3", "4", "5", "6", "7", "8", "1"],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+          ]
+        ],
+        "expected": false,
+        "label": "duplicate in row"
+      },
+      {
+        "input": [
+          [
+            ["1", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", "1", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."],
+            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+          ]
+        ],
+        "expected": false,
+        "label": "duplicate only in 3x3 box",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-reshape-matrix",
+    "title": "Reshape Matrix",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "bloomberg"
+    ],
+    "functionName": "matrixReshape",
+    "description": "In MATLAB/NumPy, there is a handy function `reshape` which reshapes an `m x n` matrix into a new one with a different size `r x c` keeping its original data.\n\nYou are given an `m x n` matrix `mat` and two integers `r` and `c` representing the number of rows and columns of the wanted reshaped matrix.\n\nThe reshaped matrix should be filled with all elements of the original matrix in the same row-traversing order. If the reshape operation with given parameters is not possible (`m * n !== r * c`), return the original matrix `mat`.\n\n### Examples\n\n**Input:** `mat = [[1,2],[3,4]], r = 1, c = 4`  \n**Output:** `[[1,2,3,4]]`",
+    "whatShouldHappen": [
+      "Check if mat.length * mat[0].length equals r * c; if not, return mat",
+      "Allocate an r x c result matrix",
+      "Map flat index i from 0 to m * n - 1: result[Math.floor(i / c)][i % c] = mat[Math.floor(i / n)][i % n]",
+      "Return result"
+    ],
+    "starterCode": "/**\n * @param {number[][]} mat\n * @param {number} r\n * @param {number} c\n * @return {number[][]}\n */\nfunction matrixReshape(mat, r, c) {\n  // Your code here\n}",
+    "skeletonHint": "function matrixReshape(mat, r, c) {\n  const m = mat.length;\n  const n = mat[0].length;\n  if (m * n !== r * c) return mat;\n  const res = Array.from({ length: r }, () => new Array(c));\n  for (let i = 0; i < m * n; i++) {\n    res[Math.floor(i / c)][i % c] = mat[Math.floor(i / n)][i % n];\n  }\n  return res;\n}",
+    "solution": "function matrixReshape(mat, r, c) {\n  const m = mat.length;\n  const n = mat[0].length;\n  if (m * n !== r * c) return mat;\n\n  const res = Array.from({ length: r }, () => new Array(c));\n  for (let i = 0; i < m * n; i++) {\n    res[Math.floor(i / c)][i % c] = mat[Math.floor(i / n)][i % n];\n  }\n  return res;\n}",
+    "traceTable": {
+      "inputLabel": "mat = [[1,2],[3,4]], r = 1, c = 4",
+      "columns": [
+        "flat i",
+        "src (i/2, i%2)",
+        "dst (i/4, i%4)",
+        "value"
+      ],
+      "rows": [
+        {
+          "flat i": 0,
+          "src (i/2, i%2)": "(0, 0)",
+          "dst (i/4, i%4)": "(0, 0)",
+          "value": 1
+        },
+        {
+          "flat i": 1,
+          "src (i/2, i%2)": "(0, 1)",
+          "dst (i/4, i%4)": "(0, 1)",
+          "value": 2
+        },
+        {
+          "flat i": 2,
+          "src (i/2, i%2)": "(1, 0)",
+          "dst (i/4, i%4)": "(0, 2)",
+          "value": 3
+        },
+        {
+          "flat i": 3,
+          "src (i/2, i%2)": "(1, 1)",
+          "dst (i/4, i%4)": "(0, 3)",
+          "value": 4
+        }
+      ]
+    },
+    "patternTag": "Flat-Index Coordinate Mapping",
+    "patternExplanation": "Using integer division and modulo (i / cols, i % cols) translates seamlessly between any two 2D dimensions with the same element count.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [[1, 2], [3, 4]],
+          1,
+          4
+        ],
+        "expected": [[1, 2, 3, 4]],
+        "label": "2x2 to 1x4"
+      },
+      {
+        "input": [
+          [[1, 2], [3, 4]],
+          2,
+          4
+        ],
+        "expected": [[1, 2], [3, 4]],
+        "label": "incompatible dimensions"
+      },
+      {
+        "input": [
+          [[1, 2, 3, 4]],
+          2,
+          2
+        ],
+        "expected": [[1, 2], [3, 4]],
+        "label": "1x4 to 2x2"
+      },
+      {
+        "input": [
+          [[1, 2], [3, 4], [5, 6]],
+          2,
+          3
+        ],
+        "expected": [[1, 2, 3], [4, 5, 6]],
+        "label": "3x2 to 2x3"
+      },
+      {
+        "input": [
+          [[9]],
+          1,
+          1
+        ],
+        "expected": [[9]],
+        "label": "1x1 matrix",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-count-negatives-matrix",
+    "title": "Count Negatives in Sorted Matrix",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft"
+    ],
+    "functionName": "countNegatives",
+    "description": "Given an `m x n` matrix `grid` which is sorted in **non-increasing** order both row-wise and column-wise, return the number of negative numbers in `grid`.\n\n### Examples\n\n**Input:** `grid = [[4,3,2,-1],[3,2,1,-1],[1,1,-1,-2],[-1,-1,-2,-3]]`  \n**Output:** `8`",
+    "whatShouldHappen": [
+      "Start at the bottom-left corner (row = rows - 1, col = 0)",
+      "If grid[row][col] < 0, every element to its right in that row is also negative: add (cols - col) and move up (row--)",
+      "Otherwise move right (col++)",
+      "Return the accumulated count"
+    ],
+    "starterCode": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction countNegatives(grid) {\n  // Your code here\n}",
+    "skeletonHint": "function countNegatives(grid) {\n  const rows = grid.length, cols = grid[0].length;\n  let r = rows - 1, c = 0, count = 0;\n  while (r >= 0 && c < cols) {\n    if (grid[r][c] < 0) {\n      count += cols - c;\n      r--;\n    } else {\n      c++;\n    }\n  }\n  return count;\n}",
+    "solution": "function countNegatives(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let r = rows - 1;\n  let c = 0;\n  let count = 0;\n\n  while (r >= 0 && c < cols) {\n    if (grid[r][c] < 0) {\n      count += cols - c;\n      r--;\n    } else {\n      c++;\n    }\n  }\n\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "grid = [[3,2],[1,-1],[-1,-2]]",
+      "columns": [
+        "r",
+        "c",
+        "val",
+        "added",
+        "count"
+      ],
+      "rows": [
+        {
+          "r": 2,
+          "c": 0,
+          "val": -1,
+          "added": 2,
+          "count": 2
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "val": 1,
+          "added": 0,
+          "count": 2
+        },
+        {
+          "r": 1,
+          "c": 1,
+          "val": -1,
+          "added": 1,
+          "count": 3
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "val": 2,
+          "added": 0,
+          "count": 3
+        }
+      ]
+    },
+    "patternTag": "Staircase Traversal",
+    "patternExplanation": "Walking the boundary between non-negative and negative entries from bottom-left to top-right counts all negatives in O(m + n) time.",
+    "estimatedMinutes": 12,
+    "tests": [
+      {
+        "input": [
+          [[4, 3, 2, -1], [3, 2, 1, -1], [1, 1, -1, -2], [-1, -1, -2, -3]]
+        ],
+        "expected": 8,
+        "label": "4x4 mixed grid"
+      },
+      {
+        "input": [
+          [[3, 2], [1, 0]]
+        ],
+        "expected": 0,
+        "label": "no negatives"
+      },
+      {
+        "input": [
+          [[-1, -2], [-3, -4]]
+        ],
+        "expected": 4,
+        "label": "all negatives"
+      },
+      {
+        "input": [
+          [[5, 1, 0], [-5, -5, -5]]
+        ],
+        "expected": 3,
+        "label": "second row all negative"
+      },
+      {
+        "input": [
+          [[-1]]
+        ],
+        "expected": 1,
+        "label": "single negative cell",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-game-of-life",
+    "title": "Game of Life Next Generation",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "amazon",
+      "uber",
+      "bloomberg"
+    ],
+    "functionName": "gameOfLife",
+    "description": "Given an `m x n` grid `board` where `1` represents a live cell and `0` represents a dead cell, compute and **return** the next generation state of `board`.\n\nEach cell interacts with its 8 neighbors simultaneously using Conway's Game of Life rules:\n1. Any live cell with fewer than 2 live neighbors dies (underpopulation).\n2. Any live cell with 2 or 3 live neighbors lives on.\n3. Any live cell with more than 3 live neighbors dies (overpopulation).\n4. Any dead cell with exactly 3 live neighbors becomes a live cell (reproduction).\n\n### Examples\n\n**Input:** `board = [[0,1,0],[0,0,1],[1,1,1],[0,0,0]]`  \n**Output:** `[[0,0,0],[1,0,1],[0,1,1],[0,1,0]]`",
+    "whatShouldHappen": [
+      "Use in-place state encoding (or a snapshot) so neighbor counts read original values",
+      "For example, encode live->dead as -1 and dead->live as 2, checking Math.abs(neighbor) === 1",
+      "Convert encoded values in a second pass (-1 -> 0, 2 -> 1)",
+      "Return the updated board"
+    ],
+    "starterCode": "/**\n * @param {number[][]} board\n * @return {number[][]}\n */\nfunction gameOfLife(board) {\n  // Your code here\n}",
+    "skeletonHint": "function gameOfLife(board) {\n  const rows = board.length, cols = board[0].length;\n  // Use -1 for live->dead and 2 for dead->live so Math.abs(val) === 1 means originally alive\n  // Second pass: board[r][c] = board[r][c] > 0 ? 1 : 0\n  return board;\n}",
+    "solution": "function gameOfLife(board) {\n  const rows = board.length;\n  const cols = board[0].length;\n  const dirs = [\n    [-1, -1], [-1, 0], [-1, 1],\n    [0, -1],           [0, 1],\n    [1, -1],  [1, 0],  [1, 1]\n  ];\n\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      let liveNeighbors = 0;\n      for (const [dr, dc] of dirs) {\n        const nr = r + dr;\n        const nc = c + dc;\n        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && Math.abs(board[nr][nc]) === 1) {\n          liveNeighbors++;\n        }\n      }\n      if (board[r][c] === 1 && (liveNeighbors < 2 || liveNeighbors > 3)) {\n        board[r][c] = -1;\n      } else if (board[r][c] === 0 && liveNeighbors === 3) {\n        board[r][c] = 2;\n      }\n    }\n  }\n\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      board[r][c] = board[r][c] > 0 ? 1 : 0;\n    }\n  }\n\n  return board;\n}",
+    "traceTable": {
+      "inputLabel": "board = [[1,1],[1,0]]",
+      "columns": [
+        "cell",
+        "liveNeighbors",
+        "old",
+        "new"
+      ],
+      "rows": [
+        {
+          "cell": "(0,0)",
+          "liveNeighbors": 2,
+          "old": 1,
+          "new": 1
+        },
+        {
+          "cell": "(0,1)",
+          "liveNeighbors": 2,
+          "old": 1,
+          "new": 1
+        },
+        {
+          "cell": "(1,0)",
+          "liveNeighbors": 2,
+          "old": 1,
+          "new": 1
+        },
+        {
+          "cell": "(1,1)",
+          "liveNeighbors": 3,
+          "old": 0,
+          "new": 1
+        }
+      ]
+    },
+    "patternTag": "In-Place State Encoding",
+    "patternExplanation": "Encoding transitional states (-1 for live-to-dead, 2 for dead-to-live) lets you update the board simultaneously in O(1) extra space.",
+    "estimatedMinutes": 25,
+    "tests": [
+      {
+        "input": [
+          [[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]
+        ],
+        "expected": [[0, 0, 0], [1, 0, 1], [0, 1, 1], [0, 1, 0]],
+        "label": "glider step"
+      },
+      {
+        "input": [
+          [[1, 1], [1, 0]]
+        ],
+        "expected": [[1, 1], [1, 1]],
+        "label": "2x2 block formation"
+      },
+      {
+        "input": [
+          [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+        ],
+        "expected": [[0, 1, 0], [0, 1, 0], [0, 1, 0]],
+        "label": "blinker oscillator"
+      },
+      {
+        "input": [
+          [[1]]
+        ],
+        "expected": [[0]],
+        "label": "single live cell dies"
+      },
+      {
+        "input": [
+          [[0, 0], [0, 0]]
+        ],
+        "expected": [[0, 0], [0, 0]],
+        "label": "all dead stays dead",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-diameter-binary-tree",
+    "title": "Diameter of Binary Tree",
+    "type": "coding",
+    "category": "trees",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "apple",
+      "bloomberg"
+    ],
+    "functionName": "diameterOfBinaryTree",
+    "description": "Given the `root` of a binary tree, return the **length of the diameter** of the tree.\n\nThe **diameter** of a binary tree is the length of the longest path between any two nodes in a tree (measured by the **number of edges**). This path may or may not pass through the `root`.\n\n### Examples\n\n**Input:** `root = [1, 2, 3, 4, 5]`  \n**Output:** `3`  \n*Explanation:* `3` is the length of the path `[4, 2, 1, 3]` or `[5, 2, 1, 3]`.",
+    "whatShouldHappen": [
+      "Track a global maxDiameter initialized to 0",
+      "Write a DFS height helper returning 0 for null nodes",
+      "At each node, compute left and right heights, update maxDiameter = Math.max(maxDiameter, left + right), and return 1 + Math.max(left, right)",
+      "Return maxDiameter"
+    ],
+    "starterCode": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nfunction diameterOfBinaryTree(root) {\n  // Your code here\n}",
+    "skeletonHint": "function diameterOfBinaryTree(root) {\n  let maxDiameter = 0;\n  function height(node) {\n    if (!node) return 0;\n    const left = height(node.left);\n    const right = height(node.right);\n    maxDiameter = Math.max(maxDiameter, left + right);\n    return 1 + Math.max(left, right);\n  }\n  height(root);\n  return maxDiameter;\n}",
+    "solution": "function diameterOfBinaryTree(root) {\n  let maxDiameter = 0;\n\n  function height(node) {\n    if (!node) return 0;\n    const left = height(node.left);\n    const right = height(node.right);\n    maxDiameter = Math.max(maxDiameter, left + right);\n    return 1 + Math.max(left, right);\n  }\n\n  height(root);\n  return maxDiameter;\n}",
+    "traceTable": {
+      "inputLabel": "root = [1, 2, 3, 4, 5]",
+      "columns": [
+        "node",
+        "leftH",
+        "rightH",
+        "leftH + rightH",
+        "maxDiameter"
+      ],
+      "rows": [
+        {
+          "node": 4,
+          "leftH": 0,
+          "rightH": 0,
+          "leftH + rightH": 0,
+          "maxDiameter": 0
+        },
+        {
+          "node": 5,
+          "leftH": 0,
+          "rightH": 0,
+          "leftH + rightH": 0,
+          "maxDiameter": 0
+        },
+        {
+          "node": 2,
+          "leftH": 1,
+          "rightH": 1,
+          "leftH + rightH": 2,
+          "maxDiameter": 2
+        },
+        {
+          "node": 3,
+          "leftH": 0,
+          "rightH": 0,
+          "leftH + rightH": 0,
+          "maxDiameter": 2
+        },
+        {
+          "node": 1,
+          "leftH": 2,
+          "rightH": 1,
+          "leftH + rightH": 3,
+          "maxDiameter": 3
+        }
+      ]
+    },
+    "patternTag": "Post-Order Tree DFS",
+    "patternExplanation": "Computing subtree heights bottom-up lets each node evaluate the longest path passing through itself (leftHeight + rightHeight) in a single O(n) pass.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": { "val": 4, "left": null, "right": null },
+              "right": { "val": 5, "left": null, "right": null }
+            },
+            "right": { "val": 3, "left": null, "right": null }
+          }
+        ],
+        "expected": 3,
+        "label": "standard tree"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": { "val": 2, "left": null, "right": null },
+            "right": null
+          }
+        ],
+        "expected": 1,
+        "label": "two nodes"
+      },
+      {
+        "input": [
+          { "val": 1, "left": null, "right": null }
+        ],
+        "expected": 0,
+        "label": "single node"
+      },
+      {
+        "input": [null],
+        "expected": 0,
+        "label": "empty tree"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": {
+                "val": 4,
+                "left": { "val": 6, "left": null, "right": null },
+                "right": null
+              },
+              "right": {
+                "val": 5,
+                "left": null,
+                "right": { "val": 7, "left": null, "right": null }
+              }
+            },
+            "right": null
+          }
+        ],
+        "expected": 4,
+        "label": "diameter does not pass through root",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-balanced-binary-tree",
+    "title": "Balanced Binary Tree Check",
+    "type": "coding",
+    "category": "trees",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft"
+    ],
+    "functionName": "isBalanced",
+    "description": "Given a binary tree `root`, determine if it is **height-balanced**.\n\nA height-balanced binary tree is a binary tree in which the depth of the two subtrees of every node never differs by more than `1`.\n\n### Examples\n\n**Input:** `root = [3, 9, 20, null, null, 15, 7]`  \n**Output:** `true`\n\n**Input:** `root = [1, 2, 2, 3, 3, null, null, 4, 4]`  \n**Output:** `false`",
+    "whatShouldHappen": [
+      "Write a bottom-up DFS helper returning subtree height, or -1 if the subtree is unbalanced",
+      "If left or right returns -1, or Math.abs(left - right) > 1, return -1 immediately",
+      "Otherwise return 1 + Math.max(left, right)",
+      "Return checkHeight(root) !== -1"
+    ],
+    "starterCode": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nfunction isBalanced(root) {\n  // Your code here\n}",
+    "skeletonHint": "function isBalanced(root) {\n  function checkHeight(node) {\n    if (!node) return 0;\n    const left = checkHeight(node.left);\n    if (left === -1) return -1;\n    const right = checkHeight(node.right);\n    if (right === -1 || Math.abs(left - right) > 1) return -1;\n    return 1 + Math.max(left, right);\n  }\n  return checkHeight(root) !== -1;\n}",
+    "solution": "function isBalanced(root) {\n  function checkHeight(node) {\n    if (!node) return 0;\n    const left = checkHeight(node.left);\n    if (left === -1) return -1;\n    const right = checkHeight(node.right);\n    if (right === -1) return -1;\n    if (Math.abs(left - right) > 1) return -1;\n    return 1 + Math.max(left, right);\n  }\n\n  return checkHeight(root) !== -1;\n}",
+    "traceTable": {
+      "inputLabel": "root = [3, 9, 20, null, null, 15, 7]",
+      "columns": [
+        "node",
+        "leftH",
+        "rightH",
+        "diff",
+        "return"
+      ],
+      "rows": [
+        {
+          "node": 9,
+          "leftH": 0,
+          "rightH": 0,
+          "diff": 0,
+          "return": 1
+        },
+        {
+          "node": 20,
+          "leftH": 1,
+          "rightH": 1,
+          "diff": 0,
+          "return": 2
+        },
+        {
+          "node": 3,
+          "leftH": 1,
+          "rightH": 2,
+          "diff": 1,
+          "return": 3
+        }
+      ]
+    },
+    "patternTag": "Bottom-Up Height Pruning",
+    "patternExplanation": "Returning -1 as a sentinel value avoids recomputing heights from the top down, achieving O(n) time instead of O(n^2).",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          {
+            "val": 3,
+            "left": { "val": 9, "left": null, "right": null },
+            "right": {
+              "val": 20,
+              "left": { "val": 15, "left": null, "right": null },
+              "right": { "val": 7, "left": null, "right": null }
+            }
+          }
+        ],
+        "expected": true,
+        "label": "balanced tree"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": {
+                "val": 3,
+                "left": { "val": 4, "left": null, "right": null },
+                "right": { "val": 4, "left": null, "right": null }
+              },
+              "right": { "val": 3, "left": null, "right": null }
+            },
+            "right": { "val": 2, "left": null, "right": null }
+          }
+        ],
+        "expected": false,
+        "label": "unbalanced left subtree"
+      },
+      {
+        "input": [null],
+        "expected": true,
+        "label": "empty tree"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": { "val": 3, "left": null, "right": null },
+              "right": null
+            },
+            "right": null
+          }
+        ],
+        "expected": false,
+        "label": "skewed 3-node chain"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": { "val": 4, "left": null, "right": null },
+              "right": null
+            },
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": { "val": 5, "left": null, "right": null }
+            }
+          }
+        ],
+        "expected": true,
+        "label": "symmetric depth-3 balanced",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-root-to-leaf-path-sum",
+    "title": "Root to Leaf Path Sum",
+    "type": "coding",
+    "category": "trees",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "apple"
+    ],
+    "functionName": "hasPathSum",
+    "description": "Given the `root` of a binary tree and an integer `targetSum`, return `true` if the tree has a **root-to-leaf** path such that adding up all the values along the path equals `targetSum`.\n\nA **leaf** is a node with no children.\n\n### Examples\n\n**Input:** `root = [5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum = 22`  \n**Output:** `true`  \n*Explanation:* `5 + 4 + 11 + 2 = 22`.",
+    "whatShouldHappen": [
+      "If root is null, return false",
+      "If root is a leaf (!root.left && !root.right), return root.val === targetSum",
+      "Otherwise recursively check left or right subtrees with targetSum - root.val"
+    ],
+    "starterCode": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} targetSum\n * @return {boolean}\n */\nfunction hasPathSum(root, targetSum) {\n  // Your code here\n}",
+    "skeletonHint": "function hasPathSum(root, targetSum) {\n  if (!root) return false;\n  if (!root.left && !root.right) return root.val === targetSum;\n  const rem = targetSum - root.val;\n  return hasPathSum(root.left, rem) || hasPathSum(root.right, rem);\n}",
+    "solution": "function hasPathSum(root, targetSum) {\n  if (!root) return false;\n  if (!root.left && !root.right) return root.val === targetSum;\n  const remaining = targetSum - root.val;\n  return hasPathSum(root.left, remaining) || hasPathSum(root.right, remaining);\n}",
+    "traceTable": {
+      "inputLabel": "root = [5, 4, 8, 11], targetSum = 20",
+      "columns": [
+        "node",
+        "remaining",
+        "leaf?",
+        "result"
+      ],
+      "rows": [
+        {
+          "node": 5,
+          "remaining": 15,
+          "leaf?": "no",
+          "result": "recurse"
+        },
+        {
+          "node": 4,
+          "remaining": 11,
+          "leaf?": "no",
+          "result": "recurse"
+        },
+        {
+          "node": 11,
+          "remaining": 0,
+          "leaf?": "yes",
+          "result": "true"
+        }
+      ]
+    },
+    "patternTag": "Top-Down Tree DFS",
+    "patternExplanation": "Subtracting each node's value from targetSum as recursion descends turns leaf validation into an exact equality check.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          {
+            "val": 5,
+            "left": {
+              "val": 4,
+              "left": {
+                "val": 11,
+                "left": { "val": 7, "left": null, "right": null },
+                "right": { "val": 2, "left": null, "right": null }
+              },
+              "right": null
+            },
+            "right": {
+              "val": 8,
+              "left": { "val": 13, "left": null, "right": null },
+              "right": {
+                "val": 4,
+                "left": null,
+                "right": { "val": 1, "left": null, "right": null }
+              }
+            }
+          },
+          22
+        ],
+        "expected": true,
+        "label": "valid root-to-leaf sum"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": { "val": 2, "left": null, "right": null },
+            "right": { "val": 3, "left": null, "right": null }
+          },
+          5
+        ],
+        "expected": false,
+        "label": "no matching path"
+      },
+      {
+        "input": [null, 0],
+        "expected": false,
+        "label": "empty tree with target 0"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": { "val": 2, "left": null, "right": null },
+            "right": null
+          },
+          1
+        ],
+        "expected": false,
+        "label": "root is not a leaf"
+      },
+      {
+        "input": [
+          {
+            "val": -2,
+            "left": null,
+            "right": { "val": -3, "left": null, "right": null }
+          },
+          -5
+        ],
+        "expected": true,
+        "label": "negative values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-symmetric-binary-tree",
+    "title": "Symmetric Binary Tree",
+    "type": "coding",
+    "category": "trees",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "apple",
+      "bloomberg"
+    ],
+    "functionName": "isSymmetric",
+    "description": "Given the `root` of a binary tree, check whether it is a mirror of itself (i.e., **symmetric around its center**).\n\n### Examples\n\n**Input:** `root = [1, 2, 2, 3, 4, 4, 3]`  \n**Output:** `true`\n\n**Input:** `root = [1, 2, 2, null, 3, null, 3]`  \n**Output:** `false`",
+    "whatShouldHappen": [
+      "Return true if root is null",
+      "Write a recursive helper isMirror(left, right)",
+      "Verify both are null, or both non-null with equal values and mirrored children: (left.left vs right.right) and (left.right vs right.left)"
+    ],
+    "starterCode": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nfunction isSymmetric(root) {\n  // Your code here\n}",
+    "skeletonHint": "function isSymmetric(root) {\n  if (!root) return true;\n  function isMirror(a, b) {\n    if (!a && !b) return true;\n    if (!a || !b || a.val !== b.val) return false;\n    return isMirror(a.left, b.right) && isMirror(a.right, b.left);\n  }\n  return isMirror(root.left, root.right);\n}",
+    "solution": "function isSymmetric(root) {\n  if (!root) return true;\n\n  function isMirror(a, b) {\n    if (!a && !b) return true;\n    if (!a || !b || a.val !== b.val) return false;\n    return isMirror(a.left, b.right) && isMirror(a.right, b.left);\n  }\n\n  return isMirror(root.left, root.right);\n}",
+    "traceTable": {
+      "inputLabel": "root = [1, 2, 2, 3, 4, 4, 3]",
+      "columns": [
+        "pair",
+        "vals",
+        "match"
+      ],
+      "rows": [
+        {
+          "pair": "(root.left, root.right)",
+          "vals": "2 vs 2",
+          "match": "true"
+        },
+        {
+          "pair": "(2.left, 2.right)",
+          "vals": "3 vs 3",
+          "match": "true"
+        },
+        {
+          "pair": "(2.right, 2.left)",
+          "vals": "4 vs 4",
+          "match": "true"
+        }
+      ]
+    },
+    "patternTag": "Dual-Pointer Tree Mirror DFS",
+    "patternExplanation": "Symmetry compares two subtrees simultaneously by crossing outer children (left.left with right.right) and inner children (left.right with right.left).",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": { "val": 3, "left": null, "right": null },
+              "right": { "val": 4, "left": null, "right": null }
+            },
+            "right": {
+              "val": 2,
+              "left": { "val": 4, "left": null, "right": null },
+              "right": { "val": 3, "left": null, "right": null }
+            }
+          }
+        ],
+        "expected": true,
+        "label": "symmetric tree"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": { "val": 3, "left": null, "right": null }
+            },
+            "right": {
+              "val": 2,
+              "left": null,
+              "right": { "val": 3, "left": null, "right": null }
+            }
+          }
+        ],
+        "expected": false,
+        "label": "same orientation not mirrored"
+      },
+      {
+        "input": [null],
+        "expected": true,
+        "label": "empty tree"
+      },
+      {
+        "input": [
+          { "val": 7, "left": null, "right": null }
+        ],
+        "expected": true,
+        "label": "single node"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": { "val": 2, "left": null, "right": null },
+            "right": { "val": 3, "left": null, "right": null }
+          }
+        ],
+        "expected": false,
+        "label": "different child values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-binary-tree-right-side-view",
+    "title": "Binary Tree Right Side View",
+    "type": "coding",
+    "category": "trees",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "amazon",
+      "google",
+      "bloomberg",
+      "uber"
+    ],
+    "functionName": "rightSideView",
+    "description": "Given the `root` of a binary tree, imagine yourself standing on the **right side** of it. Return the values of the nodes you can see ordered from **top to bottom**.\n\n### Examples\n\n**Input:** `root = [1, 2, 3, null, 5, null, 4]`  \n**Output:** `[1, 3, 4]`\n\n**Input:** `root = [1, 2, 3, 4]`  \n**Output:** `[1, 3, 4]`",
+    "whatShouldHappen": [
+      "Return [] if root is null",
+      "Perform level-order BFS using a queue",
+      "For each level, record the value of the last node (i === levelSize - 1) and enqueue non-null left then right children",
+      "Return the collected array"
+    ],
+    "starterCode": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number[]}\n */\nfunction rightSideView(root) {\n  // Your code here\n}",
+    "skeletonHint": "function rightSideView(root) {\n  if (!root) return [];\n  const result = [];\n  const queue = [root];\n  while (queue.length > 0) {\n    const size = queue.length;\n    for (let i = 0; i < size; i++) {\n      const node = queue.shift();\n      if (i === size - 1) result.push(node.val);\n      if (node.left) queue.push(node.left);\n      if (node.right) queue.push(node.right);\n    }\n  }\n  return result;\n}",
+    "solution": "function rightSideView(root) {\n  if (!root) return [];\n  const result = [];\n  const queue = [root];\n  let head = 0;\n\n  while (head < queue.length) {\n    const levelEnd = queue.length;\n    for (let i = head; i < levelEnd; i++) {\n      const node = queue[head++];\n      if (i === levelEnd - 1) result.push(node.val);\n      if (node.left) queue.push(node.left);\n      if (node.right) queue.push(node.right);\n    }\n  }\n\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "root = [1, 2, 3, null, 5, null, 4]",
+      "columns": [
+        "level",
+        "nodes in level",
+        "rightmost"
+      ],
+      "rows": [
+        {
+          "level": 0,
+          "nodes in level": "[1]",
+          "rightmost": 1
+        },
+        {
+          "level": 1,
+          "nodes in level": "[2, 3]",
+          "rightmost": 3
+        },
+        {
+          "level": 2,
+          "nodes in level": "[5, 4]",
+          "rightmost": 4
+        }
+      ]
+    },
+    "patternTag": "Level-Order BFS",
+    "patternExplanation": "Processing the tree level by level from left to right guarantees the final element processed on each level is the node visible from the right.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": { "val": 5, "left": null, "right": null }
+            },
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": { "val": 4, "left": null, "right": null }
+            }
+          }
+        ],
+        "expected": [1, 3, 4],
+        "label": "both branches depth 3"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": {
+              "val": 2,
+              "left": { "val": 4, "left": null, "right": null },
+              "right": null
+            },
+            "right": { "val": 3, "left": null, "right": null }
+          }
+        ],
+        "expected": [1, 3, 4],
+        "label": "left subtree deeper than right"
+      },
+      {
+        "input": [
+          {
+            "val": 1,
+            "left": null,
+            "right": { "val": 3, "left": null, "right": null }
+          }
+        ],
+        "expected": [1, 3],
+        "label": "right child only"
+      },
+      {
+        "input": [null],
+        "expected": [],
+        "label": "empty tree"
+      },
+      {
+        "input": [
+          {
+            "val": 10,
+            "left": {
+              "val": 20,
+              "left": null,
+              "right": {
+                "val": 40,
+                "left": { "val": 50, "left": null, "right": null },
+                "right": null
+              }
+            },
+            "right": { "val": 30, "left": null, "right": null }
+          }
+        ],
+        "expected": [10, 30, 40, 50],
+        "label": "deep left zigzag visible from right",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-leaders-in-array",
+    "title": "Leaders in an Array",
+    "type": "coding",
+    "category": "reverse-loops",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft"
+    ],
+    "functionName": "findLeaders",
+    "description": "Given an integer array `nums`, return an array of all **leaders** in `nums` in their original left-to-right order.\n\nAn element is a **leader** if it is **strictly greater** than all elements to its right. The rightmost element is always a leader (an empty array has no leaders).\n\n### Examples\n\n**Input:** `nums = [16, 17, 4, 3, 5, 2]`  \n**Output:** `[17, 5, 2]`",
+    "whatShouldHappen": [
+      "Initialize maxRight = -Infinity and a leaders array",
+      "Loop backwards from nums.length - 1 down to 0",
+      "Whenever nums[i] > maxRight, push nums[i] and update maxRight = nums[i]",
+      "Reverse the collected array so leaders appear in left-to-right order"
+    ],
+    "starterCode": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nfunction findLeaders(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function findLeaders(nums) {\n  const leaders = [];\n  let maxRight = -Infinity;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    if (nums[i] > maxRight) {\n      leaders.push(nums[i]);\n      maxRight = nums[i];\n    }\n  }\n  return leaders.reverse();\n}",
+    "solution": "function findLeaders(nums) {\n  const leaders = [];\n  let maxRight = -Infinity;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    if (nums[i] > maxRight) {\n      leaders.push(nums[i]);\n      maxRight = nums[i];\n    }\n  }\n  return leaders.reverse();\n}",
+    "traceTable": {
+      "inputLabel": "nums = [16, 17, 4, 3, 5, 2]",
+      "columns": [
+        "i",
+        "nums[i]",
+        "maxRight",
+        "leader?"
+      ],
+      "rows": [
+        {
+          "i": 5,
+          "nums[i]": 2,
+          "maxRight": 2,
+          "leader?": "yes"
+        },
+        {
+          "i": 4,
+          "nums[i]": 5,
+          "maxRight": 5,
+          "leader?": "yes"
+        },
+        {
+          "i": 3,
+          "nums[i]": 3,
+          "maxRight": 5,
+          "leader?": "no"
+        },
+        {
+          "i": 2,
+          "nums[i]": 4,
+          "maxRight": 5,
+          "leader?": "no"
+        },
+        {
+          "i": 1,
+          "nums[i]": 17,
+          "maxRight": 17,
+          "leader?": "yes"
+        },
+        {
+          "i": 0,
+          "nums[i]": 16,
+          "maxRight": 17,
+          "leader?": "no"
+        }
+      ]
+    },
+    "patternTag": "Reverse Running Maximum",
+    "patternExplanation": "Scanning from right to left keeps the running maximum of all elements to the right in O(1) space, turning an O(n^2) comparison into O(n).",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [16, 17, 4, 3, 5, 2]
+        ],
+        "expected": [17, 5, 2],
+        "label": "standard example"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4]
+        ],
+        "expected": [4],
+        "label": "ascending array"
+      },
+      {
+        "input": [
+          [10, 8, 5, 2]
+        ],
+        "expected": [10, 8, 5, 2],
+        "label": "strictly descending"
+      },
+      {
+        "input": [
+          [5, 5, 5]
+        ],
+        "expected": [5],
+        "label": "equal elements (strict check)"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-next-greater-element-right",
+    "title": "Next Greater Element to Right",
+    "type": "coding",
+    "category": "reverse-loops",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "bloomberg",
+      "uber"
+    ],
+    "functionName": "nextGreaterRight",
+    "description": "Given an integer array `nums`, return an array `res` of the same length where `res[i]` is the **first element strictly greater than `nums[i]` to its right** in `nums`. If no such element exists, set `res[i] = -1`.\n\n### Examples\n\n**Input:** `nums = [4, 5, 2, 10, 8]`  \n**Output:** `[5, 10, 10, -1, -1]`",
+    "whatShouldHappen": [
+      "Create result array of length nums.length filled with -1 and an empty monotonic stack",
+      "Iterate backwards from nums.length - 1 down to 0",
+      "While stack is non-empty and stack top <= nums[i], pop from stack",
+      "If stack is non-empty, set res[i] = stack top, then push nums[i]"
+    ],
+    "starterCode": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nfunction nextGreaterRight(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function nextGreaterRight(nums) {\n  const res = new Array(nums.length).fill(-1);\n  const stack = [];\n  for (let i = nums.length - 1; i >= 0; i--) {\n    while (stack.length && stack[stack.length - 1] <= nums[i]) {\n      stack.pop();\n    }\n    if (stack.length) res[i] = stack[stack.length - 1];\n    stack.push(nums[i]);\n  }\n  return res;\n}",
+    "solution": "function nextGreaterRight(nums) {\n  const res = new Array(nums.length).fill(-1);\n  const stack = [];\n\n  for (let i = nums.length - 1; i >= 0; i--) {\n    while (stack.length > 0 && stack[stack.length - 1] <= nums[i]) {\n      stack.pop();\n    }\n    if (stack.length > 0) {\n      res[i] = stack[stack.length - 1];\n    }\n    stack.push(nums[i]);\n  }\n\n  return res;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [4, 5, 2, 10, 8]",
+      "columns": [
+        "i",
+        "nums[i]",
+        "stack before",
+        "res[i]",
+        "stack after"
+      ],
+      "rows": [
+        {
+          "i": 4,
+          "nums[i]": 8,
+          "stack before": "[]",
+          "res[i]": -1,
+          "stack after": "[8]"
+        },
+        {
+          "i": 3,
+          "nums[i]": 10,
+          "stack before": "[8]",
+          "res[i]": -1,
+          "stack after": "[10]"
+        },
+        {
+          "i": 2,
+          "nums[i]": 2,
+          "stack before": "[10]",
+          "res[i]": 10,
+          "stack after": "[10, 2]"
+        },
+        {
+          "i": 1,
+          "nums[i]": 5,
+          "stack before": "[10, 2]",
+          "res[i]": 10,
+          "stack after": "[10, 5]"
+        },
+        {
+          "i": 0,
+          "nums[i]": 4,
+          "stack before": "[10, 5]",
+          "res[i]": 5,
+          "stack after": "[10, 5, 4]"
+        }
+      ]
+    },
+    "patternTag": "Reverse Monotonic Stack",
+    "patternExplanation": "Walking backwards lets you maintain a strictly decreasing stack of candidates to the right, resolving each element's next greater value in O(n) amortized time.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          [4, 5, 2, 10, 8]
+        ],
+        "expected": [5, 10, 10, -1, -1],
+        "label": "mixed peaks"
+      },
+      {
+        "input": [
+          [3, 2, 1]
+        ],
+        "expected": [-1, -1, -1],
+        "label": "strictly decreasing"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4]
+        ],
+        "expected": [2, 3, 4, -1],
+        "label": "strictly increasing"
+      },
+      {
+        "input": [
+          [2, 2, 5]
+        ],
+        "expected": [5, 5, -1],
+        "label": "duplicate values"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-matrix-diagonal-difference",
+    "title": "Matrix Diagonal Absolute Difference",
+    "type": "coding",
+    "category": "nested-loops",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "apple"
+    ],
+    "functionName": "diagonalDifference",
+    "description": "Given an `n x n` square matrix of integers, calculate the **absolute difference** between the sums of its primary diagonal (top-left to bottom-right) and its secondary diagonal (top-right to bottom-left).\n\n### Examples\n\n**Input:** `matrix = [[11, 2, 4], [4, 5, 6], [10, 8, -12]]`  \n**Output:** `15`  \n*Explanation:* Primary diagonal: `11 + 5 + (-12) = 4`. Secondary diagonal: `4 + 5 + 10 = 19`. `|4 - 19| = 15`.",
+    "whatShouldHappen": [
+      "Initialize primarySum = 0 and secondarySum = 0",
+      "Use nested loops over rows i and columns j",
+      "Add matrix[i][j] to primarySum when i === j, and to secondarySum when i + j === n - 1",
+      "Return Math.abs(primarySum - secondarySum)"
+    ],
+    "starterCode": "/**\n * @param {number[][]} matrix\n * @return {number}\n */\nfunction diagonalDifference(matrix) {\n  // Your code here\n}",
+    "skeletonHint": "function diagonalDifference(matrix) {\n  const n = matrix.length;\n  let primary = 0, secondary = 0;\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < n; j++) {\n      if (i === j) primary += matrix[i][j];\n      if (i + j === n - 1) secondary += matrix[i][j];\n    }\n  }\n  return Math.abs(primary - secondary);\n}",
+    "solution": "function diagonalDifference(matrix) {\n  const n = matrix.length;\n  let primary = 0;\n  let secondary = 0;\n\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < n; j++) {\n      if (i === j) primary += matrix[i][j];\n      if (i + j === n - 1) secondary += matrix[i][j];\n    }\n  }\n\n  return Math.abs(primary - secondary);\n}",
+    "traceTable": {
+      "inputLabel": "matrix = [[11,2,4],[4,5,6],[10,8,-12]]",
+      "columns": [
+        "row i",
+        "primary term",
+        "secondary term",
+        "primarySum",
+        "secondarySum"
+      ],
+      "rows": [
+        {
+          "row i": 0,
+          "primary term": 11,
+          "secondary term": 4,
+          "primarySum": 11,
+          "secondarySum": 4
+        },
+        {
+          "row i": 1,
+          "primary term": 5,
+          "secondary term": 5,
+          "primarySum": 16,
+          "secondarySum": 9
+        },
+        {
+          "row i": 2,
+          "primary term": -12,
+          "secondary term": 10,
+          "primarySum": 4,
+          "secondarySum": 19
+        }
+      ]
+    },
+    "patternTag": "Nested Matrix Indexing",
+    "patternExplanation": "In a square n x n grid, the primary diagonal satisfies i === j and the secondary diagonal satisfies i + j === n - 1; independent if checks ensure the center element is included in both for odd n.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [[11, 2, 4], [4, 5, 6], [10, 8, -12]]
+        ],
+        "expected": 15,
+        "label": "3x3 with negative number"
+      },
+      {
+        "input": [
+          [[1, 2], [3, 4]]
+        ],
+        "expected": 0,
+        "label": "2x2 balanced diagonals"
+      },
+      {
+        "input": [
+          [[42]]
+        ],
+        "expected": 0,
+        "label": "1x1 matrix"
+      },
+      {
+        "input": [
+          [[1, 0, 0, 2], [0, 3, 4, 0], [0, 5, 6, 0], [7, 0, 0, 8]]
+        ],
+        "expected": 0,
+        "label": "4x4 equal sums"
+      },
+      {
+        "input": [
+          [[-5, 10], [2, 3]]
+        ],
+        "expected": 14,
+        "label": "2x2 negative primary",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-collect-deep-key-paths",
+    "title": "Collect All Deep Key Paths",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Medium",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "stripe",
+      "airbnb"
+    ],
+    "functionName": "collectKeyPaths",
+    "description": "Given a plain JavaScript object `obj`, return an array of dot-separated key paths for every **leaf value** inside `obj`.\n\nA value is considered a leaf if it is a primitive, `null`, an Array, or an empty plain object `{}`. Non-empty plain objects should be traversed recursively in key order using `for...in` (guarding with `Object.prototype.hasOwnProperty.call`).\n\nIf the top-level `obj` itself is empty (`{}`), return `[]`.\n\n### Examples\n\n**Input:** `obj = { user: { name: \"Ada\", roles: [\"admin\"] }, active: true }`  \n**Output:** `[\"user.name\", \"user.roles\", \"active\"]`",
+    "whatShouldHappen": [
+      "Iterate over own keys using for...in with Object.prototype.hasOwnProperty.call",
+      "Build fullPath = prefix ? `${prefix}.${key}` : key",
+      "If value is a non-null, non-array object with at least one own key, recurse; otherwise push fullPath",
+      "Return the array of leaf paths"
+    ],
+    "starterCode": "/**\n * @param {Record<string, unknown>} obj\n * @return {string[]}\n */\nfunction collectKeyPaths(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function collectKeyPaths(obj) {\n  const paths = [];\n  function walk(curr, prefix) {\n    for (const key in curr) {\n      if (!Object.prototype.hasOwnProperty.call(curr, key)) continue;\n      const nextPath = prefix ? `${prefix}.${key}` : key;\n      const val = curr[key];\n      // Recurse if val is a non-empty plain object, else push nextPath\n    }\n  }\n  walk(obj, '');\n  return paths;\n}",
+    "solution": "function collectKeyPaths(obj) {\n  const paths = [];\n\n  function isNonEmptyPlainObject(val) {\n    return (\n      val !== null &&\n      typeof val === 'object' &&\n      !Array.isArray(val) &&\n      Object.keys(val).length > 0\n    );\n  }\n\n  function walk(curr, prefix) {\n    for (const key in curr) {\n      if (!Object.prototype.hasOwnProperty.call(curr, key)) continue;\n      const nextPath = prefix ? `${prefix}.${key}` : key;\n      const val = curr[key];\n      if (isNonEmptyPlainObject(val)) {\n        walk(val, nextPath);\n      } else {\n        paths.push(nextPath);\n      }\n    }\n  }\n\n  walk(obj, '');\n  return paths;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: 1, b: { c: 2, d: 3 } }",
+      "columns": [
+        "key",
+        "nextPath",
+        "isPlainNonEmpty?",
+        "paths"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "nextPath": "a",
+          "isPlainNonEmpty?": "false",
+          "paths": "[\"a\"]"
+        },
+        {
+          "key": "b",
+          "nextPath": "b",
+          "isPlainNonEmpty?": "true (recurse)",
+          "paths": "[\"a\"]"
+        },
+        {
+          "key": "c",
+          "nextPath": "b.c",
+          "isPlainNonEmpty?": "false",
+          "paths": "[\"a\", \"b.c\"]"
+        },
+        {
+          "key": "d",
+          "nextPath": "b.d",
+          "isPlainNonEmpty?": "false",
+          "paths": "[\"a\", \"b.c\", \"b.d\"]"
+        }
+      ]
+    },
+    "patternTag": "Recursive for...in Traversal",
+    "patternExplanation": "Combining for...in (with hasOwnProperty guard) and a plain-object type guard cleanly flattens arbitrary nested config objects into dot-notation paths.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          { "user": { "name": "Ada", "roles": ["admin"] }, "active": true }
+        ],
+        "expected": ["user.name", "user.roles", "active"],
+        "label": "nested object with array leaf"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": [],
+        "label": "empty root object"
+      },
+      {
+        "input": [
+          { "a": { "b": { "c": null } }, "d": {} }
+        ],
+        "expected": ["a.b.c", "d"],
+        "label": "null and empty nested object"
+      },
+      {
+        "input": [
+          { "x": 10, "y": 20 }
+        ],
+        "expected": ["x", "y"],
+        "label": "flat object"
+      },
+      {
+        "input": [
+          { "cfg": { "db": { "host": "localhost", "port": 5432 }, "retry": 3 } }
+        ],
+        "expected": ["cfg.db.host", "cfg.db.port", "cfg.retry"],
+        "label": "3-level nested config",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "grind-shallow-object-equality",
+    "title": "Shallow Object Equality",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Easy",
+    "collectionId": "faang-grind",
+    "status": "published",
+    "companies": [
+      "meta",
+      "stripe",
+      "airbnb",
+      "google"
+    ],
+    "functionName": "shallowEqual",
+    "description": "Write a function `shallowEqual(objA, objB)` that returns `true` if two values are **shallowly equal**, and `false` otherwise.\n\nRules (matching React's `shallowEqual`):\n1. If `Object.is(objA, objB)` is `true`, return `true`.\n2. If either argument is `null`, not of type `'object'`, or an Array (when not the exact same reference), return `false`.\n3. Compare own enumerable keys: both objects must have the exact same number of own keys, and for every key `k` in `objA`, `Object.prototype.hasOwnProperty.call(objB, k)` must be `true` and `Object.is(objA[k], objB[k])` must be `true`.\n\n### Examples\n\n**Input:** `objA = { a: 1, b: 2 }, objB = { b: 2, a: 1 }`  \n**Output:** `true`\n\n**Input:** `objA = { a: { x: 1 } }, objB = { a: { x: 1 } }`  \n**Output:** `false` *(nested objects have different references)*",
+    "whatShouldHappen": [
+      "Check Object.is(objA, objB) first for identical references, NaN, and primitives",
+      "Return false if either value is null, not an object, or an Array",
+      "Compare Object.keys lengths; if different, return false",
+      "Use for...of over Object.keys(objA) (or for...in) to verify hasOwnProperty and Object.is on each property"
+    ],
+    "starterCode": "/**\n * @param {unknown} objA\n * @param {unknown} objB\n * @return {boolean}\n */\nfunction shallowEqual(objA, objB) {\n  // Your code here\n}",
+    "skeletonHint": "function shallowEqual(objA, objB) {\n  if (Object.is(objA, objB)) return true;\n  if (typeof objA !== 'object' || objA === null || typeof objB !== 'object' || objB === null) return false;\n  if (Array.isArray(objA) || Array.isArray(objB)) return false;\n  const keysA = Object.keys(objA);\n  if (keysA.length !== Object.keys(objB).length) return false;\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(objB, key) || !Object.is(objA[key], objB[key])) {\n      return false;\n    }\n  }\n  return true;\n}",
+    "solution": "function shallowEqual(objA, objB) {\n  if (Object.is(objA, objB)) return true;\n  if (\n    typeof objA !== 'object' || objA === null ||\n    typeof objB !== 'object' || objB === null ||\n    Array.isArray(objA) || Array.isArray(objB)\n  ) {\n    return false;\n  }\n\n  const keysA = Object.keys(objA);\n  const keysB = Object.keys(objB);\n  if (keysA.length !== keysB.length) return false;\n\n  for (const key of keysA) {\n    if (\n      !Object.prototype.hasOwnProperty.call(objB, key) ||\n      !Object.is(objA[key], objB[key])\n    ) {\n      return false;\n    }\n  }\n\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "objA = { a: 1, b: 2 }, objB = { b: 2, a: 1 }",
+      "columns": [
+        "key",
+        "objA[key]",
+        "objB[key]",
+        "Object.is?"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "objA[key]": 1,
+          "objB[key]": 1,
+          "Object.is?": "true"
+        },
+        {
+          "key": "b",
+          "objA[key]": 2,
+          "objB[key]": 2,
+          "Object.is?": "true"
+        }
+      ]
+    },
+    "patternTag": "Object Key Comparison (for...of)",
+    "patternExplanation": "React-style shallow equality checks reference identity first via Object.is, verifies equal own-key counts, and iterates Object.keys with for...of to compare each top-level value.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          { "a": 1, "b": 2 },
+          { "b": 2, "a": 1 }
+        ],
+        "expected": true,
+        "label": "same keys in different order"
+      },
+      {
+        "input": [
+          { "a": { "x": 1 } },
+          { "a": { "x": 1 } }
+        ],
+        "expected": false,
+        "label": "different nested object references"
+      },
+      {
+        "input": [
+          { "a": 1 },
+          { "a": 1, "b": 2 }
+        ],
+        "expected": false,
+        "label": "extra key in second object"
+      },
+      {
+        "input": [
+          null,
+          {}
+        ],
+        "expected": false,
+        "label": "null vs empty object"
+      },
+      {
+        "input": [
+          { "a": 1, "b": null },
+          { "a": 1, "b": null }
+        ],
+        "expected": true,
+        "label": "equal null property values",
+        "hidden": true
+      }
+    ]
+  }
+]

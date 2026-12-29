@@ -53,16 +53,42 @@ export const Dashboard = (): React.JSX.Element => {
 
   const collections = [
     {
+      id: 'edabit-ladder',
+      title: 'EDABIT LADDER',
+      badge: 'Beginner → Hard',
+      description: 'Climb from basic array & object operations up to hard algorithmic bosses.',
+      color: '#2dd4a0',
+      text: 'text-accent-green',
+    },
+    {
+      id: 'pattern-variations',
+      title: 'PATTERN VARIATIONS',
+      badge: '5x Drills',
+      description: '5 variations per core archetype: Two Sum, Sliding Window, Two Pointer & more.',
+      color: '#ffb347',
+      text: 'text-accent-amber',
+    },
+    {
       id: 'blind75',
       title: 'BLIND 75',
-      description: 'Essential curated problem set for technical mastery.',
+      badge: 'Classic DSA',
+      description: 'Essential curated problem set for technical interview mastery.',
       color: '#4f8dff',
       text: 'text-accent',
     },
     {
+      id: 'faang-grind',
+      title: 'FAANG GRIND',
+      badge: 'Grind Track',
+      description: 'High-frequency DP, graphs, trees, and matrix challenges asked at top tech.',
+      color: '#fb5f78',
+      text: 'text-accent-red',
+    },
+    {
       id: 'js-pro-mastery',
       title: 'JS PRO',
-      description: 'Deep intelligence training for JavaScript engineering.',
+      badge: 'Frontend JS',
+      description: 'Deep intelligence training for JavaScript engineering & polyfills.',
       color: '#9b7bff',
       text: 'text-accent-purple',
     },
@@ -149,7 +175,7 @@ export const Dashboard = (): React.JSX.Element => {
             Status: Online
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {collections.map((col) => {
             const totalInCol = collectionCounts[col.id] ?? 0
             return (
@@ -164,6 +190,7 @@ export const Dashboard = (): React.JSX.Element => {
                         difficulty: 'all',
                         category: 'all',
                         collectionId: col.id,
+                        company: 'all',
                         status: 'all',
                         type: 'coding',
                       },
@@ -182,7 +209,7 @@ export const Dashboard = (): React.JSX.Element => {
                       {col.title}
                     </h3>
                     <div className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-foreground-muted font-geist">
-                      Data Set
+                      {col.badge}
                     </div>
                   </div>
                   <p className="text-foreground-muted text-xs leading-relaxed mb-6 max-w-[85%]">

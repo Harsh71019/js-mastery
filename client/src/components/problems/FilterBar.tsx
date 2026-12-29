@@ -38,7 +38,10 @@ const DIFFICULTIES = [
 
 const COLLECTIONS = [
   { value: 'all', label: 'All Collections' },
+  { value: 'edabit-ladder', label: 'Edabit Ladder' },
+  { value: 'pattern-variations', label: 'Pattern Variations' },
   { value: 'blind75', label: 'Blind 75' },
+  { value: 'faang-grind', label: 'FAANG Grind' },
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
 ]
 

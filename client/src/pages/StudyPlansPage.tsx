@@ -148,12 +148,30 @@ export const StudyPlansPage = () => {
             </Card>
 
             <ol className="flex flex-col gap-4">
-              {selected.stages.map((stage) => (
+              {selected.stages.map((stage, stageIndex) => {
+                const stageSolved = stage.problems.filter((problem) => isSolved(problem.id)).length
+                const stageComplete = stage.problems.length > 0 && stageSolved === stage.problems.length
+                return (
                 <li key={stage.id}>
-                  <Card className="border-white/10">
-                    <div className="border-b border-white/10 px-4 py-4 sm:px-5">
-                      <h3 className="font-semibold text-text-primary">{stage.title}</h3>
-                      <p className="mt-1 text-sm text-text-secondary">{stage.description}</p>
+                  <Card className={stageComplete ? 'border-accent-green/30' : 'border-white/10'}>
+                    <div className="border-b border-white/10 px-4 py-4 sm:px-5 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-widest font-geist text-foreground-muted/70">
+                            Stage {stageIndex + 1}
+                          </span>
+                          {stageComplete && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-accent-green/30 bg-accent-green/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent-green font-geist">
+                              <Check size={10} /> Cleared
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-0.5 font-semibold text-text-primary">{stage.title}</h3>
+                        <p className="mt-1 text-sm text-text-secondary">{stage.description}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-line bg-surface-muted/70 px-2.5 py-1 text-[10px] font-bold font-geist text-foreground-muted tnum">
+                        <span className="text-foreground">{stageSolved}</span>/{stage.problems.length}
+                      </span>
                     </div>
                     <ol className="divide-y divide-white/5">
                       {stage.problems.map((problem) => {
@@ -177,7 +195,8 @@ export const StudyPlansPage = () => {
                     </ol>
                   </Card>
                 </li>
-              ))}
+                )
+              })}
             </ol>
           </section>
         </div>

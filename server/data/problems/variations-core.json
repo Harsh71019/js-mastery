@@ -1,0 +1,2901 @@
+[
+  {
+    "id": "var-two-sum-count-pairs",
+    "title": "Two Sum Count Pairs",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
+    ],
+    "functionName": "countTwoSumPairs",
+    "description": "Given an integer array `nums` and an integer `target`, return the total number of index pairs `(i, j)` with `0 <= i < j < nums.length` such that `nums[i] + nums[j] === target`. Duplicate values at distinct indices form distinct pairs.",
+    "whatShouldHappen": [
+      "Create a frequency Map to store how many times each value has appeared so far.",
+      "Initialize a pair counter `count = 0`.",
+      "For each `num` in `nums`, compute `complement = target - num`.",
+      "Add `freq.get(complement) || 0` to `count` before updating the frequency of `num`.",
+      "Increment `freq.set(num, (freq.get(num) || 0) + 1)` so every pair `(i, j)` with `i < j` is counted exactly once."
+    ],
+    "starterCode": "function countTwoSumPairs(nums, target) {\n  // your code here\n}",
+    "skeletonHint": "function countTwoSumPairs(nums, target) {\n  const freq = new Map();\n  let count = 0;\n  for (const num of nums) {\n    const complement = ____ - num;\n    count += freq.get(complement) || 0;\n    freq.set(num, (freq.get(____) || 0) + 1);\n  }\n  return count;\n}",
+    "solution": "function countTwoSumPairs(nums, target) {\n  const freq = new Map();\n  let count = 0;\n  for (const num of nums) {\n    const complement = target - num;\n    if (freq.has(complement)) {\n      count += freq.get(complement);\n    }\n    freq.set(num, (freq.get(num) || 0) + 1);\n  }\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 5, 7, -1, 5], target = 6",
+      "columns": [
+        "i",
+        "num",
+        "complement",
+        "added",
+        "count"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "num": 1,
+          "complement": 5,
+          "added": 0,
+          "count": 0
+        },
+        {
+          "i": 1,
+          "num": 5,
+          "complement": 1,
+          "added": 1,
+          "count": 1
+        },
+        {
+          "i": 2,
+          "num": 7,
+          "complement": -1,
+          "added": 0,
+          "count": 1
+        },
+        {
+          "i": 3,
+          "num": -1,
+          "complement": 7,
+          "added": 1,
+          "count": 2
+        },
+        {
+          "i": 4,
+          "num": 5,
+          "complement": 1,
+          "added": 1,
+          "count": 3
+        }
+      ]
+    },
+    "patternTag": "Pair Counting Hash Map",
+    "patternExplanation": "Instead of stopping at the first matching index like standard Two Sum, store frequency counts in a Map and accumulate matches seen at earlier indices.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [1, 5, 7, -1, 5],
+          6
+        ],
+        "expected": 3,
+        "label": "Mixed positives, negatives, and duplicates"
+      },
+      {
+        "input": [
+          [1, 1, 1, 1],
+          2
+        ],
+        "expected": 6,
+        "label": "All identical elements (n choose 2)"
+      },
+      {
+        "input": [
+          [2, 4, 6],
+          11
+        ],
+        "expected": 0,
+        "label": "No valid pairs"
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0,
+        "label": "Empty array"
+      },
+      {
+        "input": [
+          [3, 3, 2, 4, 3],
+          6
+        ],
+        "expected": 4,
+        "label": "Multiple ways to reach target",
+        "hidden": true
+      },
+      {
+        "input": [
+          [0, 0, -5, 5, 0],
+          0
+        ],
+        "expected": 4,
+        "label": "Zeros and opposite pairs summing to 0",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-two-sum-closest-target",
+    "title": "Two Sum Closest to Target",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "microsoft"
+    ],
+    "functionName": "twoSumClosest",
+    "description": "Given an integer array `nums` with at least two elements and an integer `target`, find two elements at distinct indices whose sum is closest to `target`, and return that sum. If two sums are equally close to `target`, return the smaller sum.",
+    "whatShouldHappen": [
+      "Sort a copy of `nums` in ascending order without mutating the original input.",
+      "Initialize `left = 0`, `right = sorted.length - 1`, and `bestSum = sorted[0] + sorted[1]`.",
+      "While `left < right`, compute `sum = sorted[left] + sorted[right]` and `diff = Math.abs(sum - target)`.",
+      "Update `bestSum` if `diff < Math.abs(bestSum - target)` or if `diff === Math.abs(bestSum - target) && sum < bestSum`.",
+      "Return immediately if `sum === target`; otherwise move `left++` when `sum < target` or `right--` when `sum > target`."
+    ],
+    "starterCode": "function twoSumClosest(nums, target) {\n  // your code here\n}",
+    "skeletonHint": "function twoSumClosest(nums, target) {\n  const sorted = [...nums].sort((a, b) => a - b);\n  let left = 0, right = sorted.length - 1;\n  let bestSum = sorted[0] + sorted[1];\n  while (left < right) {\n    const sum = sorted[left] + sorted[right];\n    const diff = Math.abs(sum - target);\n    const bestDiff = Math.abs(bestSum - target);\n    if (diff < bestDiff || (diff === bestDiff && sum < bestSum)) bestSum = ____;\n    if (sum < target) ____++;\n    else if (sum > target) ____--;\n    else return sum;\n  }\n  return bestSum;\n}",
+    "solution": "function twoSumClosest(nums, target) {\n  const sorted = [...nums].sort((a, b) => a - b);\n  let left = 0;\n  let right = sorted.length - 1;\n  let bestSum = sorted[0] + sorted[1];\n\n  while (left < right) {\n    const sum = sorted[left] + sorted[right];\n    const diff = Math.abs(sum - target);\n    const bestDiff = Math.abs(bestSum - target);\n\n    if (diff < bestDiff || (diff === bestDiff && sum < bestSum)) {\n      bestSum = sum;\n    }\n\n    if (sum === target) {\n      return sum;\n    } else if (sum < target) {\n      left++;\n    } else {\n      right--;\n    }\n  }\n\n  return bestSum;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [-1, 2, 1, -4], target = 4 (sorted: [-4, -1, 1, 2])",
+      "columns": [
+        "left",
+        "right",
+        "sum",
+        "diff",
+        "bestSum"
+      ],
+      "rows": [
+        {
+          "left": 0,
+          "right": 3,
+          "sum": -2,
+          "diff": 6,
+          "bestSum": -2
+        },
+        {
+          "left": 1,
+          "right": 3,
+          "sum": 1,
+          "diff": 3,
+          "bestSum": 1
+        },
+        {
+          "left": 2,
+          "right": 3,
+          "sum": 3,
+          "diff": 1,
+          "bestSum": 3
+        }
+      ]
+    },
+    "patternTag": "Sort + Converging Two Pointers",
+    "patternExplanation": "Exact hashing fails for closest-sum queries because the target distance is continuous; sorting lets two pointers converge monotonically toward the target.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [-1, 2, 1, -4],
+          4
+        ],
+        "expected": 3,
+        "label": "Closest sum below target"
+      },
+      {
+        "input": [
+          [1, 3, 5, 8],
+          10
+        ],
+        "expected": 9,
+        "label": "Tie between 9 and 11 prefers smaller sum 9"
+      },
+      {
+        "input": [
+          [10, 22, 28, 29, 30, 40],
+          54
+        ],
+        "expected": 52,
+        "label": "Classic sorted pair closest"
+      },
+      {
+        "input": [
+          [5, 7],
+          20
+        ],
+        "expected": 12,
+        "label": "Minimum two-element array"
+      },
+      {
+        "input": [
+          [-10, -3, 0, 4, 9],
+          1
+        ],
+        "expected": 1,
+        "label": "Exact match exists",
+        "hidden": true
+      },
+      {
+        "input": [
+          [-8, -2, 3, 7],
+          0
+        ],
+        "expected": -1,
+        "label": "Tie between -1 and 1 around 0 prefers smaller sum -1",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-two-sum-less-than-k",
+    "title": "Two Sum Less Than K",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "bloomberg"
+    ],
+    "functionName": "twoSumLessThanK",
+    "description": "Given an integer array `nums` and an integer `k`, return the maximum sum `nums[i] + nums[j]` with `i < j` such that `nums[i] + nums[j] < k`. If no such pair exists, return `-1`.",
+    "whatShouldHappen": [
+      "If `nums.length < 2`, return `-1`.",
+      "Sort a copy of `nums` in ascending order.",
+      "Initialize `left = 0`, `right = sorted.length - 1`, and `best = -Infinity`.",
+      "While `left < right`, compute `sum = sorted[left] + sorted[right]`.",
+      "If `sum < k`, update `best = Math.max(best, sum)` and advance `left++`; otherwise decrement `right--`.",
+      "Return `best === -Infinity ? -1 : best`."
+    ],
+    "starterCode": "function twoSumLessThanK(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function twoSumLessThanK(nums, k) {\n  const sorted = [...nums].sort((a, b) => a - b);\n  let left = 0, right = sorted.length - 1;\n  let best = -Infinity;\n  while (left < right) {\n    const sum = sorted[left] + sorted[right];\n    if (sum < k) {\n      best = Math.max(best, ____);\n      left++;\n    } else {\n      ____--;\n    }\n  }\n  return best === -Infinity ? -1 : best;\n}",
+    "solution": "function twoSumLessThanK(nums, k) {\n  if (nums.length < 2) return -1;\n  const sorted = [...nums].sort((a, b) => a - b);\n  let left = 0;\n  let right = sorted.length - 1;\n  let best = -Infinity;\n\n  while (left < right) {\n    const sum = sorted[left] + sorted[right];\n    if (sum < k) {\n      if (sum > best) best = sum;\n      left++;\n    } else {\n      right--;\n    }\n  }\n\n  return best === -Infinity ? -1 : best;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [34, 23, 1, 24, 75, 33, 54, 8], k = 60",
+      "columns": [
+        "left",
+        "right",
+        "sum",
+        "< k?",
+        "best"
+      ],
+      "rows": [
+        {
+          "left": 0,
+          "right": 7,
+          "sum": 76,
+          "< k?": "no",
+          "best": "-Infinity"
+        },
+        {
+          "left": 0,
+          "right": 6,
+          "sum": 55,
+          "< k?": "yes",
+          "best": 55
+        },
+        {
+          "left": 1,
+          "right": 6,
+          "sum": 62,
+          "< k?": "no",
+          "best": 55
+        },
+        {
+          "left": 1,
+          "right": 5,
+          "sum": 42,
+          "< k?": "yes",
+          "best": 55
+        },
+        {
+          "left": 2,
+          "right": 5,
+          "sum": 57,
+          "< k?": "yes",
+          "best": 57
+        },
+        {
+          "left": 3,
+          "right": 5,
+          "sum": 58,
+          "< k?": "yes",
+          "best": 58
+        }
+      ]
+    },
+    "patternTag": "Bounded Two Sum (Two Pointers)",
+    "patternExplanation": "Replacing exact equality with an upper bound (< k) turns Two Sum into an O(n log n) sort plus greedy pointer squeeze.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [34, 23, 1, 24, 75, 33, 54, 8],
+          60
+        ],
+        "expected": 58,
+        "label": "Standard mixed array"
+      },
+      {
+        "input": [
+          [10, 20, 30],
+          15
+        ],
+        "expected": -1,
+        "label": "No pair strictly less than k"
+      },
+      {
+        "input": [
+          [5, 5],
+          10
+        ],
+        "expected": -1,
+        "label": "Strict inequality excludes exact match"
+      },
+      {
+        "input": [
+          [1],
+          10
+        ],
+        "expected": -1,
+        "label": "Single element array"
+      },
+      {
+        "input": [
+          [-5, -2, 3, 10],
+          2
+        ],
+        "expected": 1,
+        "label": "Includes negative numbers",
+        "hidden": true
+      },
+      {
+        "input": [
+          [2, 4, 6, 8],
+          15
+        ],
+        "expected": 14,
+        "label": "Largest two elements fit under k",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-count-pairs-difference-k",
+    "title": "Count Pairs with Difference K",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "uber",
+      "amazon"
+    ],
+    "functionName": "countKDifference",
+    "description": "Given an integer array `nums` and a non-negative integer `k`, return the number of index pairs `(i, j)` where `i < j` and `Math.abs(nums[i] - nums[j]) === k`.",
+    "whatShouldHappen": [
+      "Initialize a frequency Map `freq` and `count = 0`.",
+      "For each `num` in `nums`, check `num - k` in `freq` and add its count.",
+      "If `k !== 0`, also check `num + k` in `freq` and add its count (when `k === 0`, `num - k === num + k`, so only check once).",
+      "Increment the count of `num` in `freq` after querying so each earlier index is paired once."
+    ],
+    "starterCode": "function countKDifference(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function countKDifference(nums, k) {\n  const freq = new Map();\n  let count = 0;\n  for (const num of nums) {\n    count += freq.get(num - k) || 0;\n    if (k !== 0) count += freq.get(____) || 0;\n    freq.set(num, (freq.get(num) || 0) + 1);\n  }\n  return count;\n}",
+    "solution": "function countKDifference(nums, k) {\n  const freq = new Map();\n  let count = 0;\n  for (const num of nums) {\n    count += freq.get(num - k) || 0;\n    if (k !== 0) {\n      count += freq.get(num + k) || 0;\n    }\n    freq.set(num, (freq.get(num) || 0) + 1);\n  }\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 2, 2, 1], k = 1",
+      "columns": [
+        "i",
+        "num",
+        "num-k",
+        "num+k",
+        "count"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "num": 1,
+          "num-k": 0,
+          "num+k": 2,
+          "count": 0
+        },
+        {
+          "i": 1,
+          "num": 2,
+          "num-k": 1,
+          "num+k": 3,
+          "count": 1
+        },
+        {
+          "i": 2,
+          "num": 2,
+          "num-k": 1,
+          "num+k": 3,
+          "count": 2
+        },
+        {
+          "i": 3,
+          "num": 1,
+          "num-k": 0,
+          "num+k": 2,
+          "count": 4
+        }
+      ]
+    },
+    "patternTag": "Absolute Difference Hashing",
+    "patternExplanation": "Instead of checking `target - x` for sums, `|a - b| = k` branches into two complement lookups: `x - k` and `x + k`, with a guard for `k = 0`.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [1, 2, 2, 1],
+          1
+        ],
+        "expected": 4,
+        "label": "Duplicate pairs with difference 1"
+      },
+      {
+        "input": [
+          [1, 3],
+          3
+        ],
+        "expected": 0,
+        "label": "No matching difference"
+      },
+      {
+        "input": [
+          [3, 2, 1, 5, 4],
+          2
+        ],
+        "expected": 3,
+        "label": "Distinct elements with difference 2"
+      },
+      {
+        "input": [
+          [1, 1, 2, 1],
+          0
+        ],
+        "expected": 3,
+        "label": "Edge case k = 0 counts identical pairs"
+      },
+      {
+        "input": [
+          [-2, 0, 2, -2],
+          2
+        ],
+        "expected": 3,
+        "label": "Negative numbers with duplicates",
+        "hidden": true
+      },
+      {
+        "input": [
+          [7],
+          0
+        ],
+        "expected": 0,
+        "label": "Single element returns 0",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-four-sum-count-zero",
+    "title": "Four Sum Count Zero",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "bloomberg"
+    ],
+    "functionName": "fourSumCount",
+    "description": "Given four integer arrays `nums1`, `nums2`, `nums3`, and `nums4`, return the number of index tuples `(i, j, k, l)` such that `nums1[i] + nums2[j] + nums3[k] + nums4[l] === 0`.",
+    "whatShouldHappen": [
+      "Create a Map `pairSums` to record the frequency of every sum `a + b` for `a` in `nums1` and `b` in `nums2`.",
+      "Initialize `total = 0`.",
+      "Loop over every `c` in `nums3` and `d` in `nums4`, and look up `-(c + d)` in `pairSums`.",
+      "Add the frequency of `-(c + d)` to `total` and return `total`."
+    ],
+    "starterCode": "function fourSumCount(nums1, nums2, nums3, nums4) {\n  // your code here\n}",
+    "skeletonHint": "function fourSumCount(nums1, nums2, nums3, nums4) {\n  const pairSums = new Map();\n  for (const a of nums1) {\n    for (const b of nums2) {\n      const sum = a + b;\n      pairSums.set(sum, (pairSums.get(sum) || 0) + 1);\n    }\n  }\n  let total = 0;\n  for (const c of nums3) {\n    for (const d of nums4) {\n      total += pairSums.get(____) || 0;\n    }\n  }\n  return total;\n}",
+    "solution": "function fourSumCount(nums1, nums2, nums3, nums4) {\n  const pairSums = new Map();\n  for (const a of nums1) {\n    for (const b of nums2) {\n      const sum = a + b;\n      pairSums.set(sum, (pairSums.get(sum) || 0) + 1);\n    }\n  }\n\n  let total = 0;\n  for (const c of nums3) {\n    for (const d of nums4) {\n      const needed = -(c + d);\n      if (pairSums.has(needed)) {\n        total += pairSums.get(needed);\n      }\n    }\n  }\n\n  return total;\n}",
+    "traceTable": {
+      "inputLabel": "nums1=[1,2], nums2=[-2,-1], nums3=[-1,2], nums4=[0,2]",
+      "columns": [
+        "c",
+        "d",
+        "-(c+d)",
+        "matches",
+        "total"
+      ],
+      "rows": [
+        {
+          "c": -1,
+          "d": 0,
+          "-(c+d)": 1,
+          "matches": 1,
+          "total": 1
+        },
+        {
+          "c": -1,
+          "d": 2,
+          "-(c+d)": -1,
+          "matches": 1,
+          "total": 2
+        },
+        {
+          "c": 2,
+          "d": 0,
+          "-(c+d)": -2,
+          "matches": 0,
+          "total": 2
+        },
+        {
+          "c": 2,
+          "d": 2,
+          "-(c+d)": -4,
+          "matches": 0,
+          "total": 2
+        }
+      ]
+    },
+    "patternTag": "Meet-in-the-Middle Pair Hashing",
+    "patternExplanation": "Splitting 4-sum across four arrays into two halves reduces O(n^4) brute force to O(n^2) time by hashing pairwise sums of the first two arrays.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [1, 2],
+          [-2, -1],
+          [-1, 2],
+          [0, 2]
+        ],
+        "expected": 2,
+        "label": "Two valid zero-sum tuples"
+      },
+      {
+        "input": [
+          [0],
+          [0],
+          [0],
+          [0]
+        ],
+        "expected": 1,
+        "label": "All single-element zero arrays"
+      },
+      {
+        "input": [
+          [1, 1],
+          [1, 1],
+          [1, 1],
+          [1, 1]
+        ],
+        "expected": 0,
+        "label": "No tuple sums to zero"
+      },
+      {
+        "input": [
+          [0, 0],
+          [0, 0],
+          [0, 0],
+          [0, 0]
+        ],
+        "expected": 16,
+        "label": "All zeros combine in 2^4 ways"
+      },
+      {
+        "input": [
+          [-1, -1],
+          [-1, 1],
+          [-1, 1],
+          [1, -1]
+        ],
+        "expected": 6,
+        "label": "Repeated complements across halves",
+        "hidden": true
+      },
+      {
+        "input": [
+          [1, -2, 3],
+          [0, 2, -1],
+          [-3, 1, 2],
+          [0, -1, 1]
+        ],
+        "expected": 8,
+        "label": "3x3x3x3 balanced arrays",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-max-consecutive-ones-k-flips",
+    "title": "Max Consecutive Ones with K Flips",
+    "type": "coding",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "microsoft"
+    ],
+    "functionName": "longestOnesWithFlips",
+    "description": "Given a binary array `nums` containing only `0`s and `1`s and an integer `k`, return the maximum length of a contiguous subarray of `1`s you can obtain if you can flip at most `k` zeros to ones.",
+    "whatShouldHappen": [
+      "Maintain a sliding window `[left, right]` and track `zeros` inside the window.",
+      "Expand `right` across `nums`; increment `zeros` whenever `nums[right] === 0`.",
+      "While `zeros > k`, shrink from the left (`if (nums[left] === 0) zeros--; left++;`).",
+      "Update `maxLen = Math.max(maxLen, right - left + 1)` at each step."
+    ],
+    "starterCode": "function longestOnesWithFlips(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function longestOnesWithFlips(nums, k) {\n  let left = 0, zeros = 0, maxLen = 0;\n  for (let right = 0; right < nums.length; right++) {\n    if (nums[right] === 0) zeros++;\n    while (zeros > ____) {\n      if (nums[left] === 0) zeros--;\n      left++;\n    }\n    maxLen = Math.max(maxLen, right - left + 1);\n  }\n  return maxLen;\n}",
+    "solution": "function longestOnesWithFlips(nums, k) {\n  let left = 0;\n  let zeros = 0;\n  let maxLen = 0;\n\n  for (let right = 0; right < nums.length; right++) {\n    if (nums[right] === 0) {\n      zeros++;\n    }\n    while (zeros > k) {\n      if (nums[left] === 0) {\n        zeros--;\n      }\n      left++;\n    }\n    maxLen = Math.max(maxLen, right - left + 1);\n  }\n\n  return maxLen;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 1, 0, 0, 1, 1, 1], k = 1",
+      "columns": [
+        "right",
+        "left",
+        "zeros",
+        "windowLen",
+        "maxLen"
+      ],
+      "rows": [
+        {
+          "right": 2,
+          "left": 0,
+          "zeros": 1,
+          "windowLen": 3,
+          "maxLen": 3
+        },
+        {
+          "right": 3,
+          "left": 3,
+          "zeros": 1,
+          "windowLen": 1,
+          "maxLen": 3
+        },
+        {
+          "right": 6,
+          "left": 3,
+          "zeros": 1,
+          "windowLen": 4,
+          "maxLen": 4
+        }
+      ]
+    },
+    "patternTag": "Variable Sliding Window (Budget)",
+    "patternExplanation": "Instead of mutating the array, track a budget of at most `k` zeros inside the active window and shrink from the left whenever the budget is exceeded.",
+    "estimatedMinutes": 14,
+    "tests": [
+      {
+        "input": [
+          [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0],
+          2
+        ],
+        "expected": 6,
+        "label": "Flip two zeros to bridge ones"
+      },
+      {
+        "input": [
+          [0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1],
+          3
+        ],
+        "expected": 10,
+        "label": "Longer sequence with k = 3"
+      },
+      {
+        "input": [
+          [0, 0, 0, 0],
+          0
+        ],
+        "expected": 0,
+        "label": "All zeros with k = 0"
+      },
+      {
+        "input": [
+          [1, 0, 1, 1],
+          0
+        ],
+        "expected": 2,
+        "label": "No flips allowed"
+      },
+      {
+        "input": [
+          [0, 0, 0],
+          5
+        ],
+        "expected": 3,
+        "label": "k exceeds array length",
+        "hidden": true
+      },
+      {
+        "input": [
+          [],
+          2
+        ],
+        "expected": 0,
+        "label": "Empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-fruit-into-two-baskets",
+    "title": "Fruit Into Two Baskets",
+    "type": "coding",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "uber"
+    ],
+    "functionName": "totalFruit",
+    "description": "You are given an integer array `fruits` where `fruits[i]` is the type of fruit on the `i`-th tree. Starting from any tree and moving right without skipping, you have two baskets that can each hold unlimited amounts of only one fruit type. Return the maximum number of fruits you can pick.",
+    "whatShouldHappen": [
+      "Translate the problem to: find the longest contiguous subarray with at most 2 distinct values.",
+      "Maintain a Map `basket` mapping fruit type -> count inside the window `[left, right]`.",
+      "For each `right`, increment `basket.get(fruits[right])`.",
+      "While `basket.size > 2`, decrement `fruits[left]`'s count, delete it if it reaches 0, and advance `left++`.",
+      "Update `maxFruits = Math.max(maxFruits, right - left + 1)`."
+    ],
+    "starterCode": "function totalFruit(fruits) {\n  // your code here\n}",
+    "skeletonHint": "function totalFruit(fruits) {\n  const basket = new Map();\n  let left = 0, maxFruits = 0;\n  for (let right = 0; right < fruits.length; right++) {\n    basket.set(fruits[right], (basket.get(fruits[right]) || 0) + 1);\n    while (basket.size > ____) {\n      const leftFruit = fruits[left];\n      basket.set(leftFruit, basket.get(leftFruit) - 1);\n      if (basket.get(leftFruit) === 0) basket.delete(leftFruit);\n      left++;\n    }\n    maxFruits = Math.max(maxFruits, right - left + 1);\n  }\n  return maxFruits;\n}",
+    "solution": "function totalFruit(fruits) {\n  const basket = new Map();\n  let left = 0;\n  let maxFruits = 0;\n\n  for (let right = 0; right < fruits.length; right++) {\n    const fruit = fruits[right];\n    basket.set(fruit, (basket.get(fruit) || 0) + 1);\n\n    while (basket.size > 2) {\n      const leftFruit = fruits[left];\n      const nextCount = basket.get(leftFruit) - 1;\n      if (nextCount === 0) {\n        basket.delete(leftFruit);\n      } else {\n        basket.set(leftFruit, nextCount);\n      }\n      left++;\n    }\n\n    maxFruits = Math.max(maxFruits, right - left + 1);\n  }\n\n  return maxFruits;\n}",
+    "traceTable": {
+      "inputLabel": "fruits = [1, 2, 3, 2, 2]",
+      "columns": [
+        "right",
+        "left",
+        "basketSize",
+        "windowLen",
+        "maxFruits"
+      ],
+      "rows": [
+        {
+          "right": 1,
+          "left": 0,
+          "basketSize": 2,
+          "windowLen": 2,
+          "maxFruits": 2
+        },
+        {
+          "right": 2,
+          "left": 1,
+          "basketSize": 2,
+          "windowLen": 2,
+          "maxFruits": 2
+        },
+        {
+          "right": 4,
+          "left": 1,
+          "basketSize": 2,
+          "windowLen": 4,
+          "maxFruits": 4
+        }
+      ]
+    },
+    "patternTag": "At Most K Distinct (K = 2)",
+    "patternExplanation": "Two baskets directly maps to the classic 'Longest Subarray with At Most 2 Distinct Elements' sliding window backed by a frequency Map.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [1, 2, 1]
+        ],
+        "expected": 3,
+        "label": "Only two fruit types total"
+      },
+      {
+        "input": [
+          [0, 1, 2, 2]
+        ],
+        "expected": 3,
+        "label": "Drop first tree to pick [1, 2, 2]"
+      },
+      {
+        "input": [
+          [1, 2, 3, 2, 2]
+        ],
+        "expected": 4,
+        "label": "Best window is [2, 3, 2, 2]"
+      },
+      {
+        "input": [
+          [3, 3, 3, 1, 2, 1, 1, 2, 3, 3, 4]
+        ],
+        "expected": 5,
+        "label": "Multiple alternating segments"
+      },
+      {
+        "input": [
+          [7]
+        ],
+        "expected": 1,
+        "label": "Single tree",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "Empty orchard",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-subarray-product-under-k",
+    "title": "Subarrays with Product Under K",
+    "type": "coding",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "apple"
+    ],
+    "functionName": "countSubarraysProductUnderK",
+    "description": "Given an array of positive integers `nums` and an integer `k`, return the total number of contiguous subarrays where the product of all elements in the subarray is strictly less than `k`.",
+    "whatShouldHappen": [
+      "If `k <= 1`, return `0` immediately because positive integers cannot have a product strictly less than 1.",
+      "Initialize `left = 0`, `product = 1`, and `count = 0`.",
+      "For each `right`, multiply `product *= nums[right]`.",
+      "While `product >= k`, divide out `nums[left]` and increment `left++`.",
+      "Add `right - left + 1` to `count`, representing all valid subarrays ending at `right`."
+    ],
+    "starterCode": "function countSubarraysProductUnderK(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function countSubarraysProductUnderK(nums, k) {\n  if (k <= 1) return 0;\n  let left = 0, product = 1, count = 0;\n  for (let right = 0; right < nums.length; right++) {\n    product *= nums[right];\n    while (product >= ____) {\n      product /= nums[left];\n      left++;\n    }\n    count += right - left + 1;\n  }\n  return count;\n}",
+    "solution": "function countSubarraysProductUnderK(nums, k) {\n  if (k <= 1) return 0;\n  let left = 0;\n  let product = 1;\n  let count = 0;\n\n  for (let right = 0; right < nums.length; right++) {\n    product *= nums[right];\n    while (product >= k) {\n      product /= nums[left];\n      left++;\n    }\n    count += right - left + 1;\n  }\n\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [10, 5, 2, 6], k = 100",
+      "columns": [
+        "right",
+        "left",
+        "product",
+        "added",
+        "count"
+      ],
+      "rows": [
+        {
+          "right": 0,
+          "left": 0,
+          "product": 10,
+          "added": 1,
+          "count": 1
+        },
+        {
+          "right": 1,
+          "left": 0,
+          "product": 50,
+          "added": 2,
+          "count": 3
+        },
+        {
+          "right": 2,
+          "left": 1,
+          "product": 10,
+          "added": 2,
+          "count": 5
+        },
+        {
+          "right": 3,
+          "left": 1,
+          "product": 60,
+          "added": 3,
+          "count": 8
+        }
+      ]
+    },
+    "patternTag": "Subarray Counting Sliding Window",
+    "patternExplanation": "Instead of maximizing window length, every valid window `[left..right]` contributes `right - left + 1` new valid subarrays ending at `right`.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [10, 5, 2, 6],
+          100
+        ],
+        "expected": 8,
+        "label": "Standard positive array"
+      },
+      {
+        "input": [
+          [1, 2, 3],
+          0
+        ],
+        "expected": 0,
+        "label": "k = 0 returns 0"
+      },
+      {
+        "input": [
+          [1, 1, 1],
+          2
+        ],
+        "expected": 6,
+        "label": "All subarrays valid (product = 1)"
+      },
+      {
+        "input": [
+          [1, 1, 1],
+          1
+        ],
+        "expected": 0,
+        "label": "Strict < 1 returns 0"
+      },
+      {
+        "input": [
+          [5, 2, 1, 4],
+          10
+        ],
+        "expected": 7,
+        "label": "Mixed subarrays under 10",
+        "hidden": true
+      },
+      {
+        "input": [
+          [100],
+          100
+        ],
+        "expected": 0,
+        "label": "Single element equal to k",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-min-size-subarray-sum",
+    "title": "Minimum Size Subarray Sum",
+    "type": "coding",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "amazon",
+      "bloomberg"
+    ],
+    "functionName": "minSubArrayLen",
+    "description": "Given a positive integer `target` and an array of positive integers `nums`, return the minimal length of a contiguous subarray of which the sum is greater than or equal to `target`. If no such subarray exists, return `0`.",
+    "whatShouldHappen": [
+      "Initialize `left = 0`, `sum = 0`, and `minLen = Infinity`.",
+      "Expand `right` from `0` to `nums.length - 1`, adding `nums[right]` to `sum`.",
+      "While `sum >= target`, record `minLen = Math.min(minLen, right - left + 1)`, subtract `nums[left]`, and advance `left++`.",
+      "Return `minLen === Infinity ? 0 : minLen`."
+    ],
+    "starterCode": "function minSubArrayLen(target, nums) {\n  // your code here\n}",
+    "skeletonHint": "function minSubArrayLen(target, nums) {\n  let left = 0, sum = 0, minLen = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= ____) {\n      minLen = Math.min(minLen, right - left + 1);\n      sum -= nums[left];\n      left++;\n    }\n  }\n  return minLen === Infinity ? 0 : minLen;\n}",
+    "solution": "function minSubArrayLen(target, nums) {\n  let left = 0;\n  let sum = 0;\n  let minLen = Infinity;\n\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      minLen = Math.min(minLen, right - left + 1);\n      sum -= nums[left];\n      left++;\n    }\n  }\n\n  return minLen === Infinity ? 0 : minLen;\n}",
+    "traceTable": {
+      "inputLabel": "target = 7, nums = [2, 3, 1, 2, 4, 3]",
+      "columns": [
+        "right",
+        "left",
+        "sum",
+        "minLen"
+      ],
+      "rows": [
+        {
+          "right": 3,
+          "left": 1,
+          "sum": 6,
+          "minLen": 4
+        },
+        {
+          "right": 4,
+          "left": 2,
+          "sum": 7,
+          "minLen": 3
+        },
+        {
+          "right": 5,
+          "left": 4,
+          "sum": 7,
+          "minLen": 2
+        }
+      ]
+    },
+    "patternTag": "Minimum Valid Sliding Window",
+    "patternExplanation": "Unlike longest-window problems that update the answer outside the shrink loop, shortest-window problems update the minimum length inside the `while (valid)` loop before shrinking.",
+    "estimatedMinutes": 14,
+    "tests": [
+      {
+        "input": [
+          7,
+          [2, 3, 1, 2, 4, 3]
+        ],
+        "expected": 2,
+        "label": "Minimal subarray [4, 3]"
+      },
+      {
+        "input": [
+          4,
+          [1, 4, 4]
+        ],
+        "expected": 1,
+        "label": "Single element meets target"
+      },
+      {
+        "input": [
+          11,
+          [1, 1, 1, 1, 1, 1]
+        ],
+        "expected": 0,
+        "label": "Total sum smaller than target"
+      },
+      {
+        "input": [
+          15,
+          [1, 2, 3, 4, 5]
+        ],
+        "expected": 5,
+        "label": "Entire array required"
+      },
+      {
+        "input": [
+          10,
+          []
+        ],
+        "expected": 0,
+        "label": "Empty array returns 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          8,
+          [3, 1, 2, 6, 3]
+        ],
+        "expected": 2,
+        "label": "Subarray [6, 3] near end",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-permutation-in-string-check",
+    "title": "Permutation in String Check",
+    "type": "coding",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "microsoft",
+      "google",
+      "meta"
+    ],
+    "functionName": "checkPermutationInString",
+    "description": "Given two lowercase English strings `s1` and `s2`, return `true` if `s2` contains any permutation of `s1` as a contiguous substring, or `false` otherwise.",
+    "whatShouldHappen": [
+      "If `s1.length > s2.length`, return `false` immediately.",
+      "Build 26-element frequency arrays `need` and `win` for `s1` and the initial window of `s2` of length `s1.length`.",
+      "Count how many of the 26 letters match between `need` and `win` in `matches`.",
+      "Slide the fixed-length window across `s2`, updating `win` and `matches` for the incoming right character and outgoing left character.",
+      "Return `true` whenever `matches === 26`, otherwise `false`."
+    ],
+    "starterCode": "function checkPermutationInString(s1, s2) {\n  // your code here\n}",
+    "skeletonHint": "function checkPermutationInString(s1, s2) {\n  if (s1.length > s2.length) return false;\n  const need = new Array(26).fill(0);\n  const win = new Array(26).fill(0);\n  for (let i = 0; i < s1.length; i++) {\n    need[s1.charCodeAt(i) - 97]++;\n    win[s2.charCodeAt(i) - 97]++;\n  }\n  let matches = 0;\n  for (let i = 0; i < 26; i++) if (need[i] === win[i]) matches++;\n  for (let r = s1.length; r < s2.length; r++) {\n    if (matches === 26) return true;\n    // add s2[r], remove s2[r - s1.length], update matches\n  }\n  return matches === 26;\n}",
+    "solution": "function checkPermutationInString(s1, s2) {\n  if (s1.length > s2.length) return false;\n  const need = new Array(26).fill(0);\n  const win = new Array(26).fill(0);\n\n  for (let i = 0; i < s1.length; i++) {\n    need[s1.charCodeAt(i) - 97]++;\n    win[s2.charCodeAt(i) - 97]++;\n  }\n\n  let matches = 0;\n  for (let i = 0; i < 26; i++) {\n    if (need[i] === win[i]) matches++;\n  }\n\n  let left = 0;\n  for (let right = s1.length; right < s2.length; right++) {\n    if (matches === 26) return true;\n\n    const addIdx = s2.charCodeAt(right) - 97;\n    win[addIdx]++;\n    if (win[addIdx] === need[addIdx]) matches++;\n    else if (win[addIdx] === need[addIdx] + 1) matches--;\n\n    const remIdx = s2.charCodeAt(left) - 97;\n    win[remIdx]--;\n    if (win[remIdx] === need[remIdx]) matches++;\n    else if (win[remIdx] === need[remIdx] - 1) matches--;\n\n    left++;\n  }\n\n  return matches === 26;\n}",
+    "traceTable": {
+      "inputLabel": "s1 = \"ab\", s2 = \"eidbaooo\"",
+      "columns": [
+        "window",
+        "matches",
+        "found"
+      ],
+      "rows": [
+        {
+          "window": "ei",
+          "matches": 22,
+          "found": "false"
+        },
+        {
+          "window": "id",
+          "matches": 22,
+          "found": "false"
+        },
+        {
+          "window": "db",
+          "matches": 24,
+          "found": "false"
+        },
+        {
+          "window": "ba",
+          "matches": 26,
+          "found": "true"
+        }
+      ]
+    },
+    "patternTag": "Fixed-Size Frequency Window",
+    "patternExplanation": "A permutation has fixed length `s1.length`, so maintaining a constant-width frequency window with a 26-letter match counter runs in O(n) time and O(1) space.",
+    "estimatedMinutes": 16,
+    "tests": [
+      {
+        "input": [
+          "ab",
+          "eidbaooo"
+        ],
+        "expected": true,
+        "label": "Substring \"ba\" is a permutation"
+      },
+      {
+        "input": [
+          "ab",
+          "eidboaoo"
+        ],
+        "expected": false,
+        "label": "Characters separated by 'o'"
+      },
+      {
+        "input": [
+          "adc",
+          "dcda"
+        ],
+        "expected": true,
+        "label": "Permutation at the start \"dcd\" fails, \"cda\" succeeds"
+      },
+      {
+        "input": [
+          "hello",
+          "ooolleoooleh"
+        ],
+        "expected": false,
+        "label": "Duplicate letter frequencies must match"
+      },
+      {
+        "input": [
+          "abcd",
+          "ab"
+        ],
+        "expected": false,
+        "label": "s1 longer than s2",
+        "hidden": true
+      },
+      {
+        "input": [
+          "xyz",
+          "afdgzyxksldfm"
+        ],
+        "expected": true,
+        "label": "Reversed substring \"zyx\" present",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-sorted-array-squared",
+    "title": "Sorted Array Squared",
+    "type": "coding",
+    "category": "two-pointer",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "apple"
+    ],
+    "functionName": "sortedArraySquared",
+    "description": "Given an integer array `nums` sorted in non-decreasing order (potentially containing negative numbers), return a new array of the squares of each element sorted in non-decreasing order in O(n) time.",
+    "whatShouldHappen": [
+      "Allocate `result` of length `nums.length`.",
+      "Place pointers `left = 0`, `right = nums.length - 1`, and `write = nums.length - 1`.",
+      "Compare `Math.abs(nums[left])` and `Math.abs(nums[right])`.",
+      "Place the larger square at `result[write]`, move the chosen pointer inward, and decrement `write`."
+    ],
+    "starterCode": "function sortedArraySquared(nums) {\n  // your code here\n}",
+    "skeletonHint": "function sortedArraySquared(nums) {\n  const result = new Array(nums.length);\n  let left = 0, right = nums.length - 1, write = nums.length - 1;\n  while (left <= right) {\n    const leftSq = nums[left] * nums[left];\n    const rightSq = nums[right] * nums[right];\n    if (leftSq > rightSq) {\n      result[write--] = leftSq;\n      ____++;\n    } else {\n      result[write--] = rightSq;\n      ____--;\n    }\n  }\n  return result;\n}",
+    "solution": "function sortedArraySquared(nums) {\n  const result = new Array(nums.length);\n  let left = 0;\n  let right = nums.length - 1;\n  let write = nums.length - 1;\n\n  while (left <= right) {\n    const leftSq = nums[left] * nums[left];\n    const rightSq = nums[right] * nums[right];\n    if (leftSq > rightSq) {\n      result[write] = leftSq;\n      left++;\n    } else {\n      result[write] = rightSq;\n      right--;\n    }\n    write--;\n  }\n\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [-4, -1, 0, 3, 10]",
+      "columns": [
+        "left",
+        "right",
+        "leftSq",
+        "rightSq",
+        "placed"
+      ],
+      "rows": [
+        {
+          "left": 0,
+          "right": 4,
+          "leftSq": 16,
+          "rightSq": 100,
+          "placed": 100
+        },
+        {
+          "left": 0,
+          "right": 3,
+          "leftSq": 16,
+          "rightSq": 9,
+          "placed": 16
+        },
+        {
+          "left": 1,
+          "right": 3,
+          "leftSq": 1,
+          "rightSq": 9,
+          "placed": 9
+        }
+      ]
+    },
+    "patternTag": "Reverse Fill Two Pointers",
+    "patternExplanation": "Negative numbers flip magnitude order when squared, so the largest squares sit at the two extremes; filling the output from back to front avoids re-sorting.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [-4, -1, 0, 3, 10]
+        ],
+        "expected": [0, 1, 9, 16, 100],
+        "label": "Mixed negative, zero, and positive"
+      },
+      {
+        "input": [
+          [-7, -3, 2, 3, 11]
+        ],
+        "expected": [4, 9, 9, 49, 121],
+        "label": "Equal magnitude squares"
+      },
+      {
+        "input": [
+          [-5, -3, -1]
+        ],
+        "expected": [1, 9, 25],
+        "label": "All negative elements"
+      },
+      {
+        "input": [
+          [0, 2, 4]
+        ],
+        "expected": [0, 4, 16],
+        "label": "All non-negative elements"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "Empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [-3]
+        ],
+        "expected": [9],
+        "label": "Single negative element",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-remove-duplicates-twice",
+    "title": "Remove Duplicates Allowing Twice",
+    "type": "coding",
+    "category": "two-pointer",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "amazon",
+      "microsoft"
+    ],
+    "functionName": "dedupeAllowTwice",
+    "description": "Given a sorted integer array `nums`, return a deduplicated array in non-decreasing order such that each unique element appears at most twice.",
+    "whatShouldHappen": [
+      "If `nums.length <= 2`, return a shallow copy of `nums`.",
+      "Use a slow write pointer `write = 2` (or push directly into `result`).",
+      "Iterate `read` from index `2` to `nums.length - 1`.",
+      "Keep `nums[read]` only if `nums[read] !== result[write - 2]`.",
+      "Return the compacted array of length `write`."
+    ],
+    "starterCode": "function dedupeAllowTwice(nums) {\n  // your code here\n}",
+    "skeletonHint": "function dedupeAllowTwice(nums) {\n  const result = [];\n  for (const num of nums) {\n    if (result.length < 2 || num !== result[result.length - ____]) {\n      result.push(num);\n    }\n  }\n  return result;\n}",
+    "solution": "function dedupeAllowTwice(nums) {\n  const result = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (result.length < 2 || nums[i] !== result[result.length - 2]) {\n      result.push(nums[i]);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 1, 1, 2, 2, 3]",
+      "columns": [
+        "i",
+        "nums[i]",
+        "compareTo",
+        "action",
+        "result"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "nums[i]": 1,
+          "compareTo": "-",
+          "action": "keep",
+          "result": "[1]"
+        },
+        {
+          "i": 1,
+          "nums[i]": 1,
+          "compareTo": "-",
+          "action": "keep",
+          "result": "[1, 1]"
+        },
+        {
+          "i": 2,
+          "nums[i]": 1,
+          "compareTo": 1,
+          "action": "skip",
+          "result": "[1, 1]"
+        },
+        {
+          "i": 3,
+          "nums[i]": 2,
+          "compareTo": 1,
+          "action": "keep",
+          "result": "[1, 1, 2]"
+        },
+        {
+          "i": 4,
+          "nums[i]": 2,
+          "compareTo": 1,
+          "action": "keep",
+          "result": "[1, 1, 2, 2]"
+        },
+        {
+          "i": 5,
+          "nums[i]": 3,
+          "compareTo": 2,
+          "action": "keep",
+          "result": "[1, 1, 2, 2, 3]"
+        }
+      ]
+    },
+    "patternTag": "K-Allowed Read/Write Pointers",
+    "patternExplanation": "Generalizing duplicate removal from 1 allowed occurrence to `k` allowed occurrences simply compares the candidate against `output[write - k]`.",
+    "estimatedMinutes": 12,
+    "tests": [
+      {
+        "input": [
+          [1, 1, 1, 2, 2, 3]
+        ],
+        "expected": [1, 1, 2, 2, 3],
+        "label": "Triple 1 collapsed to double 1"
+      },
+      {
+        "input": [
+          [0, 0, 1, 1, 1, 1, 2, 3, 3]
+        ],
+        "expected": [0, 0, 1, 1, 2, 3, 3],
+        "label": "Four 1s collapsed to two 1s"
+      },
+      {
+        "input": [
+          [1, 2, 3]
+        ],
+        "expected": [1, 2, 3],
+        "label": "All unique elements"
+      },
+      {
+        "input": [
+          [5, 5, 5, 5, 5]
+        ],
+        "expected": [5, 5],
+        "label": "All identical elements"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "Empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [-2, -2, -2, -1, 0, 0, 0]
+        ],
+        "expected": [-2, -2, -1, 0, 0],
+        "label": "Negative and zero runs",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-boats-to-save-people",
+    "title": "Boats to Save People",
+    "type": "coding",
+    "category": "two-pointer",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "uber",
+      "google"
+    ],
+    "functionName": "numRescueBoats",
+    "description": "You are given an array `people` where `people[i]` is the weight of the `i`-th person, and an integer `limit` representing the maximum weight a boat can hold. Each boat carries at most two people at a time, provided their combined weight does not exceed `limit`. Return the minimum number of boats required to carry everyone.",
+    "whatShouldHappen": [
+      "Sort a copy of `people` in ascending order.",
+      "Place `left = 0` at the lightest person and `right = sorted.length - 1` at the heaviest person.",
+      "In each step, board the heaviest person `sorted[right]`; if `sorted[left] + sorted[right] <= limit`, also board `sorted[left]` (`left++`).",
+      "Always decrement `right--` and increment `boats++` until `left > right`."
+    ],
+    "starterCode": "function numRescueBoats(people, limit) {\n  // your code here\n}",
+    "skeletonHint": "function numRescueBoats(people, limit) {\n  const sorted = [...people].sort((a, b) => a - b);\n  let left = 0, right = sorted.length - 1, boats = 0;\n  while (left <= right) {\n    if (sorted[left] + sorted[right] <= ____) left++;\n    right--;\n    boats++;\n  }\n  return boats;\n}",
+    "solution": "function numRescueBoats(people, limit) {\n  const sorted = [...people].sort((a, b) => a - b);\n  let left = 0;\n  let right = sorted.length - 1;\n  let boats = 0;\n\n  while (left <= right) {\n    if (sorted[left] + sorted[right] <= limit) {\n      left++;\n    }\n    right--;\n    boats++;\n  }\n\n  return boats;\n}",
+    "traceTable": {
+      "inputLabel": "people = [3, 2, 2, 1], limit = 3 (sorted: [1, 2, 2, 3])",
+      "columns": [
+        "left",
+        "right",
+        "pairSum",
+        "boats"
+      ],
+      "rows": [
+        {
+          "left": 0,
+          "right": 3,
+          "pairSum": 4,
+          "boats": 1
+        },
+        {
+          "left": 0,
+          "right": 2,
+          "pairSum": 3,
+          "boats": 2
+        },
+        {
+          "left": 1,
+          "right": 1,
+          "pairSum": 4,
+          "boats": 3
+        }
+      ]
+    },
+    "patternTag": "Greedy Pairing Two Pointers",
+    "patternExplanation": "With a 2-person cap per boat, pairing the heaviest remaining person with the lightest remaining person (when they fit) is always optimal.",
+    "estimatedMinutes": 12,
+    "tests": [
+      {
+        "input": [
+          [1, 2],
+          3
+        ],
+        "expected": 1,
+        "label": "Two people share one boat"
+      },
+      {
+        "input": [
+          [3, 2, 2, 1],
+          3
+        ],
+        "expected": 3,
+        "label": "Only 1 and 2 can pair"
+      },
+      {
+        "input": [
+          [3, 5, 3, 4],
+          5
+        ],
+        "expected": 4,
+        "label": "Nobody can share a boat"
+      },
+      {
+        "input": [
+          [2, 2, 2, 2],
+          4
+        ],
+        "expected": 2,
+        "label": "Exact pairs at limit"
+      },
+      {
+        "input": [
+          [5],
+          5
+        ],
+        "expected": 1,
+        "label": "Single person",
+        "hidden": true
+      },
+      {
+        "input": [
+          [1, 1, 2, 3, 4],
+          4
+        ],
+        "expected": 3,
+        "label": "Pairs: (4), (3,1), (2,1)",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-trapped-rain-water-volume",
+    "title": "Trapped Rain Water Volume",
+    "type": "coding",
+    "category": "two-pointer",
+    "difficulty": "Hard",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "meta",
+      "bloomberg"
+    ],
+    "functionName": "trapWaterVolume",
+    "description": "Given an array `height` of non-negative integers representing an elevation map where each bar has width `1`, compute the total volume of rainwater trapped after raining using O(1) extra space.",
+    "whatShouldHappen": [
+      "Initialize `left = 0`, `right = height.length - 1`, `leftMax = 0`, `rightMax = 0`, and `water = 0`.",
+      "While `left < right`, compare `height[left]` and `height[right]`.",
+      "If `height[left] <= height[right]`, the left side is bounded by `leftMax`: update `leftMax = Math.max(leftMax, height[left])`, add `leftMax - height[left]` to `water`, and increment `left++`.",
+      "Otherwise update `rightMax = Math.max(rightMax, height[right])`, add `rightMax - height[right]` to `water`, and decrement `right--`."
+    ],
+    "starterCode": "function trapWaterVolume(height) {\n  // your code here\n}",
+    "skeletonHint": "function trapWaterVolume(height) {\n  let left = 0, right = height.length - 1;\n  let leftMax = 0, rightMax = 0, water = 0;\n  while (left < right) {\n    if (height[left] <= height[right]) {\n      leftMax = Math.max(leftMax, height[left]);\n      water += ____ - height[left];\n      left++;\n    } else {\n      rightMax = Math.max(rightMax, height[right]);\n      water += ____ - height[right];\n      right--;\n    }\n  }\n  return water;\n}",
+    "solution": "function trapWaterVolume(height) {\n  let left = 0;\n  let right = height.length - 1;\n  let leftMax = 0;\n  let rightMax = 0;\n  let water = 0;\n\n  while (left < right) {\n    if (height[left] <= height[right]) {\n      leftMax = Math.max(leftMax, height[left]);\n      water += leftMax - height[left];\n      left++;\n    } else {\n      rightMax = Math.max(rightMax, height[right]);\n      water += rightMax - height[right];\n      right--;\n    }\n  }\n\n  return water;\n}",
+    "traceTable": {
+      "inputLabel": "height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]",
+      "columns": [
+        "left",
+        "right",
+        "leftMax",
+        "rightMax",
+        "water"
+      ],
+      "rows": [
+        {
+          "left": 0,
+          "right": 11,
+          "leftMax": 0,
+          "rightMax": 0,
+          "water": 0
+        },
+        {
+          "left": 2,
+          "right": 11,
+          "leftMax": 1,
+          "rightMax": 0,
+          "water": 1
+        },
+        {
+          "left": 5,
+          "right": 10,
+          "leftMax": 2,
+          "rightMax": 2,
+          "water": 4
+        },
+        {
+          "left": 7,
+          "right": 7,
+          "leftMax": 2,
+          "rightMax": 2,
+          "water": 6
+        }
+      ]
+    },
+    "patternTag": "Boundary-Tracking Two Pointers",
+    "patternExplanation": "Water at any bar is limited by `min(leftMax, rightMax)`. Always advancing the pointer at the smaller bar guarantees its local max is the true bottleneck, eliminating prefix/suffix arrays.",
+    "estimatedMinutes": 20,
+    "tests": [
+      {
+        "input": [
+          [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]
+        ],
+        "expected": 6,
+        "label": "Classic elevation profile"
+      },
+      {
+        "input": [
+          [4, 2, 0, 3, 2, 5]
+        ],
+        "expected": 9,
+        "label": "Deep central basin"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4]
+        ],
+        "expected": 0,
+        "label": "Strictly increasing holds no water"
+      },
+      {
+        "input": [
+          [3, 0, 3]
+        ],
+        "expected": 3,
+        "label": "Simple U-shaped valley"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "Empty elevation map",
+        "hidden": true
+      },
+      {
+        "input": [
+          [5, 1, 2, 1, 4, 2, 3]
+        ],
+        "expected": 9,
+        "label": "Multiple basins of different heights",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-backspace-editor-match",
+    "title": "Backspace Editor String Match",
+    "type": "coding",
+    "category": "two-pointer",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "amazon",
+      "apple"
+    ],
+    "functionName": "backspaceMatch",
+    "description": "Given two strings `s` and `t` where `'#'` represents a backspace character deleting the previous typed character, return `true` if both strings produce the exact same text when typed into empty editors, using O(1) extra space.",
+    "whatShouldHappen": [
+      "Start pointers `i = s.length - 1` and `j = t.length - 1` at the ends of both strings.",
+      "Use a helper or loop to skip `'#'` characters and any characters they delete in `s` until `i` rests on the next surviving character (or `-1`).",
+      "Do the same for `j` in `t`.",
+      "If both `i >= 0` and `j >= 0`, return `false` if `s[i] !== t[j]`; if only one is `>= 0`, return `false`.",
+      "Decrement `i--` and `j--` and repeat until both reach `-1`, then return `true`."
+    ],
+    "starterCode": "function backspaceMatch(s, t) {\n  // your code here\n}",
+    "skeletonHint": "function backspaceMatch(s, t) {\n  let i = s.length - 1, j = t.length - 1;\n  const nextValidIndex = (str, idx) => {\n    let skip = 0;\n    while (idx >= 0) {\n      if (str[idx] === '#') { skip++; idx--; }\n      else if (skip > 0) { skip--; idx--; }\n      else break;\n    }\n    return idx;\n  };\n  while (i >= 0 || j >= 0) {\n    i = nextValidIndex(s, i);\n    j = nextValidIndex(t, j);\n    if (i >= 0 && j >= 0 && s[i] !== t[j]) return false;\n    if ((i >= 0) !== (j >= 0)) return false;\n    i--; j--;\n  }\n  return true;\n}",
+    "solution": "function backspaceMatch(s, t) {\n  const nextValid = (str, idx) => {\n    let skip = 0;\n    while (idx >= 0) {\n      if (str[idx] === '#') {\n        skip++;\n        idx--;\n      } else if (skip > 0) {\n        skip--;\n        idx--;\n      } else {\n        break;\n      }\n    }\n    return idx;\n  };\n\n  let i = s.length - 1;\n  let j = t.length - 1;\n\n  while (i >= 0 || j >= 0) {\n    i = nextValid(s, i);\n    j = nextValid(t, j);\n    if (i >= 0 && j >= 0 && s[i] !== t[j]) return false;\n    if ((i >= 0) !== (j >= 0)) return false;\n    i--;\n    j--;\n  }\n\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "s = \"ab#c\", t = \"ad#c\"",
+      "columns": [
+        "i",
+        "j",
+        "s[i]",
+        "t[j]",
+        "status"
+      ],
+      "rows": [
+        {
+          "i": 3,
+          "j": 3,
+          "s[i]": "c",
+          "t[j]": "c",
+          "status": "match"
+        },
+        {
+          "i": 0,
+          "j": 0,
+          "s[i]": "a",
+          "t[j]": "a",
+          "status": "match"
+        },
+        {
+          "i": -1,
+          "j": -1,
+          "s[i]": "-",
+          "t[j]": "-",
+          "status": "return true"
+        }
+      ]
+    },
+    "patternTag": "Reverse Skip Two Pointers",
+    "patternExplanation": "Scanning from right to left reveals how many characters each `#` cancels before we ever reach the surviving character, removing the need for an O(n) stack.",
+    "estimatedMinutes": 12,
+    "tests": [
+      {
+        "input": [
+          "ab#c",
+          "ad#c"
+        ],
+        "expected": true,
+        "label": "Both evaluate to \"ac\""
+      },
+      {
+        "input": [
+          "ab##",
+          "c#d#"
+        ],
+        "expected": true,
+        "label": "Both evaluate to empty string"
+      },
+      {
+        "input": [
+          "a#c",
+          "b"
+        ],
+        "expected": false,
+        "label": "Different surviving characters"
+      },
+      {
+        "input": [
+          "###a",
+          "a"
+        ],
+        "expected": true,
+        "label": "Leading backspaces on empty editor"
+      },
+      {
+        "input": [
+          "bxj##tw",
+          "bxo#j##tw"
+        ],
+        "expected": true,
+        "label": "Nested backspaces resolve identically",
+        "hidden": true
+      },
+      {
+        "input": [
+          "a##c",
+          "#a#c"
+        ],
+        "expected": true,
+        "label": "Both resolve to \"c\"",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-equilibrium-pivot-index",
+    "title": "Equilibrium Pivot Index",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
+    ],
+    "functionName": "equilibriumPivotIndex",
+    "description": "Given an integer array `nums`, return the leftmost pivot index `i` where the sum of all elements strictly to the left of `i` equals the sum of all elements strictly to the right of `i`. If no such index exists, return `-1`.",
+    "whatShouldHappen": [
+      "Compute `totalSum` of all elements in `nums`.",
+      "Initialize `leftSum = 0`.",
+      "For each index `i`, compute `rightSum = totalSum - leftSum - nums[i]`.",
+      "If `leftSum === rightSum`, return `i` immediately (guaranteeing the leftmost index).",
+      "Otherwise add `nums[i]` to `leftSum` and continue; return `-1` if the loop finishes."
+    ],
+    "starterCode": "function equilibriumPivotIndex(nums) {\n  // your code here\n}",
+    "skeletonHint": "function equilibriumPivotIndex(nums) {\n  const totalSum = nums.reduce((acc, n) => acc + n, 0);\n  let leftSum = 0;\n  for (let i = 0; i < nums.length; i++) {\n    const rightSum = totalSum - leftSum - ____;\n    if (leftSum === rightSum) return i;\n    leftSum += nums[i];\n  }\n  return -1;\n}",
+    "solution": "function equilibriumPivotIndex(nums) {\n  let totalSum = 0;\n  for (const num of nums) totalSum += num;\n\n  let leftSum = 0;\n  for (let i = 0; i < nums.length; i++) {\n    const rightSum = totalSum - leftSum - nums[i];\n    if (leftSum === rightSum) {\n      return i;\n    }\n    leftSum += nums[i];\n  }\n\n  return -1;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 7, 3, 6, 5, 6] (totalSum = 28)",
+      "columns": [
+        "i",
+        "nums[i]",
+        "leftSum",
+        "rightSum",
+        "pivot?"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "nums[i]": 1,
+          "leftSum": 0,
+          "rightSum": 27,
+          "pivot?": "no"
+        },
+        {
+          "i": 1,
+          "nums[i]": 7,
+          "leftSum": 1,
+          "rightSum": 20,
+          "pivot?": "no"
+        },
+        {
+          "i": 2,
+          "nums[i]": 3,
+          "leftSum": 8,
+          "rightSum": 17,
+          "pivot?": "no"
+        },
+        {
+          "i": 3,
+          "nums[i]": 6,
+          "leftSum": 11,
+          "rightSum": 11,
+          "pivot?": "yes"
+        }
+      ]
+    },
+    "patternTag": "Prefix vs Implicit Suffix Sum",
+    "patternExplanation": "Once `totalSum` is known, `suffixSum` at index `i` is simply `totalSum - leftSum - nums[i]`, achieving O(1) space without a separate suffix array.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [1, 7, 3, 6, 5, 6]
+        ],
+        "expected": 3,
+        "label": "Pivot in middle"
+      },
+      {
+        "input": [
+          [1, 2, 3]
+        ],
+        "expected": -1,
+        "label": "No pivot index"
+      },
+      {
+        "input": [
+          [2, 1, -1]
+        ],
+        "expected": 0,
+        "label": "Pivot at index 0 (left sum 0)"
+      },
+      {
+        "input": [
+          [-1, 1, 5]
+        ],
+        "expected": 2,
+        "label": "Pivot at last index (right sum 0)"
+      },
+      {
+        "input": [
+          [0, 0, 0]
+        ],
+        "expected": 0,
+        "label": "Multiple pivots returns leftmost (0)",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": -1,
+        "label": "Empty array returns -1",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-subarrays-divisible-by-k",
+    "title": "Subarrays Divisible by K",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "bloomberg"
+    ],
+    "functionName": "subarraysDivByK",
+    "description": "Given an integer array `nums` and a positive integer `k`, return the number of non-empty contiguous subarrays whose element sum is divisible by `k`.",
+    "whatShouldHappen": [
+      "Use a Map `remCount` initialized with `0 -> 1` (representing the empty prefix remainder).",
+      "Maintain `prefix = 0` and `count = 0`.",
+      "For each `num` in `nums`, update `prefix += num` and compute positive remainder `rem = ((prefix % k) + k) % k`.",
+      "Add `remCount.get(rem) || 0` to `count`, then increment `remCount` for `rem`."
+    ],
+    "starterCode": "function subarraysDivByK(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function subarraysDivByK(nums, k) {\n  const remCount = new Map([[0, 1]]);\n  let prefix = 0, count = 0;\n  for (const num of nums) {\n    prefix += num;\n    const rem = ((prefix % k) + k) % ____;\n    count += remCount.get(rem) || 0;\n    remCount.set(rem, (remCount.get(rem) || 0) + 1);\n  }\n  return count;\n}",
+    "solution": "function subarraysDivByK(nums, k) {\n  const remCount = new Map([[0, 1]]);\n  let prefix = 0;\n  let count = 0;\n\n  for (const num of nums) {\n    prefix += num;\n    const rem = ((prefix % k) + k) % k;\n    const prev = remCount.get(rem) || 0;\n    count += prev;\n    remCount.set(rem, prev + 1);\n  }\n\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [4, 5, 0, -2, -3, 1], k = 5",
+      "columns": [
+        "num",
+        "prefix",
+        "rem",
+        "added",
+        "count"
+      ],
+      "rows": [
+        {
+          "num": 4,
+          "prefix": 4,
+          "rem": 4,
+          "added": 0,
+          "count": 0
+        },
+        {
+          "num": 5,
+          "prefix": 9,
+          "rem": 4,
+          "added": 1,
+          "count": 1
+        },
+        {
+          "num": 0,
+          "prefix": 9,
+          "rem": 4,
+          "added": 2,
+          "count": 3
+        },
+        {
+          "num": -2,
+          "prefix": 7,
+          "rem": 2,
+          "added": 0,
+          "count": 3
+        },
+        {
+          "num": -3,
+          "prefix": 4,
+          "rem": 4,
+          "added": 3,
+          "count": 6
+        },
+        {
+          "num": 1,
+          "prefix": 5,
+          "rem": 0,
+          "added": 1,
+          "count": 7
+        }
+      ]
+    },
+    "patternTag": "Prefix Modulo Hashing",
+    "patternExplanation": "Two prefix sums have a difference divisible by `k` iff they share the same non-negative remainder modulo `k`. Normalizing `((p % k) + k) % k` prevents negative modulo bugs in JS.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [4, 5, 0, -2, -3, 1],
+          5
+        ],
+        "expected": 7,
+        "label": "Mixed positives, zeros, and negatives"
+      },
+      {
+        "input": [
+          [5],
+          9
+        ],
+        "expected": 0,
+        "label": "No subarray divisible by k"
+      },
+      {
+        "input": [
+          [-1, 2, 9],
+          2
+        ],
+        "expected": 2,
+        "label": "Negative prefix sum normalization"
+      },
+      {
+        "input": [
+          [0, 0, 0],
+          3
+        ],
+        "expected": 6,
+        "label": "All zero subarrays divisible by any k"
+      },
+      {
+        "input": [
+          [-5],
+          5
+        ],
+        "expected": 1,
+        "label": "Single negative multiple of k",
+        "hidden": true
+      },
+      {
+        "input": [
+          [2, -2, 2, -4],
+          6
+        ],
+        "expected": 2,
+        "label": "Zero and negative multiples",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-contiguous-equal-zeros-ones",
+    "title": "Contiguous Equal Zeros and Ones",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "google",
+      "amazon"
+    ],
+    "functionName": "findMaxEqualBinaryLength",
+    "description": "Given a binary array `nums` containing only `0` and `1`, return the maximum length of a contiguous subarray with an equal number of `0`s and `1`s.",
+    "whatShouldHappen": [
+      "Create a Map `firstSeen` initialized with `0 -> -1` to track the earliest index for each balance score.",
+      "Initialize `balance = 0` and `maxLen = 0`.",
+      "For each index `i`, add `+1` to `balance` if `nums[i] === 1`, or `-1` if `nums[i] === 0`.",
+      "If `firstSeen.has(balance)`, update `maxLen = Math.max(maxLen, i - firstSeen.get(balance))`.",
+      "Otherwise store `firstSeen.set(balance, i)` (keep only the earliest index to maximize length)."
+    ],
+    "starterCode": "function findMaxEqualBinaryLength(nums) {\n  // your code here\n}",
+    "skeletonHint": "function findMaxEqualBinaryLength(nums) {\n  const firstSeen = new Map([[0, -1]]);\n  let balance = 0, maxLen = 0;\n  for (let i = 0; i < nums.length; i++) {\n    balance += nums[i] === 1 ? 1 : ____;\n    if (firstSeen.has(balance)) {\n      maxLen = Math.max(maxLen, i - firstSeen.get(balance));\n    } else {\n      firstSeen.set(balance, i);\n    }\n  }\n  return maxLen;\n}",
+    "solution": "function findMaxEqualBinaryLength(nums) {\n  const firstSeen = new Map([[0, -1]]);\n  let balance = 0;\n  let maxLen = 0;\n\n  for (let i = 0; i < nums.length; i++) {\n    balance += nums[i] === 1 ? 1 : -1;\n    if (firstSeen.has(balance)) {\n      maxLen = Math.max(maxLen, i - firstSeen.get(balance));\n    } else {\n      firstSeen.set(balance, i);\n    }\n  }\n\n  return maxLen;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [0, 1, 0, 1]",
+      "columns": [
+        "i",
+        "nums[i]",
+        "balance",
+        "firstSeen?",
+        "maxLen"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "nums[i]": 0,
+          "balance": -1,
+          "firstSeen?": "set -1->0",
+          "maxLen": 0
+        },
+        {
+          "i": 1,
+          "nums[i]": 1,
+          "balance": 0,
+          "firstSeen?": "yes (-1)",
+          "maxLen": 2
+        },
+        {
+          "i": 2,
+          "nums[i]": 0,
+          "balance": -1,
+          "firstSeen?": "yes (0)",
+          "maxLen": 2
+        },
+        {
+          "i": 3,
+          "nums[i]": 1,
+          "balance": 0,
+          "firstSeen?": "yes (-1)",
+          "maxLen": 4
+        }
+      ]
+    },
+    "patternTag": "Zero-Sum Prefix Balance",
+    "patternExplanation": "Replacing `0` with `-1` converts equal counts of 0s and 1s into a zero-sum subarray problem, where storing the earliest index of each prefix sum yields maximum length.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [0, 1]
+        ],
+        "expected": 2,
+        "label": "Minimal balanced subarray"
+      },
+      {
+        "input": [
+          [0, 1, 0]
+        ],
+        "expected": 2,
+        "label": "Subarray of length 2 inside 3"
+      },
+      {
+        "input": [
+          [0, 0, 1, 0, 0, 0, 1, 1]
+        ],
+        "expected": 6,
+        "label": "Longest balanced window at tail"
+      },
+      {
+        "input": [
+          [1, 1, 1, 1]
+        ],
+        "expected": 0,
+        "label": "All ones cannot balance"
+      },
+      {
+        "input": [
+          [0, 1, 1, 0, 1, 1, 1, 0]
+        ],
+        "expected": 4,
+        "label": "Balanced prefix [0, 1, 1, 0]",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "Empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-range-sum-queries-immutable",
+    "title": "Range Sum Queries Immutable",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "apple"
+    ],
+    "functionName": "rangeSumQueries",
+    "description": "Given an integer array `nums` and a list of inclusive index queries `queries` where each query is `[left, right]`, return an array containing the sum of elements `nums[left] + ... + nums[right]` for each query in O(n + q) total time.",
+    "whatShouldHappen": [
+      "Build a prefix sum array `prefix` of length `nums.length + 1` initialized with `prefix[0] = 0`.",
+      "Fill `prefix[i + 1] = prefix[i] + nums[i]` for `0 <= i < nums.length`.",
+      "For each `[left, right]` in `queries`, compute the range sum in O(1) as `prefix[right + 1] - prefix[left]`.",
+      "Collect and return all query answers in an array."
+    ],
+    "starterCode": "function rangeSumQueries(nums, queries) {\n  // your code here\n}",
+    "skeletonHint": "function rangeSumQueries(nums, queries) {\n  const prefix = new Array(nums.length + 1).fill(0);\n  for (let i = 0; i < nums.length; i++) {\n    prefix[i + 1] = prefix[i] + nums[i];\n  }\n  return queries.map(([left, right]) => prefix[right + ____] - prefix[left]);\n}",
+    "solution": "function rangeSumQueries(nums, queries) {\n  const prefix = new Array(nums.length + 1).fill(0);\n  for (let i = 0; i < nums.length; i++) {\n    prefix[i + 1] = prefix[i] + nums[i];\n  }\n\n  const answers = new Array(queries.length);\n  for (let i = 0; i < queries.length; i++) {\n    const [left, right] = queries[i];\n    answers[i] = prefix[right + 1] - prefix[left];\n  }\n\n  return answers;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [-2, 0, 3, -5, 2, -1], queries = [[0, 2], [2, 5], [0, 5]]",
+      "columns": [
+        "query",
+        "prefix[right+1]",
+        "prefix[left]",
+        "sum"
+      ],
+      "rows": [
+        {
+          "query": "[0, 2]",
+          "prefix[right+1]": 1,
+          "prefix[left]": 0,
+          "sum": 1
+        },
+        {
+          "query": "[2, 5]",
+          "prefix[right+1]": -1,
+          "prefix[left]": 1,
+          "sum": -2
+        },
+        {
+          "query": "[0, 5]",
+          "prefix[right+1]": -3,
+          "prefix[left]": 0,
+          "sum": -3
+        }
+      ]
+    },
+    "patternTag": "1-Indexed Prefix Sum Table",
+    "patternExplanation": "Padding `prefix[0] = 0` eliminates special-case checks for `left === 0` and answers arbitrary range sum queries in O(1) per query.",
+    "estimatedMinutes": 10,
+    "tests": [
+      {
+        "input": [
+          [-2, 0, 3, -5, 2, -1],
+          [[0, 2], [2, 5], [0, 5]]
+        ],
+        "expected": [1, -1, -3],
+        "label": "Standard queries with negatives"
+      },
+      {
+        "input": [
+          [5, 10, 15],
+          [[1, 1], [0, 0], [2, 2]]
+        ],
+        "expected": [10, 5, 15],
+        "label": "Single-element range queries"
+      },
+      {
+        "input": [
+          [1, 2, 3, 4],
+          []
+        ],
+        "expected": [],
+        "label": "No queries"
+      },
+      {
+        "input": [
+          [7],
+          [[0, 0]]
+        ],
+        "expected": [7],
+        "label": "Single element array and query"
+      },
+      {
+        "input": [
+          [3, -1, 4, 1, -5, 9],
+          [[1, 4], [0, 3], [4, 5]]
+        ],
+        "expected": [-1, 7, 4],
+        "label": "Overlapping query ranges",
+        "hidden": true
+      },
+      {
+        "input": [
+          [0, 0, 0],
+          [[0, 2], [1, 2]]
+        ],
+        "expected": [0, 0],
+        "label": "All zero elements",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-min-penalty-shop-closing",
+    "title": "Minimum Penalty for Shop Closing",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "stripe",
+      "google",
+      "amazon"
+    ],
+    "functionName": "bestClosingTime",
+    "description": "Given a customer log string `customers` of `'Y'` and `'N'` where `customers[i]` indicates whether a customer arrives at hour `i`, closing at hour `j` (`0 <= j <= n`) incurs a penalty of 1 for every `'N'` while open (`< j`) and 1 for every `'Y'` while closed (`>= j`). Return the earliest hour `j` that minimizes the penalty.",
+    "whatShouldHappen": [
+      "Compute the relative score change as closing hour `j` moves from `0` to `n`.",
+      "Initialize `score = 0`, `bestScore = 0`, and `bestHour = 0` (alternatively compute initial penalty = total `'Y'` count).",
+      "For each hour `i` from `0` to `customers.length - 1`, if `customers[i] === 'Y'` decrement penalty (increase score by 1); otherwise increase penalty (decrease score by 1).",
+      "Whenever the new penalty is strictly smaller (or `score > bestScore`), update `bestScore` and set `bestHour = i + 1`."
+    ],
+    "starterCode": "function bestClosingTime(customers) {\n  // your code here\n}",
+    "skeletonHint": "function bestClosingTime(customers) {\n  let penalty = 0;\n  for (const ch of customers) if (ch === 'Y') penalty++;\n  let minPenalty = penalty, bestHour = 0;\n  for (let i = 0; i < customers.length; i++) {\n    penalty += customers[i] === 'Y' ? -1 : ____;\n    if (penalty < minPenalty) {\n      minPenalty = penalty;\n      bestHour = i + 1;\n    }\n  }\n  return bestHour;\n}",
+    "solution": "function bestClosingTime(customers) {\n  let penalty = 0;\n  for (let i = 0; i < customers.length; i++) {\n    if (customers[i] === 'Y') penalty++;\n  }\n\n  let minPenalty = penalty;\n  let bestHour = 0;\n\n  for (let i = 0; i < customers.length; i++) {\n    penalty += customers[i] === 'Y' ? -1 : 1;\n    if (penalty < minPenalty) {\n      minPenalty = penalty;\n      bestHour = i + 1;\n    }\n  }\n\n  return bestHour;\n}",
+    "traceTable": {
+      "inputLabel": "customers = \"YYNY\"",
+      "columns": [
+        "closeHour",
+        "char",
+        "penalty",
+        "bestHour"
+      ],
+      "rows": [
+        {
+          "closeHour": 0,
+          "char": "-",
+          "penalty": 3,
+          "bestHour": 0
+        },
+        {
+          "closeHour": 1,
+          "char": "Y",
+          "penalty": 2,
+          "bestHour": 1
+        },
+        {
+          "closeHour": 2,
+          "char": "Y",
+          "penalty": 1,
+          "bestHour": 2
+        },
+        {
+          "closeHour": 3,
+          "char": "N",
+          "penalty": 2,
+          "bestHour": 2
+        },
+        {
+          "closeHour": 4,
+          "char": "Y",
+          "penalty": 1,
+          "bestHour": 2
+        }
+      ]
+    },
+    "patternTag": "Prefix-Suffix Penalty Sweep",
+    "patternExplanation": "Moving the closing boundary one hour right removes a `'Y'` from the closed suffix (`-1` penalty) or adds an `'N'` to the open prefix (`+1` penalty), evaluating all `n + 1` split points in one O(n) pass.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          "YYNY"
+        ],
+        "expected": 2,
+        "label": "Tie at hours 2 and 4 returns earliest (2)"
+      },
+      {
+        "input": [
+          "NNNNN"
+        ],
+        "expected": 0,
+        "label": "Close immediately at hour 0"
+      },
+      {
+        "input": [
+          "YYYY"
+        ],
+        "expected": 4,
+        "label": "Stay open all day"
+      },
+      {
+        "input": [
+          "YNYY"
+        ],
+        "expected": 4,
+        "label": "Wait past single N for two Ys"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": 0,
+        "label": "Empty log closes at hour 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          "NYNNNYYN"
+        ],
+        "expected": 0,
+        "label": "Early N outweighs later Ys",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-can-attend-all-meetings",
+    "title": "Can Attend All Meetings",
+    "type": "coding",
+    "category": "intervals",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "google"
+    ],
+    "functionName": "canAttendMeetings",
+    "description": "Given an array of meeting time intervals `[[start, end], ...]`, determine if a person can attend all meetings without any time overlap. Touching endpoints like `[1, 5]` and `[5, 8]` do not conflict.",
+    "whatShouldHappen": [
+      "If `intervals.length <= 1`, return `true`.",
+      "Sort a copy of `intervals` by start time `a[0] - b[0]`.",
+      "Iterate from index `1` to `sorted.length - 1`.",
+      "If `sorted[i][0] < sorted[i - 1][1]`, a conflict exists—return `false`.",
+      "Return `true` if no consecutive meetings overlap."
+    ],
+    "starterCode": "function canAttendMeetings(intervals) {\n  // your code here\n}",
+    "skeletonHint": "function canAttendMeetings(intervals) {\n  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);\n  for (let i = 1; i < sorted.length; i++) {\n    if (sorted[i][0] < sorted[i - 1][____]) {\n      return false;\n    }\n  }\n  return true;\n}",
+    "solution": "function canAttendMeetings(intervals) {\n  if (intervals.length <= 1) return true;\n  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);\n\n  for (let i = 1; i < sorted.length; i++) {\n    if (sorted[i][0] < sorted[i - 1][1]) {\n      return false;\n    }\n  }\n\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "intervals = [[0, 30], [5, 10], [15, 20]]",
+      "columns": [
+        "i",
+        "prev",
+        "curr",
+        "overlap?"
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "prev": "[0, 30]",
+          "curr": "[5, 10]",
+          "overlap?": "5 < 30 -> true (return false)"
+        }
+      ]
+    },
+    "patternTag": "Interval Sort + Overlap Check",
+    "patternExplanation": "Sorting intervals by start time places any potential collision between adjacent pairs, turning conflict detection into a single linear scan.",
+    "estimatedMinutes": 8,
+    "tests": [
+      {
+        "input": [
+          [[0, 30], [5, 10], [15, 20]]
+        ],
+        "expected": false,
+        "label": "Long meeting overlaps shorter ones"
+      },
+      {
+        "input": [
+          [[7, 10], [2, 4]]
+        ],
+        "expected": true,
+        "label": "Unsorted non-overlapping meetings"
+      },
+      {
+        "input": [
+          [[1, 5], [5, 8], [8, 12]]
+        ],
+        "expected": true,
+        "label": "Back-to-back touching meetings are valid"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": true,
+        "label": "Empty schedule"
+      },
+      {
+        "input": [
+          [[5, 10], [5, 10]]
+        ],
+        "expected": false,
+        "label": "Identical intervals overlap",
+        "hidden": true
+      },
+      {
+        "input": [
+          [[10, 15], [1, 3], [4, 9]]
+        ],
+        "expected": true,
+        "label": "Multiple disjoint meetings out of order",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-min-arrows-burst-balloons",
+    "title": "Minimum Arrows to Burst Balloons",
+    "type": "coding",
+    "category": "intervals",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "microsoft",
+      "uber"
+    ],
+    "functionName": "findMinArrowShots",
+    "description": "Given `points` where `points[i] = [xStart, xEnd]` represents the horizontal span of a balloon, an arrow shot vertically at coordinate `x` bursts any balloon with `xStart <= x <= xEnd`. Return the minimum number of arrows needed to burst all balloons.",
+    "whatShouldHappen": [
+      "If `points.length === 0`, return `0`.",
+      "Sort a copy of `points` by end coordinate `a[1] - b[1]`.",
+      "Shoot the first arrow at `arrowPos = sorted[0][1]` and set `arrows = 1`.",
+      "For each subsequent balloon, if `sorted[i][0] > arrowPos`, it missed the previous arrow, so increment `arrows` and update `arrowPos = sorted[i][1]`."
+    ],
+    "starterCode": "function findMinArrowShots(points) {\n  // your code here\n}",
+    "skeletonHint": "function findMinArrowShots(points) {\n  if (points.length === 0) return 0;\n  const sorted = [...points].sort((a, b) => a[1] - b[1]);\n  let arrows = 1;\n  let arrowPos = sorted[0][1];\n  for (let i = 1; i < sorted.length; i++) {\n    if (sorted[i][0] > ____) {\n      arrows++;\n      arrowPos = sorted[i][1];\n    }\n  }\n  return arrows;\n}",
+    "solution": "function findMinArrowShots(points) {\n  if (points.length === 0) return 0;\n  const sorted = [...points].sort((a, b) => a[1] - b[1]);\n  let arrows = 1;\n  let arrowPos = sorted[0][1];\n\n  for (let i = 1; i < sorted.length; i++) {\n    if (sorted[i][0] > arrowPos) {\n      arrows++;\n      arrowPos = sorted[i][1];\n    }\n  }\n\n  return arrows;\n}",
+    "traceTable": {
+      "inputLabel": "points = [[10,16],[2,8],[1,6],[7,12]] (sorted by end: [1,6],[2,8],[7,12],[10,16])",
+      "columns": [
+        "i",
+        "balloon",
+        "arrowPos",
+        "arrows"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "balloon": "[1, 6]",
+          "arrowPos": 6,
+          "arrows": 1
+        },
+        {
+          "i": 1,
+          "balloon": "[2, 8]",
+          "arrowPos": 6,
+          "arrows": 1
+        },
+        {
+          "i": 2,
+          "balloon": "[7, 12]",
+          "arrowPos": 12,
+          "arrows": 2
+        },
+        {
+          "i": 3,
+          "balloon": "[10, 16]",
+          "arrowPos": 12,
+          "arrows": 2
+        }
+      ]
+    },
+    "patternTag": "Greedy End-Sorted Intervals",
+    "patternExplanation": "Sorting by right endpoint and placing each arrow as far right as possible (`xEnd`) maximizes overlap with upcoming intervals; touching endpoints share one arrow.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [[10, 16], [2, 8], [1, 6], [7, 12]]
+        ],
+        "expected": 2,
+        "label": "Two overlapping clusters"
+      },
+      {
+        "input": [
+          [[1, 2], [3, 4], [5, 6], [7, 8]]
+        ],
+        "expected": 4,
+        "label": "Completely disjoint balloons"
+      },
+      {
+        "input": [
+          [[1, 2], [2, 3], [3, 4], [4, 5]]
+        ],
+        "expected": 2,
+        "label": "Touching endpoints burst together"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "No balloons"
+      },
+      {
+        "input": [
+          [[1, 10], [2, 3], [4, 5], [6, 7]]
+        ],
+        "expected": 3,
+        "label": "One wide balloon spans three disjoint ones",
+        "hidden": true
+      },
+      {
+        "input": [
+          [[-10, -1], [-5, 5], [0, 8]]
+        ],
+        "expected": 2,
+        "label": "Negative coordinates",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-interval-list-intersections",
+    "title": "Interval List Intersections",
+    "type": "coding",
+    "category": "intervals",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "uber",
+      "google"
+    ],
+    "functionName": "intervalIntersection",
+    "description": "Given two lists of closed intervals `firstList` and `secondList`, where each list is pairwise disjoint and sorted in ascending order, return the list of intersections of these two interval lists.",
+    "whatShouldHappen": [
+      "Initialize pointers `i = 0`, `j = 0`, and `result = []`.",
+      "While `i < firstList.length && j < secondList.length`, compute `lo = Math.max(firstList[i][0], secondList[j][0])` and `hi = Math.min(firstList[i][1], secondList[j][1])`.",
+      "If `lo <= hi`, push `[lo, hi]` into `result`.",
+      "Advance whichever pointer's interval ends earlier (`if (firstList[i][1] < secondList[j][1]) i++; else j++;`)."
+    ],
+    "starterCode": "function intervalIntersection(firstList, secondList) {\n  // your code here\n}",
+    "skeletonHint": "function intervalIntersection(firstList, secondList) {\n  const result = [];\n  let i = 0, j = 0;\n  while (i < firstList.length && j < secondList.length) {\n    const lo = Math.max(firstList[i][0], secondList[j][0]);\n    const hi = Math.min(firstList[i][1], secondList[j][1]);\n    if (lo <= hi) result.push([lo, hi]);\n    if (firstList[i][1] < secondList[j][____]) i++;\n    else j++;\n  }\n  return result;\n}",
+    "solution": "function intervalIntersection(firstList, secondList) {\n  const result = [];\n  let i = 0;\n  let j = 0;\n\n  while (i < firstList.length && j < secondList.length) {\n    const lo = Math.max(firstList[i][0], secondList[j][0]);\n    const hi = Math.min(firstList[i][1], secondList[j][1]);\n\n    if (lo <= hi) {\n      result.push([lo, hi]);\n    }\n\n    if (firstList[i][1] < secondList[j][1]) {\n      i++;\n    } else {\n      j++;\n    }\n  }\n\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "firstList = [[0,2],[5,10]], secondList = [[1,5],[8,12]]",
+      "columns": [
+        "i",
+        "j",
+        "[lo, hi]",
+        "advance"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "j": 0,
+          "[lo, hi]": "[1, 2]",
+          "advance": "i++"
+        },
+        {
+          "i": 1,
+          "j": 0,
+          "[lo, hi]": "[5, 5]",
+          "advance": "j++"
+        },
+        {
+          "i": 1,
+          "j": 1,
+          "[lo, hi]": "[8, 10]",
+          "advance": "i++"
+        }
+      ]
+    },
+    "patternTag": "Two-Pointer Interval Merge",
+    "patternExplanation": "Because both interval lists are already sorted and disjoint, two pointers intersect them in O(m + n) without re-sorting; always advance the interval that ends first.",
+    "estimatedMinutes": 15,
+    "tests": [
+      {
+        "input": [
+          [[0, 2], [5, 10], [13, 23], [24, 25]],
+          [[1, 5], [8, 12], [15, 24], [25, 26]]
+        ],
+        "expected": [[1, 2], [5, 5], [8, 10], [15, 23], [24, 24], [25, 25]],
+        "label": "Closed intersections including point overlaps"
+      },
+      {
+        "input": [
+          [[1, 3], [5, 9]],
+          []
+        ],
+        "expected": [],
+        "label": "One empty list"
+      },
+      {
+        "input": [
+          [[1, 7]],
+          [[3, 10]]
+        ],
+        "expected": [[3, 7]],
+        "label": "Single overlapping pair"
+      },
+      {
+        "input": [
+          [[1, 2], [5, 6]],
+          [[3, 4], [7, 8]]
+        ],
+        "expected": [],
+        "label": "Interleaved disjoint lists"
+      },
+      {
+        "input": [
+          [[0, 10]],
+          [[1, 2], [4, 5], [7, 9]]
+        ],
+        "expected": [[1, 2], [4, 5], [7, 9]],
+        "label": "One wide interval intersecting multiple smaller ones",
+        "hidden": true
+      },
+      {
+        "input": [
+          [[2, 4], [6, 8]],
+          [[2, 4], [6, 8]]
+        ],
+        "expected": [[2, 4], [6, 8]],
+        "label": "Identical interval lists",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-kth-largest-element-array",
+    "title": "Kth Largest Element in Array",
+    "type": "coding",
+    "category": "heaps",
+    "difficulty": "Medium",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "meta",
+      "amazon",
+      "google",
+      "apple"
+    ],
+    "functionName": "findKthLargest",
+    "description": "Given an integer array `nums` and an integer `k`, return the `k`-th largest element in the array (in sorted order, not the `k`-th distinct element). Solve it using a size-`k` Min-Heap in O(n log k) time.",
+    "whatShouldHappen": [
+      "Maintain a Min-Heap storing at most `k` largest elements seen so far.",
+      "Push each `num` from `nums` into the Min-Heap.",
+      "Whenever `heap.size > k`, pop the smallest element from the Min-Heap.",
+      "After scanning all elements, the root of the Min-Heap is the `k`-th largest element."
+    ],
+    "starterCode": "function findKthLargest(nums, k) {\n  // your code here\n}",
+    "skeletonHint": "function findKthLargest(nums, k) {\n  const heap = [];\n  const push = (val) => {\n    heap.push(val);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (heap[p] <= heap[i]) break;\n      [heap[p], heap[i]] = [heap[i], heap[p]];\n      i = p;\n    }\n  };\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length > 0) { heap[0] = last; /* sift down */ }\n    return top;\n  };\n  for (const num of nums) {\n    push(num);\n    if (heap.length > ____) pop();\n  }\n  return heap[0];\n}",
+    "solution": "function findKthLargest(nums, k) {\n  const heap = [];\n\n  const push = (val) => {\n    heap.push(val);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const parent = (i - 1) >> 1;\n      if (heap[parent] <= heap[i]) break;\n      [heap[parent], heap[i]] = [heap[i], heap[parent]];\n      i = parent;\n    }\n  };\n\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length > 0) {\n      heap[0] = last;\n      let i = 0;\n      while (true) {\n        const left = 2 * i + 1;\n        const right = 2 * i + 2;\n        let smallest = i;\n        if (left < heap.length && heap[left] < heap[smallest]) smallest = left;\n        if (right < heap.length && heap[right] < heap[smallest]) smallest = right;\n        if (smallest === i) break;\n        [heap[i], heap[smallest]] = [heap[smallest], heap[i]];\n        i = smallest;\n      }\n    }\n    return top;\n  };\n\n  for (const num of nums) {\n    push(num);\n    if (heap.length > k) {\n      pop();\n    }\n  }\n\n  return heap[0];\n}",
+    "traceTable": {
+      "inputLabel": "nums = [3, 2, 1, 5, 6, 4], k = 2",
+      "columns": [
+        "num",
+        "minHeap (size <= 2)",
+        "root"
+      ],
+      "rows": [
+        {
+          "num": 3,
+          "minHeap (size <= 2)": "[3]",
+          "root": 3
+        },
+        {
+          "num": 2,
+          "minHeap (size <= 2)": "[2, 3]",
+          "root": 2
+        },
+        {
+          "num": 1,
+          "minHeap (size <= 2)": "[2, 3]",
+          "root": 2
+        },
+        {
+          "num": 5,
+          "minHeap (size <= 2)": "[3, 5]",
+          "root": 3
+        },
+        {
+          "num": 6,
+          "minHeap (size <= 2)": "[5, 6]",
+          "root": 5
+        },
+        {
+          "num": 4,
+          "minHeap (size <= 2)": "[5, 6]",
+          "root": 5
+        }
+      ]
+    },
+    "patternTag": "Fixed-Capacity Min-Heap (Top-K)",
+    "patternExplanation": "Keeping a Min-Heap capped at size `k` discards elements too small to be in the top `k`, leaving the `k`-th largest element at the root in O(n log k) time.",
+    "estimatedMinutes": 18,
+    "tests": [
+      {
+        "input": [
+          [3, 2, 1, 5, 6, 4],
+          2
+        ],
+        "expected": 5,
+        "label": "2nd largest in distinct array"
+      },
+      {
+        "input": [
+          [3, 2, 3, 1, 2, 4, 5, 5, 6],
+          4
+        ],
+        "expected": 4,
+        "label": "Counts duplicates in sorted rank"
+      },
+      {
+        "input": [
+          [1],
+          1
+        ],
+        "expected": 1,
+        "label": "Single element"
+      },
+      {
+        "input": [
+          [-1, -5, 0, -2],
+          2
+        ],
+        "expected": -1,
+        "label": "Negative numbers"
+      },
+      {
+        "input": [
+          [7, 6, 5, 4, 3, 2, 1],
+          7
+        ],
+        "expected": 1,
+        "label": "k equals array length (minimum)",
+        "hidden": true
+      },
+      {
+        "input": [
+          [5, 5, 5, 5],
+          3
+        ],
+        "expected": 5,
+        "label": "All identical elements",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "var-last-stone-weight",
+    "title": "Last Stone Weight",
+    "type": "coding",
+    "category": "heaps",
+    "difficulty": "Easy",
+    "collectionId": "pattern-variations",
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "bloomberg"
+    ],
+    "functionName": "lastStoneWeight",
+    "description": "You are given an array of positive integers `stones` where `stones[i]` is the weight of the `i`-th stone. On each turn, take the two heaviest stones (`x <= y`) and smash them together: if `x === y` both are destroyed; otherwise the stone of weight `y - x` remains. Return the weight of the last remaining stone, or `0` if none remain.",
+    "whatShouldHappen": [
+      "Insert all stone weights into a Max-Heap.",
+      "While the Max-Heap has more than 1 stone, pop the heaviest stone `y` and second heaviest `x`.",
+      "If `y !== x`, push `y - x` back into the Max-Heap.",
+      "When 0 or 1 stone remains, return `heap[0]` or `0` if empty."
+    ],
+    "starterCode": "function lastStoneWeight(stones) {\n  // your code here\n}",
+    "skeletonHint": "function lastStoneWeight(stones) {\n  const heap = [];\n  // build max-heap helpers push(val) and pop()\n  for (const s of stones) push(s);\n  while (heap.length > 1) {\n    const y = pop();\n    const x = pop();\n    if (y !== x) push(y - ____);\n  }\n  return heap.length === 1 ? heap[0] : 0;\n}",
+    "solution": "function lastStoneWeight(stones) {\n  const heap = [];\n\n  const push = (val) => {\n    heap.push(val);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const parent = (i - 1) >> 1;\n      if (heap[parent] >= heap[i]) break;\n      [heap[parent], heap[i]] = [heap[i], heap[parent]];\n      i = parent;\n    }\n  };\n\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length > 0) {\n      heap[0] = last;\n      let i = 0;\n      while (true) {\n        const left = 2 * i + 1;\n        const right = 2 * i + 2;\n        let largest = i;\n        if (left < heap.length && heap[left] > heap[largest]) largest = left;\n        if (right < heap.length && heap[right] > heap[largest]) largest = right;\n        if (largest === i) break;\n        [heap[i], heap[largest]] = [heap[largest], heap[i]];\n        i = largest;\n      }\n    }\n    return top;\n  };\n\n  for (const s of stones) push(s);\n\n  while (heap.length > 1) {\n    const y = pop();\n    const x = pop();\n    if (y !== x) push(y - x);\n  }\n\n  return heap.length === 1 ? heap[0] : 0;\n}",
+    "traceTable": {
+      "inputLabel": "stones = [2, 7, 4, 1, 8, 1]",
+      "columns": [
+        "turn",
+        "y",
+        "x",
+        "pushed",
+        "remainingCount"
+      ],
+      "rows": [
+        {
+          "turn": 1,
+          "y": 8,
+          "x": 7,
+          "pushed": 1,
+          "remainingCount": 5
+        },
+        {
+          "turn": 2,
+          "y": 4,
+          "x": 2,
+          "pushed": 2,
+          "remainingCount": 4
+        },
+        {
+          "turn": 3,
+          "y": 2,
+          "x": 1,
+          "pushed": 1,
+          "remainingCount": 3
+        },
+        {
+          "turn": 4,
+          "y": 1,
+          "x": 1,
+          "pushed": "-",
+          "remainingCount": 1
+        }
+      ]
+    },
+    "patternTag": "Max-Heap Dynamic Simulation",
+    "patternExplanation": "Repeatedly extracting the two largest elements and re-inserting their difference is the textbook use case for a Max-Heap, avoiding O(n) re-sorts per turn.",
+    "estimatedMinutes": 14,
+    "tests": [
+      {
+        "input": [
+          [2, 7, 4, 1, 8, 1]
+        ],
+        "expected": 1,
+        "label": "Standard simulation ends with weight 1"
+      },
+      {
+        "input": [
+          [1]
+        ],
+        "expected": 1,
+        "label": "Single stone remains untouched"
+      },
+      {
+        "input": [
+          [4, 4]
+        ],
+        "expected": 0,
+        "label": "Two equal stones destroy each other"
+      },
+      {
+        "input": [
+          [10, 4, 2, 10]
+        ],
+        "expected": 2,
+        "label": "10s cancel, 4 and 2 leave 2"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "Empty stone array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [3, 7, 2]
+        ],
+        "expected": 2,
+        "label": "7 vs 3 -> 4, then 4 vs 2 -> 2",
+        "hidden": true
+      }
+    ]
+  }
+]
