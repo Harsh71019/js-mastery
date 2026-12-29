@@ -95,14 +95,12 @@ export interface TelemetryDashboardData {
 
 export const useTelemetryDashboard = () => {
   const [data, setData] = useState<TelemetryDashboardData | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
+  const [loadedTick, setLoadedTick] = useState(-1)
 
   useEffect(() => {
     const controller = new AbortController()
-    setIsLoading(true)
-    setError(null)
 
     fetchWithRetry('/api/telemetry/dashboard', { signal: controller.signal })
       .then((res) => {
@@ -112,12 +110,13 @@ export const useTelemetryDashboard = () => {
       .then((json) => {
         if (controller.signal.aborted) return
         setData(json.data)
-        setIsLoading(false)
+        setError(null)
+        setLoadedTick(tick)
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : 'Failed to load telemetry')
-        setIsLoading(false)
+        setLoadedTick(tick)
       })
 
     return () => {
@@ -129,5 +128,7 @@ export const useTelemetryDashboard = () => {
     setTick((t) => t + 1)
   }, [])
 
-  return { data, isLoading, error, refetch }
+  const isLoading = loadedTick !== tick
+
+  return { data, isLoading, error: isLoading ? null : error, refetch }
 }

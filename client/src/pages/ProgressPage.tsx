@@ -9,7 +9,7 @@ import { CalendarHeatmap } from '@/components/progress/CalendarHeatmap'
 import { SolveHistory } from '@/components/progress/SolveHistory'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { BlurText, ShinyText } from '@/components/bits'
+import { AnimatedContent, BlurText, ShinyText, SpotlightCard } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 
 export const ProgressPage = (): React.JSX.Element => {
@@ -40,7 +40,8 @@ export const ProgressPage = (): React.JSX.Element => {
   const categoriesStarted = CATEGORIES.filter((category) =>
     Object.entries(solvedProblems).some(
       ([id, entry]) =>
-        entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
+        Boolean(entry.solvedAt) &&
+        (entry.category === category.slug || (!entry.category && id.startsWith(category.slug))),
     ),
   ).length
 
@@ -70,14 +71,14 @@ export const ProgressPage = (): React.JSX.Element => {
         <StatCard
           label="Nodes Verified"
           value={`${solvedCount}/${total}`}
-          accentColor="#22c55e"
+          accentColor="#2dd4a0"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#a855f7" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#3b82f6" />
+        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#9b7bff" />
+        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#4f8dff" />
         <StatCard
           label="Sector Coverage"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
-          accentColor="#f59e0b"
+          accentColor="#ffb347"
         />
       </div>
 
@@ -98,30 +99,39 @@ export const ProgressPage = (): React.JSX.Element => {
         <div className="flex flex-col gap-6">
           <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Sector Breakdown</h2>
           <div className="flex flex-col gap-3">
-            {CATEGORIES.map((category) => {
+            {CATEGORIES.map((category, index) => {
               const categorySolved = Object.entries(solvedProblems).filter(
                 ([id, entry]) =>
-                  entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
+                  Boolean(entry.solvedAt) &&
+                  (entry.category === category.slug || (!entry.category && id.startsWith(category.slug))),
               ).length
               if (categorySolved === 0) return null
 
               return (
-                <button
-                  key={category.slug}
-                  type="button"
-                  onClick={() => navigate(`/category/${category.slug}`)}
-                  className="glass-panel rounded-xl p-4 text-left hover:bg-white/[0.04] hover:border-white/20 transition-all duration-300 cursor-pointer flex items-center justify-between group"
-                >
-                  <span className="text-text-primary text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent-blue transition-colors">{category.title}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-accent-green text-[10px] font-bold font-geist px-2 py-0.5 rounded bg-accent-green/10 border border-accent-green/20">
-                      {categorySolved} Verified
-                    </span>
-                    <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-accent-blue transition-colors">
-                      <ArrowRight size={12} className="text-text-tertiary group-hover:text-white transition-colors" />
-                    </div>
-                  </div>
-                </button>
+                <AnimatedContent key={category.slug} distance={14} duration={0.35} delay={Math.min(index * 0.04, 0.32)}>
+                  <SpotlightCard
+                    spotlightColor={`${category.accentColor}26`}
+                    className="rounded-2xl border border-line bg-surface-muted/50 hover:border-line-strong transition-all duration-300"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/category/${category.slug}`)}
+                      className="w-full p-4 text-left cursor-pointer flex items-center justify-between group"
+                    >
+                      <span className="text-foreground text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent transition-colors">
+                        {category.title}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-accent-green text-[10px] font-bold font-geist px-2 py-0.5 rounded-full bg-accent-green/10 border border-accent-green/25 tnum">
+                          {categorySolved} Verified
+                        </span>
+                        <div className="w-6 h-6 rounded-lg bg-surface-elevated/80 border border-line flex items-center justify-center group-hover:bg-accent group-hover:border-accent transition-colors">
+                          <ArrowRight size={12} className="text-foreground-muted group-hover:text-accent-foreground transition-colors" />
+                        </div>
+                      </div>
+                    </button>
+                  </SpotlightCard>
+                </AnimatedContent>
               )
             })}
           </div>

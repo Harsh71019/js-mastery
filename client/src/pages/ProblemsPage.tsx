@@ -1,5 +1,5 @@
 import { ProblemPagination } from '@/components/problems/ProblemPagination'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblems, type ProblemFilters } from '@/hooks/useProblems'
@@ -28,37 +28,52 @@ export const ProblemsPage = (): React.JSX.Element => {
     ? { ...DEFAULT_FILTERS, ...locationState.filters }
     : { ...DEFAULT_FILTERS, ...(companyParam ? { company: companyParam } : {}) }
   const [filters, setFilters] = useState<FilterState>(initialFilters)
-  const [page, setPage] = useState(1)
+  const [pageState, setPageState] = useState<{ page: number; company: string | null }>({
+    page: 1,
+    company: companyParam,
+  })
   const { solvedProblems } = useProgress()
 
-  useEffect(() => {
-    const paramCompany = searchParams.get('company')
-    if (paramCompany && paramCompany !== filters.company) {
-      setFilters((prev) => ({ ...prev, company: paramCompany }))
-      setPage(1)
-    }
-  }, [searchParams, filters.company])
+  const effectiveFilters: FilterState = useMemo(
+    () => ({
+      ...filters,
+      company: companyParam ?? filters.company ?? 'all',
+    }),
+    [filters, companyParam],
+  )
+
+  const page = pageState.company === companyParam ? pageState.page : 1
+  const setPage = (nextPage: number): void => setPageState({ page: nextPage, company: companyParam })
 
   const apiFilters: ProblemFilters = useMemo(
     () => ({
-      search: filters.search,
-      difficulty: filters.difficulty,
-      category: filters.category,
-      type: filters.type,
-      status: filters.status,
-      collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
-      company: !filters.company || filters.company === 'all' ? undefined : filters.company,
-      studyListId: !filters.studyListId || filters.studyListId === 'all' ? undefined : filters.studyListId,
+      search: effectiveFilters.search,
+      difficulty: effectiveFilters.difficulty,
+      category: effectiveFilters.category,
+      type: effectiveFilters.type,
+      status: effectiveFilters.status,
+      collectionId: effectiveFilters.collectionId === 'all' ? undefined : effectiveFilters.collectionId,
+      company: !effectiveFilters.company || effectiveFilters.company === 'all' ? undefined : effectiveFilters.company,
+      studyListId: !effectiveFilters.studyListId || effectiveFilters.studyListId === 'all' ? undefined : effectiveFilters.studyListId,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.company, filters.studyListId, filters.status],
+    [
+      effectiveFilters.search,
+      effectiveFilters.difficulty,
+      effectiveFilters.category,
+      effectiveFilters.type,
+      effectiveFilters.collectionId,
+      effectiveFilters.company,
+      effectiveFilters.studyListId,
+      effectiveFilters.status,
+    ],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
 
   const handleFiltersChange = (next: FilterState): void => {
-    setFilters(next)
-    setPage(1)
     const nextCompany = next.company && next.company !== 'all' ? next.company : null
+    setFilters(next)
+    setPageState({ page: 1, company: nextCompany })
     if (nextCompany !== searchParams.get('company')) {
       const updated = new URLSearchParams(searchParams)
       if (nextCompany) updated.set('company', nextCompany)
@@ -82,10 +97,11 @@ export const ProblemsPage = (): React.JSX.Element => {
       <div className="flex flex-col relative z-10">
         <div className="glass-card rounded-t-3xl border-b-0 relative z-20">
           <FilterBar
-            filters={filters}
+            filters={effectiveFilters}
             resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
             hideTypeFilter
+            defaultType="coding"
           />
         </div>
         <ProblemTable

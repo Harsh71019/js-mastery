@@ -1,5 +1,5 @@
 import { OverlayDialog } from '@/components/ui/OverlayDialog'
-import React from 'react'
+import React, { useId } from 'react'
 import { Button } from './Button'
 
 interface ModalProps {
@@ -21,16 +21,25 @@ export const Modal = ({
   onConfirm,
   onCancel,
 }: ModalProps): React.JSX.Element | null => {
+  const titleId = useId()
+  const descId = useId()
+
   if (!isOpen) return null
 
   return (
-    <OverlayDialog label={title} onDismiss={onCancel} dismissOnBackdrop className="flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+    <OverlayDialog
+      labelledBy={titleId}
+      describedBy={descId}
+      onDismiss={onCancel}
+      dismissOnBackdrop
+      className="flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+    >
       <div
         className="glass-card rounded-3xl p-6 sm:p-7 w-full max-w-md max-h-full overflow-y-auto shadow-2xl relative border-line-strong"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="modal-title" className="text-foreground text-base sm:text-lg font-bold font-display tracking-tight mb-2">{title}</h3>
-        <p id="modal-desc" className="text-foreground-muted text-xs sm:text-sm font-medium mb-6 leading-relaxed">{message}</p>
+        <h3 id={titleId} className="text-foreground text-base sm:text-lg font-bold font-display tracking-tight mb-2">{title}</h3>
+        <p id={descId} className="text-foreground-muted text-xs sm:text-sm font-medium mb-6 leading-relaxed">{message}</p>
         <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-end">
           <Button
             variant="secondary"

@@ -20,6 +20,8 @@ export const Card = ({
 }: CardProps): React.JSX.Element => {
   const isInteractive = Boolean(onClick) || hoverable
 
+  const buttonProps: Record<string, unknown> = onClick ? { type: 'button' } : {}
+
   return (
     <SpotlightCard
       as={onClick ? 'button' : 'div'}
@@ -32,6 +34,7 @@ export const Card = ({
         ${onClick ? 'text-left cursor-pointer w-full active-press' : ''}
         ${className}
       `}
+      {...buttonProps}
     >
       {children}
     </SpotlightCard>

@@ -2,6 +2,7 @@ import { useLocalText } from '@/hooks/useLocalText'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Aurora, ClickSpark } from '@/components/bits'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { getAuroraStops, useAppearanceStore } from '@/store/useAppearanceStore'
 import { Navbar } from './Navbar'
 import { Sidebar } from './Sidebar'
@@ -39,29 +40,30 @@ export const Layout = (): React.JSX.Element => {
       duration={360}
       shape="streak"
       glow={0.35}
+      disabled={isProblemRoute}
       className="relative isolate min-h-dvh overflow-x-clip bg-surface text-foreground"
     >
-      {/* Ambient WebGL2 Aurora sky backdrop */}
-      <div
-        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] transition-opacity duration-500 ${
-          isProblemRoute ? 'opacity-25' : 'opacity-60'
-        }`}
-        aria-hidden="true"
-      >
-        <Aurora
-          colorStops={auroraStops}
-          amplitude={0.9}
-          blend={0.6}
-          speed={0.5}
-        />
+      {/* Ambient WebGL2 Aurora sky backdrop — unmounted on problem workspace to keep coding GPU-free */}
+      {!isProblemRoute && (
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 42%, transparent) 55%, var(--color-surface) 100%)',
-          }}
-        />
-      </div>
+          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] opacity-60 transition-opacity duration-500"
+          aria-hidden="true"
+        >
+          <Aurora
+            colorStops={auroraStops}
+            amplitude={0.9}
+            blend={0.6}
+            speed={0.5}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 42%, transparent) 55%, var(--color-surface) 100%)',
+            }}
+          />
+        </div>
+      )}
 
       <Navbar
         collapsed={collapsed}
@@ -75,7 +77,10 @@ export const Layout = (): React.JSX.Element => {
       />
 
       {!isProblemRoute && (
-        <MobileTabBar onOpenDrawer={() => setIsMobileDrawerOpen(true)} />
+        <MobileTabBar
+          moreOpen={isMobileDrawerOpen}
+          onOpenDrawer={() => setIsMobileDrawerOpen(true)}
+        />
       )}
 
       <div className="flex min-h-dvh w-full pt-(--app-header-height)">
@@ -94,7 +99,9 @@ export const Layout = (): React.JSX.Element => {
           }`}
         >
           <div key={location.pathname} className="motion-safe:page-transition">
-            <Outlet />
+            <ErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
       </div>

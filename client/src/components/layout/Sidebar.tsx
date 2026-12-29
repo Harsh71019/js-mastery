@@ -18,7 +18,7 @@ import {
   ChevronLeft,
   Activity,
 } from 'lucide-react'
-import { LineSidebar, type LineSidebarGroup } from '@/components/bits'
+import { DecryptedText, LineSidebar, type LineSidebarGroup } from '@/components/bits'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
 import { getMasteryRank, MASTERY_RANKS } from '@/utils/ranks'
@@ -149,7 +149,7 @@ export const Sidebar = ({ compact = false, onToggleCompact }: SidebarProps): Rea
 
           <div className="flex flex-col gap-1.5 relative z-10">
             <span className="truncate font-geist text-xs font-bold tracking-tight text-foreground uppercase">
-              {rank.label.replace(/_/g, ' ')}
+              <DecryptedText text={rank.label.replace(/_/g, ' ')} animateOn="hover" sequential />
             </span>
             <div className="flex items-center gap-2">
               <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -179,8 +179,8 @@ export const Sidebar = ({ compact = false, onToggleCompact }: SidebarProps): Rea
         />
       </div>
 
-      {/* Footer Telemetry */}
-      <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+      {/* Footer Telemetry — hidden on xl: where Navbar already renders streak & mastery pills */}
+      <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 xl:hidden">
         {compact ? (
           <div className="flex flex-col items-center gap-1.5">
             {currentStreak > 0 && (

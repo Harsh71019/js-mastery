@@ -20,7 +20,7 @@ import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { Tabs } from '@/components/ui/Tabs'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { BlurText, ShinyText } from '@/components/bits'
+import { AnimatedContent, BlurText, CountUp, DecryptedText, ShinyText, SpotlightCard } from '@/components/bits'
 
 export const StatsPage = (): React.JSX.Element => {
   const activity = useActivityGraph()
@@ -77,7 +77,7 @@ export const StatsPage = (): React.JSX.Element => {
         </div>
         <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-1.5">
           <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist">
-            Sync_Status: Online
+            <DecryptedText text="Sync_Status: Online" animateOn="view" sequential />
           </span>
           <span className="text-[10px] font-bold text-accent-green uppercase font-geist">
             Real-time Telemetry Active
@@ -95,7 +95,7 @@ export const StatsPage = (): React.JSX.Element => {
       </div>
 
       {/* Tab Panels */}
-      <div className="relative z-10">
+      <AnimatedContent key={activeTab} distance={16} duration={0.35} className="relative z-10">
         {activeTab === 'activity' && (
           <div className="flex flex-col gap-10">
             {/* Temporal Activity Matrix */}
@@ -243,35 +243,55 @@ export const StatsPage = (): React.JSX.Element => {
                 accent="amber"
               />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Total Recalls</span>
+                <SpotlightCard
+                  spotlightColor="rgba(255, 179, 71, 0.16)"
+                  className="glass-card rounded-3xl p-6 border border-line flex flex-col gap-2"
+                >
+                  <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-widest opacity-70">Total Recalls</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.totalRecalls}</span>
+                    <span className="text-3xl font-bold text-foreground font-geist tracking-tighter tnum">
+                      <CountUp from={0} value={recallStats.totalRecalls} />
+                    </span>
                     <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">Generations</span>
                   </div>
-                </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Unique Problems Recalled</span>
+                </SpotlightCard>
+                <SpotlightCard
+                  spotlightColor="rgba(79, 141, 255, 0.16)"
+                  className="glass-card rounded-3xl p-6 border border-line flex flex-col gap-2"
+                >
+                  <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-widest opacity-70">Unique Problems Recalled</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.uniqueRecalled}</span>
-                    <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest">Active Logs</span>
+                    <span className="text-3xl font-bold text-foreground font-geist tracking-tighter tnum">
+                      <CountUp from={0} value={recallStats.uniqueRecalled} />
+                    </span>
+                    <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Active Logs</span>
                   </div>
-                </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Recall Success Rate</span>
+                </SpotlightCard>
+                <SpotlightCard
+                  spotlightColor="rgba(45, 212, 160, 0.16)"
+                  className="glass-card rounded-3xl p-6 border border-line flex flex-col gap-2"
+                >
+                  <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-widest opacity-70">Recall Success Rate</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.successRate}%</span>
+                    <span className="text-3xl font-bold text-foreground font-geist tracking-tighter tnum">
+                      <CountUp from={0} value={recallStats.successRate} />%
+                    </span>
                     <span className="text-[10px] font-bold text-accent-green uppercase tracking-widest">Accuracy</span>
                   </div>
-                </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-accent-amber/5 blur-3xl rounded-full -mr-16 -mt-16" />
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Highest Stability</span>
+                </SpotlightCard>
+                <SpotlightCard
+                  spotlightColor="rgba(255, 179, 71, 0.18)"
+                  className="glass-card rounded-3xl p-6 border border-line flex flex-col gap-2 relative overflow-hidden"
+                >
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-accent-amber/5 blur-3xl rounded-full -mr-16 -mt-16 pointer-events-none" />
+                  <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-widest opacity-70">Highest Stability</span>
                   <div className="flex flex-col gap-1">
-                    <span className="text-sm font-bold text-text-primary truncate uppercase tracking-tight">{recallStats.mostRecalledTitle}</span>
-                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">{recallStats.mostRecalledCount} Recalls</span>
+                    <span className="text-sm font-bold text-foreground truncate uppercase tracking-tight">{recallStats.mostRecalledTitle}</span>
+                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest tnum">
+                      <CountUp from={0} value={recallStats.mostRecalledCount} /> Recalls
+                    </span>
                   </div>
-                </Card>
+                </SpotlightCard>
               </div>
             </section>
 
@@ -297,7 +317,7 @@ export const StatsPage = (): React.JSX.Element => {
             </div>
           </div>
         )}
-      </div>
+      </AnimatedContent>
     </PageContainer>
   )
 }

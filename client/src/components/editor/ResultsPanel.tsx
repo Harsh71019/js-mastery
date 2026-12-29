@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react'
+import React, { memo, useEffect, useRef, useState } from 'react'
 import {
   Cpu,
   HardDrive,
@@ -101,7 +101,7 @@ const LoadingSpinner = ({ action }: { action: 'run' | 'submit' | null }): React.
     : 'Executing Code & Profiling Telemetry...'
 
   return (
-    <div className="h-full flex flex-col items-center justify-center text-text-tertiary text-sm gap-4 bg-[#0a0a0a]">
+    <div className="h-full flex flex-col items-center justify-center text-text-tertiary text-sm gap-4 bg-surface">
       <div className="relative">
         <div className={`w-9 h-9 border-2 border-white/5 ${spinColor} rounded-full animate-spin`} />
         <div
@@ -119,23 +119,42 @@ const LoadingSpinner = ({ action }: { action: 'run' | 'submit' | null }): React.
 
 const StdoutViewer: React.FC<{ logs?: readonly string[] }> = memo(({ logs }) => {
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current)
+      }
+    }
+  }, [])
 
   if (!logs || logs.length === 0) {
     return (
-      <div className="mt-2.5 p-3 rounded-lg bg-black/40 border border-white/5 text-[11px] text-text-tertiary font-geist italic">
+      <div className="mt-2.5 p-3 rounded-lg bg-surface-muted/80 border border-line text-[11px] text-text-tertiary font-geist italic">
         No stdout output recorded for this test case. Use console.log() to print debug values.
       </div>
     )
   }
 
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(logs.join('\n'))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const handleCopy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(logs.join('\n'))
+      setCopied(true)
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = setTimeout(() => {
+        setCopied(false)
+        copyTimerRef.current = null
+      }, 2000)
+    } catch {
+      setCopied(false)
+    }
   }
 
   return (
-    <div className="mt-2.5 rounded-lg border border-white/10 bg-[#060606] overflow-hidden">
+    <div className="mt-2.5 rounded-lg border border-line bg-surface-muted overflow-hidden">
       <div className="flex items-center justify-between px-3 py-1.5 bg-white/[0.03] border-b border-white/5 text-[10px] font-geist font-bold text-text-tertiary">
         <div className="flex items-center gap-1.5 text-accent-blue">
           <Terminal size={12} />
@@ -188,13 +207,22 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 }) => {
   const [editingInputText, setEditingInputText] = useState<string | null>(null)
   const [inputError, setInputError] = useState<string | null>(null)
+  const [prevCaseIndex, setPrevCaseIndex] = useState(activeCaseIndex)
+
+  if (prevCaseIndex !== activeCaseIndex) {
+    setPrevCaseIndex(activeCaseIndex)
+    setEditingInputText(null)
+    setInputError(null)
+  }
 
   if (isRunning) {
     return <LoadingSpinner action={action} />
   }
 
-  const currentTest = testcases[activeCaseIndex] ?? testcases[0]
-  const currentResult = results ? results[activeCaseIndex] : null
+  const safeTestIndex = testcases.length > 0 ? Math.min(Math.max(0, activeCaseIndex), testcases.length - 1) : 0
+  const currentTest = testcases[safeTestIndex]
+  const safeResultIndex = results && results.length > 0 ? Math.min(Math.max(0, activeCaseIndex), results.length - 1) : 0
+  const currentResult = results && results.length > 0 ? results[safeResultIndex] : null
 
   const passCount = results ? results.filter((r) => r.passed).length : 0
   const allPassed = Boolean(results && results.length > 0 && passCount === results.length)
@@ -376,7 +404,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                       value={editingInputText}
                       onChange={(e) => setEditingInputText(e.target.value)}
                       rows={5}
-                      className="w-full bg-[#050505] border border-accent-blue/40 rounded-lg p-3 font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-accent-blue"
+                      className="w-full bg-surface border border-accent-blue/40 rounded-lg p-3 font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-accent-blue"
                       placeholder="Enter JSON input..."
                     />
                     {inputError && <span className="text-[11px] text-accent-red font-geist">{inputError}</span>}
@@ -392,7 +420,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                 ) : (
                   <div className="flex flex-col gap-2">
                     <div className="relative group">
-                      <pre className="p-3 rounded-lg bg-[#050505] border border-white/5 font-mono text-xs text-text-secondary leading-relaxed overflow-x-auto">
+                      <pre className="p-3 rounded-lg bg-surface border border-line font-mono text-xs text-text-secondary leading-relaxed overflow-x-auto">
                         <code>{stringifyPretty(currentTest.input)}</code>
                       </pre>
                       {onUpdateCaseInput && (
@@ -411,7 +439,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist mb-1 block">
                           Expected Output
                         </span>
-                        <pre className="p-2.5 rounded-lg bg-[#050505] border border-white/5 font-mono text-xs text-accent-green leading-relaxed overflow-x-auto">
+                        <pre className="p-2.5 rounded-lg bg-surface border border-line font-mono text-xs text-accent-green leading-relaxed overflow-x-auto">
                           <code>{stringifyPretty(currentTest.expected)}</code>
                         </pre>
                       </div>
@@ -543,7 +571,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                       type="button"
                       onClick={() => onSelectCase(idx)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                        activeCaseIndex === idx
+                        safeResultIndex === idx
                           ? 'bg-surface-elevated text-foreground border border-line-strong'
                           : 'bg-surface-muted/50 text-foreground-muted hover:text-foreground border border-line'
                       }`}
@@ -577,7 +605,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
                           Input
                         </span>
-                        <pre className="p-3 rounded-xl bg-[#0e0e0e] border border-white/5 font-mono text-xs text-text-secondary leading-relaxed overflow-x-auto min-h-[50px]">
+                        <pre className="p-3 rounded-xl bg-surface-muted border border-line font-mono text-xs text-text-secondary leading-relaxed overflow-x-auto min-h-[50px]">
                           <code>{stringifyPretty(currentResult.input)}</code>
                         </pre>
                       </div>
@@ -588,7 +616,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                           Your Output
                         </span>
                         <pre
-                          className={`p-3 rounded-xl bg-[#0e0e0e] border font-mono text-xs leading-relaxed overflow-x-auto min-h-[50px] ${
+                          className={`p-3 rounded-xl bg-surface-muted border font-mono text-xs leading-relaxed overflow-x-auto min-h-[50px] ${
                             currentResult.passed
                               ? 'text-accent-green border-accent-green/20'
                               : 'text-accent-red border-accent-red/20'
@@ -603,7 +631,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
                           Expected Output
                         </span>
-                        <pre className="p-3 rounded-xl bg-[#0e0e0e] border border-white/5 font-mono text-xs text-accent-green/80 leading-relaxed overflow-x-auto min-h-[50px]">
+                        <pre className="p-3 rounded-xl bg-surface-muted border border-line font-mono text-xs text-accent-green/80 leading-relaxed overflow-x-auto min-h-[50px]">
                           <code>
                             {currentResult.expected === null || currentResult.expected === undefined
                               ? '—'

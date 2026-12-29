@@ -183,39 +183,65 @@ export function Aurora({
     }
     if (gl === null) return undefined
 
-    const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
-    const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
-    const program = gl.createProgram()
-    if (vertex === null || fragment === null || program === null) return undefined
+    const context = gl
+    let program: WebGLProgram | null = null
+    let buffer: WebGLBuffer | null = null
+    let vao: WebGLVertexArrayObject | null = null
+    let uResolution: WebGLUniformLocation | null = null
+    let uTime: WebGLUniformLocation | null = null
+    let uStops: WebGLUniformLocation | null = null
+    let uStopCount: WebGLUniformLocation | null = null
+    let uAmplitude: WebGLUniformLocation | null = null
+    let uBlend: WebGLUniformLocation | null = null
+    let uHeight: WebGLUniformLocation | null = null
+    let uOpacity: WebGLUniformLocation | null = null
 
-    gl.attachShader(program, vertex)
-    gl.attachShader(program, fragment)
-    gl.bindAttribLocation(program, 0, 'aPosition')
-    gl.linkProgram(program)
-    gl.deleteShader(vertex)
-    gl.deleteShader(fragment)
+    const initPipeline = (): boolean => {
+      const vertex = compileShader(context, context.VERTEX_SHADER, VERTEX_SHADER)
+      const fragment = compileShader(context, context.FRAGMENT_SHADER, FRAGMENT_SHADER)
+      const nextProgram = context.createProgram()
+      if (vertex === null || fragment === null || nextProgram === null) {
+        if (vertex !== null) context.deleteShader(vertex)
+        if (fragment !== null) context.deleteShader(fragment)
+        if (nextProgram !== null) context.deleteProgram(nextProgram)
+        return false
+      }
 
-    if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
-      gl.deleteProgram(program)
-      return undefined
+      context.attachShader(nextProgram, vertex)
+      context.attachShader(nextProgram, fragment)
+      context.bindAttribLocation(nextProgram, 0, 'aPosition')
+      context.linkProgram(nextProgram)
+      context.deleteShader(vertex)
+      context.deleteShader(fragment)
+
+      if (context.getProgramParameter(nextProgram, context.LINK_STATUS) !== true) {
+        context.deleteProgram(nextProgram)
+        return false
+      }
+
+      const nextBuffer = context.createBuffer()
+      const nextVao = context.createVertexArray()
+      context.bindVertexArray(nextVao)
+      context.bindBuffer(context.ARRAY_BUFFER, nextBuffer)
+      context.bufferData(context.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), context.STATIC_DRAW)
+      context.enableVertexAttribArray(0)
+      context.vertexAttribPointer(0, 2, context.FLOAT, false, 0, 0)
+
+      program = nextProgram
+      buffer = nextBuffer
+      vao = nextVao
+      uResolution = context.getUniformLocation(nextProgram, 'uResolution')
+      uTime = context.getUniformLocation(nextProgram, 'uTime')
+      uStops = context.getUniformLocation(nextProgram, 'uStops')
+      uStopCount = context.getUniformLocation(nextProgram, 'uStopCount')
+      uAmplitude = context.getUniformLocation(nextProgram, 'uAmplitude')
+      uBlend = context.getUniformLocation(nextProgram, 'uBlend')
+      uHeight = context.getUniformLocation(nextProgram, 'uHeight')
+      uOpacity = context.getUniformLocation(nextProgram, 'uOpacity')
+      return true
     }
 
-    const buffer = gl.createBuffer()
-    const vao = gl.createVertexArray()
-    gl.bindVertexArray(vao)
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    gl.enableVertexAttribArray(0)
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-
-    const uResolution = gl.getUniformLocation(program, 'uResolution')
-    const uTime = gl.getUniformLocation(program, 'uTime')
-    const uStops = gl.getUniformLocation(program, 'uStops')
-    const uStopCount = gl.getUniformLocation(program, 'uStopCount')
-    const uAmplitude = gl.getUniformLocation(program, 'uAmplitude')
-    const uBlend = gl.getUniformLocation(program, 'uBlend')
-    const uHeight = gl.getUniformLocation(program, 'uHeight')
-    const uOpacity = gl.getUniformLocation(program, 'uOpacity')
+    if (!initPipeline()) return undefined
 
     const palette = new Float32Array(MAX_STOPS * 3)
     normalizedStops.forEach((hex, index) => {
@@ -225,18 +251,20 @@ export function Aurora({
       palette[index * 3 + 2] = b
     })
 
-    const reduce =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null
+    let reduce = mq?.matches ?? false
 
     let clock = 0
     let last = 0
     let raf = 0
     let alive = true
-
-    const context = gl
+    let contextLost = false
 
     const render = (): void => {
+      if (contextLost || program === null) return
       context.viewport(0, 0, canvas.width, canvas.height)
       context.useProgram(program)
       context.bindVertexArray(vao)
@@ -260,7 +288,7 @@ export function Aurora({
 
     const frame = (now: number): void => {
       raf = 0
-      if (!alive || document.hidden) return
+      if (!alive || document.hidden || contextLost) return
       const dt = last > 0 ? Math.min(0.05, Math.max(0.001, (now - last) / 1000)) : 1 / 60
       last = now
       if (!reduce) {
@@ -274,7 +302,37 @@ export function Aurora({
 
     const onVisibility = (): void => {
       last = 0
-      if (!document.hidden && !reduce && raf === 0 && alive) {
+      if (!document.hidden && !reduce && !contextLost && raf === 0 && alive) {
+        raf = requestAnimationFrame(frame)
+      }
+    }
+
+    const onReducedChange = (event: MediaQueryListEvent): void => {
+      reduce = event.matches
+      if (reduce) {
+        cancelAnimationFrame(raf)
+        raf = 0
+        render()
+      } else if (!document.hidden && !contextLost && raf === 0 && alive) {
+        last = 0
+        raf = requestAnimationFrame(frame)
+      }
+    }
+
+    const onContextLost = (event: Event): void => {
+      event.preventDefault()
+      contextLost = true
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+
+    const onContextRestored = (): void => {
+      if (!alive) return
+      contextLost = false
+      if (!initPipeline()) return
+      last = 0
+      resize()
+      if (!reduce && !document.hidden && raf === 0) {
         raf = requestAnimationFrame(frame)
       }
     }
@@ -282,6 +340,9 @@ export function Aurora({
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null
     observer?.observe(container)
     document.addEventListener('visibilitychange', onVisibility)
+    mq?.addEventListener?.('change', onReducedChange)
+    canvas.addEventListener('webglcontextlost', onContextLost)
+    canvas.addEventListener('webglcontextrestored', onContextRestored)
     resize()
     if (!reduce) {
       raf = requestAnimationFrame(frame)
@@ -292,9 +353,14 @@ export function Aurora({
       cancelAnimationFrame(raf)
       observer?.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
-      context.deleteProgram(program)
-      context.deleteBuffer(buffer)
-      context.deleteVertexArray(vao)
+      mq?.removeEventListener?.('change', onReducedChange)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      if (!contextLost) {
+        if (program !== null) context.deleteProgram(program)
+        if (buffer !== null) context.deleteBuffer(buffer)
+        if (vao !== null) context.deleteVertexArray(vao)
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopsKey, amplitude, blend, speed, height, opacity])

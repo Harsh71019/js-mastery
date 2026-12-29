@@ -4,6 +4,7 @@ export interface GradientTextProps {
   readonly children: ReactNode
   readonly className?: string
   readonly colors?: readonly string[]
+  readonly animationSpeed?: number
 }
 
 /**
@@ -13,6 +14,7 @@ export function GradientText({
   children,
   className = '',
   colors = ['var(--color-accent)', 'var(--color-accent-green)', 'var(--color-accent-purple)', 'var(--color-accent)'],
+  animationSpeed,
 }: GradientTextProps): ReactNode {
   return (
     <span
@@ -25,6 +27,7 @@ export function GradientText({
       style={{
         backgroundImage: `linear-gradient(90deg, ${colors.join(', ')})`,
         backgroundSize: '200% 100%',
+        ...(animationSpeed ? { animationDuration: `${animationSpeed}s` } : {}),
       }}
     >
       {children}

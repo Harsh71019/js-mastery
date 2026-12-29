@@ -51,6 +51,7 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
         <button
           type="button"
           onClick={() => navigate(backPath)}
+          aria-label="Back to problems"
           className="grid place-items-center h-9 w-9 rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors shrink-0 cursor-pointer active-press"
           title={`Back to ${isQuiz ? 'Quiz Hub' : 'Problems'}`}
         >

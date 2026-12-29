@@ -29,6 +29,23 @@ export interface SolvedEntry {
   readonly lastRecalledAt?:  string
 }
 
+export interface ArticleQuizQuestionResult {
+  readonly questionIndex: number
+  readonly question: string
+  readonly userAnswer: number
+  readonly correctIndex: number
+  readonly isCorrect: boolean
+  readonly explanation: string
+}
+
+export interface ArticleQuizSubmissionResult {
+  readonly score: number
+  readonly total: number
+  readonly percentage: number
+  readonly passed: boolean
+  readonly results: readonly ArticleQuizQuestionResult[]
+}
+
 export interface ProblemMeta {
   readonly title: string
   readonly category: CategorySlug
@@ -69,7 +86,7 @@ interface ProgressActions {
   completeArticle:        (id: string) => Promise<void>
   toggleBookmarkArticle:  (id: string) => Promise<void>
   saveArticleNote:        (id: string, note: string) => Promise<void>
-  submitArticleQuiz:      (id: string, answers: number[]) => Promise<{ score: number; total: number; percentage: number; passed: boolean; results: any[] }>
+  submitArticleQuiz:      (id: string, answers: number[]) => Promise<ArticleQuizSubmissionResult>
 }
 
 type ProgressStore = ProgressState & ProgressActions
@@ -326,7 +343,11 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
       body: JSON.stringify({ answers }),
     })
     if (!response.ok) throw new Error(`Server error: ${response.status}`)
-    const json = await response.json()
+    const json = (await response.json()) as {
+      success: boolean
+      error?: string
+      data?: ArticleQuizSubmissionResult & { progress?: Omit<ProgressState, 'isLoaded'> }
+    }
     if (!json.success || !json.data) throw new Error(json.error || 'Quiz submission failed')
 
     const { score, total, percentage, passed, results, progress } = json.data

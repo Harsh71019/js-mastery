@@ -3,8 +3,9 @@ import { AlertTriangle, RefreshCw, Home } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
 interface ErrorBoundaryProps {
-  children: ReactNode
-  fallback?: ReactNode
+  readonly children: ReactNode
+  readonly fallback?: ReactNode
+  readonly resetKey?: string
 }
 
 interface ErrorBoundaryState {
@@ -20,6 +21,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, error }
+  }
+
+  public override componentDidUpdate(prevProps: ErrorBoundaryProps): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null })
+    }
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
@@ -41,7 +48,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-surface text-foreground">
+        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-surface bg-grid-pattern text-foreground">
           <div className="glass-card max-w-md w-full p-7 rounded-3xl border-line-strong shadow-2xl flex flex-col items-center text-center">
             <div className="w-12 h-12 rounded-2xl bg-accent-red/10 border border-accent-red/25 flex items-center justify-center text-accent-red mb-4">
               <AlertTriangle size={22} />

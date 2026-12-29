@@ -1,11 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 
 export interface CountUpProps {
   readonly value: number
+  readonly from?: number
   readonly format?: (value: number) => string
   readonly durationMs?: number
   readonly className?: string
+}
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+function subscribeReducedMotion(callback: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {}
+  }
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY)
+  mq.addEventListener('change', callback)
+  return () => mq.removeEventListener('change', callback)
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+function getReducedMotionServerSnapshot(): boolean {
+  return false
 }
 
 /**
@@ -14,23 +37,30 @@ export interface CountUpProps {
  */
 export function CountUp({
   value,
+  from,
   format = (n) => String(Math.round(n)),
   durationMs = 550,
   className,
 }: CountUpProps): ReactNode {
-  const [display, setDisplay] = useState<number>(value)
-  const previousRef = useRef<number>(value)
-
-  const prefersReduced =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const initial = from !== undefined ? from : value
+  const [display, setDisplay] = useState<number>(initial)
+  const previousRef = useRef<number>(initial)
+  const prefersReduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  )
 
   useEffect(() => {
     const startValue = previousRef.current
     previousRef.current = value
 
-    if (startValue === value || prefersReduced || typeof requestAnimationFrame !== 'function') {
+    if (
+      startValue === value ||
+      prefersReduced ||
+      durationMs <= 0 ||
+      typeof requestAnimationFrame !== 'function'
+    ) {
       return
     }
 
@@ -54,6 +84,6 @@ export function CountUp({
     }
   }, [value, durationMs, prefersReduced])
 
-  const shown = prefersReduced ? value : display
+  const shown = prefersReduced || durationMs <= 0 ? value : display
   return <span className={className}>{format(shown)}</span>
 }

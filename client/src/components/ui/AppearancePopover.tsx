@@ -9,6 +9,8 @@ import {
 export const AppearancePopover = (): React.JSX.Element => {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
 
   const auroraPreset = useAppearanceStore((s) => s.auroraPreset)
   const accent = useAppearanceStore((s) => s.accent)
@@ -20,13 +22,18 @@ export const AppearancePopover = (): React.JSX.Element => {
 
   useEffect(() => {
     if (!open) return
+    popoverRef.current?.focus()
+
     const handleClickOutside = (event: MouseEvent): void => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false)
       }
     }
     const handleEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleEscape)
@@ -36,9 +43,18 @@ export const AppearancePopover = (): React.JSX.Element => {
     }
   }, [open])
 
+  const handleContainerBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
+    if (!open) return
+    const nextFocus = event.relatedTarget as Node | null
+    if (nextFocus && containerRef.current && !containerRef.current.contains(nextFocus)) {
+      setOpen(false)
+    }
+  }
+
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} onBlur={handleContainerBlur} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
@@ -56,9 +72,11 @@ export const AppearancePopover = (): React.JSX.Element => {
 
       {open && (
         <div
+          ref={popoverRef}
+          tabIndex={-1}
           role="dialog"
           aria-label="Appearance settings"
-          className="glass-card animate-popover-in absolute right-0 top-11 z-50 w-72 rounded-2xl p-4 shadow-2xl"
+          className="glass-card animate-popover-in absolute right-0 top-11 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl p-4 shadow-2xl focus:outline-none"
         >
           <div className="mb-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">

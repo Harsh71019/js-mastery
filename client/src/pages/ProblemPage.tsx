@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react'
 import { useParams, Navigate, useSearchParams } from 'react-router-dom'
+import { RefreshCw } from 'lucide-react'
 import { useProblem } from '@/hooks/useProblem'
 import { isMcqProblem, isTrickProblem } from '@/types/problem'
 import { McqProblemView } from '@/components/problems/McqProblemView'
 import { TrickQuestionView } from '@/components/problems/TrickQuestionView'
 import { CodingProblemView } from '@/components/problems/CodingProblemView'
+import { Button } from '@/components/ui/Button'
 
 const logVisit = (problemId: string): void => {
   fetch(`/api/visits/${problemId}`, { method: 'POST' }).catch(() => undefined)
@@ -21,13 +23,16 @@ export const ProblemPage = (): React.JSX.Element => {
 
   if (isLoading) {
     return (
-      <div className="flex h-[calc(100dvh-var(--app-header-height))] overflow-hidden">
-        <div className="w-2/5 border-r border-border-default p-5 flex flex-col gap-4">
+      <div className="flex h-[calc(100dvh-var(--app-header-height))] overflow-hidden bg-surface">
+        <div className="w-full lg:w-2/5 border-r border-line p-5 flex flex-col gap-4 bg-surface-muted/40">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-6 bg-bg-tertiary rounded animate-pulse" />
+            <div key={i} className="glass-card h-8 rounded-2xl border border-line animate-pulse" />
           ))}
         </div>
-        <div className="flex-1 bg-bg-primary" />
+        <div className="hidden lg:flex flex-1 p-5 flex-col gap-4 bg-surface">
+          <div className="glass-card flex-1 rounded-3xl border border-line animate-pulse" />
+          <div className="glass-card h-44 rounded-3xl border border-line animate-pulse" />
+        </div>
       </div>
     )
   }
@@ -36,8 +41,24 @@ export const ProblemPage = (): React.JSX.Element => {
 
   if (error || !problem) {
     return (
-      <div role="alert" className="px-4 text-center flex items-center justify-center h-[calc(100dvh-var(--app-header-height))] text-text-tertiary text-sm">
-        Failed to load problem — is the server running?
+      <div role="alert" className="px-4 flex items-center justify-center h-[calc(100dvh-var(--app-header-height))] bg-surface">
+        <div className="glass-card rounded-3xl border border-accent-red/25 px-8 py-7 text-center flex flex-col items-center gap-4 max-w-sm">
+          <p className="text-accent-red font-bold font-geist uppercase tracking-widest text-xs">
+            Failed to Load Problem
+          </p>
+          <p className="text-foreground-muted text-xs leading-relaxed">
+            Could not fetch this problem from the server. Check your connection and try again.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => window.location.reload()}
+          >
+            <RefreshCw size={13} />
+            <span>Retry</span>
+          </Button>
+        </div>
       </div>
     )
   }

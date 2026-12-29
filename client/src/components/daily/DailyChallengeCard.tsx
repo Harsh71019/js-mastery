@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Clock, ArrowRight, Calendar } from 'lucide-react'
 import type { AnyProblem } from '@/types/problem'
 import { DifficultyBadge, TypeBadge } from '@/components/ui/Badge'
-import { BorderGlow } from '@/components/bits'
-import { Button } from '@/components/ui/Button'
+import { BorderGlow, Magnet, StarBorder } from '@/components/bits'
 
 interface DailyChallengeCardProps {
   readonly problem: AnyProblem
@@ -60,15 +59,24 @@ export const DailyChallengeCard = ({ problem, date }: DailyChallengeCardProps): 
             <Clock size={13} className="opacity-70" />
             Estimated: {problem.estimatedMinutes} min
           </span>
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => navigate(`/problem/${problem.id}`)}
-            className="w-full sm:w-auto px-6 font-geist uppercase text-xs tracking-wider"
-          >
-            <span>Start Challenge</span>
-            <ArrowRight size={14} />
-          </Button>
+          <Magnet padding={24} magnetStrength={6} wrapperClassName="w-full sm:w-auto">
+            <StarBorder
+              as="button"
+              type="button"
+              onClick={() => navigate(`/problem/${problem.id}`)}
+              radius={999}
+              color="var(--color-accent)"
+              trailColor="#9b7bff"
+              backgroundColor="var(--color-surface-elevated)"
+              textColor="var(--color-foreground)"
+              hover="reveal"
+              clickPulse
+              className="active-press w-full sm:w-auto min-h-11 px-6 py-2.5 font-geist font-bold uppercase text-xs tracking-wider shadow-glow hover:shadow-glow-strong cursor-pointer"
+            >
+              <span>Start Challenge</span>
+              <ArrowRight size={14} />
+            </StarBorder>
+          </Magnet>
         </div>
       </div>
     </BorderGlow>

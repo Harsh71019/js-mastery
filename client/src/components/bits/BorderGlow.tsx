@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { MouseEvent, ReactNode } from 'react'
+import { useCallback, useRef } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 
 export interface BorderGlowProps {
   readonly children: ReactNode
@@ -9,32 +9,44 @@ export interface BorderGlowProps {
 
 /**
  * React Bits BorderGlow container: a radial edge highlight tracks the cursor
- * around the panel perimeter.
+ * around the panel perimeter via direct DOM ref updates (zero React re-renders).
  */
 export function BorderGlow({
   children,
   className = '',
   glowColor = 'var(--color-accent)',
 }: BorderGlowProps): ReactNode {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const glowRef = useRef<HTMLSpanElement>(null)
 
-  function handleMouseMove(event: MouseEvent<HTMLDivElement>): void {
-    const rect = event.currentTarget.getBoundingClientRect()
-    setPos({ x: event.clientX - rect.left, y: event.clientY - rect.top })
-  }
+  const handlePointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const glow = glowRef.current
+      if (glow === null) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      glow.style.background = `radial-gradient(480px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, color-mix(in srgb, ${glowColor} 55%, transparent), transparent 65%)`
+      glow.style.opacity = '1'
+    },
+    [glowColor],
+  )
+
+  const handlePointerLeave = useCallback(() => {
+    if (glowRef.current !== null) glowRef.current.style.opacity = '0'
+  }, [])
 
   return (
     <div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setPos(null)}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative rounded-3xl p-[1px] transition-shadow duration-300"
-      style={{
-        background:
-          pos !== null
-            ? `radial-gradient(480px circle at ${pos.x}px ${pos.y}px, color-mix(in srgb, ${glowColor} 55%, transparent), var(--color-line) 65%)`
-            : 'var(--color-line)',
-      }}
+      style={{ background: 'var(--color-line)' }}
     >
+      <span
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 motion-reduce:hidden"
+      />
       <div
         className={[
           'glass-card relative h-full w-full rounded-[calc(1.5rem-1px)] border-0',

@@ -3,6 +3,7 @@ import { useMatch, useNavigate } from 'react-router-dom'
 import { Repeat2, Flame, CheckCircle2, Search, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
+import { Magnet } from '@/components/bits'
 import { AppearancePopover } from '@/components/ui/AppearancePopover'
 import { NavbarProblemSection } from './NavbarProblemSection'
 import { NavbarPageSection } from './NavbarPageSection'
@@ -27,7 +28,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:pl-[max(0.75rem,env(safe-area-inset-left))] sm:pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))]">
       <div className="pointer-events-auto glass-card mx-auto flex h-13 w-full items-center gap-2 sm:gap-3.5 rounded-full px-2.5 sm:px-3.5 shadow-2xl">
         {/* Left: Menu / Sidebar Toggle & Brand */}
         <div className="flex items-center gap-2 shrink-0">
@@ -71,7 +72,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
         <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />
 
         {/* Center Section: React Bits PillNav or Problem Breadcrumbs */}
-        <div className="flex-1 min-w-0 flex items-center justify-center lg:justify-start overflow-hidden">
+        <div className="flex-1 min-w-0 flex items-center justify-center lg:justify-start">
           {problemId !== undefined ? (
             <NavbarProblemSection id={problemId} />
           ) : (
@@ -93,18 +94,20 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           </button>
 
           {/* Desktop Search Pill */}
-          <button
-            type="button"
-            onClick={openSearch}
-            className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface-muted/60 px-3.5 text-xs font-geist text-foreground-muted transition-all duration-200 hover:border-line-strong hover:text-foreground cursor-pointer active-press"
-            title="Search commands and problems"
-          >
-            <Search size={13} className="text-foreground-muted" />
-            <span>Search</span>
-            <kbd className="rounded-full border border-line bg-surface-elevated/80 px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase">
-              ⌘K
-            </kbd>
-          </button>
+          <Magnet padding={24} magnetStrength={7} wrapperClassName="hidden sm:inline-flex">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface-muted/60 px-3.5 text-xs font-geist text-foreground-muted transition-all duration-200 hover:border-line-strong hover:text-foreground cursor-pointer active-press"
+              title="Search commands and problems"
+            >
+              <Search size={13} className="text-foreground-muted" />
+              <span>Search</span>
+              <kbd className="rounded-full border border-line bg-surface-elevated/80 px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase">
+                ⌘K
+              </kbd>
+            </button>
+          </Magnet>
 
           {/* Appearance Customizer (Aurora, Accent, Glass Opacity) */}
           <AppearancePopover />

@@ -202,7 +202,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           </nav>
         </div>
 
-        <div className="p-4 border-t border-line bg-surface-muted/30 flex items-center justify-between gap-2.5 shrink-0">
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-line bg-surface-muted/30 flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-accent-amber/10 border border-accent-amber/20 flex-1">
             <Flame size={14} className="text-accent-amber fill-accent-amber/25" />
             <div className="flex flex-col">

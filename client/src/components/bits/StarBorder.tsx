@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 export type StarBorderTheme = 'dark' | 'light';
 
@@ -102,10 +102,18 @@ const rgba = (rgb: Rgb, alpha: number) =>
 let colorContext: CanvasRenderingContext2D | null = null;
 
 const toRgb = (color: string): Rgb => {
+  let resolved = color.trim();
+  if (resolved.startsWith('var(') && typeof document !== 'undefined') {
+    const match = /^var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)$/.exec(resolved);
+    if (match) {
+      const propVal = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+      resolved = propVal || (match[2]?.trim() ?? '#ffffff');
+    }
+  }
   colorContext = colorContext ?? document.createElement('canvas').getContext('2d');
   if (!colorContext) return WHITE;
   colorContext.fillStyle = '#000000';
-  colorContext.fillStyle = color;
+  colorContext.fillStyle = resolved;
   const value = String(colorContext.fillStyle);
   if (value.startsWith('#')) {
     const hex = parseInt(value.slice(1, 7), 16);
@@ -169,9 +177,9 @@ const project = (shape: Shape, px: number, py: number) => {
   let offset = 0;
   shape.segments.forEach(segment => {
     if (segment.length > 0) {
-      let s = 0;
-      let x = 0;
-      let y = 0;
+      let s: number;
+      let x: number;
+      let y: number;
       if (segment.angle === null) {
         s = clamp((px - segment.x) * segment.dx + (py - segment.y) * segment.dy, 0, segment.length);
         x = segment.x + segment.dx * s;
@@ -240,7 +248,10 @@ const StarBorder = <T extends React.ElementType = 'button'>({
     clickPulse
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -416,16 +427,26 @@ const StarBorder = <T extends React.ElementType = 'button'>({
 
       const ring = state.flash * (s.light ? 0.18 : 0.32) + state.boost * state.reveal * (s.light ? 0.07 : 0.12);
       if (ring > 0.005) {
+        const rw = Math.max(1, state.width - s.thickness);
+        const rh = Math.max(1, state.height - s.thickness);
+        const rr = Math.max(0, shape.r);
         ctx.lineWidth = s.thickness + 2 * s.glow;
         ctx.strokeStyle = rgba(colors.head, ring);
         ctx.beginPath();
-        ctx.roundRect(
-          0,
-          0,
-          Math.max(1, state.width - s.thickness),
-          Math.max(1, state.height - s.thickness),
-          Math.max(0, shape.r)
-        );
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(0, 0, rw, rh, rr);
+        } else {
+          ctx.moveTo(rr, 0);
+          ctx.lineTo(rw - rr, 0);
+          ctx.arcTo(rw, 0, rw, rr, rr);
+          ctx.lineTo(rw, rh - rr);
+          ctx.arcTo(rw, rh, rw - rr, rh, rr);
+          ctx.lineTo(rr, rh);
+          ctx.arcTo(0, rh, 0, rh - rr, rr);
+          ctx.lineTo(0, rr);
+          ctx.arcTo(0, 0, rr, 0, rr);
+          ctx.closePath();
+        }
         ctx.stroke();
       }
 
@@ -477,7 +498,7 @@ const StarBorder = <T extends React.ElementType = 'button'>({
         resizePending = false;
         applyMeasure();
       }
-      if (!alive) return;
+      if (!alive || document.hidden) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -546,11 +567,13 @@ const StarBorder = <T extends React.ElementType = 'button'>({
         dust.length > 0;
       const moving = Math.abs(state.motion) > 0.05 || cruise !== 0 || state.lap >= 0;
       const showing = state.reveal > 0.002 || revealTarget > 0;
-      if (state.visible && (settling || (moving && showing) || state.hovered)) raf = requestAnimationFrame(frame);
+      if (state.visible && !document.hidden && (settling || (moving && showing) || state.hovered)) {
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     const wake = () => {
-      if (raf || !alive || !state.visible) return;
+      if (raf || !alive || !state.visible || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -597,6 +620,17 @@ const StarBorder = <T extends React.ElementType = 'button'>({
       wake();
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else {
+        wake();
+      }
+    };
+
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(root);
     const visibility = new IntersectionObserver(entries => {
@@ -604,6 +638,7 @@ const StarBorder = <T extends React.ElementType = 'button'>({
       if (state.visible) wake();
     });
     visibility.observe(root);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     root.addEventListener('pointerenter', onEnter);
     root.addEventListener('pointerleave', onLeave);
     root.addEventListener('pointerdown', onDown);
@@ -618,6 +653,7 @@ const StarBorder = <T extends React.ElementType = 'button'>({
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       visibility.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointerleave', onLeave);
       root.removeEventListener('pointerdown', onDown);
@@ -629,7 +665,21 @@ const StarBorder = <T extends React.ElementType = 'button'>({
 
   useEffect(() => {
     wakeRef.current?.();
-  });
+  }, [
+    theme,
+    light,
+    trailColor,
+    duration,
+    thickness,
+    radius,
+    trailLength,
+    stars,
+    glow,
+    sparkle,
+    direction,
+    hover,
+    clickPulse
+  ]);
 
   return (
     <Component

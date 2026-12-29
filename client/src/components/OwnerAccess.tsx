@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Repeat2 } from 'lucide-react'
+import { RefreshCw, Repeat2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 
@@ -14,6 +14,7 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -23,10 +24,10 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
         setStatus(await response.json() as SessionStatus)
       })
       .catch(() => {
-        if (!controller.signal.aborted) setError('Could not reach the server. Reload to try again.')
+        if (!controller.signal.aborted) setError('Could not reach the server. Try again.')
       })
     return () => controller.abort()
-  }, [])
+  }, [retryKey])
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,7 +62,7 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
   if (status?.authenticated) return children
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface p-6 text-foreground">
+    <main className="grid min-h-dvh place-items-center bg-surface bg-grid-pattern p-6 text-foreground">
       <section className="glass-card w-full max-w-sm space-y-5 rounded-3xl p-7 shadow-2xl">
         <div className="flex items-center gap-3">
           <div className="grid h-9 w-9 place-items-center rounded-full border border-line-strong bg-surface-elevated text-accent shadow-glow-sm">
@@ -103,7 +104,28 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
         )}
         {status?.configured === false && <p className="text-sm text-foreground-muted">Sign-in is not configured on the server.</p>}
         {!status && !error && <p role="status" className="text-sm text-foreground-muted">Checking session…</p>}
-        {error && <p role="alert" className="rounded-2xl border border-accent-red/25 bg-accent-red/10 px-3.5 py-2.5 text-xs text-accent-red">{error}</p>}
+        {error && (
+          <div className="space-y-3">
+            <p role="alert" className="rounded-2xl border border-accent-red/25 bg-accent-red/10 px-3.5 py-2.5 text-xs text-accent-red">
+              {error}
+            </p>
+            {!status && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => {
+                  setError('')
+                  setRetryKey((k) => k + 1)
+                }}
+              >
+                <RefreshCw size={13} />
+                <span>Retry connection</span>
+              </Button>
+            )}
+          </div>
+        )}
       </section>
     </main>
   )

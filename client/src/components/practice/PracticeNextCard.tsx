@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
-import { BorderGlow, StarBorder } from '@/components/bits'
+import { BorderGlow, Magnet, StarBorder } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import type { Difficulty, ProblemSummary } from '@/types/problem'
 
@@ -135,20 +135,22 @@ export const PracticeNextCard = (): React.JSX.Element => {
                 {explain(recommendation, topic)}
               </p>
             </div>
-            <StarBorder
-              as={Link}
-              to={`/problem/${encodeURIComponent(problem.id)}`}
-              radius={999}
-              color="#4f8dff"
-              trailColor="#9b7bff"
-              backgroundColor="var(--color-surface-elevated)"
-              textColor="var(--color-foreground)"
-              hover="lap"
-              clickPulse
-              className="active-press min-h-11 shrink-0 px-5 py-2.5 text-sm font-semibold shadow-glow hover:shadow-glow-strong"
-            >
-              Start practice <ArrowRight size={16} aria-hidden="true" />
-            </StarBorder>
+            <Magnet padding={24} magnetStrength={6} wrapperClassName="shrink-0">
+              <StarBorder
+                as={Link}
+                to={`/problem/${encodeURIComponent(problem.id)}`}
+                radius={999}
+                color="var(--color-accent)"
+                trailColor="#9b7bff"
+                backgroundColor="var(--color-surface-elevated)"
+                textColor="var(--color-foreground)"
+                hover="lap"
+                clickPulse
+                className="active-press min-h-11 shrink-0 px-5 py-2.5 text-sm font-semibold shadow-glow hover:shadow-glow-strong"
+              >
+                Start practice <ArrowRight size={16} aria-hidden="true" />
+              </StarBorder>
+            </Magnet>
           </div>
         )}
       </BorderGlow>
