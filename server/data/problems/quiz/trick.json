@@ -899,5 +899,953 @@
       "microsoft",
       "uber"
     ]
+  },
+  {
+    "id": "trick-jsgod-double-bang-toboolean",
+    "title": "Double Bang Coercion: !!undefined, !!\"false\", !![]",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Easy",
+    "description": "Predict the output of applying double logical NOT (!!) across primitives, non-empty strings, and empty arrays.",
+    "codeSnippet": "console.log([!!undefined, !!null, !!\"\", !!0, !!NaN, !!\"false\", !![]]);",
+    "options": [
+      "[false, false, false, false, false, false, false]",
+      "[false, false, false, false, false, true, true]",
+      "[false, false, false, false, false, false, true]",
+      "[false, false, true, false, false, true, false]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Double bang (!!) invokes ToBoolean twice (inverting twice). The ECMAScript specification defines exactly eight falsy values: undefined, null, +0, -0, 0n, NaN, \"\", and false (plus document.all in browsers). Any non-empty string — including \"false\" — and any object — including [] and {} — converts to true.",
+    "patternTag": "Double Bang & ToBoolean",
+    "patternExplanation": "!!val coerces any value to a boolean using ToBoolean: only the spec falsy primitives become false; all objects and non-empty strings (even \"false\" or \"0\") are truthy.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "amazon",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-unary-plus-not-coercion",
+    "title": "Unary Plus & Logical NOT Coercion Matrix",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Easy",
+    "description": "What array is logged when unary + and ! coerce booleans, strings, null, and undefined?",
+    "codeSnippet": "console.log([+true, !\"Lydia\", +\"\", +null, +undefined]);",
+    "options": [
+      "[1, false, 0, 0, NaN]",
+      "[1, false, NaN, 0, NaN]",
+      "[1, true, 0, null, NaN]",
+      "[1, false, 0, NaN, 0]"
+    ],
+    "correctIndex": 0,
+    "gotchaExplanation": "Unary + invokes ToNumber: true becomes 1, \"\" becomes 0, null becomes 0, and undefined becomes NaN. Logical ! invokes ToBoolean and negates: \"Lydia\" is a non-empty string (truthy), so !\"Lydia\" evaluates to false.",
+    "patternTag": "Unary Coercion & ToNumber",
+    "patternExplanation": "Unary + converts operands via ToNumber (\"\" -> 0, null -> 0, undefined -> NaN, true -> 1), while ! converts via ToBoolean and inverts.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "microsoft",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-typeof-typeof-expression",
+    "title": "Chained typeof on Number and Function",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Easy",
+    "description": "What does chaining the typeof operator twice log for a number and a function?",
+    "codeSnippet": "console.log([typeof typeof 1, typeof typeof (() => {})]);",
+    "options": [
+      "[\"number\", \"function\"]",
+      "[\"string\", \"object\"]",
+      "[\"string\", \"string\"]",
+      "[\"number\", \"object\"]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "typeof is right-associative and always returns a string descriptor. typeof 1 evaluates to \"number\", and typeof \"number\" evaluates to \"string\". Similarly, typeof (() => {}) is \"function\", and typeof \"function\" is \"string\".",
+    "patternTag": "typeof Return Contract",
+    "patternExplanation": "Every typeof expression evaluates to one of a fixed set of string literals, so typeof (typeof x) is unconditionally \"string\" for every possible x.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "google",
+      "microsoft",
+      "bloomberg"
+    ]
+  },
+  {
+    "id": "trick-jsgod-boxed-primitive-truthiness",
+    "title": "Boxed Wrapper Objects vs Primitive Constructors",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Medium",
+    "description": "Compare calling Boolean/String with new versus without new when coerced to boolean.",
+    "codeSnippet": "const a = new Boolean(false);\nconst b = Boolean(false);\nconst c = new String(\"\");\nconsole.log([Boolean(a), Boolean(b), !!c]);",
+    "options": [
+      "[false, false, false]",
+      "[true, false, false]",
+      "[true, false, true]",
+      "[false, false, true]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Calling Boolean(false) without new returns the primitive false. Calling new Boolean(false) or new String(\"\") constructs an object wrapper instance around the primitive. Under ToBoolean, every Object is unconditionally truthy regardless of its [[BooleanData]] or [[StringData]] internal slot.",
+    "patternTag": "Boxed Wrapper Truthiness",
+    "patternExplanation": "Objects created via new Boolean(), new Number(), or new String() are always truthy; call Boolean(), Number(), or String() without new for primitive conversion.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "microsoft",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-bitwise-not-double-tilde",
+    "title": "Bitwise NOT (~) & Double Tilde (~~) Truncation",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Predict the output of single bitwise NOT, double bitwise NOT, and Math.floor on 0 and -3.7.",
+    "codeSnippet": "console.log([~0, ~~(-3.7), Math.floor(-3.7)]);",
+    "options": [
+      "[-1, -4, -4]",
+      "[-1, -3, -4]",
+      "[1, -3, -3]",
+      "[-1, -3, -3]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Bitwise operators convert operands via ToInt32 (32-bit signed two's complement, truncating toward zero). ~x equals -(x + 1), so ~0 is -1. Applying ~ twice flips all bits twice, acting as ToInt32 truncation toward zero: ~~(-3.7) is -3, whereas Math.floor(-3.7) rounds toward -Infinity (-4).",
+    "patternTag": "Bitwise ToInt32 Truncation",
+    "patternExplanation": "~n computes -(n + 1) in 32-bit integer arithmetic, and ~~n truncates toward zero (like Math.trunc for 32-bit range) rather than flooring toward -Infinity.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "bloomberg"
+    ]
+  },
+  {
+    "id": "trick-jsgod-logical-precedence-nullish",
+    "title": "Logical Operator Precedence (&& vs ||) & Nullish Coalescing (??)",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Evaluate operator precedence between || and && alongside ?? with falsy non-nullish operands.",
+    "codeSnippet": "const x = 0 || \"a\" && \"b\";\nconst y = \"\" ?? \"fallback\";\nconst z = null ?? \"fallback\";\nconsole.log([x, y, z]);",
+    "options": [
+      "[\"a\", \"fallback\", \"fallback\"]",
+      "[\"b\", \"\", \"fallback\"]",
+      "[\"b\", \"fallback\", \"fallback\"]",
+      "[0, \"\", \"fallback\"]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Logical AND (&&) has higher precedence than logical OR (||), so 0 || \"a\" && \"b\" parses as 0 || (\"a\" && \"b\"), yielding \"b\". Meanwhile, ?? only falls back on null or undefined — empty string \"\" is not nullish, so \"\" ?? \"fallback\" returns \"\".",
+    "patternTag": "Logical Precedence & Nullish Coalescing",
+    "patternExplanation": "&& binds tighter than ||, and ?? checks strictly for null or undefined rather than general falsiness (0, \"\", false, NaN).",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "meta",
+      "netflix",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-abstract-equality-not-array",
+    "title": "Abstract Equality Cascade: [] == ![] and [0] == ![]",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Hard",
+    "description": "Trace Abstract Equality (==) when comparing arrays against ![].",
+    "codeSnippet": "console.log([[] == ![], [0] == ![], [1] == ![]]);",
+    "options": [
+      "[false, false, false]",
+      "[true, false, false]",
+      "[true, true, false]",
+      "[true, true, true]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Logical ! has higher precedence than ==, and [] is truthy, so ![] becomes false. Under IsLooselyEqual: (1) [] == false converts false -> 0, then ToPrimitive([]) -> \"\", then ToNumber(\"\") -> 0, giving 0 == 0 (true). (2) [0] == false converts [0] -> \"0\" -> 0, giving 0 == 0 (true). (3) [1] == false converts [1] -> \"1\" -> 1, giving 1 == 0 (false).",
+    "patternTag": "Abstract Equality & ToPrimitive",
+    "patternExplanation": "When == compares an object and a boolean, the boolean becomes a number first (0 or 1), and the object undergoes ToPrimitive -> ToNumber coercion.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "bloomberg",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-array-object-plus-coercion",
+    "title": "Block vs Object Literal: {} + [] Parsing & Coercion",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Hard",
+    "description": "Compare {} + [] as a standalone statement versus inside parentheses, and adding two non-empty arrays.",
+    "codeSnippet": "console.log([eval(\"{} + []\"), ({} + []), [1, 2] + [3, 4]]);",
+    "options": [
+      "[\"[object Object]\", \"[object Object]\", \"1,23,4\"]",
+      "[0, \"[object Object]\", \"1,23,4\"]",
+      "[0, 0, [1, 2, 3, 4]]",
+      "[\"[object Object]\", 0, \"1,23,4\"]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "In statement position (eval(\"{} + []\")), leading {} is parsed as an empty BlockStatement followed by unary +[], which coerces [] -> \"\" -> 0. Wrapped in parentheses ({} + []), {} is an ObjectLiteral expression, so binary + runs ToPrimitive on both: \"[object Object]\" + \"\" = \"[object Object]\". Finally, [1, 2] + [3, 4] joins both toString() outputs into \"1,23,4\".",
+    "patternTag": "Parsing Ambiguity & ToPrimitive (+)",
+    "patternExplanation": "At statement start, {} parses as a block statement rather than an object literal; inside an expression, binary + calls ToPrimitive (string concatenation if either side is string).",
+    "estimatedMinutes": 4,
+    "status": "published",
+    "companies": [
+      "google",
+      "uber",
+      "bloomberg",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-object-is-samevalue",
+    "title": "SameValue Equality: Object.is vs Strict Equality",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Medium",
+    "description": "Compare Object.is (SameValue) against === (IsStrictlyEqual) for NaN and signed zeros.",
+    "codeSnippet": "console.log([Object.is(NaN, NaN), NaN === NaN, Object.is(+0, -0), +0 === -0]);",
+    "options": [
+      "[true, false, false, true]",
+      "[false, false, false, true]",
+      "[true, true, true, false]",
+      "[true, false, true, false]"
+    ],
+    "correctIndex": 0,
+    "gotchaExplanation": "Strict equality (===) treats NaN !== NaN and +0 === -0 per IEEE 754 relational semantics. Object.is implements the ECMAScript SameValue algorithm, which flips exactly those two edge cases: SameValue(NaN, NaN) is true and SameValue(+0, -0) is false.",
+    "patternTag": "SameValue vs IsStrictlyEqual",
+    "patternExplanation": "Object.is differs from === in only two cases: Object.is(NaN, NaN) is true, and Object.is(+0, -0) is false.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "microsoft"
+    ]
+  },
+  {
+    "id": "trick-jsgod-null-undefined-relational",
+    "title": "Null & Undefined: Abstract Equality vs Relational Coercion",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Contrast == and relational operators (>=, >) when comparing null and undefined to 0.",
+    "codeSnippet": "console.log([null == undefined, null == 0, null >= 0, null > 0, undefined >= 0]);",
+    "options": [
+      "[true, true, true, false, false]",
+      "[true, false, true, false, false]",
+      "[true, false, false, false, false]",
+      "[false, false, true, false, true]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "In IsLooselyEqual (==), null and undefined are only equal to each other (null == 0 is false, no ToNumber happens). By contrast, relational operators (<, >, <=, >=) call ToNumber: ToNumber(null) is 0 (so 0 >= 0 is true and 0 > 0 is false), while ToNumber(undefined) is NaN (so NaN >= 0 is false).",
+    "patternTag": "Null/Undefined Spec Comparison Rules",
+    "patternExplanation": "== never coerces null or undefined to numbers, whereas relational operators (<, <=, >, >=) coerce null to 0 and undefined to NaN.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "microsoft",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-chained-relational-operators",
+    "title": "Left-to-Right Relational Chaining: 3 > 2 > 1 vs 3 > 2 >= 1",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Predict the booleans produced by chained relational comparisons in JavaScript.",
+    "codeSnippet": "console.log([1 < 2 < 3, 3 > 2 > 1, 3 > 2 >= 1]);",
+    "options": [
+      "[true, true, true]",
+      "[true, false, false]",
+      "[true, false, true]",
+      "[false, false, true]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Relational operators associate left-to-right and return booleans: 1 < 2 is true, then true < 3 coerces true -> 1 (1 < 3 is true). Next, 3 > 2 is true, then true > 1 becomes 1 > 1 (false). Finally, 3 > 2 is true, and true >= 1 becomes 1 >= 1 (true).",
+    "patternTag": "Left-to-Right Relational Associativity",
+    "patternExplanation": "JS has no Python-style chained comparisons; a < b < c evaluates (a < b) first and coerces that boolean to 0 or 1 for the second comparison.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "google",
+      "microsoft",
+      "bloomberg"
+    ]
+  },
+  {
+    "id": "trick-jsgod-symbol-toprimitive-coercion",
+    "title": "Symbol.toPrimitive Hints with Unary +, Template, and ==",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Hard",
+    "description": "Determine which hint (\"number\", \"string\", \"default\") ECMAScript passes to [Symbol.toPrimitive] for each operator.",
+    "codeSnippet": "const box = {\n  [Symbol.toPrimitive](hint) {\n    if (hint === \"number\") return 10;\n    if (hint === \"string\") return \"ten\";\n    return 42;\n  },\n  valueOf() { return 99; }\n};\nconsole.log([+box, `${box}`, box == 42, box + 1]);",
+    "options": [
+      "[10, \"ten\", true, 43]",
+      "[99, \"ten\", false, 100]",
+      "[10, \"ten\", false, 11]",
+      "[42, \"ten\", true, 43]"
+    ],
+    "correctIndex": 0,
+    "gotchaExplanation": "When [Symbol.toPrimitive] exists, ToPrimitive calls it directly and bypasses valueOf/toString. Unary + passes hint \"number\" (10). Template literal interpolation `${box}` passes hint \"string\" (\"ten\"). Both loose equality (box == 42) and binary + (box + 1) pass hint \"default\" (42), so box == 42 is true and 42 + 1 is 43.",
+    "patternTag": "Symbol.toPrimitive Hints",
+    "patternExplanation": "Unary + requests \"number\", template literals/String() request \"string\", and binary + or == pass hint \"default\" to [Symbol.toPrimitive].",
+    "estimatedMinutes": 4,
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "netflix",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-event-loop-sync-micro-macro",
+    "title": "Event Loop Priority: Sync vs Microtask vs Macrotask",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Easy",
+    "description": "Determine the console output order across synchronous code, a resolved Promise, and setTimeout(..., 0).",
+    "codeSnippet": "console.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nconsole.log(\"4\");",
+    "options": [
+      "1, 4, 2, 3",
+      "1, 4, 3, 2",
+      "1, 3, 4, 2",
+      "1, 2, 3, 4"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Synchronous script execution runs first (\"1\", then \"4\"). Before the event loop pulls the next macrotask (the setTimeout timer callback), it drains the entire microtask queue, running Promise.then (\"3\"). Only after microtasks are empty does the timer macrotask run (\"2\").",
+    "patternTag": "Microtask vs Macrotask Order",
+    "patternExplanation": "Execution priority is always: current synchronous call stack -> entire microtask queue (Promises, queueMicrotask) -> next macrotask (setTimeout, I/O).",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber",
+      "airbnb"
+    ]
+  },
+  {
+    "id": "trick-jsgod-async-await-desugaring",
+    "title": "async/await Execution Order Before and After await",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "description": "Trace execution flow when an async function runs synchronously up to await and suspends the remainder.",
+    "codeSnippet": "async function foo() {\n  console.log(\"A\");\n  await Promise.resolve();\n  console.log(\"B\");\n}\nconsole.log(\"C\");\nfoo();\nconsole.log(\"D\");",
+    "options": [
+      "C, A, B, D",
+      "C, D, A, B",
+      "C, A, D, B",
+      "A, C, D, B"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "An async function runs synchronously until its first await expression: \"C\" logs, foo() runs and logs \"A\", evaluates Promise.resolve(), and suspends foo() while scheduling its continuation as a microtask. Control returns to the caller, logging \"D\". Finally, the microtask resumes foo() and logs \"B\".",
+    "patternTag": "Async/Await Microtask Desugaring",
+    "patternExplanation": "Code before the first await executes synchronously; await yields control back to the caller and schedules everything after it in a Promise.then microtask.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
+  },
+  {
+    "id": "trick-jsgod-nested-promise-microtasks",
+    "title": "Nested Promise Chains & Microtask Queue Interleaving",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Hard",
+    "description": "Trace the exact microtask FIFO interleaving between two independent Promise chains where one nests another Promise.resolve().then.",
+    "codeSnippet": "Promise.resolve()\n  .then(() => {\n    console.log(1);\n    Promise.resolve().then(() => console.log(2));\n  })\n  .then(() => console.log(3));\n\nPromise.resolve()\n  .then(() => console.log(4))\n  .then(() => console.log(5));",
+    "options": [
+      "1, 2, 3, 4, 5",
+      "1, 4, 3, 2, 5",
+      "1, 4, 2, 3, 5",
+      "1, 4, 2, 5, 3"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Initially the microtask queue holds [log1, log4]. (1) log1 runs, prints 1, enqueues log2, then returns undefined which resolves the outer promise and enqueues log3. Queue is now [log4, log2, log3]. (2) log4 runs, prints 4, enqueues log5. Queue is [log2, log3, log5]. (3) Remaining microtasks drain in FIFO order: 2, 3, 5.",
+    "patternTag": "Microtask FIFO Interleaving",
+    "patternExplanation": "A .then() callback enqueues the next chained .then() only after it finishes executing; any Promise.resolve().then() scheduled inside runs before that outer continuation.",
+    "estimatedMinutes": 4,
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "netflix",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-promise-then-nonfunction",
+    "title": "Promise.then Non-Function Argument Pass-Through",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "What happens when non-function values (a number and a Promise) are passed directly to .then()?",
+    "codeSnippet": "Promise.resolve(1)\n  .then(2)\n  .then(Promise.resolve(3))\n  .then((val) => console.log(val));",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "TypeError"
+    ],
+    "correctIndex": 0,
+    "gotchaExplanation": "Per the ECMAScript PerformPromiseThen spec, if onFulfilled is not callable (i.e. typeof fn !== \"function\"), Promise.prototype.then ignores it and defaults to an identity pass-through handler (v => v). Both .then(2) and .then(Promise.resolve(3)) pass non-functions, so the original fulfillment value 1 flows straight through.",
+    "patternTag": "Promise.then Value Pass-Through",
+    "patternExplanation": "Passing a non-function to .then() does not throw or unwrap a Promise argument; it acts as an identity pass-through preserving the previous fulfillment value.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-promise-executor-sync",
+    "title": "Synchronous Promise Executor & Subsequent Statements",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Predict the log sequence when resolve() is called in the middle of a Promise constructor executor.",
+    "codeSnippet": "console.log(0);\nconst p = new Promise((resolve) => {\n  console.log(1);\n  resolve(2);\n  console.log(3);\n});\np.then((v) => console.log(v));\nconsole.log(4);",
+    "options": [
+      "0, 1, 2, 3, 4",
+      "0, 1, 3, 2, 4",
+      "0, 1, 3, 4, 2",
+      "0, 4, 1, 3, 2"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "The executor function passed to new Promise() executes synchronously during construction (logging 1), calling resolve(2) settles the promise state without returning from the executor (so 3 still logs synchronously). Then p.then(...) enqueues the reaction microtask, 4 logs synchronously, and finally the microtask logs 2.",
+    "patternTag": "Synchronous Promise Executor",
+    "patternExplanation": "new Promise(executor) runs executor synchronously, and resolve() does not act like return — lines after resolve() still execute synchronously before .then() microtasks run.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "microsoft",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-queuemicrotask-fifo",
+    "title": "queueMicrotask vs Promise.then FIFO Ordering",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Does queueMicrotask share the exact same FIFO microtask queue as Promise.prototype.then?",
+    "codeSnippet": "setTimeout(() => console.log(\"timeout\"), 0);\nqueueMicrotask(() => console.log(\"micro1\"));\nPromise.resolve().then(() => console.log(\"promise\"));\nqueueMicrotask(() => console.log(\"micro2\"));\nconsole.log(\"sync\");",
+    "options": [
+      "sync, promise, micro1, micro2, timeout",
+      "sync, micro1, micro2, promise, timeout",
+      "sync, micro1, promise, micro2, timeout",
+      "micro1, micro2, sync, promise, timeout"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "queueMicrotask and Promise.then reactions both enqueue jobs into the host's single FIFO microtask queue. After \"sync\" finishes on the call stack, microtasks execute in the exact order they were scheduled: \"micro1\", \"promise\", \"micro2\", followed by the macrotask \"timeout\".",
+    "patternTag": "Unified Microtask Queue FIFO",
+    "patternExplanation": "queueMicrotask and Promise.then share the same FIFO microtask queue; neither has special priority over the other.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "netflix",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-promise-race-settlement",
+    "title": "Promise.race First-Settled Microtask vs Timer Rejection",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Medium",
+    "description": "Which branch wins Promise.race when an already-resolved Promise competes with a 0ms setTimeout rejection?",
+    "codeSnippet": "const fastReject = new Promise((_, reject) => setTimeout(() => reject(\"err\"), 0));\nconst instantResolve = Promise.resolve(\"ok\");\nconst slowerResolve = new Promise((res) => setTimeout(() => res(\"late\"), 10));\n\nPromise.race([fastReject, instantResolve, slowerResolve])\n  .then((v) => console.log(\"then:\" + v))\n  .catch((e) => console.log(\"catch:\" + e));",
+    "options": [
+      "catch:err",
+      "then:ok",
+      "then:late",
+      "UnhandledPromiseRejection"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Promise.race settles with the first input promise to settle. instantResolve is already fulfilled when passed to Promise.race, so its .then handler is queued immediately on the microtask queue — well before the 0ms timer macrotask fires reject(\"err\"). Thus \"then:ok\" logs.",
+    "patternTag": "Promise.race Settlement Timing",
+    "patternExplanation": "Promise.race adopts the first promise to settle (fulfill or reject); an already-settled promise always beats any timer-based settlement via the microtask queue.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-for-let-vs-var-closures",
+    "title": "Per-Iteration Lexical Binding: for(let) vs for(var)",
+    "type": "trick",
+    "category": "basic-loops",
+    "difficulty": "Easy",
+    "description": "Compare closures captured inside a for(var) loop versus a for(let) loop.",
+    "codeSnippet": "const fnsVar = [];\nconst fnsLet = [];\nfor (var i = 0; i < 3; i++) fnsVar.push(() => i);\nfor (let j = 0; j < 3; j++) fnsLet.push(() => j);\nconsole.log([fnsVar.map((f) => f()), fnsLet.map((f) => f())]);",
+    "options": [
+      "[[0, 1, 2], [0, 1, 2]]",
+      "[[3, 3, 3], [3, 3, 3]]",
+      "[[3, 3, 3], [0, 1, 2]]",
+      "[[2, 2, 2], [0, 1, 2]]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "var is function/global-scoped, so all three closures in fnsVar reference the same binding i, which is 3 after loop termination. By contrast, ECMAScript CreatePerIterationEnvironment allocates a fresh lexical environment binding for let j on every iteration, so each closure in fnsLet captures its own j (0, 1, 2).",
+    "patternTag": "Lexical Closure & Binding",
+    "patternExplanation": "for (let ...) creates a fresh block-scoped binding per iteration, whereas for (var ...) shares a single hoisted binding across all iterations.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-tdz-block-shadowing",
+    "title": "Temporal Dead Zone Shadowing Outer Binding",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "description": "What happens when a block logs an identifier before declaring a shadowing let variable of the same name?",
+    "codeSnippet": "let x = 1;\n{\n  console.log(x);\n  let x = 2;\n}",
+    "options": [
+      "1",
+      "undefined",
+      "2",
+      "ReferenceError"
+    ],
+    "correctIndex": 3,
+    "gotchaExplanation": "let declarations are hoisted to the top of their enclosing block scope, creating a local binding x that shadows the outer x = 1 for the entire block. However, the inner x stays uninitialized in the Temporal Dead Zone (TDZ) until its declaration line executes, so reading x on console.log(x) throws a ReferenceError.",
+    "patternTag": "Temporal Dead Zone (TDZ)",
+    "patternExplanation": "let and const hoist to their block scope in an uninitialized TDZ state, shadowing outer variables of the same name and throwing ReferenceError if accessed early.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta"
+    ]
+  },
+  {
+    "id": "trick-jsgod-function-hoisting-vs-var-expr",
+    "title": "Function Declaration vs var Function Expression Hoisting",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "description": "Contrast invoking a hoisted function declaration versus a hoisted var function expression before their definitions.",
+    "codeSnippet": "const out = [foo()];\ntry {\n  out.push(bar());\n} catch (e) {\n  out.push(e.name);\n}\nconsole.log(out);\nfunction foo() { return \"fn\"; }\nvar bar = function() { return \"expr\"; };",
+    "options": [
+      "[\"fn\", \"expr\"]",
+      "[\"fn\", \"ReferenceError\"]",
+      "[\"fn\", \"TypeError\"]",
+      "[\"ReferenceError\", \"TypeError\"]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Function declarations hoist both their identifier and function body, so foo() succeeds and returns \"fn\". A var function expression only hoists the variable declaration initialized to undefined; invoking undefined() throws a TypeError (not ReferenceError).",
+    "patternTag": "Declaration vs Expression Hoisting",
+    "patternExplanation": "Function declarations are fully hoisted with their body, while var function expressions hoist as undefined and throw TypeError if invoked before assignment.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "microsoft",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-stale-closure-snapshot",
+    "title": "Closure Live Binding vs Primitive Snapshot",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "description": "Distinguish between a closure reading a mutated let variable and a const copy captured at creation time.",
+    "codeSnippet": "function makeTracker() {\n  let count = 0;\n  const snapshot = count;\n  return {\n    inc() { count++; },\n    read() { return [count, snapshot]; }\n  };\n}\nconst t = makeTracker();\nt.inc();\nt.inc();\nconsole.log(t.read());",
+    "options": [
+      "[2, 2]",
+      "[2, 0]",
+      "[0, 0]",
+      "[1, 0]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Closures capture variable bindings (lexically scoped references), not frozen values. Calling t.inc() mutates the shared count binding from 0 -> 1 -> 2, so read() sees count === 2. Meanwhile, const snapshot = count copied the primitive value 0 when makeTracker() ran and never updates.",
+    "patternTag": "Live Lexical Binding vs Value Copy",
+    "patternExplanation": "Closures read live lexical bindings, but assigning a primitive to another variable creates an independent value snapshot at assignment time.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "meta",
+      "netflix",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-default-param-tdz",
+    "title": "Default Parameter Left-to-Right TDZ",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Hard",
+    "description": "What occurs when a parameter default expression references a parameter declared to its right?",
+    "codeSnippet": "function f(a = b, b = 1) {\n  return [a, b];\n}\nconsole.log(f());",
+    "options": [
+      "[undefined, 1]",
+      "[1, 1]",
+      "ReferenceError",
+      "TypeError"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Function parameters create their own parameter scope evaluated strictly left-to-right, and each parameter is in the Temporal Dead Zone until its own initializer completes. When evaluating a = b, b has not yet been initialized, throwing ReferenceError.",
+    "patternTag": "Parameter Scope TDZ",
+    "patternExplanation": "Default parameters evaluate left-to-right in a parameter TDZ; referencing a later parameter in an earlier default throws ReferenceError.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-arrow-arguments-vs-rest",
+    "title": "Lexical arguments Capture vs Rest Parameters in Arrow Functions",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "description": "What does an arrow function read when accessing both arguments and a ...rest parameter inside a regular function?",
+    "codeSnippet": "function outer() {\n  const arrow = (...rest) => [arguments[0], rest[0]];\n  return arrow(99);\n}\nconsole.log(outer(42));",
+    "options": [
+      "[99, 99]",
+      "[42, 99]",
+      "[undefined, 99]",
+      "ReferenceError"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Arrow functions do not create their own arguments object; referencing arguments resolves lexically to the enclosing outer() function's arguments (where arguments[0] is 42). Meanwhile, ...rest is declared on the arrow function itself, capturing its own argument 99.",
+    "patternTag": "Lexical arguments vs Rest Params",
+    "patternExplanation": "Arrow functions lack their own arguments binding and look up the enclosing regular function's arguments; always use ...rest parameters inside arrow functions.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-lost-this-method-extraction",
+    "title": "Detached Method Call and Lost this in Strict Mode",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Easy",
+    "description": "Predict what happens when an object method is detached into a variable and invoked in strict mode.",
+    "codeSnippet": "(function () {\n  \"use strict\";\n  const obj = {\n    name: \"Neo\",\n    greet() { return `Hi, ${this.name}`; }\n  };\n  const fn = obj.greet;\n  console.log(fn());\n})();",
+    "options": [
+      "\"Hi, Neo\"",
+      "\"Hi, undefined\"",
+      "TypeError",
+      "ReferenceError"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "Assigning const fn = obj.greet extracts the function reference without its receiver. When called as a bare fn() in strict mode, this defaults to undefined (instead of globalThis), so accessing this.name throws a TypeError.",
+    "patternTag": "Lost this on Method Extraction",
+    "patternExplanation": "this is determined at call time, not definition time; detaching a method drops its receiver, making this undefined in strict mode.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft"
+    ]
+  },
+  {
+    "id": "trick-jsgod-arrow-method-enclosing-this",
+    "title": "Arrow Function Capturing Enclosing Method this",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Medium",
+    "description": "Compare a regular method and an arrow method inside an object returned from another object's method.",
+    "codeSnippet": "const outer = {\n  name: \"Outer\",\n  makeChild() {\n    return {\n      name: \"Child\",\n      regular() { return this.name; },\n      arrow: () => this.name\n    };\n  }\n};\nconst child = outer.makeChild();\nconsole.log([child.regular(), child.arrow()]);",
+    "options": [
+      "[\"Child\", \"Child\"]",
+      "[\"Child\", \"Outer\"]",
+      "[\"Outer\", \"Outer\"]",
+      "[\"Child\", undefined]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "child.regular() uses implicit binding on its receiver child, returning \"Child\". By contrast, arrow: () => this.name was created inside outer.makeChild(), whose this was outer (because it was called as outer.makeChild()). Arrow functions lock lexical this at creation time, returning \"Outer\".",
+    "patternTag": "Lexical this Capture in Factory",
+    "patternExplanation": "An arrow function captures this from the execution context where it is created (makeChild's receiver outer), ignoring whatever object it is attached to.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "apple",
+      "google",
+      "meta"
+    ]
+  },
+  {
+    "id": "trick-jsgod-arrow-call-and-double-bind",
+    "title": "Arrow Function .call() & Double .bind() Precedence",
+    "type": "trick",
+    "category": "functions-and-closures",
+    "difficulty": "Hard",
+    "description": "Determine the effect of .call(a) on an arrow function and chaining .bind(a).bind(b) on a regular function.",
+    "codeSnippet": "const arrow = () => this?.x;\nfunction regular() { return this.x; }\nconst a = { x: 1 };\nconst b = { x: 2 };\nconst boundTwice = regular.bind(a).bind(b);\nconsole.log([arrow.call(a), boundTwice()]);",
+    "options": [
+      "[1, 2]",
+      "[1, 1]",
+      "[undefined, 2]",
+      "[undefined, 1]"
+    ],
+    "correctIndex": 3,
+    "gotchaExplanation": "Arrow functions have no [[ThisValue]] binding of their own, so .call(a), .apply(a), and .bind(a) silently ignore the first receiver argument and keep lexical this (where this?.x is undefined). For regular functions, .bind(a) permanently fixes [[BoundThis]] to a; a second .bind(b) cannot override an already bound function, so boundTwice() returns 1.",
+    "patternTag": "this Binding Precedence & Immutability",
+    "patternExplanation": "call/apply/bind cannot rebind an arrow function's lexical this, and calling .bind() multiple times on a regular function always preserves the first bound receiver.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-new-overrides-bind",
+    "title": "new Operator Precedence Over Function.prototype.bind",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Hard",
+    "description": "What happens when a constructor bound with .bind(preset) is invoked with the new operator?",
+    "codeSnippet": "function User(name) {\n  this.name = name;\n}\nconst preset = { name: \"Preset\" };\nconst BoundUser = User.bind(preset);\nconst u = new BoundUser(\"Alice\");\nconsole.log([u.name, preset.name]);",
+    "options": [
+      "[\"Alice\", \"Alice\"]",
+      "[\"Preset\", \"Preset\"]",
+      "[\"Alice\", \"Preset\"]",
+      "TypeError"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "In JS this-binding precedence, new binding beats explicit .bind()! When new BoundUser(\"Alice\") runs, BoundFunction [[Construct]] ignores the bound thisArg (preset) and allocates a fresh object inheriting from User.prototype, setting u.name = \"Alice\" while leaving preset.name untouched at \"Preset\".",
+    "patternTag": "this Binding Precedence (new > bind)",
+    "patternExplanation": "this precedence from highest to lowest is: new > explicit (call/apply/bind) > implicit (obj.fn) > default (global/undefined).",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-object-key-stringification",
+    "title": "Plain Object Keys Stringify to [object Object]",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Easy",
+    "description": "Predict the output when two distinct plain objects are used as bracket-notation property keys on another object.",
+    "codeSnippet": "const a = {};\nconst b = { k: 1 };\nconst c = { k: 2 };\na[b] = 123;\na[c] = 456;\nconsole.log(a[b]);",
+    "options": [
+      "123",
+      "456",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Standard object property keys can only be strings or Symbols. Bracket notation converts object keys via ToPropertyKey -> ToString: both b.toString() and c.toString() return \"[object Object]\". Thus a[c] = 456 overwrites the exact same key a[\"[object Object]\"], so a[b] reads 456.",
+    "patternTag": "Object Key Coercion",
+    "patternExplanation": "Plain objects coerce non-Symbol keys to strings via toString() (producing \"[object Object]\" for plain objects). Use Map when you need object references as keys.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber",
+      "stripe"
+    ]
+  },
+  {
+    "id": "trick-jsgod-map-parseint-radix",
+    "title": "Array.map(parseInt) Radix Trace Across Indices 0–3",
+    "type": "trick",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "description": "Trace every element when passing parseInt directly as the callback to Array.prototype.map.",
+    "codeSnippet": "console.log([\"10\", \"10\", \"10\", \"11\"].map(parseInt));",
+    "options": [
+      "[10, 10, 10, 11]",
+      "[10, NaN, NaN, NaN]",
+      "[10, NaN, 2, 4]",
+      "[10, 1, 2, 3]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "map passes (element, index, array) to parseInt(string, radix): (0) parseInt(\"10\", 0) treats radix 0 as base 10 -> 10. (1) parseInt(\"10\", 1) has invalid radix 1 -> NaN. (2) parseInt(\"10\", 2) parses \"10\" in binary -> 2. (3) parseInt(\"11\", 3) parses \"11\" in base 3 -> 3 + 1 = 4.",
+    "patternTag": "Callback Arity & parseInt Radix",
+    "patternExplanation": "Passing multi-parameter functions directly to .map() forwards (value, index, array); wrap with (s) => parseInt(s, 10) or Number.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "stripe",
+      "uber"
+    ]
+  },
+  {
+    "id": "trick-jsgod-delete-sparse-and-freeze",
+    "title": "Array delete Holes & Shallow Object.freeze",
+    "type": "trick",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "description": "Observe what delete arr[1] does to array length/indices and whether Object.freeze protects nested objects.",
+    "codeSnippet": "const arr = [1, 2, 3];\ndelete arr[1];\nconst obj = Object.freeze({ nested: { count: 1 } });\nobj.nested.count = 2;\nconsole.log([arr.length, 1 in arr, obj.nested.count]);",
+    "options": [
+      "[2, false, 1]",
+      "[3, false, 2]",
+      "[3, true, 1]",
+      "[3, false, 1]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "delete arr[1] removes property \"1\" without shifting elements or updating length, creating a sparse array hole where arr.length stays 3 and (1 in arr) is false. Meanwhile, Object.freeze is shallow: obj.nested cannot be reassigned, but the nested object itself remains mutable, so obj.nested.count becomes 2.",
+    "patternTag": "Sparse Array Holes & Shallow Freeze",
+    "patternExplanation": "Use splice() instead of delete to remove array elements without holes, and remember Object.freeze only locks top-level properties (shallow immutability).",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "meta",
+      "microsoft"
+    ]
+  },
+  {
+    "id": "trick-jsgod-prototype-shadowing-vs-mutation",
+    "title": "Prototype Property Shadowing vs Shared Nested Mutation",
+    "type": "trick",
+    "category": "objects-and-classes",
+    "difficulty": "Hard",
+    "description": "Compare incrementing a primitive inherited from a prototype versus mutating a nested object inherited from the same prototype.",
+    "codeSnippet": "const proto = { count: 1, meta: { tag: \"v1\" } };\nconst child = Object.create(proto);\nchild.count += 1;\nchild.meta.tag = \"v2\";\nconsole.log([proto.count, child.count, proto.meta.tag]);",
+    "options": [
+      "[2, 2, \"v2\"]",
+      "[1, 2, \"v1\"]",
+      "[1, 2, \"v2\"]",
+      "[2, 2, \"v1\"]"
+    ],
+    "correctIndex": 2,
+    "gotchaExplanation": "child.count += 1 reads proto.count (1) up the prototype chain, adds 1, and assigns an own property child.count = 2 that shadows proto.count (leaving proto.count at 1). By contrast, child.meta.tag = \"v2\" resolves child.meta to proto.meta and mutates that shared object in place, changing proto.meta.tag to \"v2\".",
+    "patternTag": "Prototype Shadowing vs Shared Reference",
+    "patternExplanation": "Direct assignment (child.prop = ...) creates an own shadowing property, while property mutation through an inherited object (child.obj.k = ...) mutates the prototype's shared object.",
+    "estimatedMinutes": 3,
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "netflix"
+    ]
+  },
+  {
+    "id": "trick-jsgod-asi-return-object",
+    "title": "Automatic Semicolon Insertion (ASI) After return",
+    "type": "trick",
+    "category": "tricky-patterns",
+    "difficulty": "Easy",
+    "description": "What does getConfig() return when the opening brace of an object literal starts on the line after return?",
+    "codeSnippet": "function getConfig() {\n  return\n  {\n    a: 1\n  };\n}\nconsole.log(getConfig());",
+    "options": [
+      "{ a: 1 }",
+      "undefined",
+      "SyntaxError",
+      "null"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "return is a restricted ECMAScript production: no LineTerminator is permitted between return and its expression. Automatic Semicolon Insertion (ASI) inserts a semicolon immediately after return, turning the rest into an unreachable block statement { a: 1; } and returning undefined.",
+    "patternTag": "ASI & Parsing Gotchas",
+    "patternExplanation": "Never place a newline between return (or throw/break/continue) and its value — ASI terminates the statement at the newline and returns undefined.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "bloomberg",
+      "microsoft"
+    ]
+  },
+  {
+    "id": "trick-jsgod-array-sort-lexicographic",
+    "title": "Default Array.prototype.sort() UTF-16 Lexicographic Order",
+    "type": "trick",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "description": "Predict the sorted array when Array.prototype.sort() is called on numbers with no compareFn.",
+    "codeSnippet": "const nums = [10, 2, 1, 20];\nconsole.log(nums.sort());",
+    "options": [
+      "[1, 2, 10, 20]",
+      "[1, 10, 2, 20]",
+      "[20, 10, 2, 1]",
+      "[10, 2, 1, 20]"
+    ],
+    "correctIndex": 1,
+    "gotchaExplanation": "Without a comparator callback, Array.prototype.sort() coerces elements to strings and sorts them by UTF-16 code unit order. Since \"1\" < \"10\" < \"2\" < \"20\" lexicographically, the array sorts in place to [1, 10, 2, 20].",
+    "patternTag": "Default Lexicographic Sort",
+    "patternExplanation": "Array.prototype.sort() converts elements to strings by default; always pass a numeric comparator like (a, b) => a - b when sorting numbers.",
+    "estimatedMinutes": 2,
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "stripe"
+    ]
   }
 ]
