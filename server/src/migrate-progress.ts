@@ -1,6 +1,5 @@
 import 'dotenv/config'
 import mongoose, { type AnyBulkWriteOperation } from 'mongoose'
-import { env } from './config/env'
 import { Progress } from './models/Progress'
 import { UserProblemProgress, type UserProblemProgressDoc } from './models/UserProblemProgress'
 import { USER_ID } from './constants'
@@ -91,7 +90,11 @@ export async function backfillUserProblemProgress(options: { clearLegacy?: boole
 
 async function main() {
   const clearLegacy = process.argv.includes('--clear-legacy')
-  await mongoose.connect(env.MONGODB_URI)
+  const mongoUri = process.env.MONGODB_URI
+  if (!mongoUri) {
+    throw new Error('Invalid environment variables: MONGODB_URI')
+  }
+  await mongoose.connect(mongoUri)
   await UserProblemProgress.init()
   const summary = await backfillUserProblemProgress({ clearLegacy })
   console.log('UserProblemProgress backfill complete:', JSON.stringify(summary))
