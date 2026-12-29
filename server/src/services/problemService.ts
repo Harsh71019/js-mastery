@@ -57,13 +57,10 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
     listProblemIds = list ? list.problemIds : []
   }
 
-  const solvedIds: string[] = []
-  if (status === 'solved' || status === 'unsolved') {
-    const progress = await progressRepo.findOne()
-    for (const [id, entry] of progress?.solvedProblems ?? []) {
-      if (entry?.solvedAt) solvedIds.push(id)
-    }
-  }
+  const solvedIds =
+    status === 'solved' || status === 'unsolved'
+      ? await progressRepo.findSolvedProblemIds()
+      : []
 
   const idFilter = resolveProblemIdFilter(listProblemIds, status, solvedIds)
   if (idFilter) {
@@ -89,9 +86,9 @@ export const getCategoryCounts = () => problemRepo.aggregateCategoryCounts()
 export const getCollectionCounts = () => problemRepo.aggregateCollectionCounts()
 
 export const getQuizStats = async () => {
-  const [quizzes, progress] = await Promise.all([
+  const [quizzes, solvedSummaries] = await Promise.all([
     problemRepo.findQuizProblems(),
-    progressRepo.findOneLean(),
+    progressRepo.findSolvedProblemSummaries(),
   ])
 
   const totalQuizzes = quizzes.length
@@ -127,16 +124,9 @@ export const getQuizStats = async () => {
   }
 
   const solvedMap = new Map<string, { solvedAt?: string; attempts?: number }>()
-  if (progress?.solvedProblems) {
-    const entries =
-      progress.solvedProblems instanceof Map
-        ? Array.from(progress.solvedProblems.entries())
-        : Object.entries(progress.solvedProblems as Record<string, { solvedAt?: string; attempts?: number }>)
-
-    for (const [id, entry] of entries) {
-      if (entry && typeof entry === 'object' && (entry as { solvedAt?: string }).solvedAt) {
-        solvedMap.set(id, entry as { solvedAt?: string; attempts?: number })
-      }
+  for (const entry of solvedSummaries) {
+    if (entry.solvedAt) {
+      solvedMap.set(entry.problemId, { solvedAt: entry.solvedAt, attempts: entry.attempts })
     }
   }
 

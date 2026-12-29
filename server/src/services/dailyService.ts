@@ -56,9 +56,12 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
   const date = practiceDate()
   const id = await getDailyProblemId(date)
   if (!id) throw new NotFoundError('No daily challenge available')
-  const doc = await progressRepo.findOrCreate()
+  const [doc, problemProgress] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findProblemProgress(id),
+  ])
   if (!doc.completedDailies.includes(date)) {
-    const solvedAt = doc.solvedProblems.get(id)?.solvedAt
+    const solvedAt = problemProgress?.solvedAt
     const solveTime = solvedAt ? new Date(solvedAt) : null
     if (!solveTime || !Number.isFinite(solveTime.getTime()) || practiceDate(solveTime) !== date) {
       throw new ConflictError('Solve today’s problem to complete the daily challenge')
@@ -66,5 +69,6 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
     markDailyComplete(doc, date)
     await doc.save()
   }
-  return serializeProgress(doc)
+  const problems = await progressRepo.findAllProblemProgress()
+  return serializeProgress(doc, problems)
 })

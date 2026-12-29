@@ -8,11 +8,12 @@ import { computeNextReview, isMastered } from '../utils/review'
 import { serializeProgress } from '../utils/serializeProgress'
 import { getDailyActivity } from '../utils/activity'
 import { markDailyComplete, getDailyProblemId } from './dailyService'
-import { 
-  REVIEW_INTERVAL_MULTIPLIER, 
-  RECALL_INTERVAL_MULTIPLIER, 
+import { USER_ID } from '../constants'
+import {
+  REVIEW_INTERVAL_MULTIPLIER,
+  RECALL_INTERVAL_MULTIPLIER,
   RECALL_ELIGIBLE_INTERVAL,
-  RECALL_MIN_HOURS_SINCE_SOLVE
+  RECALL_MIN_HOURS_SINCE_SOLVE,
 } from '../constants/review'
 import type { ImportBodyInput } from '../types/schemas/progressSchemas'
 
@@ -42,8 +43,11 @@ const normalizeExecutionMs = (ms?: number): number | undefined =>
     : undefined
 
 export const getProgress = async () => {
-  const doc = await progressRepo.findOrCreate()
-  return serializeProgress(doc)
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress(),
+  ])
+  return serializeProgress(doc, problems)
 }
 
 export const solveProgress = (problemId: string, body: SolveBody, session?: ClientSession) => {
@@ -58,43 +62,19 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
 
   const now = new Date()
   const today = practiceDate(now)
-  const dailyProblemId = await getDailyProblemId(today, session)
-  const doc = await progressRepo.findOrCreate(session)
-  const existing = doc.solvedProblems.get(problemId)
+  const [dailyProblemId, doc, existing] = await Promise.all([
+    getDailyProblemId(today, session),
+    progressRepo.findOrCreate(session),
+    progressRepo.findProblemProgress(problemId, { session }),
+  ])
   const isFirstSolve = !existing?.solvedAt
-
-  const prevTimings  = (existing?.runTimings ?? []) as RunTiming[]
-  const nextTimings: RunTiming[] = validExecutionTimeMs !== undefined
-    ? [...prevTimings, { ms: validExecutionTimeMs, memoryMb: memoryUsageMb, accepted: true }].slice(-20)
-    : prevTimings
 
   const review = computeNextReview(
     isFirstSolve ? 1 : (existing?.reviewInterval ?? 1),
     true,
     today,
-    REVIEW_INTERVAL_MULTIPLIER
+    REVIEW_INTERVAL_MULTIPLIER,
   )
-
-  doc.solvedProblems.set(problemId, {
-    solvedAt:        existing?.solvedAt || now.toISOString(),
-    attempts:        (existing?.attempts ?? 0) + 1,
-    title:           title ?? existing?.title,
-    category:        category ?? existing?.category,
-    difficulty:      difficulty ?? existing?.difficulty,
-    type:            (body.type ?? (existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
-    reviewInterval:  review.reviewInterval,
-    lastReviewedAt:  review.lastReviewedAt,
-    nextReviewDue:   review.nextReviewDue,
-    executionTimeMs: validExecutionTimeMs ?? existing?.executionTimeMs,
-    memoryBytes:     memoryBytes ?? existing?.memoryBytes,
-    memoryUsageMb:   memoryUsageMb ?? existing?.memoryUsageMb,
-    runCount:        (existing?.runCount ?? 0) + 1,
-    runTimings:      nextTimings,
-    acceptedCode:    acceptedCode ?? existing?.acceptedCode,
-    recallCount:     existing?.recallCount ?? 0,
-    recallSkipped:   existing?.recallSkipped ?? 0,
-    lastRecalledAt:  existing?.lastRecalledAt,
-  })
 
   const streak = getUpdatedStreak(
     { currentStreak: doc.currentStreak, longestStreak: doc.longestStreak, lastActiveDate: doc.lastActiveDate },
@@ -106,23 +86,48 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
 
   if (dailyProblemId === problemId) markDailyComplete(doc, today)
 
-  await doc.save()
-  return serializeProgress(doc)
+  await doc.save({ session })
+
+  const setFields: Record<string, unknown> = {
+    solvedAt:       existing?.solvedAt || now.toISOString(),
+    type:           (body.type ?? existing?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
+    reviewInterval: review.reviewInterval,
+    lastReviewedAt: review.lastReviewedAt,
+    nextReviewDue:  review.nextReviewDue,
+  }
+  if (title !== undefined) setFields.title = title
+  if (category !== undefined) setFields.category = category
+  if (difficulty !== undefined) setFields.difficulty = difficulty
+  if (validExecutionTimeMs !== undefined) setFields.executionTimeMs = validExecutionTimeMs
+  if (memoryBytes !== undefined) setFields.memoryBytes = memoryBytes
+  if (memoryUsageMb !== undefined) setFields.memoryUsageMb = memoryUsageMb
+  if (acceptedCode !== undefined) setFields.acceptedCode = acceptedCode
+
+  const update: Record<string, unknown> = {
+    $set: setFields,
+    $inc: { attempts: 1, runCount: 1 },
+    $setOnInsert: {
+      userId: USER_ID,
+      problemId,
+      recallCount: 0,
+      recallSkipped: 0,
+    },
+  }
+  if (validExecutionTimeMs !== undefined) {
+    update.$push = {
+      runTimings: {
+        $each: [{ ms: validExecutionTimeMs, memoryMb: memoryUsageMb, accepted: true }],
+        $slice: -20,
+      },
+    }
+  }
+
+  await progressRepo.upsertProblemProgress(problemId, update, session)
+  const problems = await progressRepo.findAllProblemProgress({ session })
+  return serializeProgress(doc, problems)
 }
 
-export const attemptProgress = (
-  problemId: string,
-  executionTimeMs?: number,
-  memoryUsageMb?: number,
-  memoryBytes?: number,
-  session?: ClientSession,
-  meta?: AttemptMeta,
-) => {
-  const attempt = () => saveAttempt(problemId, executionTimeMs, memoryUsageMb, memoryBytes, session, meta)
-  return session ? attempt() : progressRepo.retryProgressWrite(attempt)
-}
-
-const saveAttempt = async (
+export const attemptProgress = async (
   problemId: string,
   executionTimeMs?: number,
   memoryUsageMb?: number,
@@ -132,73 +137,86 @@ const saveAttempt = async (
 ) => {
   const validMs = normalizeExecutionMs(executionTimeMs)
 
-  const doc      = await progressRepo.findOrCreate(session)
-  const existing = doc.solvedProblems.get(problemId)
+  const setFields: Record<string, unknown> = {}
+  if (meta?.title !== undefined) setFields.title = meta.title
+  if (meta?.category !== undefined) setFields.category = meta.category
+  if (meta?.difficulty !== undefined) setFields.difficulty = meta.difficulty
+  if (meta?.type !== undefined) setFields.type = meta.type
+  if (memoryBytes !== undefined) setFields.memoryBytes = memoryBytes
+  if (memoryUsageMb !== undefined) setFields.memoryUsageMb = memoryUsageMb
 
-  const prevTimings = (existing?.runTimings ?? []) as RunTiming[]
-  const nextTimings: RunTiming[] = validMs !== undefined
-    ? [...prevTimings, { ms: validMs, memoryMb: memoryUsageMb, accepted: false }].slice(-20)
-    : prevTimings
+  const update: Record<string, unknown> = {
+    $inc: { attempts: 1, runCount: 1 },
+    $setOnInsert: {
+      userId: USER_ID,
+      problemId,
+      solvedAt: '',
+      reviewInterval: 1,
+      recallCount: 0,
+      recallSkipped: 0,
+      ...(meta?.type === undefined ? { type: 'coding' } : {}),
+    },
+  }
+  if (Object.keys(setFields).length > 0) update.$set = setFields
+  if (validMs !== undefined) {
+    update.$push = {
+      runTimings: {
+        $each: [{ ms: validMs, memoryMb: memoryUsageMb, accepted: false }],
+        $slice: -20,
+      },
+    }
+  }
 
-  doc.solvedProblems.set(problemId, {
-    solvedAt:        existing?.solvedAt ?? '',
-    attempts:        (existing?.attempts ?? 0) + 1,
-    title:           meta?.title ?? existing?.title,
-    category:        meta?.category ?? existing?.category,
-    difficulty:      meta?.difficulty ?? existing?.difficulty,
-    type:            (meta?.type ?? (existing as { type?: 'coding' | 'mcq' | 'trick' })?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
-    reviewInterval:  existing?.reviewInterval ?? 1,
-    lastReviewedAt:  existing?.lastReviewedAt,
-    nextReviewDue:   existing?.nextReviewDue,
-    executionTimeMs: existing?.executionTimeMs,
-    memoryBytes:     memoryBytes ?? existing?.memoryBytes,
-    memoryUsageMb:   memoryUsageMb ?? existing?.memoryUsageMb,
-    runCount:        (existing?.runCount ?? 0) + 1,
-    runTimings:      nextTimings,
-    acceptedCode:    existing?.acceptedCode,
-    recallCount:     existing?.recallCount ?? 0,
-    recallSkipped:   existing?.recallSkipped ?? 0,
-    lastRecalledAt:  existing?.lastRecalledAt,
-  })
-
-  await doc.save()
-  return serializeProgress(doc)
+  await progressRepo.upsertProblemProgress(problemId, update, session)
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(session),
+    progressRepo.findAllProblemProgress({ session }),
+  ])
+  return serializeProgress(doc, problems)
 }
 
-export const recallProgress = (problemId: string) => progressRepo.retryProgressWrite(async () => {
-  const doc = await progressRepo.findOrCreate()
-  const existing = doc.solvedProblems.get(problemId)
+export const recallProgress = async (problemId: string) => {
+  const existing = await progressRepo.findProblemProgress(problemId)
   if (!existing?.solvedAt) throw new NotFoundError('Solved problem progress not found')
 
   const today = practiceDate()
   const review = computeNextReview(existing.reviewInterval ?? 1, true, today, RECALL_INTERVAL_MULTIPLIER)
-  const path = 'solvedProblems.' + problemId
-  doc.set({
-    [path + '.reviewInterval']: review.reviewInterval,
-    [path + '.lastReviewedAt']: review.lastReviewedAt,
-    [path + '.nextReviewDue']: review.nextReviewDue,
-    [path + '.recallCount']: (existing.recallCount ?? 0) + 1,
-    [path + '.lastRecalledAt']: new Date().toISOString(),
+  const updated = await progressRepo.updateProblemProgress(problemId, {
+    $set: {
+      reviewInterval: review.reviewInterval,
+      lastReviewedAt: review.lastReviewedAt,
+      nextReviewDue:  review.nextReviewDue,
+      lastRecalledAt: new Date().toISOString(),
+    },
+    $inc: { recallCount: 1 },
   })
-  await doc.save()
-  return serializeProgress(doc)
-})
+  if (!updated) throw new NotFoundError('Solved problem progress not found')
 
-export const skipRecallProgress = (problemId: string) => progressRepo.retryProgressWrite(async () => {
-  const doc = await progressRepo.findOrCreate()
-  const existing = doc.solvedProblems.get(problemId)
-  if (!existing?.solvedAt) throw new NotFoundError('Solved problem progress not found')
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress(),
+  ])
+  return serializeProgress(doc, problems)
+}
 
-  doc.set('solvedProblems.' + problemId + '.recallSkipped', (existing.recallSkipped ?? 0) + 1)
-  await doc.save()
-  return serializeProgress(doc)
-})
+export const skipRecallProgress = async (problemId: string) => {
+  const updated = await progressRepo.updateProblemProgress(problemId, {
+    $inc: { recallSkipped: 1 },
+  })
+  if (!updated) throw new NotFoundError('Solved problem progress not found')
+
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress(),
+  ])
+  return serializeProgress(doc, problems)
+}
 
 export const resetProgress = () => progressRepo.resetOne()
 
 export const getReviewQueue = async () => {
-  const doc   = await progressRepo.findOrCreate()
   const today = practiceDate()
+  const records = await progressRepo.findDueReviews(today)
 
   const due: {
     id:             string
@@ -212,8 +230,8 @@ export const getReviewQueue = async () => {
     recallCount:    number
   }[] = []
 
-  for (const [id, entry] of doc.solvedProblems.entries()) {
-    if (!entry?.solvedAt) continue
+  for (const entry of records) {
+    if (!entry.solvedAt) continue
     const interval = entry.reviewInterval ?? 1
     const nextDue  = entry.nextReviewDue ?? today
     if (nextDue <= today && !isMastered(interval)) {
@@ -221,8 +239,8 @@ export const getReviewQueue = async () => {
       const isRecallDue = interval >= RECALL_ELIGIBLE_INTERVAL && hoursSinceSolved >= RECALL_MIN_HOURS_SINCE_SOLVE
 
       due.push({
-        id,
-        title:          entry.title ?? id,
+        id:             entry.problemId,
+        title:          entry.title ?? entry.problemId,
         category:       entry.category ?? '',
         difficulty:     entry.difficulty ?? 'Easy',
         nextReviewDue:  nextDue,
@@ -239,36 +257,28 @@ export const getReviewQueue = async () => {
 }
 
 export const getActivity = async () => {
-  const doc = await progressRepo.findOrCreate()
+  const [solved, doc] = await Promise.all([
+    progressRepo.findSolvedProblemSummaries(),
+    progressRepo.findOneLean(),
+  ])
+  const solvedMap = new Map(solved.map((entry) => [entry.problemId, { solvedAt: entry.solvedAt }]))
   return getDailyActivity(
-    doc.solvedProblems as unknown as Map<string, { solvedAt?: string }>,
-    doc.readingHistory as unknown as { articleId?: string; date?: string }[]
+    solvedMap,
+    (doc?.readingHistory ?? []) as unknown as { articleId?: string; date?: string }[],
   )
 }
 
 export const getExecutionTimes = async () => {
-  const doc = await progressRepo.findOrCreate()
+  const records = await progressRepo.findExecutionTimeRecords()
 
-  const entries: {
-    id:              string
-    title:           string
-    category:        string
-    difficulty:      string
-    executionTimeMs: number
-    solvedAt:        string
-  }[] = []
-
-  for (const [id, entry] of doc.solvedProblems.entries()) {
-    if (typeof entry.executionTimeMs !== 'number') continue
-    entries.push({
-      id,
-      title:           entry.title ?? id,
-      category:        entry.category ?? '',
-      difficulty:      entry.difficulty ?? '',
-      executionTimeMs: entry.executionTimeMs,
-      solvedAt:        entry.solvedAt ? (entry.solvedAt.split('T')[0] ?? '') : '',
-    })
-  }
+  const entries = records.map((entry) => ({
+    id:              entry.problemId,
+    title:           entry.title ?? entry.problemId,
+    category:        entry.category ?? '',
+    difficulty:      entry.difficulty ?? '',
+    executionTimeMs: entry.executionTimeMs,
+    solvedAt:        entry.solvedAt ? (entry.solvedAt.split('T')[0] ?? '') : '',
+  }))
 
   entries.sort((a, b) => a.solvedAt.localeCompare(b.solvedAt))
   return { entries }
@@ -278,12 +288,12 @@ export const dismissBanner = (milestone: number) => progressRepo.retryProgressWr
   const doc = await progressRepo.findOrCreate()
   doc.dismissedBackupMilestone = milestone
   await doc.save()
-  return serializeProgress(doc)
+  const problems = await progressRepo.findAllProblemProgress()
+  return serializeProgress(doc, problems)
 })
 
 export const importProgress = async (body: ImportBodyInput) => {
   const updatePayload: Record<string, unknown> = {
-    solvedProblems:           body.solvedProblems,
     lastActiveDate:           body.lastActiveDate ?? '',
     currentStreak:            body.currentStreak ?? 0,
     longestStreak:            body.longestStreak ?? 0,
@@ -303,13 +313,19 @@ export const importProgress = async (body: ImportBodyInput) => {
   if (body.articleNotes !== undefined) updatePayload.articleNotes = body.articleNotes
   if (body.articleQuizScores !== undefined) updatePayload.articleQuizScores = body.articleQuizScores
 
-  const doc = await progressRepo.replaceProgress(updatePayload)
-  return serializeProgress(doc!)
+  const [doc, problems] = await Promise.all([
+    progressRepo.replaceProgress(updatePayload),
+    progressRepo.replaceAllProblemProgress(body.solvedProblems as Record<string, Record<string, unknown>>),
+  ])
+  return serializeProgress(doc!, problems)
 }
 
 export const exportProgress = async () => {
-  const doc      = await progressRepo.findOrCreate()
-  const data     = { version: 1, ...serializeProgress(doc) }
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress({ includeAcceptedCode: true }),
+  ])
+  const data     = { version: 1, ...serializeProgress(doc, problems) }
   const filename = `js-trainer-progress-${practiceDate()}.json`
   return { data, filename }
 }

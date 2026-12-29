@@ -148,7 +148,8 @@ export const completeArticle = (id: string) => progressRepo.retryProgressWrite(a
   progress.lastArticleReadAt = streakUpdate.lastArticleReadAt
 
   await progress.save()
-  return serializeProgress(progress)
+  const problems = await progressRepo.findAllProblemProgress()
+  return serializeProgress(progress, problems)
 })
 
 export const toggleBookmarkArticle = (id: string) => progressRepo.retryProgressWrite(async () => {
@@ -171,7 +172,8 @@ export const toggleBookmarkArticle = (id: string) => progressRepo.retryProgressW
   progress.markModified('bookmarkedArticles')
 
   await progress.save()
-  return serializeProgress(progress)
+  const problems = await progressRepo.findAllProblemProgress()
+  return serializeProgress(progress, problems)
 })
 
 export const saveArticleNote = (id: string, note: string) => progressRepo.retryProgressWrite(async () => {
@@ -281,6 +283,7 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
   }
 
   await progress.save()
+  const problems = await progressRepo.findAllProblemProgress()
 
   return {
     articleId: id,
@@ -290,7 +293,7 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
     passed,
     completedAt,
     results,
-    progress: serializeProgress(progress),
+    progress: serializeProgress(progress, problems),
   }
 })
 
