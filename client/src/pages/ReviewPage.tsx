@@ -1,9 +1,9 @@
 import React from 'react'
-import { RefreshCw } from 'lucide-react'
+import { CheckCircle2, RefreshCw } from 'lucide-react'
 import { useReviewQueue } from '@/hooks/useReviewQueue'
 import { ReviewCard } from '@/components/review/ReviewCard'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { AnimatedListItem, BlurText, CountUp, ShinyText } from '@/components/bits'
+import { AnimatedListItem, BlurText, CountUp, GradientText, ShinyText } from '@/components/bits'
 
 const LoadingSkeleton = (): React.JSX.Element => (
   <PageContainer className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] relative">
@@ -42,13 +42,15 @@ export const ReviewPage = (): React.JSX.Element => {
     <PageContainer className="flex flex-col items-center min-h-[calc(100vh-8rem)] relative pb-20 pt-10">
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-6 text-center max-w-md mt-20">
-          <div className="glass-card w-20 h-20 rounded-3xl flex items-center justify-center relative group">
-            <div className="absolute inset-0 bg-accent-green/15 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-            <span className="text-3xl relative z-10">🎉</span>
+          <div className="glass-card w-20 h-20 rounded-3xl border border-accent-green/30 bg-accent-green/10 flex items-center justify-center relative group shadow-[0_0_28px_-4px_rgba(45,212,160,0.35)]">
+            <div className="absolute inset-0 bg-accent-green/20 blur-xl opacity-60 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
+            <CheckCircle2 size={34} className="text-accent-green relative z-10" />
           </div>
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              <BlurText text="Recalibration Complete" />
+            <h1 className="font-display text-2xl font-bold tracking-tight">
+              <GradientText colors={['#2dd4a0', '#4f8dff', '#9b7bff']} animationSpeed={5}>
+                Recalibration Complete
+              </GradientText>
             </h1>
             <p className="text-foreground-muted text-xs leading-relaxed uppercase tracking-widest font-geist">
               Neural pathways stabilized. No sequences due for review.

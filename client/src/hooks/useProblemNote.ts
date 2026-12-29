@@ -16,6 +16,7 @@ export interface UseProblemNoteResult {
 }
 
 export const useProblemNote = (problemId: string): UseProblemNoteResult => {
+  const [loadedProblemId, setLoadedProblemId] = useState<string | null>(null)
   const [content, setContent] = useState<string>('')
   const [savedContent, setSavedContent] = useState<string>('')
   const [status, setStatus] = useState<NoteSaveStatus>('loading')
@@ -24,13 +25,14 @@ export const useProblemNote = (problemId: string): UseProblemNoteResult => {
 
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const currentContentRef = useRef<string>('')
-  currentContentRef.current = content
+
+  useEffect(() => {
+    currentContentRef.current = content
+  }, [content])
 
   // Fetch initial note for problem
   useEffect(() => {
     let cancelled = false
-    setStatus('loading')
-    setError(null)
 
     // Clear any pending debounce from previous problem
     if (debounceTimerRef.current) {
@@ -46,13 +48,19 @@ export const useProblemNote = (problemId: string): UseProblemNoteResult => {
       .then((json) => {
         if (cancelled) return
         const initialText = json.data?.content ?? ''
+        setLoadedProblemId(problemId)
         setContent(initialText)
         setSavedContent(initialText)
         setLastSavedAt(json.data?.updatedAt ?? null)
+        setError(null)
         setStatus('idle')
       })
       .catch((err: unknown) => {
         if (cancelled) return
+        setLoadedProblemId(problemId)
+        setContent('')
+        setSavedContent('')
+        setLastSavedAt(null)
         setError(err instanceof Error ? err.message : 'Failed to fetch note')
         setStatus('idle')
       })
@@ -155,13 +163,18 @@ export const useProblemNote = (problemId: string): UseProblemNoteResult => {
     }
   }, [problemId])
 
-  const hasNote = Boolean(content && content.trim().length > 0)
+  const isSwitchingProblem = loadedProblemId !== problemId
+  const effectiveContent = isSwitchingProblem ? '' : content
+  const effectiveStatus: NoteSaveStatus = isSwitchingProblem ? 'loading' : status
+  const effectiveLastSavedAt = isSwitchingProblem ? null : lastSavedAt
+  const effectiveError = isSwitchingProblem ? null : error
+  const hasNote = Boolean(effectiveContent && effectiveContent.trim().length > 0)
 
   return {
-    content,
-    status,
-    lastSavedAt,
-    error,
+    content: effectiveContent,
+    status: effectiveStatus,
+    lastSavedAt: effectiveLastSavedAt,
+    error: effectiveError,
     hasNote,
     updateContent,
     insertSnippet,

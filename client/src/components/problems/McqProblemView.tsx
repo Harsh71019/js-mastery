@@ -53,7 +53,7 @@ export const McqProblemView = ({
       })
       if (!confettiFired.current) {
         confettiFired.current = true
-        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 }, disableForReducedMotion: true })
       }
     } else {
       incrementAttempts(problem.id)
@@ -74,6 +74,9 @@ export const McqProblemView = ({
   // Keyboard shortcut support: 1-6 or A-F to select, Enter to submit, Alt+Left/Right to navigate
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || document.querySelector('dialog[open]')) {
+        return
+      }
       // Don't trigger if typing in an input/textarea
       if (
         document.activeElement?.tagName === 'INPUT' ||
@@ -82,14 +85,18 @@ export const McqProblemView = ({
         return
       }
 
-      if ((e.altKey || e.metaKey) && e.key === 'ArrowLeft' && prevId) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'ArrowLeft' && prevId) {
         e.preventDefault()
         navigate(`/problem/${prevId}`)
         return
       }
-      if ((e.altKey || e.metaKey) && e.key === 'ArrowRight' && nextId) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'ArrowRight' && nextId) {
         e.preventDefault()
         navigate(`/problem/${nextId}`)
+        return
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) {
         return
       }
 

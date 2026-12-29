@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { BookOpen, ArrowRight, CheckCircle2, Flame } from 'lucide-react'
+import { BookOpen, CheckCircle2, Flame } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { Article } from '@/types/article'
+import { GlareHover } from '@/components/bits'
 import { Card } from '@/components/ui/Card'
 import { useProgressStore } from '@/store/useProgressStore'
 
@@ -12,13 +13,22 @@ export const DailyInsightWidget: React.FC = () => {
   const readingStreak = useProgressStore((state) => state.readingStreak)
 
   useEffect(() => {
-    fetch('/api/articles/daily')
-      .then((res) => res.json())
-      .then((json) => {
-        setDaily(json.data)
-        setIsLoading(false)
+    const controller = new AbortController()
+    fetch('/api/articles/daily', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch daily insight')
+        return res.json() as Promise<{ data: { article: Article; isRead: boolean } }>
       })
-      .catch(() => setIsLoading(false))
+      .then((json) => {
+        if (!controller.signal.aborted) {
+          setDaily(json.data)
+          setIsLoading(false)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setIsLoading(false)
+      })
+    return () => controller.abort()
   }, [])
 
   if (isLoading || !daily) return null
@@ -69,9 +79,19 @@ export const DailyInsightWidget: React.FC = () => {
               <span className="text-[10px] font-bold uppercase tracking-wider">Read</span>
             </div>
           ) : (
-            <div className="grid h-9 w-9 place-items-center rounded-full border border-accent-purple/30 bg-accent-purple/15 text-accent-purple group-hover:bg-accent-purple group-hover:text-white transition-all shadow-[0_0_12px_rgba(155,123,255,0.25)]">
-              <ArrowRight size={15} />
-            </div>
+            <GlareHover
+              width="auto"
+              height="auto"
+              background="#9b7bff"
+              borderRadius="999px"
+              borderColor="rgba(255,255,255,0.18)"
+              glareColor="#ffffff"
+              glareOpacity={0.35}
+              variant="streak"
+              className="text-white text-[10px] font-bold uppercase tracking-widest px-4 py-2 shadow-[0_0_20px_-4px_rgba(155,123,255,0.55)] font-geist"
+            >
+              Read Insight →
+            </GlareHover>
           )}
         </div>
       </div>

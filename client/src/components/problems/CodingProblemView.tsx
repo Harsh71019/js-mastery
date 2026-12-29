@@ -39,6 +39,7 @@ import { JsMentorModal } from '@/components/editor/JsMentorModal'
 import { useProblemNote } from '@/hooks/useProblemNote'
 import { Button } from '@/components/ui/Button'
 import { Glow } from '@/components/ui/Glow'
+import { GradientText } from '@/components/bits'
 import { RunTimingGraph } from '@/components/problems/RunTimingGraph'
 import { TraceTable } from '@/components/problems/TraceTable'
 import { SkeletonHint } from '@/components/problems/SkeletonHint'
@@ -75,8 +76,8 @@ interface SubmitTestsPayload {
   readonly testRunnerWrapper?: string
 }
 
-const fetchFullTests = async (problemId: string): Promise<SubmitTestsPayload> => {
-  const response = await fetchWithRetry(`/api/problems/${encodeURIComponent(problemId)}/submit-tests`)
+const fetchFullTests = async (problemId: string, signal?: AbortSignal): Promise<SubmitTestsPayload> => {
+  const response = await fetchWithRetry(`/api/problems/${encodeURIComponent(problemId)}/submit-tests`, { signal })
   if (!response.ok) throw new Error(`Failed to fetch submit tests: ${response.status}`)
   const { data } = (await response.json()) as {
     success: boolean
@@ -167,6 +168,18 @@ export const CodingProblemView = ({
   const [activeCaseIndex, setActiveCaseIndex] = useState(0)
   const [activeBottomTab, setActiveBottomTab] = useState<'testcase' | 'result'>('testcase')
   const confettiFired = useRef(false)
+  const mountedRef = useRef(true)
+  const abortControllerRef = useRef<AbortController | null>(null)
+  const [leftRatioDelta, setLeftRatioDelta] = useState(0)
+  const [terminalHeightDelta, setTerminalHeightDelta] = useState(0)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      abortControllerRef.current?.abort()
+    }
+  }, [])
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(min-width: 64rem)').matches : false)
   const [richEditor, setRichEditor] = useState(false)
@@ -216,6 +229,9 @@ export const CodingProblemView = ({
     handleMouseMove: handleTerminalMouseMove, 
     handleMouseUp: handleTerminalMouseUp 
   } = useVerticalResize()
+
+  const effectiveLeftRatio = Math.min(75, Math.max(25, leftRatio + leftRatioDelta))
+  const effectiveTerminalHeight = Math.min(600, Math.max(100, terminalHeight + terminalHeightDelta))
 
   useEffect(() => {
     window.addEventListener('mousemove', handleTerminalMouseMove)
@@ -297,6 +313,10 @@ export const CodingProblemView = ({
 
   const handleRun = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     setIsRunning(true)
     setHasAttempted(true)
     setExecutionError(null)
@@ -312,6 +332,7 @@ export const CodingProblemView = ({
       const execution = await runTests(code, problem.functionName, testcases, problem.testRunnerWrapper)
       const elapsed = Date.now() - start
       if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+      if (!mountedRef.current || controller.signal.aborted) return
 
       setResults(execution.results)
       setVerdict(execution.verdict)
@@ -328,10 +349,13 @@ export const CodingProblemView = ({
         type: problem.type ?? 'coding',
       })
     } catch {
+      if (!mountedRef.current || controller.signal.aborted) return
       setResults(null)
       setExecutionError('Could not run the tests. Try running them again.')
     } finally {
-      setIsRunning(false)
+      if (mountedRef.current && !controller.signal.aborted) {
+        setIsRunning(false)
+      }
     }
   }, [problem, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
 
@@ -365,6 +389,10 @@ export const CodingProblemView = ({
 
   const handleSubmit = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     setIsSubmitting(true)
     setHasAttempted(true)
     setExecutionError(null)
@@ -382,7 +410,8 @@ export const CodingProblemView = ({
         const submitPayload =
           fullTestsCacheRef.current?.problemId === problem.id
             ? fullTestsCacheRef.current.payload
-            : await fetchFullTests(problem.id)
+            : await fetchFullTests(problem.id, controller.signal)
+        if (!mountedRef.current || controller.signal.aborted) return
         fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
 
         const start = Date.now()
@@ -394,6 +423,7 @@ export const CodingProblemView = ({
         )
         const elapsed = Date.now() - start
         if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+        if (!mountedRef.current || controller.signal.aborted) return
 
         telemetry.recordExecution('submit', execution, code)
         const snap = telemetry.getSnapshotForSubmission()
@@ -442,12 +472,14 @@ export const CodingProblemView = ({
         `/api/submissions/${encodeURIComponent(problem.id)}`,
         {
           method: 'POST',
+          signal: controller.signal,
           keepalive: submission.body.length < 12000,
           headers: { 'Content-Type': 'application/json', 'X-JSM-Archive': '1' },
           body: submission.body,
         },
         { retries: 2 },
       )
+      if (!mountedRef.current || controller.signal.aborted) return
       if (!response.ok) throw new Error(`Submission could not be saved (${response.status})`)
       const { data } = await response.json() as {
         data: {
@@ -457,6 +489,7 @@ export const CodingProblemView = ({
           progress?: Parameters<ReturnType<typeof useProgressStore.getState>['applyServerProgress']>[0]
         }
       }
+      if (!mountedRef.current || controller.signal.aborted) return
       pendingSubmission.current = null
       setSyncError(null)
       setSubmissionsRefreshKey((k) => k + 1)
@@ -480,15 +513,17 @@ export const CodingProblemView = ({
       } else if (execution.verdict !== 'Accepted' || !isRecallMode) {
         await useProgressStore.getState().loadProgress()
       }
+      if (!mountedRef.current || controller.signal.aborted) return
 
       if (execution.verdict === 'Accepted') {
         if (isRecallMode) setIsRecallSuccess(true)
         if (!confettiFired.current) {
           confettiFired.current = true
-          confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+          confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 }, disableForReducedMotion: true })
         }
       }
     } catch {
+      if (!mountedRef.current || controller.signal.aborted) return
       if (submission) {
         // Local execution succeeded, only server sync failed — keep results visible and allow 1-click retry!
         setSyncError('Executed locally, but failed to sync submission to server.')
@@ -497,7 +532,9 @@ export const CodingProblemView = ({
         setExecutionError('Could not fetch submit tests or run submission. Try submitting again.')
       }
     } finally {
-      setIsSubmitting(false)
+      if (mountedRef.current && !controller.signal.aborted) {
+        setIsSubmitting(false)
+      }
     }
   }, [problem, code, isRunning, isSubmitting, isMobile, isRecallMode, telemetry, setActiveBottomTab, setMobileTab])
 
@@ -605,7 +642,7 @@ export const CodingProblemView = ({
             className={`flex-col min-h-0 min-w-0 border-r border-line relative bg-surface ${
               mobileTab === 'problem' ? 'flex flex-1 w-full' : 'hidden'
             } lg:flex`}
-            style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
+            style={isMobile ? { width: '100%' } : { width: `${effectiveLeftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
             <div className="flex items-center px-3 py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 gap-1 overflow-x-auto no-scrollbar">
@@ -732,11 +769,19 @@ export const CodingProblemView = ({
                       const isActive = activeStepIndex === stepIndex
 
                       return (
-                        <li 
-                          key={stepIndex} 
+                        <li
+                          key={stepIndex}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => handleStepClick(step, stepIndex)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              handleStepClick(step, stepIndex)
+                            }
+                          }}
                           className={`
-                            flex gap-3.5 text-sm text-text-secondary leading-relaxed bg-white/[0.02] p-4 rounded-xl border transition-all duration-200 group/step
+                            flex gap-3.5 text-sm text-text-secondary leading-relaxed bg-white/[0.02] p-4 rounded-xl border transition-all duration-200 group/step focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60
                             ${pattern ? 'cursor-pointer hover:bg-accent-blue/[0.04]' : ''}
                             ${isActive ? 'border-accent-blue/40 bg-accent-blue/[0.06] shadow-[0_0_15px_-3px_rgba(59,130,246,0.3)] translate-x-1' : 'border-white/[0.05]'}
                           `}
@@ -817,7 +862,7 @@ export const CodingProblemView = ({
               )}
 
               {isMobile && (
-                <div className="sticky bottom-0 left-0 right-0 p-3 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent pt-6 z-10">
+                <div className="sticky bottom-0 left-0 right-0 p-3 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 bg-gradient-to-t from-surface via-surface/95 to-transparent pt-6 z-10">
                   <Button
                     variant="primary"
                     size="md"
@@ -836,16 +881,40 @@ export const CodingProblemView = ({
 
         {/* Panel Resizer (Desktop Only) */}
         <div
-          onMouseDown={handleMouseDown}
-          className={`hidden lg:flex w-1.5 bg-[#0a0a0a] hover:bg-accent-blue/30 cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize problem and editor panels"
+          aria-valuenow={Math.round(effectiveLeftRatio)}
+          aria-valuemin={25}
+          aria-valuemax={75}
+          tabIndex={isFocusMode ? -1 : 0}
+          onMouseDown={() => {
+            if (isFocusMode) return
+            setLeftRatioDelta(0)
+            handleMouseDown()
+          }}
+          onKeyDown={(e) => {
+            if (isFocusMode) return
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault()
+              setLeftRatioDelta((d) => Math.max(25 - leftRatio, d - 3))
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault()
+              setLeftRatioDelta((d) => Math.min(75 - leftRatio, d + 3))
+            }
+          }}
+          className={`hidden lg:flex w-1.5 bg-surface hover:bg-accent-blue/30 focus-visible:bg-accent/40 focus-visible:outline-none cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
         >
           {!isFocusMode && (
             <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/10 group-hover:bg-accent-blue/50 transition-colors" />
           )}
 
           <button
+            type="button"
+            aria-label={isFocusMode ? 'Show problem description' : 'Enable focus mode'}
+            onMouseDown={(e) => e.stopPropagation()}
             onClick={() => setIsFocusMode(!isFocusMode)}
-            className={`absolute z-20 w-6 h-9 bg-[#111111] border border-white/10 rounded-full flex items-center justify-center text-text-tertiary hover:text-white hover:border-white/30 transition-all duration-200 shadow-xl ${isFocusMode ? 'left-4 rotate-180' : '-translate-x-1/2'}`}
+            className={`absolute z-20 w-6 h-9 bg-surface-elevated border border-line-strong rounded-full flex items-center justify-center text-foreground-muted hover:text-foreground hover:border-white/30 transition-all duration-200 shadow-xl cursor-pointer ${isFocusMode ? 'left-4 rotate-180' : '-translate-x-1/2'}`}
             title={isFocusMode ? 'Show Description' : 'Focus Mode'}
           >
             <ChevronLeft size={13} />
@@ -854,10 +923,10 @@ export const CodingProblemView = ({
 
         {/* Right Panel: Editor & Results */}
         <div
-          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-[#050505] ${
+          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-surface ${
             mobileTab !== 'problem' ? 'flex w-full' : 'hidden'
           } lg:flex`}
-          style={isMobile ? { width: '100%' } : { width: `${100 - leftRatio}%` }}
+          style={isMobile ? { width: '100%' } : { width: `${100 - effectiveLeftRatio}%` }}
         >
           {isFocusMode && (
             <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-10">
@@ -1013,7 +1082,7 @@ export const CodingProblemView = ({
               <textarea
                 aria-label="JavaScript editor"
                 data-code-editor
-                className="flex-1 min-h-0 w-full resize-none bg-[#050505] p-4 font-mono text-base leading-6 text-text-primary caret-accent-blue outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-blue/40"
+                className="flex-1 min-h-0 w-full resize-none bg-surface p-4 font-mono text-base leading-6 text-text-primary caret-accent-blue outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-blue/40"
                 autoCapitalize="off"
                 autoComplete="off"
                 autoCorrect="off"
@@ -1035,7 +1104,7 @@ export const CodingProblemView = ({
 
           {/* Mobile Bottom Action Bar when editing code */}
           {isMobile && mobileTab === 'code' && (
-            <div className="flex items-center gap-2 p-2.5 border-t border-white/[0.08] bg-[#0a0a0a] shrink-0 z-10 pb-safe">
+            <div className="flex items-center gap-2 p-2.5 border-t border-line bg-surface-muted shrink-0 z-10 pb-safe">
               <Button
                 variant="secondary"
                 size="md"
@@ -1064,9 +1133,28 @@ export const CodingProblemView = ({
           )}
 
           {/* Desktop Vertical Resizer */}
-          <div 
-            onMouseDown={handleTerminalMouseDown}
-            className="hidden lg:block h-1 bg-bg-secondary hover:bg-accent-blue/40 cursor-row-resize transition-all duration-300 shrink-0 border-t border-white/5 group/vresizer relative z-20"
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize editor and results panels"
+            aria-valuenow={Math.round(effectiveTerminalHeight)}
+            aria-valuemin={100}
+            aria-valuemax={600}
+            tabIndex={0}
+            onMouseDown={(e) => {
+              setTerminalHeightDelta(0)
+              handleTerminalMouseDown(e)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                setTerminalHeightDelta((d) => Math.min(600 - terminalHeight, d + 24))
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                setTerminalHeightDelta((d) => Math.max(100 - terminalHeight, d - 24))
+              }
+            }}
+            className="hidden lg:block h-1 bg-surface-muted hover:bg-accent-blue/40 focus-visible:bg-accent/50 focus-visible:outline-none cursor-row-resize transition-all duration-300 shrink-0 border-t border-line group/vresizer relative z-20"
           >
             <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/5 group-hover/vresizer:bg-accent-blue/40 transition-colors shadow-glow-sm" />
           </div>
@@ -1076,7 +1164,7 @@ export const CodingProblemView = ({
             className={`border-t border-white/5 flex-col min-h-0 shrink-0 z-10 ${
               isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden pb-[env(safe-area-inset-bottom)]' : 'hidden') : 'flex max-h-[65%]'
             }`}
-            style={isMobile ? undefined : { height: `${terminalHeight}px` }}
+            style={isMobile ? undefined : { height: `${effectiveTerminalHeight}px` }}
           >
             {syncError && (
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2 bg-accent-amber/10 border-b border-accent-amber/25 shrink-0">
@@ -1099,9 +1187,13 @@ export const CodingProblemView = ({
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2 bg-accent-green/5 border-b border-accent-green/20 relative overflow-hidden shrink-0">
                 <div className="absolute top-0 left-0 w-full h-full bg-accent-green/5 animate-pulse pointer-events-none" />
                 <div className="flex flex-wrap items-center gap-3 relative z-10">
-                  <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist">
+                  <GradientText
+                    colors={['#2dd4a0', '#4f8dff', '#2dd4a0']}
+                    animationSpeed={5}
+                    className="text-[11px] font-bold uppercase tracking-[0.12em] font-geist"
+                  >
                     Accepted — All passed
-                  </span>
+                  </GradientText>
                   {lastSubmissionId && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-geist">
                       <span className="text-text-tertiary uppercase tracking-wider">Confidence:</span>
@@ -1184,7 +1276,7 @@ export const CodingProblemView = ({
 
             {/* Mobile Back to Code Button in Results */}
             {isMobile && mobileTab === 'results' && (
-              <div className="p-2.5 border-t border-white/[0.08] bg-[#0a0a0a] shrink-0 pb-safe">
+              <div className="p-2.5 border-t border-line bg-surface-muted shrink-0 pb-safe">
                 <Button
                   variant="secondary"
                   size="md"

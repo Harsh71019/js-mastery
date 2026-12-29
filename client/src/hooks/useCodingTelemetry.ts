@@ -67,15 +67,15 @@ export const useCodingTelemetry = (
   mode: 'practice' | 'recall',
   initialCode: string,
 ): CodingTelemetryState => {
-  const sessionIdRef = useRef<string>(createUuid())
-  const startedAtMsRef = useRef<number>(Date.now())
-  const startedAtIsoRef = useRef<string>(new Date(startedAtMsRef.current).toISOString())
-  const lastActivityMsRef = useRef<number>(Date.now())
+  const [sessionId] = useState<string>(() => createUuid())
+  const startedAtMsRef = useRef<number>(0)
+  const startedAtIsoRef = useRef<string>('')
+  const lastActivityMsRef = useRef<number>(0)
   const activeDurationMsRef = useRef<number>(0)
   const [activeSeconds, setActiveSeconds] = useState(0)
 
   const currentTabRef = useRef<string>('description')
-  const tabEnteredAtRef = useRef<number>(Date.now())
+  const tabEnteredAtRef = useRef<number>(0)
 
   const metricsRef = useRef({
     firstKeystrokeMs: null as number | null,
@@ -119,11 +119,15 @@ export const useCodingTelemetry = (
 
   const dirtyRef = useRef(false)
   const problemRef = useRef(problem)
-  problemRef.current = problem
+
+  useEffect(() => {
+    problemRef.current = problem
+  }, [problem])
 
   const accumulateCurrentTabTime = useCallback(() => {
     const now = Date.now()
-    const elapsed = Math.max(0, now - tabEnteredAtRef.current)
+    const tabEnteredAt = tabEnteredAtRef.current || now
+    const elapsed = Math.max(0, now - tabEnteredAt)
     tabEnteredAtRef.current = now
     const tab = currentTabRef.current
     if (tab === 'thinking') metricsRef.current.thinkingTimeMs += elapsed
@@ -135,6 +139,8 @@ export const useCodingTelemetry = (
     (isFinal: boolean) => {
       accumulateCurrentTabTime()
       const now = Date.now()
+      const startedAtMs = startedAtMsRef.current || now
+      const startedAtIso = startedAtIsoRef.current || new Date(startedAtMs).toISOString()
       const m = metricsRef.current
       const p = problemRef.current
       return {
@@ -144,10 +150,10 @@ export const useCodingTelemetry = (
         difficulty: p.difficulty,
         patternTag: p.patternTag,
         mode,
-        startedAt: startedAtIsoRef.current,
+        startedAt: startedAtIso,
         endedAt: new Date(now).toISOString(),
         activeDurationMs: activeDurationMsRef.current,
-        totalDurationMs: Math.max(activeDurationMsRef.current, now - startedAtMsRef.current),
+        totalDurationMs: Math.max(activeDurationMsRef.current, now - startedAtMs),
         firstKeystrokeMs: m.firstKeystrokeMs,
         timeToFirstRunMs: m.timeToFirstRunMs,
         timeToFirstPassMs: m.timeToFirstPassMs,
@@ -204,7 +210,7 @@ export const useCodingTelemetry = (
       if (!dirtyRef.current && !isFinal) return
       dirtyRef.current = false
 
-      const url = `/api/telemetry/sessions/${sessionIdRef.current}`
+      const url = `/api/telemetry/sessions/${sessionId}`
       const payload = JSON.stringify(buildPayload(isFinal))
 
       if (isFinal && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
@@ -221,11 +227,23 @@ export const useCodingTelemetry = (
         dirtyRef.current = true
       })
     },
-    [buildPayload],
+    [buildPayload, sessionId],
   )
 
   // Track active seconds (1s tick) + visibility / tab switches + periodic flush + pagehide
   useEffect(() => {
+    const mountNow = Date.now()
+    if (startedAtMsRef.current === 0) {
+      startedAtMsRef.current = mountNow
+      startedAtIsoRef.current = new Date(mountNow).toISOString()
+    }
+    if (lastActivityMsRef.current === 0) {
+      lastActivityMsRef.current = mountNow
+    }
+    if (tabEnteredAtRef.current === 0) {
+      tabEnteredAtRef.current = mountNow
+    }
+
     const touchActivity = () => {
       lastActivityMsRef.current = Date.now()
     }
@@ -418,17 +436,18 @@ export const useCodingTelemetry = (
 
   const getSnapshotForSubmission = useCallback(() => {
     const m = metricsRef.current
+    const startedAtMs = startedAtMsRef.current || Date.now()
     return {
-      sessionId: sessionIdRef.current,
-      solveDurationMs: activeDurationMsRef.current || Math.max(0, Date.now() - startedAtMsRef.current),
+      sessionId,
+      solveDurationMs: activeDurationMsRef.current || Math.max(0, Date.now() - startedAtMs),
       usedHint: m.openedSkeletonHint || m.viewedThinking,
       viewedSolution: m.viewedSolutionBeforeSolve || m.viewedSolution,
       usedMentor: m.openedMentorCount > 0,
     }
-  }, [])
+  }, [sessionId])
 
   return {
-    sessionId: sessionIdRef.current,
+    sessionId,
     activeSeconds,
     recordCodeChange,
     recordTabChange,

@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Brain, Clock, RefreshCw, Sparkles, Target } from 'lucide-react'
 import type { MemoryState, RetentionItem } from '@/types/daily'
 import { DifficultyBadge, TypeBadge } from '@/components/ui/Badge'
-import { BorderGlow } from '@/components/bits'
-import { Button } from '@/components/ui/Button'
+import { BorderGlow, Magnet, StarBorder } from '@/components/bits'
 
 interface RetentionPickCardProps {
   readonly pick: RetentionItem | null
@@ -191,17 +190,26 @@ export const RetentionPickCard = ({
             ~{pick.estimatedMinutes} min · {pick.attempts} {pick.attempts === 1 ? 'attempt' : 'attempts'} ·{' '}
             {pick.recallCount} {pick.recallCount === 1 ? 'recall' : 'recalls'}
           </span>
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => navigate(problemUrl(pick))}
-            className="w-full sm:w-auto px-6 font-geist uppercase text-xs tracking-wider"
-          >
-            <span>
-              {pick.recommendedMode === 'recall' ? 'Start Active Recall' : 'Re-solve for Retention'}
-            </span>
-            <ArrowRight size={14} />
-          </Button>
+          <Magnet padding={24} magnetStrength={6} wrapperClassName="w-full sm:w-auto">
+            <StarBorder
+              as="button"
+              type="button"
+              onClick={() => navigate(problemUrl(pick))}
+              radius={999}
+              color="var(--color-accent)"
+              trailColor="#ffb347"
+              backgroundColor="var(--color-surface-elevated)"
+              textColor="var(--color-foreground)"
+              hover="reveal"
+              clickPulse
+              className="active-press w-full sm:w-auto min-h-11 px-6 py-2.5 font-geist font-bold uppercase text-xs tracking-wider shadow-glow hover:shadow-glow-strong cursor-pointer"
+            >
+              <span>
+                {pick.recommendedMode === 'recall' ? 'Start Active Recall' : 'Re-solve for Retention'}
+              </span>
+              <ArrowRight size={14} />
+            </StarBorder>
+          </Magnet>
         </div>
 
         {/* Runner-up retention queue */}

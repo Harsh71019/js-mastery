@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useId } from 'react'
-import type { ReactNode } from 'react'
+import { useId, useRef } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 export interface SegmentOption<T extends string> {
   readonly value: T
@@ -32,6 +32,28 @@ export function RubberSegment<T extends string>({
   const layoutId = useId()
   const reduced = useReducedMotion()
   const isTablist = role === 'tablist'
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number): void => {
+    if (!isTablist || options.length === 0) return
+    let nextIndex: number | null = null
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % options.length
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + options.length) % options.length
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = options.length - 1
+    }
+    if (nextIndex === null) return
+    event.preventDefault()
+    const targetOption = options[nextIndex]
+    if (targetOption !== undefined) {
+      onChange(targetOption.value)
+      buttonRefs.current[nextIndex]?.focus()
+    }
+  }
 
   return (
     <div
@@ -44,16 +66,21 @@ export function RubberSegment<T extends string>({
         .filter(Boolean)
         .join(' ')}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const active = option.value === value
         return (
           <button
             key={option.value}
+            ref={(el) => {
+              buttonRefs.current[index] = el
+            }}
             type="button"
             role={isTablist ? 'tab' : undefined}
+            tabIndex={isTablist ? (active ? 0 : -1) : undefined}
             aria-selected={isTablist ? active : undefined}
             aria-pressed={isTablist ? undefined : active}
             onClick={() => onChange(option.value)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             className={[
               'relative z-0 shrink-0 rounded-full font-geist whitespace-nowrap font-semibold uppercase tracking-wider transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               size === 'sm'

@@ -10,7 +10,7 @@ import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
 import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { AnimatedListItem, BlurText, ShinyText } from '@/components/bits'
+import { AnimatedContent, AnimatedListItem, BlurText, DecryptedText, ShinyText } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
 
@@ -32,21 +32,41 @@ export const Dashboard = (): React.JSX.Element => {
   const [companyCounts, setCompanyCounts] = React.useState<Record<string, number>>({})
 
   React.useEffect(() => {
-    fetch('/api/problems/collections/counts')
-      .then((res) => res.json() as Promise<{ success: boolean; data: { id: string; count: number }[] }>)
+    const controller = new AbortController()
+
+    fetch('/api/problems/collections/counts', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Collection counts failed: ${res.status}`)
+        return res.json() as Promise<{ success: boolean; data: { id: string; count: number }[] }>
+      })
       .then(({ data }) => {
+        if (controller.signal.aborted) return
         const counts = Object.fromEntries(data.map((c) => [c.id, c.count]))
         setCollectionCounts(counts)
       })
-      .catch((err: unknown) => console.error('Failed to fetch collection counts:', err))
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error('Failed to fetch collection counts:', err)
+        }
+      })
 
-    fetch('/api/problems/companies/counts')
-      .then((res) => res.json() as Promise<{ success: boolean; data: { slug: string; count: number }[] }>)
+    fetch('/api/problems/companies/counts', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Company counts failed: ${res.status}`)
+        return res.json() as Promise<{ success: boolean; data: { slug: string; count: number }[] }>
+      })
       .then(({ data }) => {
+        if (controller.signal.aborted) return
         const counts = Object.fromEntries(data.map((c) => [c.slug, c.count]))
         setCompanyCounts(counts)
       })
-      .catch((err: unknown) => console.error('Failed to fetch company counts:', err))
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error('Failed to fetch company counts:', err)
+        }
+      })
+
+    return () => controller.abort()
   }, [])
 
   const dismissBackupBanner = useProgressStore(selectDismissBackupBanner)
@@ -157,22 +177,24 @@ export const Dashboard = (): React.JSX.Element => {
         </div>
       )}
 
-      <PracticeNextCard />
+      <AnimatedContent distance={18} duration={0.45}>
+        <PracticeNextCard />
+      </AnimatedContent>
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <AnimatedContent distance={18} duration={0.45} delay={0.05} className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
         <DailyWidget />
         <DailyInsightWidget />
-      </div>
+      </AnimatedContent>
 
       {/* System Clusters */}
-      <div className="flex flex-col gap-5 relative z-10">
+      <AnimatedContent distance={20} duration={0.45} delay={0.08} className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
             System Clusters
           </h2>
           <div className="h-px bg-line flex-1 mx-5" />
           <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
-            Status: Online
+            <DecryptedText text="Status: Online" animateOn="view" sequential />
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -242,10 +264,10 @@ export const Dashboard = (): React.JSX.Element => {
             )
           })}
         </div>
-      </div>
+      </AnimatedContent>
 
       {/* FAANG & Top Tech Companies */}
-      <div className="flex flex-col gap-5 relative z-10">
+      <AnimatedContent distance={20} duration={0.45} delay={0.1} className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
             Asked at FAANG & Top Tech
@@ -301,10 +323,10 @@ export const Dashboard = (): React.JSX.Element => {
             )
           })}
         </div>
-      </div>
+      </AnimatedContent>
 
       {/* KPI Stat Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+      <AnimatedContent distance={18} duration={0.45} delay={0.12} className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
         <StatCard
           label="Nodes Verified"
           value={`${solvedCount}/${total}`}
@@ -317,10 +339,10 @@ export const Dashboard = (): React.JSX.Element => {
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#ffb347"
         />
-      </div>
+      </AnimatedContent>
 
       {/* Intelligence Sectors */}
-      <div className="flex flex-col gap-5 relative z-10">
+      <AnimatedContent distance={20} duration={0.45} delay={0.14} className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
             Intelligence Sectors
@@ -400,7 +422,7 @@ export const Dashboard = (): React.JSX.Element => {
             )
           })}
         </div>
-      </div>
+      </AnimatedContent>
     </PageContainer>
   )
 }

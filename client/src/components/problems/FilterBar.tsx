@@ -26,6 +26,7 @@ interface FilterBarProps {
   readonly onFiltersChange: (filters: FilterState) => void
   readonly hideCategoryFilter?: boolean
   readonly hideTypeFilter?: boolean
+  readonly defaultType?: ProblemType | 'all'
 }
 
 const DIFFICULTIES = [
@@ -74,6 +75,7 @@ export const FilterBar = ({
   onFiltersChange,
   hideCategoryFilter = false,
   hideTypeFilter = false,
+  defaultType = 'all',
 }: FilterBarProps): React.JSX.Element => {
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
   const studyLists = useStudyListsStore((state) => state.lists)
@@ -100,7 +102,7 @@ export const FilterBar = ({
     activeCompany !== 'all' ||
     activeStudyListId !== 'all' ||
     filters.status !== 'all' ||
-    (filters.type !== 'all' && filters.type !== 'coding')
+    filters.type !== defaultType
   )
 
   const activeFilterCount = [
@@ -110,7 +112,7 @@ export const FilterBar = ({
     activeCompany !== 'all',
     activeStudyListId !== 'all',
     filters.status !== 'all',
-    filters.type !== 'all' && filters.type !== 'coding',
+    filters.type !== defaultType,
   ].filter(Boolean).length
 
   const handleReset = () => {
@@ -122,7 +124,7 @@ export const FilterBar = ({
       company: 'all',
       studyListId: 'all',
       status: 'all',
-      type: 'coding',
+      type: defaultType,
     })
   }
 

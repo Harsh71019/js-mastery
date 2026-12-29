@@ -22,9 +22,11 @@ const getCategoryColor = (slug: string): string =>
 const getCategoryTitle = (slug: string): string =>
   CATEGORIES.find((category) => category.slug === slug)?.title ?? slug
 
-const formatSolveDate = (isoString: string): string => {
+const formatSolveDate = (isoString?: string): string => {
   if (!isoString) return ''
-  return format(new Date(isoString), 'MMM d, yyyy')
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return ''
+  return format(date, 'MMM d, yyyy')
 }
 
 const SkeletonRow = (): React.JSX.Element => (
@@ -69,12 +71,12 @@ const ProblemCard = memo(({
   navigate: ReturnType<typeof useNavigate>
   onRemoveFromList?: (problemId: string) => void
 }) => (
-  <Link
-    to={`/problem/${problem.id}`}
-    className="p-3.5 sm:p-4 border-b border-white/[0.06] hover:bg-white/[0.035] active:bg-white/[0.06] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-blue flex flex-col gap-2.5 group select-none"
-  >
+  <div className="p-3.5 sm:p-4 border-b border-white/[0.06] hover:bg-white/[0.035] active:bg-white/[0.06] transition-all duration-150 flex flex-col gap-2.5 group select-none">
     <div className="flex items-start justify-between gap-3">
-      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+      <Link
+        to={`/problem/${problem.id}`}
+        className="flex items-start gap-2.5 min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue rounded-lg"
+      >
         <span className="text-text-tertiary text-[11px] font-geist font-bold shrink-0 mt-0.5">
           #{displayIndex}
         </span>
@@ -92,16 +94,12 @@ const ProblemCard = memo(({
             )}
           </div>
         </div>
-      </div>
+      </Link>
       <div className="shrink-0 flex items-center gap-1.5 pt-0.5">
         {onRemoveFromList ? (
           <button
             type="button"
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              onRemoveFromList(problem.id)
-            }}
+            onClick={() => onRemoveFromList(problem.id)}
             aria-label={`Remove ${problem.title} from list`}
             title="Remove from list"
             className="p-1.5 rounded-full text-foreground-muted hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
@@ -113,7 +111,7 @@ const ProblemCard = memo(({
         )}
         {isSolved ? (
           <span
-            title={`Solved ${formatSolveDate(solvedAt!)}`}
+            title={`Solved ${formatSolveDate(solvedAt)}`}
             className="inline-flex items-center justify-center text-accent-green"
           >
             <CheckCircle2 size={16} className="drop-shadow-[0_0_6px_rgba(34,197,94,0.4)]" />
@@ -124,7 +122,10 @@ const ProblemCard = memo(({
       </div>
     </div>
 
-    <div className="flex items-center gap-2 flex-wrap pl-6 text-xs">
+    <Link
+      to={`/problem/${problem.id}`}
+      className="flex items-center gap-2 flex-wrap pl-6 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue rounded-lg"
+    >
       <CategoryBadge
         label={getCategoryTitle(problem.category)}
         color={getCategoryColor(problem.category)}
@@ -136,18 +137,14 @@ const ProblemCard = memo(({
       <span className="text-text-tertiary text-[10px] font-bold font-geist ml-auto">
         {problem.estimatedMinutes}M
       </span>
-    </div>
+    </Link>
     {problem.companies && problem.companies.length > 0 && (
       <div className="flex items-center gap-1.5 flex-wrap pl-6">
         {problem.companies.slice(0, 4).map((slug) => (
           <CompanyBadge
             key={slug}
             slug={slug}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              navigate(`/problems?company=${encodeURIComponent(slug)}`)
-            }}
+            onClick={() => navigate(`/problems?company=${encodeURIComponent(slug)}`)}
           />
         ))}
         {problem.companies.length > 4 && (
@@ -157,7 +154,7 @@ const ProblemCard = memo(({
         )}
       </div>
     )}
-  </Link>
+  </div>
 ))
 
 const ProblemRow = memo(({ 

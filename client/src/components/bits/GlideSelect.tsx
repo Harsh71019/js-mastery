@@ -44,6 +44,7 @@ const SIZES: Record<string, { chip: number; row: number; font: number }> = {
 const GAP = 1;
 const MENU_GAP = 6;
 const DEFAULT_OPTIONS: (string | GlideSelectOption)[] = ['One', 'Two', 'Three'];
+const STYLE_ID = 'glide-select-keyframes';
 const STYLE = '@keyframes gs-swap{from{opacity:.6;filter:blur(2px)}}';
 
 const norm = (o: string | GlideSelectOption): GlideSelectOption => (typeof o === 'string' ? { value: o, label: o } : o);
@@ -87,6 +88,16 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   const selected = items.findIndex(it => it.value === current);
   const [phase, setPhase] = useState<Phase>('closed');
   const [active, setActive] = useState<number | null>(null);
+  const [prevDisabled, setPrevDisabled] = useState(disabled);
+  if (disabled !== prevDisabled) {
+    setPrevDisabled(disabled);
+    if (disabled && phase !== 'closed') {
+      setPhase('closed');
+      setActive(null);
+    }
+  }
+  const effectivePhase: Phase = disabled ? 'closed' : phase;
+  const effectiveActive = disabled ? null : active;
   const [side, setSide] = useState<'top' | 'bottom'>(placement);
   const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: menuWidth });
   const rootRef = useRef<HTMLDivElement>(null);
@@ -125,8 +136,17 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     setMenuPos({ top, left: clampedLeft, width });
   }, [align, items.length, menuWidth, placement, step]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById(STYLE_ID)) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = STYLE_ID;
+    styleEl.textContent = STYLE;
+    document.head.appendChild(styleEl);
+  }, []);
+
   useLayoutEffect(() => {
-    if (phase !== 'open') return;
+    if (effectivePhase !== 'open') return;
     const el = menuRef.current;
     const trigger = triggerRef.current;
     if (!el || !trigger) return;
@@ -144,10 +164,10 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
       p.style.transition = '';
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [effectivePhase]);
 
   useEffect(() => {
-    if (phase === 'closed') return undefined;
+    if (effectivePhase === 'closed') return undefined;
     const onViewportChange = (e?: Event) => {
       if (e?.target && menuRef.current && (e.target === menuRef.current || menuRef.current.contains(e.target as Node))) {
         return;
@@ -160,21 +180,21 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
       window.removeEventListener('resize', onViewportChange);
       window.removeEventListener('scroll', onViewportChange, true);
     };
-  }, [phase, updateMenuPosition]);
+  }, [effectivePhase, updateMenuPosition]);
 
   useLayoutEffect(() => {
     const p = pillRef.current;
-    if (!p || phase !== 'open') return;
-    if (active === null) {
+    if (!p || effectivePhase !== 'open') return;
+    if (effectiveActive === null) {
       p.style.opacity = '0';
       return;
     }
     const jump = instant.current || p.style.opacity !== '1';
     p.style.transitionDuration = jump ? '0ms, 150ms' : '';
-    p.style.transform = `translateY(${active * step}px)`;
+    p.style.transform = `translateY(${effectiveActive * step}px)`;
     p.style.opacity = '1';
     instant.current = false;
-  }, [active, phase, step]);
+  }, [effectiveActive, effectivePhase, step]);
 
   const open = (viaKey: boolean) => {
     if (disabled || !items.length) return;
@@ -214,8 +234,8 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   const onTriggerKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     const k = e.key;
     const n = items.length;
-    const cur = active ?? Math.max(0, selected);
-    if (phase !== 'open') {
+    const cur = effectiveActive ?? Math.max(0, selected);
+    if (effectivePhase !== 'open') {
       if (k === 'Enter' || k === ' ' || k === 'ArrowDown' || k === 'ArrowUp') {
         e.preventDefault();
         open(true);
@@ -227,7 +247,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
       instant.current = true;
       setActive(Math.min(n - 1, Math.max(0, i)));
     };
-    if (k === 'ArrowDown' || k === 'ArrowUp') go(active === null ? cur : cur + (k === 'ArrowDown' ? 1 : -1));
+    if (k === 'ArrowDown' || k === 'ArrowUp') go(effectiveActive === null ? cur : cur + (k === 'ArrowDown' ? 1 : -1));
     else if (k === 'Home' || k === 'End') go(k === 'Home' ? 0 : n - 1);
     else if (k === 'Enter' || k === ' ') {
       e.preventDefault();
@@ -239,7 +259,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   };
 
   useEffect(() => {
-    if (phase === 'closed') return undefined;
+    if (effectivePhase === 'closed') return undefined;
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
       const inRoot = rootRef.current?.contains(target) ?? false;
@@ -249,10 +269,9 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [effectivePhase]);
   useEffect(() => {
-    if (disabled && phase !== 'closed') close('instant');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (disabled) clearTimeout(closeTimer.current);
   }, [disabled]);
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
@@ -267,7 +286,9 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     e.preventDefault();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+      // Ignore pointer capture errors when pointer is no longer active
+    }
     scrub.current = { id: e.pointerId, top: e.currentTarget.getBoundingClientRect().top };
     instant.current = true;
     setActive(rowAt(e.clientY));
@@ -312,7 +333,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   } as CSSProperties;
 
   const menuPortal =
-    phase !== 'closed' && typeof document !== 'undefined'
+    effectivePhase !== 'closed' && typeof document !== 'undefined'
       ? createPortal(
           <div
             ref={menuRef}
@@ -331,7 +352,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
               role="listbox"
               aria-label={ariaLabel}
               className="group/list relative grid touch-none gap-px"
-              data-live={active !== null ? '' : undefined}
+              data-live={effectiveActive !== null ? '' : undefined}
               onPointerOver={onListOver}
               onPointerLeave={() => {
                 if (!scrub.current && !rememberPosition) setActive(null);
@@ -391,27 +412,26 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
         if (e.animationName === 'gs-swap' && rootRef.current) delete rootRef.current.dataset.swap;
       }}
     >
-      <style>{STYLE}</style>
       <button
         ref={triggerRef}
         type="button"
         role="combobox"
         aria-haspopup="listbox"
-        aria-expanded={phase === 'open'}
-        aria-controls={`${id}-list`}
-        aria-activedescendant={active !== null ? `${id}-${active}` : undefined}
+        aria-expanded={effectivePhase === 'open'}
+        aria-controls={effectivePhase !== 'closed' ? `${id}-list` : undefined}
+        aria-activedescendant={effectivePhase === 'open' && effectiveActive !== null ? `${id}-${effectiveActive}` : undefined}
         aria-label={ariaLabel}
         disabled={disabled}
         className="group/trigger relative m-0 inline-flex cursor-pointer touch-manipulation items-center gap-2 border-0 justify-between pr-3 pl-3.5 min-w-[min(148px,var(--gs-menu-w))] [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--gs-text)_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_1px_2px_#00000014,0_3px_8px_#0000000a] focus-visible:outline-offset-[3px] focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--gs-text)_45%,transparent)] leading-none font-medium outline-none select-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [height:var(--gs-chip)] [border-radius:var(--gs-radius)] [background:var(--gs-surface)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_100ms_ease,scale_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100 motion-reduce:[transition:background-color_100ms_ease] aria-expanded:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))]"
         onPointerDown={e => {
           if (e.button !== 0 || disabled) return;
           e.currentTarget.focus({ preventScroll: true });
-          if (phase === 'open') close('pop');
+          if (effectivePhase === 'open') close('pop');
           else open(false);
         }}
         onClick={e => {
           if (e.detail !== 0) return;
-          if (phase === 'open') close('instant');
+          if (effectivePhase === 'open') close('instant');
           else open(true);
         }}
         onKeyDown={onTriggerKey}

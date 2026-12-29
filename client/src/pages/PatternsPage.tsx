@@ -1,11 +1,13 @@
 import React from 'react'
+import { RefreshCw } from 'lucide-react'
 import { usePatterns } from '@/hooks/usePatterns'
 import { PatternCard } from '@/components/patterns/PatternCard'
 import { PageContainer } from '@/components/ui/PageContainer'
+import { Button } from '@/components/ui/Button'
 import { AnimatedListItem, BlurText, ShinyText } from '@/components/bits'
 
 export const PatternsPage = (): React.JSX.Element => {
-  const { patterns, isLoading } = usePatterns()
+  const { patterns, isLoading, error } = usePatterns()
 
   if (isLoading) {
     return (
@@ -18,6 +20,25 @@ export const PatternsPage = (): React.JSX.Element => {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="glass-card h-48 rounded-2xl animate-pulse" />
           ))}
+        </div>
+      </PageContainer>
+    )
+  }
+
+  if (error) {
+    return (
+      <PageContainer className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] relative">
+        <div role="alert" className="glass-card border-accent-red/25 rounded-3xl px-10 py-8 text-center flex flex-col items-center gap-4 max-w-sm">
+          <p className="text-accent-red font-bold font-geist uppercase tracking-widest text-xs">
+            Pattern Library Error
+          </p>
+          <p className="text-foreground-muted text-xs leading-relaxed">
+            {error}
+          </p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
+            <RefreshCw size={13} />
+            <span>Retry</span>
+          </Button>
         </div>
       </PageContainer>
     )

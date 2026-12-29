@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 type Variant = 'streak' | 'twin' | 'sheen';
 type Mode = 'hover' | 'follow' | 'loop' | 'click';
@@ -105,16 +105,20 @@ const GlareHover = ({
   const rimRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<{ measure: () => void } | null>(null);
   const introRef = useRef(false);
-  const settings = { glareAngle, glareSize, transitionDuration, interval, playOnce, intro };
-  const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  const settingsRef = useRef({ glareAngle, glareSize, transitionDuration, interval, playOnce, intro });
+
+  useLayoutEffect(() => {
+    settingsRef.current = { glareAngle, glareSize, transitionDuration, interval, playOnce, intro };
+  }, [glareAngle, glareSize, transitionDuration, interval, playOnce, intro]);
 
   useEffect(() => {
     const root = rootRef.current;
     const glare = glareRef.current;
     if (!root || !glare) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mq =
+      typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let reduced = mq?.matches ?? false;
     const geometry = { band: 0, reach: 0, ux: 0, uy: -1, angle: 0 };
     const state = {
       pos: 0,
@@ -263,26 +267,47 @@ const GlareHover = ({
       );
     };
 
+    const onReducedChange = (event: MediaQueryListEvent) => {
+      reduced = event.matches;
+      if (reduced) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        window.clearTimeout(timer);
+        state.sweep = null;
+        if (mode === 'follow') {
+          state.presenceTarget = 0;
+          state.presence = 0;
+          write();
+        }
+      } else {
+        schedule();
+      }
+    };
+    mq?.addEventListener?.('change', onReducedChange);
+
     root.addEventListener('pointerenter', onEnter);
     root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerleave', onLeave);
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('focusin', onFocus);
 
-    const resizeObserver = new ResizeObserver(measure);
-    resizeObserver.observe(root);
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(root);
 
-    const visibilityObserver = new IntersectionObserver(
-      ([entry]) => {
-        state.visible = entry.isIntersecting;
-        if (entry.isIntersecting && settingsRef.current.intro && !introRef.current) {
-          introRef.current = true;
-          sweep(1);
-        }
-      },
-      { threshold: 0.4 }
-    );
-    visibilityObserver.observe(root);
+    const visibilityObserver =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              state.visible = entry.isIntersecting;
+              if (entry.isIntersecting && settingsRef.current.intro && !introRef.current) {
+                introRef.current = true;
+                sweep(1);
+              }
+            },
+            { threshold: 0.4 }
+          )
+        : null;
+    visibilityObserver?.observe(root);
 
     state.presence = mode === 'follow' ? 0 : 1;
     state.presenceTarget = state.presence;
@@ -294,8 +319,9 @@ const GlareHover = ({
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
-      resizeObserver.disconnect();
-      visibilityObserver.disconnect();
+      mq?.removeEventListener?.('change', onReducedChange);
+      resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerleave', onLeave);

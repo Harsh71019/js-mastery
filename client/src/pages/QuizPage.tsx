@@ -52,14 +52,23 @@ export const QuizPage = (): React.JSX.Element => {
   const { solvedProblems } = useProgress()
 
   useEffect(() => {
-    fetch('/api/problems/quiz/stats')
-      .then((res) => res.json())
+    const controller = new AbortController()
+    fetch('/api/problems/quiz/stats', { signal: controller.signal })
       .then((res) => {
-        if (res.success && res.data) {
+        if (!res.ok) throw new Error(`Quiz stats request failed: ${res.status}`)
+        return res.json() as Promise<{ success: boolean; data?: QuizStatsData }>
+      })
+      .then((res) => {
+        if (!controller.signal.aborted && res.success && res.data) {
           setStats(res.data)
         }
       })
-      .catch((err) => console.error('Failed to fetch quiz stats:', err))
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error('Failed to fetch quiz stats:', err)
+        }
+      })
+    return () => controller.abort()
   }, [solvedProblems])
 
   const apiFilters = useMemo(

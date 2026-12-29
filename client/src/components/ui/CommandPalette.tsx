@@ -1,5 +1,5 @@
 import { OverlayDialog } from '@/components/ui/OverlayDialog'
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useId, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen } from 'lucide-react'
 import { useProblems } from '@/hooks/useProblems'
@@ -63,8 +63,11 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
     return [...filteredStatic, ...problemResults]
   }, [term, problems, staticActions])
 
-  const activeIndex = Math.min(selectedIndex, results.length - 1)
+  const activeIndex = results.length > 0 ? Math.min(selectedIndex, results.length - 1) : -1
   const activeResult = useRef<HTMLButtonElement>(null)
+  const listboxId = useId()
+  const activeOptionId =
+    activeIndex >= 0 && results[activeIndex] ? `${listboxId}-opt-${results[activeIndex].id}` : undefined
 
   useEffect(() => {
     activeResult.current?.scrollIntoView({ block: 'nearest' })
@@ -97,7 +100,12 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
           <Search size={17} className="text-accent mr-3 shrink-0" />
           <input
             autoFocus
+            role="combobox"
             aria-label="Search problems and pages"
+            aria-expanded={results.length > 0}
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
             onKeyDown={handleSearchKey}
             className="min-w-0 flex-1 bg-transparent border-none outline-none text-foreground text-base sm:text-sm font-geist placeholder:text-foreground-muted/60"
             placeholder="Search problems and pages..."
@@ -116,16 +124,19 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
 
         <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
           {results.length === 0 ? (
-            <div className="py-12 text-center">
+            <div id={listboxId} role="listbox" aria-label="Search results" className="py-12 text-center">
               <p role="status" className="text-xs text-foreground-muted">{isLoading ? 'Searching…' : error ? 'Search unavailable. Try another query.' : 'No matches found.'}</p>
             </div>
           ) : (
-            <div className="flex flex-col gap-1">
+            <div id={listboxId} role="listbox" aria-label="Search results" className="flex flex-col gap-1">
               {results.map((item, idx) => {
                 const isActive = idx === activeIndex
                 return (
                   <button
                     key={item.id}
+                    id={`${listboxId}-opt-${item.id}`}
+                    role="option"
+                    aria-selected={isActive}
                     type="button"
                     ref={isActive ? activeResult : undefined}
                     onClick={() => handleAction(item.path)}

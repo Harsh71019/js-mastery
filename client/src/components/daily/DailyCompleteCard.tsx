@@ -1,7 +1,7 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, Flame } from 'lucide-react'
-import { BorderGlow } from '@/components/bits'
+import { BorderGlow, GradientText } from '@/components/bits'
 import { Button } from '@/components/ui/Button'
 
 interface DailyCompleteCardProps {
@@ -22,8 +22,10 @@ export const DailyCompleteCard = ({ problemId, dailyStreak }: DailyCompleteCardP
         </div>
 
         <div className="flex flex-col gap-2">
-          <h2 className="text-xl sm:text-2xl font-bold font-display text-foreground tracking-tight">
-            Objective Verified
+          <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight">
+            <GradientText colors={['#2dd4a0', '#4f8dff', '#2dd4a0']} animationSpeed={5}>
+              Objective Verified
+            </GradientText>
           </h2>
           <p className="text-foreground-muted text-xs sm:text-sm max-w-sm leading-relaxed">
             Today's daily synchronization is complete. Return tomorrow to maintain your sequence streak.

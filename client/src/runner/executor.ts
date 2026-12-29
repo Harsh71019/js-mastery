@@ -207,6 +207,111 @@ ${DEEP_EQUAL_FN}
     }
   };
 
+  var sanitizeForClone = function(val, seen, depth) {
+    if (val === null || val === undefined) return val;
+    var t = typeof val;
+    if (t === 'boolean' || t === 'number' || t === 'string') return val;
+    if (t === 'bigint') return val.toString() + 'n';
+    if (t === 'symbol') return val.toString();
+    if (t === 'function') return '[Function' + (val.name ? ': ' + val.name : '') + ']';
+    if (depth > 20) return '[Max Depth]';
+    if (!seen) seen = new Set();
+    if (seen.has(val)) return '[Circular]';
+    if (val instanceof Date) return new Date(val.getTime());
+    if (val instanceof RegExp) return val.toString();
+    if (val instanceof Error) return (val.name || 'Error') + ': ' + (val.message || '');
+    if (typeof Promise !== 'undefined' && val instanceof Promise) return '[Promise]';
+    if (typeof WeakMap !== 'undefined' && val instanceof WeakMap) return '[WeakMap]';
+    if (typeof WeakSet !== 'undefined' && val instanceof WeakSet) return '[WeakSet]';
+    if (typeof Node !== 'undefined' && val instanceof Node) return '[DOMNode]';
+
+    seen.add(val);
+    try {
+      if (val instanceof Set) {
+        var setOut = [];
+        val.forEach(function(item) {
+          setOut.push(sanitizeForClone(item, seen, depth + 1));
+        });
+        return setOut;
+      }
+      if (val instanceof Map) {
+        var mapOut = [];
+        val.forEach(function(v, k) {
+          mapOut.push([sanitizeForClone(k, seen, depth + 1), sanitizeForClone(v, seen, depth + 1)]);
+        });
+        return mapOut;
+      }
+      if (Array.isArray(val)) {
+        var arrOut = new Array(val.length);
+        for (var idx = 0; idx < val.length; idx++) {
+          arrOut[idx] = sanitizeForClone(val[idx], seen, depth + 1);
+        }
+        return arrOut;
+      }
+      var objOut = {};
+      var keys = Object.keys(val);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var key = keys[ki];
+        try {
+          objOut[key] = sanitizeForClone(val[key], seen, depth + 1);
+        } catch (getterErr) {
+          objOut[key] = '[Unreadable: ' + (getterErr && getterErr.message ? getterErr.message : String(getterErr)) + ']';
+        }
+      }
+      return objOut;
+    } finally {
+      seen.delete(val);
+    }
+  };
+
+  var safePostResults = function(payload) {
+    var safeResults = (payload.results || []).map(function(r) {
+      return {
+        input: sanitizeForClone(r.input, null, 0),
+        expected: sanitizeForClone(r.expected, null, 0),
+        actual: sanitizeForClone(r.actual, null, 0),
+        passed: Boolean(r.passed),
+        error: r.error === null || r.error === undefined ? null : String(r.error),
+        durationMs: typeof r.durationMs === 'number' ? r.durationMs : 0,
+        memoryBytes: typeof r.memoryBytes === 'number' ? r.memoryBytes : 0,
+        logs: Array.isArray(r.logs) ? r.logs.map(String) : []
+      };
+    });
+    var message = {
+      type: 'results',
+      results: safeResults,
+      executionMs: payload.executionMs,
+      cpuTimeMs: payload.cpuTimeMs,
+      memoryBytes: payload.memoryBytes,
+      memoryUsageMb: payload.memoryUsageMb,
+      memoryExceeded: Boolean(payload.memoryExceeded)
+    };
+    try {
+      window.parent.postMessage(message, '*');
+    } catch (postErr) {
+      window.parent.postMessage({
+        type: 'results',
+        results: safeResults.map(function(r) {
+          return {
+            input: String(r.input),
+            expected: String(r.expected),
+            actual: String(r.actual),
+            passed: r.passed,
+            error: r.error || ('Serialization error: ' + (postErr && postErr.message ? postErr.message : String(postErr))),
+            durationMs: r.durationMs,
+            memoryBytes: r.memoryBytes,
+            logs: r.logs
+          };
+        }),
+        executionMs: payload.executionMs,
+        cpuTimeMs: payload.cpuTimeMs,
+        memoryBytes: payload.memoryBytes,
+        memoryUsageMb: payload.memoryUsageMb,
+        memoryExceeded: Boolean(payload.memoryExceeded)
+      }, '*');
+    }
+  };
+
   var initialHeap = getHeapBytes();
   var baselineV8Mb = 43.8;
   var peakHeapBytes = initialHeap || 0;
@@ -227,7 +332,7 @@ ${DEEP_EQUAL_FN}
         logs: window.__currentLogs__.slice()
       });
     });
-    window.parent.postMessage({ type: 'results', results: results, executionMs: 0, cpuTimeMs: 0, memoryBytes: 0, memoryUsageMb: baselineV8Mb, memoryExceeded: false }, '*');
+    safePostResults({ results: results, executionMs: 0, cpuTimeMs: 0, memoryBytes: 0, memoryUsageMb: baselineV8Mb, memoryExceeded: false });
     return;
   }
 
@@ -257,7 +362,7 @@ ${DEEP_EQUAL_FN}
         logs: window.__currentLogs__.slice()
       });
     });
-    window.parent.postMessage({ type: 'results', results: results, executionMs: 0, cpuTimeMs: 0, memoryBytes: 0, memoryUsageMb: baselineV8Mb, memoryExceeded: false }, '*');
+    safePostResults({ results: results, executionMs: 0, cpuTimeMs: 0, memoryBytes: 0, memoryUsageMb: baselineV8Mb, memoryExceeded: false });
     return;
   }
 
@@ -390,15 +495,14 @@ ${DEEP_EQUAL_FN}
     finalBytes = Math.round(totalMemoryMb * 1024 * 1024);
   }
 
-  window.parent.postMessage({
-    type: 'results',
+  safePostResults({
     results: results,
     executionMs: totalTimeMs,
     cpuTimeMs: totalTimeMs,
     memoryBytes: finalBytes,
     memoryUsageMb: totalMemoryMb,
     memoryExceeded: memoryExceeded
-  }, '*');
+  });
 })();
 ${closeScript}
 </body></html>`
