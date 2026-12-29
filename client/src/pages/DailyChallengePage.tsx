@@ -21,8 +21,8 @@ export const DailyChallengePage = (): React.JSX.Element => {
 
   if (isInitialLoading) {
     return (
-      <PageContainer className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] relative">
-        <div className="glass-card w-full max-w-4xl aspect-video rounded-3xl animate-pulse flex flex-col items-center justify-center gap-4">
+      <PageContainer className="flex flex-col justify-center min-h-[calc(100vh-8rem)] relative">
+        <div className="glass-card w-full aspect-video rounded-3xl animate-pulse flex flex-col items-center justify-center gap-4">
           <div className="w-12 h-12 rounded-full border border-dashed border-line-strong" />
           <div className="h-4 w-48 border border-dashed border-line rounded-full" />
           <div className="h-3 w-32 border border-dashed border-line rounded-full opacity-50" />
@@ -47,22 +47,24 @@ export const DailyChallengePage = (): React.JSX.Element => {
   }
 
   return (
-    <PageContainer className="flex flex-col items-center min-h-[calc(100vh-8rem)] relative pb-16 pt-6 sm:pt-8">
-      <div className="w-full max-w-4xl relative z-10 flex flex-col gap-6 sm:gap-8">
+    <PageContainer className="flex flex-col min-h-[calc(100vh-8rem)] relative pb-16 pt-6 sm:pt-8">
+      <div className="w-full relative z-10 flex flex-col gap-6 sm:gap-8">
         {/* Page Header */}
-        <div className="flex flex-col items-center gap-2 text-center">
+        <div className="flex flex-col gap-1.5">
           <ShinyText
             text="DAILY RETENTION & SYNCHRONIZATION"
             className="font-geist text-[10px] font-bold uppercase tracking-[0.3em]"
           />
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            <BlurText text="Daily Hub" />
-          </h1>
-          {retention && (
-            <p className="text-[11px] font-geist text-foreground-muted tracking-wide">
-              Powered by {retention.algorithm.model} · Target Recall ~{retention.algorithm.targetRetrievability}%
-            </p>
-          )}
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              <BlurText text="Daily Hub" />
+            </h1>
+            {retention && (
+              <p className="text-[11px] font-geist text-foreground-muted tracking-wide">
+                Powered by {retention.algorithm.model} · Target Recall ~{retention.algorithm.targetRetrievability}%
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Memory Health Telemetry Strip */}
