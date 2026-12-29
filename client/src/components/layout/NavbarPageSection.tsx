@@ -8,6 +8,7 @@ import {
   HelpCircle,
   BookOpen,
   BarChart2,
+  Timer,
 } from 'lucide-react'
 import { CATEGORIES } from '@/data/categories'
 import { PillNav, type PillNavItem } from '@/components/bits'
@@ -23,6 +24,7 @@ const getCategoryTitle = (slug: string): string =>
 const TOP_NAV_ITEMS: readonly PillNavItem[] = [
   { to: '/', label: 'Home', icon: <LayoutDashboard size={13} /> },
   { to: '/problems', label: 'Problems', icon: <Code2 size={13} /> },
+  { to: '/mock-interview', label: 'Mock', icon: <Timer size={13} /> },
   { to: '/daily', label: 'Daily', icon: <CalendarDays size={13} /> },
   { to: '/study-plans', label: 'Plans', icon: <ListChecks size={13} /> },
   { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={13} /> },

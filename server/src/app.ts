@@ -23,6 +23,7 @@ import articlesRouter from './routes/articleRoutes'
 import notesRouter from './routes/notes'
 import studyListsRouter from './routes/studyLists'
 import telemetryRouter from './routes/telemetry'
+import mockSessionsRouter from './routes/mockSessions'
 
 export const app = express()
 app.set('trust proxy', env.TRUST_PROXY_HOPS)
@@ -102,6 +103,7 @@ app.use('/api/articles', articlesRouter)
 app.use('/api/notes', notesRouter)
 app.use('/api/lists', studyListsRouter)
 app.use('/api/telemetry', telemetryRouter)
+app.use('/api/mock-sessions', mockSessionsRouter)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' })

@@ -17,6 +17,7 @@ import {
   ListChecks,
   ChevronLeft,
   Activity,
+  Timer,
 } from 'lucide-react'
 import { LineSidebar, type LineSidebarGroup } from '@/components/bits'
 import { useProgress } from '@/hooks/useProgress'
@@ -44,6 +45,7 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
     accent: '#2dd4a0',
     items: [
       { to: '/problems', label: 'Problems', icon: <Code2 size={15} /> },
+      { to: '/mock-interview', label: 'Mock / OA', icon: <Timer size={15} /> },
       { to: '/study-plans', label: 'Study Plans', icon: <ListChecks size={15} /> },
       { to: '/lists', label: 'Lists', icon: <Bookmark size={15} /> },
       { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={15} /> },

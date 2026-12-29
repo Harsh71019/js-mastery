@@ -19,6 +19,7 @@ import {
   X,
   Search,
   Activity,
+  Timer,
 } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
@@ -40,6 +41,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Dashboard', description: 'Overview & system clusters', icon: <LayoutDashboard size={17} /> },
   { to: '/daily', label: 'Daily', description: 'Daily challenge objective', icon: <CalendarDays size={17} /> },
   { to: '/problems', label: 'Problems', description: 'Browse coding exercises', icon: <Code2 size={17} /> },
+  { to: '/mock-interview', label: 'Mock / OA', description: 'Timed FAANG mock interview & OA', icon: <Timer size={17} /> },
   { to: '/study-plans', label: 'Study Plans', description: 'Follow an ordered practice track', icon: <ListChecks size={17} /> },
   { to: '/lists', label: 'Study Lists', description: 'Bookmarks & custom playlists', icon: <Bookmark size={17} /> },
   { to: '/quiz', label: 'Quiz Hub', description: 'MCQs & JavaScript trivia', icon: <HelpCircle size={17} /> },
