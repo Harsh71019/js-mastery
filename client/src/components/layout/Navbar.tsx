@@ -70,8 +70,8 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
 
         <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />
 
-        {/* Center Section: React Bits PillNav or Problem Breadcrumbs */}
-        <div className="flex-1 min-w-0 flex items-center justify-center lg:justify-start overflow-hidden">
+        {/* Center Section: Contextual Breadcrumbs or Problem Controls */}
+        <div className="flex-1 min-w-0 flex items-center justify-start overflow-hidden">
           {problemId !== undefined ? (
             <NavbarProblemSection id={problemId} />
           ) : (
@@ -113,7 +113,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           {currentStreak > 0 && (
             <div
               title={`${currentStreak} day streak`}
-              className="hidden xl:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-amber/25 bg-accent-amber/10 px-3 font-geist text-xs font-bold text-accent-amber tnum"
+              className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-amber/25 bg-accent-amber/10 px-3 font-geist text-xs font-bold text-accent-amber tnum"
             >
               <Flame size={13} className="fill-accent-amber/30" />
               <span>{currentStreak}D</span>
@@ -123,7 +123,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           {/* Mastery Pill */}
           <div
             title={`${solvedCount} solved${total > 0 ? ` out of ${total}` : ''}`}
-            className="hidden xl:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-green/25 bg-accent-green/10 px-3 font-geist text-xs font-bold text-foreground-muted tnum"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-green/25 bg-accent-green/10 px-3 font-geist text-xs font-bold text-foreground-muted tnum"
           >
             <CheckCircle2 size={13} className="text-accent-green" />
             <span className="text-accent-green">{solvedCount}</span>

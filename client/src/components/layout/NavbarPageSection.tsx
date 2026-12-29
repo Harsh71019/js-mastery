@@ -1,17 +1,7 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom'
-import {
-  LayoutDashboard,
-  Code2,
-  CalendarDays,
-  ListChecks,
-  HelpCircle,
-  BookOpen,
-  BarChart2,
-} from 'lucide-react'
+import { useLocation, useMatch } from 'react-router-dom'
 import { CATEGORIES } from '@/data/categories'
-import { PillNav, type PillNavItem } from '@/components/bits'
-import { TechnicalBreadcrumbs } from '@/components/ui/TechnicalBreadcrumbs'
+import { TechnicalBreadcrumbs, type BreadcrumbItem } from '@/components/ui/TechnicalBreadcrumbs'
 
 interface NavbarPageSectionProps {
   readonly categorySlug: string | undefined
@@ -20,20 +10,27 @@ interface NavbarPageSectionProps {
 const getCategoryTitle = (slug: string): string =>
   CATEGORIES.find((c) => c.slug === slug)?.title ?? slug
 
-const TOP_NAV_ITEMS: readonly PillNavItem[] = [
-  { to: '/', label: 'Home', icon: <LayoutDashboard size={13} /> },
-  { to: '/problems', label: 'Problems', icon: <Code2 size={13} /> },
-  { to: '/daily', label: 'Daily', icon: <CalendarDays size={13} /> },
-  { to: '/study-plans', label: 'Plans', icon: <ListChecks size={13} /> },
-  { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={13} /> },
-  { to: '/insights', label: 'Insights', icon: <BookOpen size={13} /> },
-  { to: '/progress', label: 'Progress', icon: <BarChart2 size={13} /> },
-]
+const ROUTE_BREADCRUMBS: Readonly<Record<string, readonly BreadcrumbItem[]>> = {
+  '/': [{ label: 'Overview', path: '/' }, { label: 'Dashboard', active: true }],
+  '/daily': [{ label: 'Overview', path: '/' }, { label: 'Daily Hub', active: true }],
+  '/problems': [{ label: 'Practice', path: '/problems' }, { label: 'Problems', active: true }],
+  '/study-plans': [{ label: 'Practice', path: '/problems' }, { label: 'Study Plans', active: true }],
+  '/lists': [{ label: 'Practice', path: '/problems' }, { label: 'Study Lists', active: true }],
+  '/quiz': [{ label: 'Practice', path: '/problems' }, { label: 'Quiz Hub', active: true }],
+  '/review': [{ label: 'Practice', path: '/problems' }, { label: 'Review Queue', active: true }],
+  '/patterns': [{ label: 'Knowledge', path: '/patterns' }, { label: 'Patterns', active: true }],
+  '/insights': [{ label: 'Knowledge', path: '/insights' }, { label: 'Insights', active: true }],
+  '/progress': [{ label: 'Telemetry', path: '/progress' }, { label: 'Progress', active: true }],
+  '/stats': [{ label: 'Telemetry', path: '/stats' }, { label: 'Analytics', active: true }],
+  '/telemetry': [{ label: 'Telemetry', path: '/telemetry' }, { label: 'Coding Lab', active: true }],
+}
 
 export const NavbarPageSection = ({
   categorySlug,
-}: NavbarPageSectionProps): React.JSX.Element => {
+}: NavbarPageSectionProps): React.JSX.Element | null => {
   const location = useLocation()
+  const patternMatch = useMatch('/patterns/:tag')
+  const insightMatch = useMatch('/insights/:id')
 
   if (categorySlug !== undefined) {
     return (
@@ -48,9 +45,38 @@ export const NavbarPageSection = ({
     )
   }
 
+  if (patternMatch?.params.tag) {
+    return (
+      <div className="hidden lg:flex items-center min-w-0">
+        <TechnicalBreadcrumbs
+          items={[
+            { label: 'Patterns', path: '/patterns' },
+            { label: decodeURIComponent(patternMatch.params.tag), active: true },
+          ]}
+        />
+      </div>
+    )
+  }
+
+  if (insightMatch?.params.id) {
+    return (
+      <div className="hidden lg:flex items-center min-w-0">
+        <TechnicalBreadcrumbs
+          items={[
+            { label: 'Insights', path: '/insights' },
+            { label: 'Article', active: true },
+          ]}
+        />
+      </div>
+    )
+  }
+
+  const items = ROUTE_BREADCRUMBS[location.pathname]
+  if (!items) return null
+
   return (
     <div className="hidden lg:flex items-center min-w-0">
-      <PillNav items={TOP_NAV_ITEMS} activePath={location.pathname} />
+      <TechnicalBreadcrumbs items={items} />
     </div>
   )
 }
