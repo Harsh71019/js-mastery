@@ -58,7 +58,10 @@
     "patternTag": "Modern Accessors",
     "patternExplanation": ".at(index) allows for negative indexing to easily grab elements from the end of an array without using .length.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-modern-to-sorted",
@@ -125,7 +128,10 @@
     "patternTag": "Immutability",
     "patternExplanation": ".toSorted() is the non-mutating version of .sort(). It returns a new array, keeping the original intact.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-modern-to-reversed",
@@ -187,7 +193,10 @@
     "patternTag": "Immutability",
     "patternExplanation": ".toReversed() returns a reversed copy of the array without mutating the original reference.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-modern-with",
@@ -253,7 +262,10 @@
     "patternTag": "Immutability",
     "patternExplanation": ".with(index, value) is a convenient way to get a copy of an array with one element changed, which is a very common pattern in React state updates.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-modern-find-last",
@@ -318,7 +330,10 @@
     "patternTag": "Modern Searching",
     "patternExplanation": ".findLast() starts searching from the end of the array towards the beginning, returning the first value that matches the condition.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-modern-to-spliced",
@@ -386,7 +401,10 @@
     "patternTag": "Immutability",
     "patternExplanation": ".toSpliced() provides the powerful insertion/deletion capabilities of .splice() but returns a new array instead of mutating the source.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-modern-flat",
@@ -463,6 +481,9 @@
     "companies": [
       "airbnb",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

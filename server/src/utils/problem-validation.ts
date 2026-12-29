@@ -1,3 +1,5 @@
+import { isValidBigOString } from './complexity'
+
 export interface ValidationError {
   field: string
   message: string
@@ -59,6 +61,21 @@ const validateCodingFields = (doc: Record<string, unknown>): ValidationError[] =
   const tt = doc.traceTable as Record<string, unknown> | undefined
   if (!tt || typeof tt.inputLabel !== 'string' || !Array.isArray(tt.columns) || !Array.isArray(tt.rows)) {
     errors.push({ field: 'traceTable', message: 'required: { inputLabel: string, columns: string[], rows: any[] }' })
+  }
+
+  if (doc.optimalTimeComplexity !== undefined && !isValidBigOString(doc.optimalTimeComplexity)) {
+    errors.push({ field: 'optimalTimeComplexity', message: 'must be a valid Big-O string such as O(n) or O(n log n)' })
+  }
+
+  if (doc.optimalSpaceComplexity !== undefined && !isValidBigOString(doc.optimalSpaceComplexity)) {
+    errors.push({ field: 'optimalSpaceComplexity', message: 'must be a valid Big-O string such as O(1) or O(n)' })
+  }
+
+  if (
+    doc.complexityExplanation !== undefined &&
+    (typeof doc.complexityExplanation !== 'string' || !(doc.complexityExplanation as string).trim())
+  ) {
+    errors.push({ field: 'complexityExplanation', message: 'must be a non-empty string when provided' })
   }
 
   return errors

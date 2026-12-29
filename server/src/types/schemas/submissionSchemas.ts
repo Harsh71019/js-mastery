@@ -39,5 +39,11 @@ export const SubmissionReflectionSchema = z.object({
   { message: 'At least one reflection field is required' },
 )
 
+export const SubmissionComplexitySchema = z.object({
+  selectedTimeComplexity: z.string().trim().min(1).max(64),
+  selectedSpaceComplexity: z.string().trim().min(1).max(64),
+})
+
 export type CreateSubmissionInput = z.infer<typeof CreateSubmissionSchema>
 export type SubmissionReflectionInput = z.infer<typeof SubmissionReflectionSchema>
+export type SubmissionComplexityInput = z.infer<typeof SubmissionComplexitySchema>

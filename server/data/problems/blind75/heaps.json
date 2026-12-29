@@ -105,7 +105,10 @@
       "microsoft",
       "netflix",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Bucket sort by frequency finds the top k elements in O(n) time and O(n) space (or O(n log k) with a min-heap)."
   },
   {
     "id": "find-median-from-data-stream",
@@ -253,7 +256,10 @@
       "microsoft",
       "netflix",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Two balanced heaps support O(log n) insertion and O(1) median lookup while storing all n elements."
   },
   {
     "id": "kth-largest-element-in-an-array",
@@ -385,7 +391,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log k)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Maintaining a min-heap of size k takes O(n log k) time (QuickSelect achieves O(n) average time)."
   },
   {
     "id": "top-k-frequent-words",
@@ -513,7 +522,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Counting frequencies takes O(n) and sorting unique words by frequency/lexicographical order takes O(n log n) time and O(n) space."
   },
   {
     "id": "task-scheduler",
@@ -625,6 +637,9 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Counting the 26 task frequencies and applying the idle-slot formula runs in O(n) time and O(1) fixed-alphabet space."
   }
 ]

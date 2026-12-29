@@ -120,7 +120,10 @@
       "amazon",
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "tricky-patterns-2",
@@ -254,7 +257,10 @@
       "bloomberg",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "tricky-patterns-3",
@@ -414,7 +420,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
   },
   {
     "id": "tricky-patterns-4",
@@ -531,7 +540,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "tricky-patterns-5",
@@ -662,7 +674,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "tricky-patterns-6",
@@ -780,6 +795,9 @@
       "microsoft",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

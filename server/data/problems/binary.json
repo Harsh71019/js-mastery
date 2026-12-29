@@ -63,7 +63,10 @@
         "expected": true,
         "label": "negative even"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-single-number-xor",
@@ -170,7 +173,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-bitwise-and-mask",
@@ -238,7 +244,10 @@
         "expected": 15,
         "label": "lower nibble mask"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-bitwise-or-combine",
@@ -306,7 +315,10 @@
         "expected": 7,
         "label": "0 | 7 is 7"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-bitwise-not-inversion",
@@ -370,7 +382,10 @@
         "expected": -10,
         "label": "~9 is -10"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-shift-multiply-two",
@@ -440,7 +455,10 @@
         "expected": 16,
         "label": "1 << 4 is 16"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-shift-divide-two",
@@ -508,7 +526,10 @@
         "expected": -4,
         "label": "-8 >> 1 is -4"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-zero-fill-right-shift",
@@ -576,7 +597,10 @@
         "expected": 4,
         "label": "64 >>> 4 is 4"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-double-bitwise-not-floor",
@@ -640,7 +664,10 @@
         "expected": 42,
         "label": "whole integer unchanged"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-swap-without-temp",
@@ -740,7 +767,10 @@
     "companies": [
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-get-kth-bit",
@@ -808,7 +838,10 @@
         "expected": 1,
         "label": "bit 3 of 8 is 1"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-set-kth-bit",
@@ -876,7 +909,10 @@
         "expected": 8,
         "label": "set bit 3 yields 8"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-clear-kth-bit",
@@ -944,7 +980,10 @@
         "expected": 7,
         "label": "clear bit 3 of 15 yields 7"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-toggle-kth-bit",
@@ -1012,7 +1051,10 @@
         "expected": 0,
         "label": "toggle bit 3 of 8"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-is-kth-bit-set",
@@ -1080,7 +1122,10 @@
         "expected": false,
         "label": "0 has no bits set"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-count-set-bits",
@@ -1162,7 +1207,10 @@
       "apple",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-hamming-distance",
@@ -1235,7 +1283,10 @@
     "companies": [
       "apple",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-is-power-of-two-bitwise",
@@ -1306,7 +1357,10 @@
       "amazon",
       "apple",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-count-trailing-zeros",
@@ -1385,7 +1439,10 @@
     ],
     "companies": [
       "apple"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-parity-check",
@@ -1460,7 +1517,10 @@
     "companies": [
       "apple",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-has-flag",
@@ -1528,7 +1588,10 @@
         "expected": true,
         "label": "exact flag match"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-add-flag",
@@ -1596,7 +1659,10 @@
         "expected": 8,
         "label": "grant on empty flags"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-remove-flag",
@@ -1664,7 +1730,10 @@
         "expected": 0,
         "label": "revoke on empty flags"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-toggle-flag",
@@ -1732,7 +1801,10 @@
         "expected": 0,
         "label": "toggle off to 0"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-has-any-flag",
@@ -1798,7 +1870,10 @@
         "expected": true,
         "label": "exact flag match"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "binary-binary-string-to-integer",
@@ -1878,7 +1953,10 @@
         "expected": 8,
         "label": "1000 is 8"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-reverse-bits-byte",
@@ -1948,7 +2026,10 @@
     "companies": [
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-next-power-of-two",
@@ -2033,7 +2114,10 @@
     "companies": [
       "apple",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "binary-subsets-bitmask",
@@ -2182,7 +2266,10 @@
       "amazon",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(2^n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Explores all 2^n subsets/branches recursively (O(2^n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "binary-check-alternating-bits",
@@ -2252,6 +2339,9 @@
     "companies": [
       "amazon",
       "apple"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Operates on a fixed 32-bit integer width with constant bitwise operations (O(1) time) and uses constant extra memory (O(1) space)."
   }
 ]

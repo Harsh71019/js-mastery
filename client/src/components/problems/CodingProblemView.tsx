@@ -45,6 +45,12 @@ import { SkeletonHint } from '@/components/problems/SkeletonHint'
 import { SolutionPanel } from '@/components/problems/SolutionPanel'
 import { RelatedArticles } from '@/components/insights/RelatedArticles'
 import { RecallDiffPanel } from '@/components/review/RecallDiffPanel'
+import { ComplexityQuizModal } from '@/components/problems/ComplexityQuizModal'
+import {
+  formatComplexityDisplay,
+  gradeComplexityLocal,
+  type ComplexityGradeResult,
+} from '@/utils/complexity'
 import { Modal } from '@/components/ui/Modal'
 import { Divider } from '@/components/ui/Divider'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
@@ -145,6 +151,9 @@ export const CodingProblemView = ({
   const [reflectionConfidence, setReflectionConfidence] = useState<'shaky' | 'solid' | 'mastered' | null>(null)
   const [reflectionApproach, setReflectionApproach] = useState<'optimal' | 'brute-force' | 'needed-hint' | null>(null)
   const [reflectionSaved, setReflectionSaved] = useState(false)
+  const [isComplexityModalOpen, setIsComplexityModalOpen] = useState(false)
+  const [isGradingComplexity, setIsGradingComplexity] = useState(false)
+  const [complexityGrade, setComplexityGrade] = useState<ComplexityGradeResult | null>(null)
   const [hasAttempted, setHasAttempted] = useState(false)
   const [executionError, setExecutionError] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
@@ -363,6 +372,77 @@ export const CodingProblemView = ({
     [lastSubmissionId, problem.id, telemetry],
   )
 
+  const handleGradeComplexity = useCallback(
+    async (selectedTime: string, selectedSpace: string) => {
+      setIsGradingComplexity(true)
+      try {
+        let gradeResult: ComplexityGradeResult | null = null
+
+        if (lastSubmissionId) {
+          try {
+            const res = await fetchWithRetry(
+              `/api/submissions/${encodeURIComponent(problem.id)}/${encodeURIComponent(lastSubmissionId)}/complexity`,
+              {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  selectedTimeComplexity: selectedTime,
+                  selectedSpaceComplexity: selectedSpace,
+                }),
+              },
+              { retries: 1 },
+            )
+            if (res.ok) {
+              const json = (await res.json()) as {
+                data?: {
+                  grade?: ComplexityGradeResult
+                  progress?: Parameters<ReturnType<typeof useProgressStore.getState>['applyServerProgress']>[0]
+                }
+              }
+              if (json.data?.grade) {
+                gradeResult = json.data.grade
+              }
+              if (json.data?.progress) {
+                useProgressStore.getState().applyServerProgress(json.data.progress)
+              }
+            }
+          } catch {
+            // Fall back to local grading if network request fails
+          }
+        }
+
+        if (!gradeResult) {
+          gradeResult = gradeComplexityLocal({
+            selectedTime,
+            selectedSpace,
+            optimalTime: problem.optimalTimeComplexity ?? 'O(n)',
+            optimalSpace: problem.optimalSpaceComplexity ?? 'O(1)',
+            explanation: problem.complexityExplanation,
+          })
+        }
+
+        setComplexityGrade(gradeResult)
+        telemetry.recordComplexity({
+          selectedTimeComplexity: gradeResult.selectedTime,
+          selectedSpaceComplexity: gradeResult.selectedSpace,
+          timeComplexityCorrect: gradeResult.timeCorrect,
+          spaceComplexityCorrect: gradeResult.spaceCorrect,
+          complexityCorrect: gradeResult.bothCorrect,
+        })
+      } finally {
+        setIsGradingComplexity(false)
+      }
+    },
+    [
+      lastSubmissionId,
+      problem.id,
+      problem.optimalTimeComplexity,
+      problem.optimalSpaceComplexity,
+      problem.complexityExplanation,
+      telemetry,
+    ],
+  )
+
   const handleSubmit = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
     setIsSubmitting(true)
@@ -482,7 +562,12 @@ export const CodingProblemView = ({
       }
 
       if (execution.verdict === 'Accepted') {
-        if (isRecallMode) setIsRecallSuccess(true)
+        if (isRecallMode) {
+          setIsRecallSuccess(true)
+        } else {
+          setComplexityGrade(null)
+          setIsComplexityModalOpen(true)
+        }
         if (!confettiFired.current) {
           confettiFired.current = true
           confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
@@ -782,6 +867,9 @@ export const CodingProblemView = ({
                     solution={problem.solution}
                     patternTag={problem.patternTag}
                     patternExplanation={problem.patternExplanation}
+                    optimalTimeComplexity={problem.optimalTimeComplexity}
+                    optimalSpaceComplexity={problem.optimalSpaceComplexity}
+                    complexityExplanation={problem.complexityExplanation}
                     isSolved={isSolved}
                     hasAttempted={hasAttempted}
                   />
@@ -1102,6 +1190,28 @@ export const CodingProblemView = ({
                   <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist">
                     Accepted — All passed
                   </span>
+                  {complexityGrade ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsComplexityModalOpen(true)}
+                      className={`px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                        complexityGrade.bothCorrect
+                          ? 'bg-accent-green/15 border-accent-green/40 text-accent-green'
+                          : 'bg-accent-amber/15 border-accent-amber/40 text-accent-amber'
+                      }`}
+                      title="View complexity analysis breakdown"
+                    >
+                      Big-O {complexityGrade.bothCorrect ? '✓' : '!'} {formatComplexityDisplay(complexityGrade.optimalTime)} / {formatComplexityDisplay(complexityGrade.optimalSpace)}
+                    </button>
+                  ) : !isRecallMode ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsComplexityModalOpen(true)}
+                      className="px-2.5 py-0.5 rounded-full border border-accent-blue/40 bg-accent-blue/15 text-accent-blue text-[10px] font-geist font-bold uppercase tracking-wider cursor-pointer hover:bg-accent-blue/25 transition-all"
+                    >
+                      Check Big-O
+                    </button>
+                  ) : null}
                   {lastSubmissionId && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-geist">
                       <span className="text-text-tertiary uppercase tracking-wider">Confidence:</span>
@@ -1214,6 +1324,19 @@ export const CodingProblemView = ({
         isOpen={isMentorOpen}
         onClose={() => setIsMentorOpen(false)}
         code={code}
+      />
+
+      <ComplexityQuizModal
+        isOpen={isComplexityModalOpen}
+        problemTitle={problem.title}
+        optimalTimeComplexity={problem.optimalTimeComplexity}
+        optimalSpaceComplexity={problem.optimalSpaceComplexity}
+        grade={complexityGrade}
+        isSubmitting={isGradingComplexity}
+        nextId={nextId}
+        onSubmit={handleGradeComplexity}
+        onClose={() => setIsComplexityModalOpen(false)}
+        onNextProblem={nextId ? () => navigate(`/problem/${nextId}`) : undefined}
       />
 
       {(isRecallSuccess || isGaveUp) && (

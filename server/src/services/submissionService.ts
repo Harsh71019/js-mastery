@@ -5,7 +5,9 @@ import * as progressRepo from '../repositories/progressRepository'
 import { attemptProgress, solveProgress } from './progressService'
 import { ConflictError, NotFoundError } from '../middleware/AppError'
 import * as submissionRepo from '../repositories/submissionRepository'
-import { Verdict } from '../constants'
+import { USER_ID, Verdict } from '../constants'
+import { gradeComplexity } from '../utils/complexity'
+import { serializeProgress } from '../utils/serializeProgress'
 
 export interface CreateSubmissionInput {
   archive?: boolean
@@ -257,6 +259,83 @@ export const saveReflection = (
   submissionId: string,
   reflection: submissionRepo.SubmissionReflectionUpdate,
 ) => submissionRepo.updateReflection(problemId, submissionId, reflection)
+
+export const gradeAndSaveComplexity = async (
+  problemId: string,
+  submissionId: string,
+  input: { selectedTimeComplexity: string; selectedSpaceComplexity: string },
+) => {
+  const [problem, existingSubmission] = await Promise.all([
+    problemRepo.findByIdPublished(problemId),
+    submissionRepo.findOne(problemId, submissionId),
+  ])
+
+  if (!problem) throw new NotFoundError('Problem not found')
+  if (!existingSubmission) throw new NotFoundError('Submission not found')
+
+  const optimalTime = problem.optimalTimeComplexity || 'O(n)'
+  const optimalSpace = problem.optimalSpaceComplexity || 'O(1)'
+
+  const grade = gradeComplexity({
+    selectedTime: input.selectedTimeComplexity,
+    selectedSpace: input.selectedSpaceComplexity,
+    optimalTime,
+    optimalSpace,
+    explanation: problem.complexityExplanation ?? undefined,
+  })
+
+  const alreadyGraded = existingSubmission.complexityCorrect !== undefined
+  const checkedAt = new Date().toISOString()
+
+  const updatedSubmission = await submissionRepo.updateComplexity(problemId, submissionId, {
+    selectedTimeComplexity: grade.selectedTime,
+    selectedSpaceComplexity: grade.selectedSpace,
+    optimalTimeComplexity: grade.optimalTime,
+    optimalSpaceComplexity: grade.optimalSpace,
+    timeComplexityCorrect: grade.timeCorrect,
+    spaceComplexityCorrect: grade.spaceCorrect,
+    complexityCorrect: grade.bothCorrect,
+  })
+
+  const progressUpdate: Record<string, unknown> = {
+    $set: {
+      lastTimeComplexity: grade.selectedTime,
+      lastSpaceComplexity: grade.selectedSpace,
+      lastComplexityCorrect: grade.bothCorrect,
+      lastComplexityCheckedAt: checkedAt,
+    },
+    $setOnInsert: {
+      userId: USER_ID,
+      problemId,
+      solvedAt: '',
+      attempts: 0,
+      runCount: 0,
+      reviewInterval: 1,
+      recallCount: 0,
+      recallSkipped: 0,
+      type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+    },
+  }
+
+  if (!alreadyGraded) {
+    progressUpdate.$inc = {
+      complexityAttempts: 1,
+      ...(grade.bothCorrect ? { complexityCorrectCount: 1 } : {}),
+    }
+  }
+
+  await progressRepo.upsertProblemProgress(problemId, progressUpdate)
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress(),
+  ])
+
+  return {
+    submission: updatedSubmission,
+    grade,
+    progress: serializeProgress(doc, problems),
+  }
+}
 
 export const listSubmissions = (problemId: string) =>
   submissionRepo.findByProblem(problemId).then((submissions) => ({ submissions }))

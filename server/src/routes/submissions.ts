@@ -1,7 +1,11 @@
 import { Router } from 'express'
 import * as submissionController from '../controllers/submissionController'
 import { validate } from '../middleware/validate'
-import { CreateSubmissionSchema, SubmissionReflectionSchema } from '../types/schemas/submissionSchemas'
+import {
+  CreateSubmissionSchema,
+  SubmissionReflectionSchema,
+  SubmissionComplexitySchema,
+} from '../types/schemas/submissionSchemas'
 
 const router = Router()
 
@@ -13,6 +17,11 @@ router.patch(
   '/:problemId/:submissionId/reflection',
   validate(SubmissionReflectionSchema),
   submissionController.saveReflection,
+)
+router.patch(
+  '/:problemId/:submissionId/complexity',
+  validate(SubmissionComplexitySchema),
+  submissionController.saveComplexity,
 )
 
 export default router

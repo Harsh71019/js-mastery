@@ -164,7 +164,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Shrinking four boundary pointers visits each of the m * n elements once using O(1) auxiliary space beyond the output."
   },
   {
     "id": "set-matrix-zeroes",
@@ -338,7 +341,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Using the first row and column as in-place marker flags zeroes the matrix in O(m * n) time and O(1) extra space."
   },
   {
     "id": "search-a-2d-matrix",
@@ -465,7 +471,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Treating the sorted m x n matrix as a flat sorted array allows binary search in O(log(m * n)) time and O(1) space."
   },
   {
     "id": "word-search",
@@ -609,7 +618,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "DFS backtracking explores paths from each cell (worst-case exponential in word length L) with O(L) recursion stack space."
   },
   {
     "id": "word-search-ii",
@@ -746,7 +758,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A Trie prunes invalid prefixes during grid DFS, storing all dictionary characters in the Trie."
   },
   {
     "id": "rotate-image",
@@ -902,6 +917,9 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Transposing and reversing each row visits all n^2 cells once and rotates the n x n matrix completely in-place."
   }
 ]

@@ -6,7 +6,11 @@ import { NotFoundError } from '../middleware/AppError'
 import * as submissionService from '../services/submissionService'
 import { success } from '../utils/apiResponse'
 import { param } from '../utils/param'
-import { type CreateSubmissionInput, type SubmissionReflectionInput } from '../types/schemas/submissionSchemas'
+import {
+  type CreateSubmissionInput,
+  type SubmissionReflectionInput,
+  type SubmissionComplexityInput,
+} from '../types/schemas/submissionSchemas'
 
 export const create = catchAsync(async (req: Request, res: Response) => {
   const body = req.body as CreateSubmissionInput
@@ -47,4 +51,13 @@ export const saveReflection = catchAsync(async (req: Request, res: Response) => 
     throw new NotFoundError('Submission not found')
   }
   res.json(success(updated))
+})
+
+export const saveComplexity = catchAsync(async (req: Request, res: Response) => {
+  const result = await submissionService.gradeAndSaveComplexity(
+    param(req, 'problemId'),
+    param(req, 'submissionId'),
+    req.body as SubmissionComplexityInput,
+  )
+  res.json(success(result))
 })

@@ -55,6 +55,9 @@ const ProblemSchema = new Schema(
     skeletonHint: { type: String },
     testRunnerWrapper: { type: String },
     tests: { type: [TestCaseSchema] },
+    optimalTimeComplexity: { type: String },
+    optimalSpaceComplexity: { type: String },
+    complexityExplanation: { type: String },
 
     // MCQ / trick fields
     options: { type: [String], default: undefined },

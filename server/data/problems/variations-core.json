@@ -77,7 +77,13 @@
     "tests": [
       {
         "input": [
-          [1, 5, 7, -1, 5],
+          [
+            1,
+            5,
+            7,
+            -1,
+            5
+          ],
           6
         ],
         "expected": 3,
@@ -85,7 +91,12 @@
       },
       {
         "input": [
-          [1, 1, 1, 1],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
           2
         ],
         "expected": 6,
@@ -93,7 +104,11 @@
       },
       {
         "input": [
-          [2, 4, 6],
+          [
+            2,
+            4,
+            6
+          ],
           11
         ],
         "expected": 0,
@@ -109,7 +124,13 @@
       },
       {
         "input": [
-          [3, 3, 2, 4, 3],
+          [
+            3,
+            3,
+            2,
+            4,
+            3
+          ],
           6
         ],
         "expected": 4,
@@ -118,14 +139,23 @@
       },
       {
         "input": [
-          [0, 0, -5, 5, 0],
+          [
+            0,
+            0,
+            -5,
+            5,
+            0
+          ],
           0
         ],
         "expected": 4,
         "label": "Zeros and opposite pairs summing to 0",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-two-sum-closest-target",
@@ -191,7 +221,12 @@
     "tests": [
       {
         "input": [
-          [-1, 2, 1, -4],
+          [
+            -1,
+            2,
+            1,
+            -4
+          ],
           4
         ],
         "expected": 3,
@@ -199,7 +234,12 @@
       },
       {
         "input": [
-          [1, 3, 5, 8],
+          [
+            1,
+            3,
+            5,
+            8
+          ],
           10
         ],
         "expected": 9,
@@ -207,7 +247,14 @@
       },
       {
         "input": [
-          [10, 22, 28, 29, 30, 40],
+          [
+            10,
+            22,
+            28,
+            29,
+            30,
+            40
+          ],
           54
         ],
         "expected": 52,
@@ -215,7 +262,10 @@
       },
       {
         "input": [
-          [5, 7],
+          [
+            5,
+            7
+          ],
           20
         ],
         "expected": 12,
@@ -223,7 +273,13 @@
       },
       {
         "input": [
-          [-10, -3, 0, 4, 9],
+          [
+            -10,
+            -3,
+            0,
+            4,
+            9
+          ],
           1
         ],
         "expected": 1,
@@ -232,14 +288,22 @@
       },
       {
         "input": [
-          [-8, -2, 3, 7],
+          [
+            -8,
+            -2,
+            3,
+            7
+          ],
           0
         ],
         "expected": -1,
         "label": "Tie between -1 and 1 around 0 prefers smaller sum -1",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-two-sum-less-than-k",
@@ -327,7 +391,16 @@
     "tests": [
       {
         "input": [
-          [34, 23, 1, 24, 75, 33, 54, 8],
+          [
+            34,
+            23,
+            1,
+            24,
+            75,
+            33,
+            54,
+            8
+          ],
           60
         ],
         "expected": 58,
@@ -335,7 +408,11 @@
       },
       {
         "input": [
-          [10, 20, 30],
+          [
+            10,
+            20,
+            30
+          ],
           15
         ],
         "expected": -1,
@@ -343,7 +420,10 @@
       },
       {
         "input": [
-          [5, 5],
+          [
+            5,
+            5
+          ],
           10
         ],
         "expected": -1,
@@ -351,7 +431,9 @@
       },
       {
         "input": [
-          [1],
+          [
+            1
+          ],
           10
         ],
         "expected": -1,
@@ -359,7 +441,12 @@
       },
       {
         "input": [
-          [-5, -2, 3, 10],
+          [
+            -5,
+            -2,
+            3,
+            10
+          ],
           2
         ],
         "expected": 1,
@@ -368,14 +455,22 @@
       },
       {
         "input": [
-          [2, 4, 6, 8],
+          [
+            2,
+            4,
+            6,
+            8
+          ],
           15
         ],
         "expected": 14,
         "label": "Largest two elements fit under k",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-count-pairs-difference-k",
@@ -447,7 +542,12 @@
     "tests": [
       {
         "input": [
-          [1, 2, 2, 1],
+          [
+            1,
+            2,
+            2,
+            1
+          ],
           1
         ],
         "expected": 4,
@@ -455,7 +555,10 @@
       },
       {
         "input": [
-          [1, 3],
+          [
+            1,
+            3
+          ],
           3
         ],
         "expected": 0,
@@ -463,7 +566,13 @@
       },
       {
         "input": [
-          [3, 2, 1, 5, 4],
+          [
+            3,
+            2,
+            1,
+            5,
+            4
+          ],
           2
         ],
         "expected": 3,
@@ -471,7 +580,12 @@
       },
       {
         "input": [
-          [1, 1, 2, 1],
+          [
+            1,
+            1,
+            2,
+            1
+          ],
           0
         ],
         "expected": 3,
@@ -479,7 +593,12 @@
       },
       {
         "input": [
-          [-2, 0, 2, -2],
+          [
+            -2,
+            0,
+            2,
+            -2
+          ],
           2
         ],
         "expected": 3,
@@ -488,14 +607,19 @@
       },
       {
         "input": [
-          [7],
+          [
+            7
+          ],
           0
         ],
         "expected": 0,
         "label": "Single element returns 0",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-four-sum-count-zero",
@@ -567,50 +691,106 @@
     "tests": [
       {
         "input": [
-          [1, 2],
-          [-2, -1],
-          [-1, 2],
-          [0, 2]
+          [
+            1,
+            2
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
         ],
         "expected": 2,
         "label": "Two valid zero-sum tuples"
       },
       {
         "input": [
-          [0],
-          [0],
-          [0],
-          [0]
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
         ],
         "expected": 1,
         "label": "All single-element zero arrays"
       },
       {
         "input": [
-          [1, 1],
-          [1, 1],
-          [1, 1],
-          [1, 1]
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
         ],
         "expected": 0,
         "label": "No tuple sums to zero"
       },
       {
         "input": [
-          [0, 0],
-          [0, 0],
-          [0, 0],
-          [0, 0]
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
         ],
         "expected": 16,
         "label": "All zeros combine in 2^4 ways"
       },
       {
         "input": [
-          [-1, -1],
-          [-1, 1],
-          [-1, 1],
-          [1, -1]
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
         ],
         "expected": 6,
         "label": "Repeated complements across halves",
@@ -618,16 +798,35 @@
       },
       {
         "input": [
-          [1, -2, 3],
-          [0, 2, -1],
-          [-3, 1, 2],
-          [0, -1, 1]
+          [
+            1,
+            -2,
+            3
+          ],
+          [
+            0,
+            2,
+            -1
+          ],
+          [
+            -3,
+            1,
+            2
+          ],
+          [
+            0,
+            -1,
+            1
+          ]
         ],
         "expected": 8,
         "label": "3x3x3x3 balanced arrays",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-max-consecutive-ones-k-flips",
@@ -692,7 +891,19 @@
     "tests": [
       {
         "input": [
-          [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
           2
         ],
         "expected": 6,
@@ -700,7 +911,27 @@
       },
       {
         "input": [
-          [0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
           3
         ],
         "expected": 10,
@@ -708,7 +939,12 @@
       },
       {
         "input": [
-          [0, 0, 0, 0],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
           0
         ],
         "expected": 0,
@@ -716,7 +952,12 @@
       },
       {
         "input": [
-          [1, 0, 1, 1],
+          [
+            1,
+            0,
+            1,
+            1
+          ],
           0
         ],
         "expected": 2,
@@ -724,7 +965,11 @@
       },
       {
         "input": [
-          [0, 0, 0],
+          [
+            0,
+            0,
+            0
+          ],
           5
         ],
         "expected": 3,
@@ -740,7 +985,10 @@
         "label": "Empty array",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-fruit-into-two-baskets",
@@ -806,35 +1054,64 @@
     "tests": [
       {
         "input": [
-          [1, 2, 1]
+          [
+            1,
+            2,
+            1
+          ]
         ],
         "expected": 3,
         "label": "Only two fruit types total"
       },
       {
         "input": [
-          [0, 1, 2, 2]
+          [
+            0,
+            1,
+            2,
+            2
+          ]
         ],
         "expected": 3,
         "label": "Drop first tree to pick [1, 2, 2]"
       },
       {
         "input": [
-          [1, 2, 3, 2, 2]
+          [
+            1,
+            2,
+            3,
+            2,
+            2
+          ]
         ],
         "expected": 4,
         "label": "Best window is [2, 3, 2, 2]"
       },
       {
         "input": [
-          [3, 3, 3, 1, 2, 1, 1, 2, 3, 3, 4]
+          [
+            3,
+            3,
+            3,
+            1,
+            2,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4
+          ]
         ],
         "expected": 5,
         "label": "Multiple alternating segments"
       },
       {
         "input": [
-          [7]
+          [
+            7
+          ]
         ],
         "expected": 1,
         "label": "Single tree",
@@ -848,7 +1125,10 @@
         "label": "Empty orchard",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-subarray-product-under-k",
@@ -921,7 +1201,12 @@
     "tests": [
       {
         "input": [
-          [10, 5, 2, 6],
+          [
+            10,
+            5,
+            2,
+            6
+          ],
           100
         ],
         "expected": 8,
@@ -929,7 +1214,11 @@
       },
       {
         "input": [
-          [1, 2, 3],
+          [
+            1,
+            2,
+            3
+          ],
           0
         ],
         "expected": 0,
@@ -937,7 +1226,11 @@
       },
       {
         "input": [
-          [1, 1, 1],
+          [
+            1,
+            1,
+            1
+          ],
           2
         ],
         "expected": 6,
@@ -945,7 +1238,11 @@
       },
       {
         "input": [
-          [1, 1, 1],
+          [
+            1,
+            1,
+            1
+          ],
           1
         ],
         "expected": 0,
@@ -953,7 +1250,12 @@
       },
       {
         "input": [
-          [5, 2, 1, 4],
+          [
+            5,
+            2,
+            1,
+            4
+          ],
           10
         ],
         "expected": 7,
@@ -962,14 +1264,19 @@
       },
       {
         "input": [
-          [100],
+          [
+            100
+          ],
           100
         ],
         "expected": 0,
         "label": "Single element equal to k",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-min-size-subarray-sum",
@@ -1031,7 +1338,14 @@
       {
         "input": [
           7,
-          [2, 3, 1, 2, 4, 3]
+          [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ]
         ],
         "expected": 2,
         "label": "Minimal subarray [4, 3]"
@@ -1039,7 +1353,11 @@
       {
         "input": [
           4,
-          [1, 4, 4]
+          [
+            1,
+            4,
+            4
+          ]
         ],
         "expected": 1,
         "label": "Single element meets target"
@@ -1047,7 +1365,14 @@
       {
         "input": [
           11,
-          [1, 1, 1, 1, 1, 1]
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
         ],
         "expected": 0,
         "label": "Total sum smaller than target"
@@ -1055,7 +1380,13 @@
       {
         "input": [
           15,
-          [1, 2, 3, 4, 5]
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
         ],
         "expected": 5,
         "label": "Entire array required"
@@ -1072,13 +1403,22 @@
       {
         "input": [
           8,
-          [3, 1, 2, 6, 3]
+          [
+            3,
+            1,
+            2,
+            6,
+            3
+          ]
         ],
         "expected": 2,
         "label": "Subarray [6, 3] near end",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-permutation-in-string-check",
@@ -1189,7 +1529,10 @@
         "label": "Reversed substring \"zyx\" present",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n!)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-sorted-array-squared",
@@ -1254,30 +1597,70 @@
     "tests": [
       {
         "input": [
-          [-4, -1, 0, 3, 10]
+          [
+            -4,
+            -1,
+            0,
+            3,
+            10
+          ]
         ],
-        "expected": [0, 1, 9, 16, 100],
+        "expected": [
+          0,
+          1,
+          9,
+          16,
+          100
+        ],
         "label": "Mixed negative, zero, and positive"
       },
       {
         "input": [
-          [-7, -3, 2, 3, 11]
+          [
+            -7,
+            -3,
+            2,
+            3,
+            11
+          ]
         ],
-        "expected": [4, 9, 9, 49, 121],
+        "expected": [
+          4,
+          9,
+          9,
+          49,
+          121
+        ],
         "label": "Equal magnitude squares"
       },
       {
         "input": [
-          [-5, -3, -1]
+          [
+            -5,
+            -3,
+            -1
+          ]
         ],
-        "expected": [1, 9, 25],
+        "expected": [
+          1,
+          9,
+          25
+        ],
         "label": "All negative elements"
       },
       {
         "input": [
-          [0, 2, 4]
+          [
+            0,
+            2,
+            4
+          ]
         ],
-        "expected": [0, 4, 16],
+        "expected": [
+          0,
+          4,
+          16
+        ],
         "label": "All non-negative elements"
       },
       {
@@ -1290,13 +1673,20 @@
       },
       {
         "input": [
-          [-3]
+          [
+            -3
+          ]
         ],
-        "expected": [9],
+        "expected": [
+          9
+        ],
         "label": "Single negative element",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-remove-duplicates-twice",
@@ -1383,30 +1773,78 @@
     "tests": [
       {
         "input": [
-          [1, 1, 1, 2, 2, 3]
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ]
         ],
-        "expected": [1, 1, 2, 2, 3],
+        "expected": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
         "label": "Triple 1 collapsed to double 1"
       },
       {
         "input": [
-          [0, 0, 1, 1, 1, 1, 2, 3, 3]
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            3,
+            3
+          ]
         ],
-        "expected": [0, 0, 1, 1, 2, 3, 3],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3
+        ],
         "label": "Four 1s collapsed to two 1s"
       },
       {
         "input": [
-          [1, 2, 3]
+          [
+            1,
+            2,
+            3
+          ]
         ],
-        "expected": [1, 2, 3],
+        "expected": [
+          1,
+          2,
+          3
+        ],
         "label": "All unique elements"
       },
       {
         "input": [
-          [5, 5, 5, 5, 5]
+          [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
         ],
-        "expected": [5, 5],
+        "expected": [
+          5,
+          5
+        ],
         "label": "All identical elements"
       },
       {
@@ -1419,13 +1857,30 @@
       },
       {
         "input": [
-          [-2, -2, -2, -1, 0, 0, 0]
+          [
+            -2,
+            -2,
+            -2,
+            -1,
+            0,
+            0,
+            0
+          ]
         ],
-        "expected": [-2, -2, -1, 0, 0],
+        "expected": [
+          -2,
+          -2,
+          -1,
+          0,
+          0
+        ],
         "label": "Negative and zero runs",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-boats-to-save-people",
@@ -1486,7 +1941,10 @@
     "tests": [
       {
         "input": [
-          [1, 2],
+          [
+            1,
+            2
+          ],
           3
         ],
         "expected": 1,
@@ -1494,7 +1952,12 @@
       },
       {
         "input": [
-          [3, 2, 2, 1],
+          [
+            3,
+            2,
+            2,
+            1
+          ],
           3
         ],
         "expected": 3,
@@ -1502,7 +1965,12 @@
       },
       {
         "input": [
-          [3, 5, 3, 4],
+          [
+            3,
+            5,
+            3,
+            4
+          ],
           5
         ],
         "expected": 4,
@@ -1510,7 +1978,12 @@
       },
       {
         "input": [
-          [2, 2, 2, 2],
+          [
+            2,
+            2,
+            2,
+            2
+          ],
           4
         ],
         "expected": 2,
@@ -1518,7 +1991,9 @@
       },
       {
         "input": [
-          [5],
+          [
+            5
+          ],
           5
         ],
         "expected": 1,
@@ -1527,14 +2002,23 @@
       },
       {
         "input": [
-          [1, 1, 2, 3, 4],
+          [
+            1,
+            1,
+            2,
+            3,
+            4
+          ],
           4
         ],
         "expected": 3,
         "label": "Pairs: (4), (3,1), (2,1)",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-trapped-rain-water-volume",
@@ -1607,28 +2091,57 @@
     "tests": [
       {
         "input": [
-          [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1
+          ]
         ],
         "expected": 6,
         "label": "Classic elevation profile"
       },
       {
         "input": [
-          [4, 2, 0, 3, 2, 5]
+          [
+            4,
+            2,
+            0,
+            3,
+            2,
+            5
+          ]
         ],
         "expected": 9,
         "label": "Deep central basin"
       },
       {
         "input": [
-          [1, 2, 3, 4]
+          [
+            1,
+            2,
+            3,
+            4
+          ]
         ],
         "expected": 0,
         "label": "Strictly increasing holds no water"
       },
       {
         "input": [
-          [3, 0, 3]
+          [
+            3,
+            0,
+            3
+          ]
         ],
         "expected": 3,
         "label": "Simple U-shaped valley"
@@ -1643,13 +2156,24 @@
       },
       {
         "input": [
-          [5, 1, 2, 1, 4, 2, 3]
+          [
+            5,
+            1,
+            2,
+            1,
+            4,
+            2,
+            3
+          ]
         ],
         "expected": 9,
         "label": "Multiple basins of different heights",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-backspace-editor-match",
@@ -1763,7 +2287,10 @@
         "label": "Both resolve to \"c\"",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-equilibrium-pivot-index",
@@ -1836,35 +2363,58 @@
     "tests": [
       {
         "input": [
-          [1, 7, 3, 6, 5, 6]
+          [
+            1,
+            7,
+            3,
+            6,
+            5,
+            6
+          ]
         ],
         "expected": 3,
         "label": "Pivot in middle"
       },
       {
         "input": [
-          [1, 2, 3]
+          [
+            1,
+            2,
+            3
+          ]
         ],
         "expected": -1,
         "label": "No pivot index"
       },
       {
         "input": [
-          [2, 1, -1]
+          [
+            2,
+            1,
+            -1
+          ]
         ],
         "expected": 0,
         "label": "Pivot at index 0 (left sum 0)"
       },
       {
         "input": [
-          [-1, 1, 5]
+          [
+            -1,
+            1,
+            5
+          ]
         ],
         "expected": 2,
         "label": "Pivot at last index (right sum 0)"
       },
       {
         "input": [
-          [0, 0, 0]
+          [
+            0,
+            0,
+            0
+          ]
         ],
         "expected": 0,
         "label": "Multiple pivots returns leftmost (0)",
@@ -1878,7 +2428,10 @@
         "label": "Empty array returns -1",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-subarrays-divisible-by-k",
@@ -1964,7 +2517,14 @@
     "tests": [
       {
         "input": [
-          [4, 5, 0, -2, -3, 1],
+          [
+            4,
+            5,
+            0,
+            -2,
+            -3,
+            1
+          ],
           5
         ],
         "expected": 7,
@@ -1972,7 +2532,9 @@
       },
       {
         "input": [
-          [5],
+          [
+            5
+          ],
           9
         ],
         "expected": 0,
@@ -1980,7 +2542,11 @@
       },
       {
         "input": [
-          [-1, 2, 9],
+          [
+            -1,
+            2,
+            9
+          ],
           2
         ],
         "expected": 2,
@@ -1988,7 +2554,11 @@
       },
       {
         "input": [
-          [0, 0, 0],
+          [
+            0,
+            0,
+            0
+          ],
           3
         ],
         "expected": 6,
@@ -1996,7 +2566,9 @@
       },
       {
         "input": [
-          [-5],
+          [
+            -5
+          ],
           5
         ],
         "expected": 1,
@@ -2005,14 +2577,22 @@
       },
       {
         "input": [
-          [2, -2, 2, -4],
+          [
+            2,
+            -2,
+            2,
+            -4
+          ],
           6
         ],
         "expected": 2,
         "label": "Zero and negative multiples",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-contiguous-equal-zeros-ones",
@@ -2085,35 +2665,65 @@
     "tests": [
       {
         "input": [
-          [0, 1]
+          [
+            0,
+            1
+          ]
         ],
         "expected": 2,
         "label": "Minimal balanced subarray"
       },
       {
         "input": [
-          [0, 1, 0]
+          [
+            0,
+            1,
+            0
+          ]
         ],
         "expected": 2,
         "label": "Subarray of length 2 inside 3"
       },
       {
         "input": [
-          [0, 0, 1, 0, 0, 0, 1, 1]
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
         ],
         "expected": 6,
         "label": "Longest balanced window at tail"
       },
       {
         "input": [
-          [1, 1, 1, 1]
+          [
+            1,
+            1,
+            1,
+            1
+          ]
         ],
         "expected": 0,
         "label": "All ones cannot balance"
       },
       {
         "input": [
-          [0, 1, 1, 0, 1, 1, 1, 0]
+          [
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
         ],
         "expected": 4,
         "label": "Balanced prefix [0, 1, 1, 0]",
@@ -2127,7 +2737,10 @@
         "label": "Empty array",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-range-sum-queries-immutable",
@@ -2188,23 +2801,73 @@
     "tests": [
       {
         "input": [
-          [-2, 0, 3, -5, 2, -1],
-          [[0, 2], [2, 5], [0, 5]]
+          [
+            -2,
+            0,
+            3,
+            -5,
+            2,
+            -1
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
         ],
-        "expected": [1, -1, -3],
+        "expected": [
+          1,
+          -1,
+          -3
+        ],
         "label": "Standard queries with negatives"
       },
       {
         "input": [
-          [5, 10, 15],
-          [[1, 1], [0, 0], [2, 2]]
+          [
+            5,
+            10,
+            15
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
         ],
-        "expected": [10, 5, 15],
+        "expected": [
+          10,
+          5,
+          15
+        ],
         "label": "Single-element range queries"
       },
       {
         "input": [
-          [1, 2, 3, 4],
+          [
+            1,
+            2,
+            3,
+            4
+          ],
           []
         ],
         "expected": [],
@@ -2212,31 +2875,83 @@
       },
       {
         "input": [
-          [7],
-          [[0, 0]]
+          [
+            7
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "expected": [7],
+        "expected": [
+          7
+        ],
         "label": "Single element array and query"
       },
       {
         "input": [
-          [3, -1, 4, 1, -5, 9],
-          [[1, 4], [0, 3], [4, 5]]
+          [
+            3,
+            -1,
+            4,
+            1,
+            -5,
+            9
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
         ],
-        "expected": [-1, 7, 4],
+        "expected": [
+          -1,
+          7,
+          4
+        ],
         "label": "Overlapping query ranges",
         "hidden": true
       },
       {
         "input": [
-          [0, 0, 0],
-          [[0, 2], [1, 2]]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
         ],
-        "expected": [0, 0],
+        "expected": [
+          0,
+          0
+        ],
         "label": "All zero elements",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-min-penalty-shop-closing",
@@ -2351,7 +3066,10 @@
         "label": "Early N outweighs later Ys",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "var-can-attend-all-meetings",
@@ -2401,21 +3119,56 @@
     "tests": [
       {
         "input": [
-          [[0, 30], [5, 10], [15, 20]]
+          [
+            [
+              0,
+              30
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              15,
+              20
+            ]
+          ]
         ],
         "expected": false,
         "label": "Long meeting overlaps shorter ones"
       },
       {
         "input": [
-          [[7, 10], [2, 4]]
+          [
+            [
+              7,
+              10
+            ],
+            [
+              2,
+              4
+            ]
+          ]
         ],
         "expected": true,
         "label": "Unsorted non-overlapping meetings"
       },
       {
         "input": [
-          [[1, 5], [5, 8], [8, 12]]
+          [
+            [
+              1,
+              5
+            ],
+            [
+              5,
+              8
+            ],
+            [
+              8,
+              12
+            ]
+          ]
         ],
         "expected": true,
         "label": "Back-to-back touching meetings are valid"
@@ -2429,7 +3182,16 @@
       },
       {
         "input": [
-          [[5, 10], [5, 10]]
+          [
+            [
+              5,
+              10
+            ],
+            [
+              5,
+              10
+            ]
+          ]
         ],
         "expected": false,
         "label": "Identical intervals overlap",
@@ -2437,13 +3199,29 @@
       },
       {
         "input": [
-          [[10, 15], [1, 3], [4, 9]]
+          [
+            [
+              10,
+              15
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              9
+            ]
+          ]
         ],
         "expected": true,
         "label": "Multiple disjoint meetings out of order",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-min-arrows-burst-balloons",
@@ -2510,21 +3288,72 @@
     "tests": [
       {
         "input": [
-          [[10, 16], [2, 8], [1, 6], [7, 12]]
+          [
+            [
+              10,
+              16
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              7,
+              12
+            ]
+          ]
         ],
         "expected": 2,
         "label": "Two overlapping clusters"
       },
       {
         "input": [
-          [[1, 2], [3, 4], [5, 6], [7, 8]]
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ]
         ],
         "expected": 4,
         "label": "Completely disjoint balloons"
       },
       {
         "input": [
-          [[1, 2], [2, 3], [3, 4], [4, 5]]
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
         ],
         "expected": 2,
         "label": "Touching endpoints burst together"
@@ -2538,7 +3367,24 @@
       },
       {
         "input": [
-          [[1, 10], [2, 3], [4, 5], [6, 7]]
+          [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ]
         ],
         "expected": 3,
         "label": "One wide balloon spans three disjoint ones",
@@ -2546,13 +3392,29 @@
       },
       {
         "input": [
-          [[-10, -1], [-5, 5], [0, 8]]
+          [
+            [
+              -10,
+              -1
+            ],
+            [
+              -5,
+              5
+            ],
+            [
+              0,
+              8
+            ]
+          ]
         ],
         "expected": 2,
         "label": "Negative coordinates",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-interval-list-intersections",
@@ -2613,15 +3475,83 @@
     "tests": [
       {
         "input": [
-          [[0, 2], [5, 10], [13, 23], [24, 25]],
-          [[1, 5], [8, 12], [15, 24], [25, 26]]
+          [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              13,
+              23
+            ],
+            [
+              24,
+              25
+            ]
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              15,
+              24
+            ],
+            [
+              25,
+              26
+            ]
+          ]
         ],
-        "expected": [[1, 2], [5, 5], [8, 10], [15, 23], [24, 24], [25, 25]],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            15,
+            23
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            25,
+            25
+          ]
+        ],
         "label": "Closed intersections including point overlaps"
       },
       {
         "input": [
-          [[1, 3], [5, 9]],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              9
+            ]
+          ],
           []
         ],
         "expected": [],
@@ -2629,39 +3559,133 @@
       },
       {
         "input": [
-          [[1, 7]],
-          [[3, 10]]
+          [
+            [
+              1,
+              7
+            ]
+          ],
+          [
+            [
+              3,
+              10
+            ]
+          ]
         ],
-        "expected": [[3, 7]],
+        "expected": [
+          [
+            3,
+            7
+          ]
+        ],
         "label": "Single overlapping pair"
       },
       {
         "input": [
-          [[1, 2], [5, 6]],
-          [[3, 4], [7, 8]]
+          [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ]
+          ]
         ],
         "expected": [],
         "label": "Interleaved disjoint lists"
       },
       {
         "input": [
-          [[0, 10]],
-          [[1, 2], [4, 5], [7, 9]]
+          [
+            [
+              0,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              7,
+              9
+            ]
+          ]
         ],
-        "expected": [[1, 2], [4, 5], [7, 9]],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            7,
+            9
+          ]
+        ],
         "label": "One wide interval intersecting multiple smaller ones",
         "hidden": true
       },
       {
         "input": [
-          [[2, 4], [6, 8]],
-          [[2, 4], [6, 8]]
+          [
+            [
+              2,
+              4
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          [
+            [
+              2,
+              4
+            ],
+            [
+              6,
+              8
+            ]
+          ]
         ],
-        "expected": [[2, 4], [6, 8]],
+        "expected": [
+          [
+            2,
+            4
+          ],
+          [
+            6,
+            8
+          ]
+        ],
         "label": "Identical interval lists",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-kth-largest-element-array",
@@ -2734,7 +3758,14 @@
     "tests": [
       {
         "input": [
-          [3, 2, 1, 5, 6, 4],
+          [
+            3,
+            2,
+            1,
+            5,
+            6,
+            4
+          ],
           2
         ],
         "expected": 5,
@@ -2742,7 +3773,17 @@
       },
       {
         "input": [
-          [3, 2, 3, 1, 2, 4, 5, 5, 6],
+          [
+            3,
+            2,
+            3,
+            1,
+            2,
+            4,
+            5,
+            5,
+            6
+          ],
           4
         ],
         "expected": 4,
@@ -2750,7 +3791,9 @@
       },
       {
         "input": [
-          [1],
+          [
+            1
+          ],
           1
         ],
         "expected": 1,
@@ -2758,7 +3801,12 @@
       },
       {
         "input": [
-          [-1, -5, 0, -2],
+          [
+            -1,
+            -5,
+            0,
+            -2
+          ],
           2
         ],
         "expected": -1,
@@ -2766,7 +3814,15 @@
       },
       {
         "input": [
-          [7, 6, 5, 4, 3, 2, 1],
+          [
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
           7
         ],
         "expected": 1,
@@ -2775,14 +3831,22 @@
       },
       {
         "input": [
-          [5, 5, 5, 5],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
           3
         ],
         "expected": 5,
         "label": "All identical elements",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "var-last-stone-weight",
@@ -2854,28 +3918,45 @@
     "tests": [
       {
         "input": [
-          [2, 7, 4, 1, 8, 1]
+          [
+            2,
+            7,
+            4,
+            1,
+            8,
+            1
+          ]
         ],
         "expected": 1,
         "label": "Standard simulation ends with weight 1"
       },
       {
         "input": [
-          [1]
+          [
+            1
+          ]
         ],
         "expected": 1,
         "label": "Single stone remains untouched"
       },
       {
         "input": [
-          [4, 4]
+          [
+            4,
+            4
+          ]
         ],
         "expected": 0,
         "label": "Two equal stones destroy each other"
       },
       {
         "input": [
-          [10, 4, 2, 10]
+          [
+            10,
+            4,
+            2,
+            10
+          ]
         ],
         "expected": 2,
         "label": "10s cancel, 4 and 2 leave 2"
@@ -2890,12 +3971,19 @@
       },
       {
         "input": [
-          [3, 7, 2]
+          [
+            3,
+            7,
+            2
+          ]
         ],
         "expected": 2,
         "label": "7 vs 3 -> 4, then 4 vs 2 -> 2",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

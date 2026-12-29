@@ -22,6 +22,12 @@ export interface UserProblemProgressDoc {
   recallCount: number
   recallSkipped: number
   lastRecalledAt?: string
+  complexityAttempts?: number
+  complexityCorrectCount?: number
+  lastTimeComplexity?: string
+  lastSpaceComplexity?: string
+  lastComplexityCorrect?: boolean
+  lastComplexityCheckedAt?: string
 }
 
 const UserProblemProgressSchema = new Schema<UserProblemProgressDoc>(
@@ -46,6 +52,12 @@ const UserProblemProgressSchema = new Schema<UserProblemProgressDoc>(
     recallCount:     { type: Number, default: 0 },
     recallSkipped:   { type: Number, default: 0 },
     lastRecalledAt:  { type: String },
+    complexityAttempts:      { type: Number, default: 0 },
+    complexityCorrectCount:  { type: Number, default: 0 },
+    lastTimeComplexity:      { type: String },
+    lastSpaceComplexity:     { type: String },
+    lastComplexityCorrect:   { type: Boolean },
+    lastComplexityCheckedAt: { type: String },
   },
   { timestamps: true },
 )

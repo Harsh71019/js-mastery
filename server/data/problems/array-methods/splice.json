@@ -89,7 +89,10 @@
     "patternTag": "Basic Splice Deletion",
     "patternExplanation": "Splice takes a start index and a delete count. It mutates the array in place and returns an array of the deleted items.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-remove-multiple",
@@ -187,7 +190,10 @@
     "patternTag": "Chunk Deletion",
     "patternExplanation": "The second argument to splice determines how many elements are removed. If it exceeds the remaining length, it removes all elements to the end.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-replace",
@@ -283,7 +289,10 @@
     "patternTag": "In-place Replacement",
     "patternExplanation": "By setting deleteCount to 1 and providing new items, splice acts as a replacement tool.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-negative-index",
@@ -375,7 +384,10 @@
     "patternTag": "Negative Indexing",
     "patternExplanation": "Negative indices in slice and splice count backwards from the end of the array. -1 is the last element.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-insert-multiple",
@@ -485,7 +497,10 @@
     "patternTag": "Spread Splice",
     "patternExplanation": "Since splice takes individual arguments for items to insert, spreading an array into it is the perfect way to insert a whole array into another.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-swap-adjacent",
@@ -586,7 +601,10 @@
     "patternTag": "In-place Swap",
     "patternExplanation": "Splice can simultaneously remove and insert, making it possible to reorder elements in a single operation without temporary variables.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-extract-middle",
@@ -681,7 +699,10 @@
     "patternTag": "Extracting Elements",
     "patternExplanation": "Splice returns an array containing the deleted elements, making it ideal for extracting data destructively.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-clear",
@@ -745,7 +766,10 @@
     "patternTag": "Total Deletion",
     "patternExplanation": "If deleteCount is omitted, splice removes all elements from start to the end of the array.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-backwards-loop",
@@ -859,7 +883,10 @@
     "patternTag": "Backwards Mutation",
     "patternExplanation": "When removing elements in a loop, iterating forwards causes elements to skip indices as the array shrinks. Iterating backwards perfectly avoids this.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-splice-move-element",
@@ -973,6 +1000,9 @@
     "status": "published",
     "companies": [
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

@@ -73,7 +73,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Counting character frequencies over a fixed alphabet takes O(n) time and O(1) bounded space."
   },
   {
     "id": "longest-substring-without-repeating-characters",
@@ -169,7 +172,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A sliding window with a character index Map advances each pointer at most n times in O(n) time and O(min(n, alphabet)) space."
   },
   {
     "id": "longest-palindromic-substring",
@@ -263,7 +269,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Expanding around each of the 2n - 1 centers takes O(n^2) worst-case time and O(1) auxiliary space."
   },
   {
     "id": "valid-parentheses",
@@ -349,7 +358,10 @@
       "microsoft",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A stack pushes and pops each bracket at most once, requiring O(n) time and up to O(n) stack space."
   },
   {
     "id": "group-anagrams",
@@ -456,7 +468,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n * k)",
+    "optimalSpaceComplexity": "O(n * k)",
+    "complexityExplanation": "Keying n strings of max length k by a 26-char frequency signature runs in O(n * k) time and space (or O(n * k log k) with sorting)."
   },
   {
     "id": "longest-repeating-character-replacement",
@@ -566,7 +581,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sliding window tracks the max character frequency in a fixed 26-letter array in O(n) time and O(1) space."
   },
   {
     "id": "minimum-window-substring",
@@ -657,7 +675,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Sliding window expands and shrinks across string s (length n) using frequency maps built from t (length m)."
   },
   {
     "id": "valid-palindrome",
@@ -738,7 +759,10 @@
       "bloomberg",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Two pointers skip non-alphanumeric characters from both ends in O(n) time without allocating a filtered copy."
   },
   {
     "id": "palindromic-substrings",
@@ -814,6 +838,9 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Expanding outward from every odd and even center counts all palindromes in O(n^2) time and O(1) space."
   }
 ]

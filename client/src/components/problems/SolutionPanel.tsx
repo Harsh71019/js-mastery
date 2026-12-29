@@ -1,8 +1,9 @@
 import React, { useState, Suspense, lazy } from 'react'
 import { Link } from 'react-router-dom'
-import { Lock, Eye } from 'lucide-react'
+import { Lock, Eye, Cpu, HardDrive } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { formatComplexityDisplay } from '@/utils/complexity'
 
 const Editor = lazy(() => import('@monaco-editor/react'))
 
@@ -10,6 +11,9 @@ interface SolutionPanelProps {
   readonly solution: string
   readonly patternTag: string
   readonly patternExplanation: string
+  readonly optimalTimeComplexity?: string
+  readonly optimalSpaceComplexity?: string
+  readonly complexityExplanation?: string
   readonly isSolved: boolean
   readonly hasAttempted: boolean
 }
@@ -18,6 +22,9 @@ export const SolutionPanel = ({
   solution,
   patternTag,
   patternExplanation,
+  optimalTimeComplexity,
+  optimalSpaceComplexity,
+  complexityExplanation,
   isSolved,
   hasAttempted,
 }: SolutionPanelProps): React.JSX.Element => {
@@ -82,6 +89,33 @@ export const SolutionPanel = ({
             />
             </Suspense>
           </div>
+
+          {(optimalTimeComplexity || optimalSpaceComplexity) && (
+            <Card className="bg-surface-elevated/60 border-line p-4 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-text-tertiary text-[10px] font-bold tracking-widest uppercase font-geist mr-1">
+                  Optimal Complexity
+                </span>
+                {optimalTimeComplexity && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/25 text-accent-blue font-mono text-[11px] font-semibold">
+                    <Cpu size={11} />
+                    <span>Time: {formatComplexityDisplay(optimalTimeComplexity)}</span>
+                  </span>
+                )}
+                {optimalSpaceComplexity && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-purple/10 border border-accent-purple/25 text-accent-purple font-mono text-[11px] font-semibold">
+                    <HardDrive size={11} />
+                    <span>Space: {formatComplexityDisplay(optimalSpaceComplexity)}</span>
+                  </span>
+                )}
+              </div>
+              {complexityExplanation && (
+                <p className="text-text-secondary text-xs leading-relaxed">
+                  {complexityExplanation}
+                </p>
+              )}
+            </Card>
+          )}
 
           <Card className="bg-accent-purple/[0.03] border-accent-purple/20 p-5 group/sol">
             <Link
