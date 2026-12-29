@@ -12,6 +12,7 @@ import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { AnimatedListItem, BlurText, ShinyText } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
+import { COMPANIES } from '@/data/companies'
 
 const selectDismissBackupBanner = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.dismissBackupBanner
@@ -28,6 +29,7 @@ export const Dashboard = (): React.JSX.Element => {
   } = useProgress()
   const { total, byCategory } = useProblemCounts()
   const [collectionCounts, setCollectionCounts] = React.useState<Record<string, number>>({})
+  const [companyCounts, setCompanyCounts] = React.useState<Record<string, number>>({})
 
   React.useEffect(() => {
     fetch('/api/problems/collections/counts')
@@ -37,6 +39,14 @@ export const Dashboard = (): React.JSX.Element => {
         setCollectionCounts(counts)
       })
       .catch((err: unknown) => console.error('Failed to fetch collection counts:', err))
+
+    fetch('/api/problems/companies/counts')
+      .then((res) => res.json() as Promise<{ success: boolean; data: { slug: string; count: number }[] }>)
+      .then(({ data }) => {
+        const counts = Object.fromEntries(data.map((c) => [c.slug, c.count]))
+        setCompanyCounts(counts)
+      })
+      .catch((err: unknown) => console.error('Failed to fetch company counts:', err))
   }, [])
 
   const dismissBackupBanner = useProgressStore(selectDismissBackupBanner)
@@ -200,6 +210,65 @@ export const Dashboard = (): React.JSX.Element => {
                       ACCESS_LIST <span className="text-base leading-none">→</span>
                     </span>
                   </div>
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* FAANG & Top Tech Companies */}
+      <div className="flex flex-col gap-5 relative z-10">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+            Asked at FAANG & Top Tech
+          </h2>
+          <div className="h-px bg-line flex-1 mx-5" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+            Company Tracks
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {COMPANIES.map((company) => {
+            const count = companyCounts[company.slug] ?? 0
+            return (
+              <Card
+                key={company.slug}
+                spotlightColor={company.accentColor}
+                onClick={() => navigate(`/problems?company=${encodeURIComponent(company.slug)}`)}
+                className="p-4 group/company cursor-pointer"
+                style={{ borderTopColor: `${company.accentColor}55`, borderTopWidth: '2px' }}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: company.accentColor,
+                        boxShadow: `0 0 6px ${company.accentColor}`,
+                      }}
+                    />
+                    <span className="text-foreground text-xs font-bold tracking-tight truncate font-display">
+                      {company.name}
+                    </span>
+                  </span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-line bg-surface-muted/70 text-foreground-muted font-geist shrink-0">
+                    {company.tier}
+                  </span>
+                </div>
+                <p className="text-foreground-muted text-[10px] leading-relaxed line-clamp-2 mb-3">
+                  {company.focus}
+                </p>
+                <div className="flex items-center justify-between text-[10px] font-bold font-geist">
+                  <span className="text-foreground-muted tnum">
+                    <span className="text-foreground">{count}</span> problems
+                  </span>
+                  <span
+                    className="group-hover/company:translate-x-0.5 transition-transform"
+                    style={{ color: company.accentColor }}
+                  >
+                    →
+                  </span>
                 </div>
               </Card>
             )

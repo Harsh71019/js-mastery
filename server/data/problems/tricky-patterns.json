@@ -115,7 +115,12 @@
     ],
     "patternTag": "Multi-Condition Branch",
     "patternExplanation": "Order matters: check the most specific condition (divisible by 15) before the general ones (divisible by 3 or 5) — otherwise the specific case is silently absorbed by an earlier branch.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "tricky-patterns-2",
@@ -242,7 +247,14 @@
     ],
     "patternTag": "Write Pointer",
     "patternExplanation": "A write pointer only advances when a valid element is found — this compacts all valid elements to the front in one pass, then fills the tail separately.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "tricky-patterns-3",
@@ -393,7 +405,16 @@
     ],
     "patternTag": "Tricky Patterns (4-Boundary Shrinking Box)",
     "patternExplanation": "Contracting 4 boundary variables after each perimeter cycle ensures every cell is visited exactly once in clockwise spiral order.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "tricky-patterns-4",
@@ -502,7 +523,15 @@
     ],
     "patternTag": "Tricky Patterns (Three-Reversal Rotation)",
     "patternExplanation": "Reversing the entire array followed by reversing both individual halves accomplishes full cyclical rotation in O(n) time and O(1) memory.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "tricky-patterns-5",
@@ -626,7 +655,14 @@
     ],
     "patternTag": "Tricky Patterns (Monotonic Stack)",
     "patternExplanation": "A monotonic stack stores indices of elements waiting for a larger value. Each element is pushed and popped at most once in O(n) total time.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "tricky-patterns-6",
@@ -734,6 +770,16 @@
     ],
     "patternTag": "Tricky Patterns (Cyclic Bucket Placement)",
     "patternExplanation": "Using array indices as a direct hash table allows mapping values to indices in O(n) time while maintaining O(1) auxiliary space.",
-    "estimatedMinutes": 20
+    "estimatedMinutes": 20,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "stripe",
+      "uber"
+    ]
   }
 ]

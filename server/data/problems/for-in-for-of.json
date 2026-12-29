@@ -475,7 +475,11 @@
     ],
     "patternTag": "Nested for...of",
     "patternExplanation": "Nesting for...of loops is ideal for traversing collections of iterables — the outer loop visits each sub-array and the inner loop drains it into the result.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "airbnb",
+      "meta"
+    ]
   },
   {
     "id": "for-in-for-of-6",

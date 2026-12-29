@@ -226,6 +226,11 @@
         "expected": [],
         "label": "empty first array"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "meta"
     ]
   },
   {
@@ -458,6 +463,10 @@
         "expected": "a",
         "label": "first key largest"
       }
+    ],
+    "companies": [
+      "amazon",
+      "bloomberg"
     ]
   },
   {
@@ -3125,6 +3134,11 @@
         ],
         "label": "all same anagrams"
       }
+    ],
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "meta"
     ]
   },
   {
@@ -3228,6 +3242,10 @@
         ],
         "label": "zero and one with repeats"
       }
+    ],
+    "companies": [
+      "meta",
+      "stripe"
     ]
   },
   {
@@ -3333,6 +3351,12 @@
         "expected": [],
         "label": "empty array"
       }
+    ],
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "meta",
+      "microsoft"
     ]
   },
   {
@@ -3403,6 +3427,14 @@
         "expected": "z",
         "label": "single character"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
     ]
   },
   {

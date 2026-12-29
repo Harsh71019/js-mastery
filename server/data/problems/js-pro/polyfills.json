@@ -21,28 +21,77 @@
     "solution": "function myMap(arr, callback, thisArg) {\n  const result = new Array(arr.length);\n  for (let i = 0; i < arr.length; i++) {\n    // We use 'i in arr' to handle sparse arrays correctly,\n    // matching native Array.prototype.map behavior.\n    if (i in arr) {\n      result[i] = callback.call(thisArg, arr[i], i, arr);\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "myMap([1, 2], x => x * 2)",
-      "columns": ["i", "arr[i]", "callback result", "result array"],
+      "columns": [
+        "i",
+        "arr[i]",
+        "callback result",
+        "result array"
+      ],
       "rows": [
-        { "i": 0, "arr[i]": 1, "callback result": 2, "result array": "[2]" },
-        { "i": 1, "arr[i]": 2, "callback result": 4, "result array": "[2, 4]" }
+        {
+          "i": 0,
+          "arr[i]": 1,
+          "callback result": 2,
+          "result array": "[2]"
+        },
+        {
+          "i": 1,
+          "arr[i]": 2,
+          "callback result": 4,
+          "result array": "[2, 4]"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[1, 2, 3], "x => x * 2"],
-        "expected": [2, 4, 6],
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          "x => x * 2"
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ],
         "label": "Basic multiplication",
         "isEval": true
       },
       {
-        "input": [[1, 2, 3], "function(x) { return x + this.val; }", "{ \"val\": 10 }"],
-        "expected": [11, 12, 13],
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          "function(x) { return x + this.val; }",
+          "{ \"val\": 10 }"
+        ],
+        "expected": [
+          11,
+          12,
+          13
+        ],
         "label": "Using thisArg",
         "isEval": true
       },
       {
-        "input": [["a", "b", "c"], "(el, i) => el + i"],
-        "expected": ["a0", "b1", "c2"],
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "(el, i) => el + i"
+        ],
+        "expected": [
+          "a0",
+          "b1",
+          "c2"
+        ],
         "label": "Using index",
         "isEval": true
       }
@@ -50,7 +99,14 @@
     "patternTag": "Higher-Order Functions",
     "patternExplanation": "The map polyfill demonstrates how to safely execute callbacks within a specific context while maintaining a 1:1 mapping of input to output.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "js-p2-filter",
@@ -74,29 +130,82 @@
     "solution": "function myFilter(arr, callback, thisArg) {\n  const result = [];\n  for (let i = 0; i < arr.length; i++) {\n    if (i in arr) {\n      if (callback.call(thisArg, arr[i], i, arr)) {\n        result.push(arr[i]);\n      }\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "myFilter([1, 2, 3], x => x > 1)",
-      "columns": ["i", "arr[i]", "predicate result", "result array"],
+      "columns": [
+        "i",
+        "arr[i]",
+        "predicate result",
+        "result array"
+      ],
       "rows": [
-        { "i": 0, "arr[i]": 1, "predicate result": false, "result array": "[]" },
-        { "i": 1, "arr[i]": 2, "predicate result": true, "result array": "[2]" },
-        { "i": 2, "arr[i]": 3, "predicate result": true, "result array": "[2, 3]" }
+        {
+          "i": 0,
+          "arr[i]": 1,
+          "predicate result": false,
+          "result array": "[]"
+        },
+        {
+          "i": 1,
+          "arr[i]": 2,
+          "predicate result": true,
+          "result array": "[2]"
+        },
+        {
+          "i": 2,
+          "arr[i]": 3,
+          "predicate result": true,
+          "result array": "[2, 3]"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[1, 2, 3, 4, 5], "x => x % 2 === 0"],
-        "expected": [2, 4],
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "x => x % 2 === 0"
+        ],
+        "expected": [
+          2,
+          4
+        ],
         "label": "Filter even numbers",
         "isEval": true
       },
       {
-        "input": [[10, 20, 30], "function(x) { return x > this.threshold; }", "{ \"threshold\": 15 }"],
-        "expected": [20, 30],
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          "function(x) { return x > this.threshold; }",
+          "{ \"threshold\": 15 }"
+        ],
+        "expected": [
+          20,
+          30
+        ],
         "label": "With thisArg context",
         "isEval": true
       },
       {
-        "input": [[1, 2, 3], "(el, i) => i > 0"],
-        "expected": [2, 3],
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          "(el, i) => i > 0"
+        ],
+        "expected": [
+          2,
+          3
+        ],
         "label": "Filtering by index",
         "isEval": true
       }
@@ -104,7 +213,13 @@
     "patternTag": "Higher-Order Functions",
     "patternExplanation": "Filter is a predicate-based higher-order function. The key is to only include elements where the callback returns true, without mutating the original array.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p3-reduce",
@@ -127,28 +242,73 @@
     "solution": "function myReduce(arr, callback, initialValue) {\n  if (arr.length === 0 && initialValue === undefined) {\n    throw new TypeError('Reduce of empty array with no initial value');\n  }\n\n  let accumulator = initialValue !== undefined ? initialValue : arr[0];\n  let startIndex = initialValue !== undefined ? 0 : 1;\n\n  for (let i = startIndex; i < arr.length; i++) {\n    if (i in arr) {\n      accumulator = callback(accumulator, arr[i], i, arr);\n    }\n  }\n\n  return accumulator;\n}",
     "traceTable": {
       "inputLabel": "myReduce([1, 2, 3], (acc, c) => acc + c, 0)",
-      "columns": ["i", "curr", "acc (before)", "acc (after)"],
+      "columns": [
+        "i",
+        "curr",
+        "acc (before)",
+        "acc (after)"
+      ],
       "rows": [
-        { "i": 0, "curr": 1, "acc (before)": 0, "acc (after)": 1 },
-        { "i": 1, "curr": 2, "acc (before)": 1, "acc (after)": 3 },
-        { "i": 2, "curr": 3, "acc (before)": 3, "acc (after)": 6 }
+        {
+          "i": 0,
+          "curr": 1,
+          "acc (before)": 0,
+          "acc (after)": 1
+        },
+        {
+          "i": 1,
+          "curr": 2,
+          "acc (before)": 1,
+          "acc (after)": 3
+        },
+        {
+          "i": 2,
+          "curr": 3,
+          "acc (before)": 3,
+          "acc (after)": 6
+        }
       ]
     },
     "tests": [
       {
-        "input": [[1, 2, 3, 4], "(acc, curr) => acc + curr", 0],
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          "(acc, curr) => acc + curr",
+          0
+        ],
         "expected": 10,
         "label": "Sum with initial value",
         "isEval": true
       },
       {
-        "input": [[1, 2, 3, 4], "(acc, curr) => acc + curr"],
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          "(acc, curr) => acc + curr"
+        ],
         "expected": 10,
         "label": "Sum without initial value",
         "isEval": true
       },
       {
-        "input": [["a", "b", "c"], "(acc, curr) => acc + curr", ""],
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "(acc, curr) => acc + curr",
+          ""
+        ],
         "expected": "abc",
         "label": "String concatenation",
         "isEval": true
@@ -157,7 +317,14 @@
     "patternTag": "Accumulation Pattern",
     "patternExplanation": "Reduce is the most powerful array method as it can implement map, filter, and more. Handling the presence or absence of initialValue is the trickiest part of its polyfill.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p4-flat",
@@ -181,33 +348,126 @@
     "solution": "function myFlat(arr, depth = 1) {\n  const result = [];\n  \n  (function flatten(currentArr, currentDepth) {\n    for (const item of currentArr) {\n      if (Array.isArray(item) && currentDepth > 0) {\n        flatten(item, currentDepth - 1);\n      } else {\n        result.push(item);\n      }\n    }\n  })(arr, depth);\n  \n  return result;\n}",
     "traceTable": {
       "inputLabel": "myFlat([1, [2]], 1)",
-      "columns": ["Item", "Is Array?", "Depth", "Action", "Result Array"],
+      "columns": [
+        "Item",
+        "Is Array?",
+        "Depth",
+        "Action",
+        "Result Array"
+      ],
       "rows": [
-        { "Item": "1", "Is Array?": false, "Depth": 1, "Action": "Push", "Result Array": "[1]" },
-        { "Item": "[2]", "Is Array?": true, "Depth": 1, "Action": "Recurse", "Result Array": "[1, 2]" }
+        {
+          "Item": "1",
+          "Is Array?": false,
+          "Depth": 1,
+          "Action": "Push",
+          "Result Array": "[1]"
+        },
+        {
+          "Item": "[2]",
+          "Is Array?": true,
+          "Depth": 1,
+          "Action": "Recurse",
+          "Result Array": "[1, 2]"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[1, [2, [3, [4]]], 5]],
-        "expected": [1, 2, [3, [4]], 5],
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                [
+                  4
+                ]
+              ]
+            ],
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          [
+            3,
+            [
+              4
+            ]
+          ],
+          5
+        ],
         "label": "Default depth 1"
       },
       {
-        "input": [[1, [2, [3, [4]]], 5], 2],
-        "expected": [1, 2, 3, [4], 5],
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                [
+                  4
+                ]
+              ]
+            ],
+            5
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          [
+            4
+          ],
+          5
+        ],
         "label": "Depth 2"
       },
       {
-        "input": [[1, [2, [3, [4]]], 5], 999],
-        "expected": [1, 2, 3, 4, 5],
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                [
+                  4
+                ]
+              ]
+            ],
+            5
+          ],
+          999
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
         "label": "Infinite depth"
       }
     ],
     "patternTag": "Recursion",
     "patternExplanation": "Array.flat uses recursion to visit nested structures. The depth parameter acts as the base case for the recursion.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p5-bind",
@@ -231,22 +491,41 @@
     "solution": "function myBind(fn, context, ...args) {\n  return function(...newArgs) {\n    return fn.apply(context, [...args, ...newArgs]);\n  };\n}",
     "traceTable": {
       "inputLabel": "myBind(fn, {a: 5}, 10)",
-      "columns": ["Step", "Action", "Result"],
+      "columns": [
+        "Step",
+        "Action",
+        "Result"
+      ],
       "rows": [
-        { "Step": "1", "Action": "Return new function", "Result": "bound function" },
-        { "Step": "2", "Action": "Call bound(20)", "Result": "fn.apply({a: 5}, [10, 20])" }
+        {
+          "Step": "1",
+          "Action": "Return new function",
+          "Result": "bound function"
+        },
+        {
+          "Step": "2",
+          "Action": "Call bound(20)",
+          "Result": "fn.apply({a: 5}, [10, 20])"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["function(b, c) { return this.a + b + c; }", "{ \"a\": 5 }", 10],
+        "input": [
+          "function(b, c) { return this.a + b + c; }",
+          "{ \"a\": 5 }",
+          10
+        ],
         "expected": 35,
         "label": "Bind with pre-applied args",
         "isEval": true,
         "testRunnerWrapper": "function runner(fn, input) {\n  const [func, context, ...args] = input;\n  const bound = fn(func, context, ...args);\n  return bound(20);\n}"
       },
       {
-        "input": ["function(b, c) { return this.name + b + c; }", "{ \"name\": \"Result: \" }"],
+        "input": [
+          "function(b, c) { return this.name + b + c; }",
+          "{ \"name\": \"Result: \" }"
+        ],
         "expected": "Result: 1020",
         "label": "Bind without pre-applied args",
         "isEval": true,
@@ -256,7 +535,13 @@
     "patternTag": "Closures & Context",
     "patternExplanation": "Bind leverages closures to 'remember' the context and initial arguments, returning a new function that can be executed later.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
   },
   {
     "id": "js-p6-call",
@@ -279,28 +564,56 @@
     "solution": "function myCall(fn, context, ...args) {\n  // Handle null/undefined context\n  context = context || globalThis;\n  \n  // Handle primitive context (boxing)\n  if (typeof context !== 'object') {\n    context = Object(context);\n  }\n\n  // Use a Symbol to avoid property collisions\n  const fnSymbol = Symbol();\n  context[fnSymbol] = fn;\n  \n  // Execute the function in the context of the object\n  const result = context[fnSymbol](...args);\n  \n  // Cleanup\n  delete context[fnSymbol];\n  \n  return result;\n}",
     "traceTable": {
       "inputLabel": "myCall(fn, {a:1}, 2)",
-      "columns": ["Step", "Action", "Context State"],
+      "columns": [
+        "Step",
+        "Action",
+        "Context State"
+      ],
       "rows": [
-        { "Step": "1", "Action": "Assign fn to context", "Context State": "{a:1, [Symbol]: fn}" },
-        { "Step": "2", "Action": "Execute context.fn(2)", "Context State": "Executing..." },
-        { "Step": "3", "Action": "Delete fn from context", "Context State": "{a:1}" }
+        {
+          "Step": "1",
+          "Action": "Assign fn to context",
+          "Context State": "{a:1, [Symbol]: fn}"
+        },
+        {
+          "Step": "2",
+          "Action": "Execute context.fn(2)",
+          "Context State": "Executing..."
+        },
+        {
+          "Step": "3",
+          "Action": "Delete fn from context",
+          "Context State": "{a:1}"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["function(b) { return this.a + b; }", "{ \"a\": 10 }", 5],
+        "input": [
+          "function(b) { return this.a + b; }",
+          "{ \"a\": 10 }",
+          5
+        ],
         "expected": 15,
         "label": "Basic context binding",
         "isEval": true
       },
       {
-        "input": ["function() { return this.toUpperCase(); }", "\"hello\""],
+        "input": [
+          "function() { return this.toUpperCase(); }",
+          "\"hello\""
+        ],
         "expected": "HELLO",
         "label": "Boxing primitive string",
         "isEval": true
       },
       {
-        "input": ["function(x, y) { return x + y + (this.z || 0); }", "{ \"z\": 100 }", 10, 20],
+        "input": [
+          "function(x, y) { return x + y + (this.z || 0); }",
+          "{ \"z\": 100 }",
+          10,
+          20
+        ],
         "expected": 130,
         "label": "Multiple arguments",
         "isEval": true
@@ -309,7 +622,13 @@
     "patternTag": "Context Binding",
     "patternExplanation": "The core of .call() is executing a function as a property of an object, which implicitly sets the 'this' value to that object.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
   },
   {
     "id": "js-p7-apply",
@@ -332,21 +651,48 @@
     "solution": "function myApply(fn, context, args = []) {\n  context = context || globalThis;\n  if (typeof context !== 'object') {\n    context = Object(context);\n  }\n\n  const fnKey = Symbol();\n  context[fnKey] = fn;\n\n  // Apply is different from Call only in how it receives arguments\n  const result = context[fnKey](...(args || []));\n\n  delete context[fnKey];\n  return result;\n}",
     "traceTable": {
       "inputLabel": "myApply(fn, {x:1}, [2, 3])",
-      "columns": ["Step", "Action", "Function Call"],
+      "columns": [
+        "Step",
+        "Action",
+        "Function Call"
+      ],
       "rows": [
-        { "Step": "1", "Action": "Setup context", "Function Call": "context[Symbol] = fn" },
-        { "Step": "2", "Action": "Execute", "Function Call": "fn(2, 3) with this={x:1}" }
+        {
+          "Step": "1",
+          "Action": "Setup context",
+          "Function Call": "context[Symbol] = fn"
+        },
+        {
+          "Step": "2",
+          "Action": "Execute",
+          "Function Call": "fn(2, 3) with this={x:1}"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["function(a, b) { return this.sum + a + b; }", "{ \"sum\": 10 }", [5, 5]],
+        "input": [
+          "function(a, b) { return this.sum + a + b; }",
+          "{ \"sum\": 10 }",
+          [
+            5,
+            5
+          ]
+        ],
         "expected": 20,
         "label": "Apply with array of args",
         "isEval": true
       },
       {
-        "input": ["Math.max", "null", [1, 5, 2]],
+        "input": [
+          "Math.max",
+          "null",
+          [
+            1,
+            5,
+            2
+          ]
+        ],
         "expected": 5,
         "label": "Apply for Math.max",
         "isEval": true
@@ -355,7 +701,13 @@
     "patternTag": "Context Binding",
     "patternExplanation": "Apply is identical to Call in context handling, differing only in its acceptance of an array for arguments instead of a comma-separated list.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
   },
   {
     "id": "js-p8-promise",
@@ -378,10 +730,22 @@
     "solution": "class MyPromise {\n  constructor(executor) {\n    this.state = 'pending';\n    this.value = undefined;\n    this.handlers = [];\n\n    const resolve = (value) => {\n      if (this.state !== 'pending') return;\n      this.state = 'fulfilled';\n      this.value = value;\n      this.handlers.forEach(h => h.onFulfilled(value));\n    };\n\n    const reject = (reason) => {\n      if (this.state !== 'pending') return;\n      this.state = 'rejected';\n      this.value = reason;\n      this.handlers.forEach(h => h.onRejected(reason));\n    };\n\n    try {\n      executor(resolve, reject);\n    } catch (err) {\n      reject(err);\n    }\n  }\n\n  then(onFulfilled, onRejected) {\n    if (this.state === 'fulfilled') {\n      if (onFulfilled) onFulfilled(this.value);\n    } else if (this.state === 'rejected') {\n      if (onRejected) onRejected(this.value);\n    } else {\n      this.handlers.push({ onFulfilled, onRejected });\n    }\n  }\n}",
     "traceTable": {
       "inputLabel": "new MyPromise((res) => res(1)).then(v => console.log(v))",
-      "columns": ["State", "Action", "Value"],
+      "columns": [
+        "State",
+        "Action",
+        "Value"
+      ],
       "rows": [
-        { "State": "pending", "Action": "Executor call res(1)", "Value": "undefined" },
-        { "State": "fulfilled", "Action": "Register/Run then", "Value": "1" }
+        {
+          "State": "pending",
+          "Action": "Executor call res(1)",
+          "Value": "undefined"
+        },
+        {
+          "State": "fulfilled",
+          "Action": "Register/Run then",
+          "Value": "1"
+        }
       ]
     },
     "tests": [
@@ -401,7 +765,14 @@
     "patternTag": "State Machine",
     "patternExplanation": "Promises are state machines that transition from pending to exactly one of two settled states: fulfilled or rejected.",
     "estimatedMinutes": 30,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "netflix",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-p9-promise-all",
@@ -426,16 +797,35 @@
     "solution": "function promiseAll(promises) {\n  return new Promise((resolve, reject) => {\n    if (promises.length === 0) {\n      return resolve([]);\n    }\n\n    const results = new Array(promises.length);\n    let completedCount = 0;\n\n    promises.forEach((promise, index) => {\n      Promise.resolve(promise).then(\n        (value) => {\n          results[index] = value;\n          completedCount++;\n\n          if (completedCount === promises.length) {\n            resolve(results);\n          }\n        },\n        (error) => {\n          reject(error);\n        }\n      );\n    });\n  });\n}",
     "traceTable": {
       "inputLabel": "promiseAll([P1, P2])",
-      "columns": ["P1 Status", "P2 Status", "Completed", "Results"],
+      "columns": [
+        "P1 Status",
+        "P2 Status",
+        "Completed",
+        "Results"
+      ],
       "rows": [
-        { "P1 Status": "Pending", "P2 Status": "Resolved(A)", "Completed": "1", "Results": "[?, A]" },
-        { "P1 Status": "Resolved(B)", "P2 Status": "Resolved(A)", "Completed": "2", "Results": "[B, A]" }
+        {
+          "P1 Status": "Pending",
+          "P2 Status": "Resolved(A)",
+          "Completed": "1",
+          "Results": "[?, A]"
+        },
+        {
+          "P1 Status": "Resolved(B)",
+          "P2 Status": "Resolved(A)",
+          "Completed": "2",
+          "Results": "[B, A]"
+        }
       ]
     },
     "tests": [
       {
         "input": [],
-        "expected": [1, 2, 3],
+        "expected": [
+          1,
+          2,
+          3
+        ],
         "label": "All promises resolve",
         "testRunnerWrapper": "async function runner(fn) {\n  return await fn([Promise.resolve(1), 2, Promise.resolve(3)]);\n}"
       },
@@ -449,7 +839,14 @@
     "patternTag": "Concurrency",
     "patternExplanation": "Promise.all demonstrates parallel execution management, where multiple asynchronous operations are tracked to a single completion point.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "google",
+      "meta",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-p10-promise-race",
@@ -472,10 +869,22 @@
     "solution": "function promiseRace(promises) {\n  return new Promise((resolve, reject) => {\n    if (promises.length === 0) return; // Native behavior: stays pending\n\n    for (const promise of promises) {\n      Promise.resolve(promise).then(resolve, reject);\n    }\n  });\n}",
     "traceTable": {
       "inputLabel": "promiseRace([SlowP, FastP])",
-      "columns": ["Event", "Action", "Settled?"],
+      "columns": [
+        "Event",
+        "Action",
+        "Settled?"
+      ],
       "rows": [
-        { "Event": "FastP settles", "Action": "Main promise settles", "Settled?": "Yes" },
-        { "Event": "SlowP settles", "Action": "Ignored", "Settled?": "Yes" }
+        {
+          "Event": "FastP settles",
+          "Action": "Main promise settles",
+          "Settled?": "Yes"
+        },
+        {
+          "Event": "SlowP settles",
+          "Action": "Ignored",
+          "Settled?": "Yes"
+        }
       ]
     },
     "tests": [
@@ -495,7 +904,13 @@
     "patternTag": "Concurrency",
     "patternExplanation": "Promise.race is useful for timeouts or responding to the quickest source of data among several asynchronous operations.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p11-promise-any",
@@ -520,10 +935,22 @@
     "solution": "function promiseAny(promises) {\n  return new Promise((resolve, reject) => {\n    if (promises.length === 0) {\n      return reject(new Error('All promises were rejected'));\n    }\n\n    const errors = new Array(promises.length);\n    let rejectedCount = 0;\n\n    promises.forEach((promise, index) => {\n      Promise.resolve(promise).then(\n        (value) => {\n          resolve(value);\n        },\n        (error) => {\n          errors[index] = error;\n          rejectedCount++;\n\n          if (rejectedCount === promises.length) {\n            reject(errors);\n          }\n        }\n      );\n    });\n  });\n}",
     "traceTable": {
       "inputLabel": "promiseAny([P1, P2])",
-      "columns": ["Event", "Action", "Settled?"],
+      "columns": [
+        "Event",
+        "Action",
+        "Settled?"
+      ],
       "rows": [
-        { "Event": "P1 Rejects", "Action": "Track Error", "Settled?": "No" },
-        { "Event": "P2 Resolves", "Action": "Main Resolve", "Settled?": "Yes" }
+        {
+          "Event": "P1 Rejects",
+          "Action": "Track Error",
+          "Settled?": "No"
+        },
+        {
+          "Event": "P2 Resolves",
+          "Action": "Main Resolve",
+          "Settled?": "Yes"
+        }
       ]
     },
     "tests": [
@@ -535,7 +962,10 @@
       },
       {
         "input": [],
-        "expected": ["Error 1", "Error 2"],
+        "expected": [
+          "Error 1",
+          "Error 2"
+        ],
         "label": "All promises reject",
         "testRunnerWrapper": "async function runner(fn) {\n  try {\n    await fn([Promise.reject('Error 1'), Promise.reject('Error 2')]);\n  } catch (e) {\n    return e;\n  }\n}"
       }
@@ -543,7 +973,13 @@
     "patternTag": "Concurrency",
     "patternExplanation": "Promise.any focuses on the first fulfillment. It's the opposite of Promise.all in terms of what it prioritizes (success vs. failure).",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-p12-promise-allsettled",
@@ -567,18 +1003,39 @@
     "solution": "function promiseAllSettled(promises) {\n  return new Promise((resolve) => {\n    if (promises.length === 0) {\n      return resolve([]);\n    }\n\n    const results = new Array(promises.length);\n    let settledCount = 0;\n\n    promises.forEach((promise, index) => {\n      Promise.resolve(promise)\n        .then((value) => {\n          results[index] = { status: 'fulfilled', value };\n        })\n        .catch((reason) => {\n          results[index] = { status: 'rejected', reason };\n        })\n        .finally(() => {\n          settledCount++;\n          if (settledCount === promises.length) {\n            resolve(results);\n          }\n        });\n    });\n  });\n}",
     "traceTable": {
       "inputLabel": "promiseAllSettled([P_RES, P_REJ])",
-      "columns": ["P_RES", "P_REJ", "Settled Count", "Results"],
+      "columns": [
+        "P_RES",
+        "P_REJ",
+        "Settled Count",
+        "Results"
+      ],
       "rows": [
-        { "P_RES": "Fulfilled", "P_REJ": "Pending", "Settled Count": "1", "Results": "[{status: 'fulfilled', ...}, ?]" },
-        { "P_RES": "Fulfilled", "P_REJ": "Rejected", "Settled Count": "2", "Results": "[{...}, {status: 'rejected', ...}]" }
+        {
+          "P_RES": "Fulfilled",
+          "P_REJ": "Pending",
+          "Settled Count": "1",
+          "Results": "[{status: 'fulfilled', ...}, ?]"
+        },
+        {
+          "P_RES": "Fulfilled",
+          "P_REJ": "Rejected",
+          "Settled Count": "2",
+          "Results": "[{...}, {status: 'rejected', ...}]"
+        }
       ]
     },
     "tests": [
       {
         "input": [],
         "expected": [
-          { "status": "fulfilled", "value": 1 },
-          { "status": "rejected", "reason": "Error" }
+          {
+            "status": "fulfilled",
+            "value": 1
+          },
+          {
+            "status": "rejected",
+            "reason": "Error"
+          }
         ],
         "label": "Mixed results",
         "testRunnerWrapper": "async function runner(fn) {\n  return await fn([Promise.resolve(1), Promise.reject('Error')]);\n}"
@@ -587,7 +1044,13 @@
     "patternTag": "Concurrency",
     "patternExplanation": "Promise.allSettled is used when you want to wait for multiple tasks to finish regardless of whether they succeed or fail.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-p13-object-create",
@@ -610,22 +1073,38 @@
     "solution": "function myObjectCreate(proto) {\n  if (typeof proto !== 'object' && proto !== null) {\n    throw new TypeError('Object prototype may only be an Object or null');\n  }\n\n  function F() {}\n  F.prototype = proto;\n  const obj = new F();\n\n  if (proto === null) {\n    Object.setPrototypeOf(obj, null);\n  }\n\n  return obj;\n}",
     "traceTable": {
       "inputLabel": "myObjectCreate({a: 1})",
-      "columns": ["Step", "Action", "Resulting Object"],
+      "columns": [
+        "Step",
+        "Action",
+        "Resulting Object"
+      ],
       "rows": [
-        { "Step": "1", "Action": "F.prototype = proto", "Resulting Object": "F.prototype is {a:1}" },
-        { "Step": "2", "Action": "return new F()", "Resulting Object": "{} with __proto__ {a:1}" }
+        {
+          "Step": "1",
+          "Action": "F.prototype = proto",
+          "Resulting Object": "F.prototype is {a:1}"
+        },
+        {
+          "Step": "2",
+          "Action": "return new F()",
+          "Resulting Object": "{} with __proto__ {a:1}"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["{ \"a\": 1 }"],
+        "input": [
+          "{ \"a\": 1 }"
+        ],
         "expected": 1,
         "label": "Inherits property",
         "isEval": true,
         "testRunnerWrapper": "function runner(fn, input) {\n  const proto = typeof input[0] === 'string' ? JSON.parse(input[0]) : input[0];\n  const obj = fn(proto);\n  return obj.a;\n}"
       },
       {
-        "input": ["{ \"sayHi\": \"function() { return 'hi'; }\" }"],
+        "input": [
+          "{ \"sayHi\": \"function() { return 'hi'; }\" }"
+        ],
         "expected": "hi",
         "label": "Inherits method",
         "isEval": true,
@@ -635,7 +1114,12 @@
     "patternTag": "Prototypal Inheritance",
     "patternExplanation": "Object.create is the fundamental way to establish a prototype link between objects without using classes or constructors directly.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "bloomberg",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p14-object-assign",
@@ -660,22 +1144,45 @@
     "solution": "function myObjectAssign(target, ...sources) {\n  if (target == null) {\n    throw new TypeError('Cannot convert undefined or null to object');\n  }\n\n  const to = Object(target);\n\n  for (let i = 0; i < sources.length; i++) {\n    const nextSource = sources[i];\n\n    if (nextSource != null) {\n      // Use Object.keys or for...in with hasOwnProperty to get own enumerable properties\n      const keys = Object.keys(nextSource);\n      for (let j = 0; j < keys.length; j++) {\n        const key = keys[j];\n        to[key] = nextSource[key];\n      }\n    }\n  }\n\n  return to;\n}",
     "traceTable": {
       "inputLabel": "myObjectAssign({a:1}, {b:2})",
-      "columns": ["Source", "Key", "Action", "Target State"],
+      "columns": [
+        "Source",
+        "Key",
+        "Action",
+        "Target State"
+      ],
       "rows": [
-        { "Source": "{b:2}", "Key": "b", "Action": "Assign 2", "Target State": "{a:1, b:2}" }
+        {
+          "Source": "{b:2}",
+          "Key": "b",
+          "Action": "Assign 2",
+          "Target State": "{a:1, b:2}"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["{ \"a\": 1 }", "{ \"b\": 2 }", "{ \"c\": 3 }"],
-        "expected": { "a": 1, "b": 2, "c": 3 },
+        "input": [
+          "{ \"a\": 1 }",
+          "{ \"b\": 2 }",
+          "{ \"c\": 3 }"
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        },
         "label": "Merge multiple objects",
         "isEval": true,
         "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => typeof i === 'string' ? JSON.parse(i) : i);\n  return fn(...args);\n}"
       },
       {
-        "input": ["{ \"a\": 1 }", "{ \"a\": 2 }"],
-        "expected": { "a": 2 },
+        "input": [
+          "{ \"a\": 1 }",
+          "{ \"a\": 2 }"
+        ],
+        "expected": {
+          "a": 2
+        },
         "label": "Overwriting existing keys",
         "isEval": true,
         "testRunnerWrapper": "function runner(fn, input) {\n  const args = input.map(i => typeof i === 'string' ? JSON.parse(i) : i);\n  return fn(...args);\n}"
@@ -684,7 +1191,12 @@
     "patternTag": "Object Manipulation",
     "patternExplanation": "Object.assign performs a shallow copy. It's essential to only copy 'own' properties to avoid dragging in inherited properties from the prototype chain.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p15-debounce",
@@ -707,12 +1219,37 @@
     "solution": "function debounce(fn, wait) {\n  let timeoutId;\n\n  return function(...args) {\n    const context = this;\n    \n    // Clear previous timer to reset the wait period\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n\n    timeoutId = setTimeout(() => {\n      fn.apply(context, args);\n    }, wait);\n  };\n}",
     "traceTable": {
       "inputLabel": "debouncedFn() called at 0ms, 10ms, 20ms (wait 50ms)",
-      "columns": ["Time", "Action", "Timer Status", "Function Called?"],
+      "columns": [
+        "Time",
+        "Action",
+        "Timer Status",
+        "Function Called?"
+      ],
       "rows": [
-        { "Time": "0ms", "Action": "Call 1", "Timer Status": "Set (expires 50ms)", "Function Called?": "No" },
-        { "Time": "10ms", "Action": "Call 2", "Timer Status": "Reset (expires 60ms)", "Function Called?": "No" },
-        { "Time": "20ms", "Action": "Call 3", "Timer Status": "Reset (expires 70ms)", "Function Called?": "No" },
-        { "Time": "70ms", "Action": "None", "Timer Status": "Expired", "Function Called?": "Yes" }
+        {
+          "Time": "0ms",
+          "Action": "Call 1",
+          "Timer Status": "Set (expires 50ms)",
+          "Function Called?": "No"
+        },
+        {
+          "Time": "10ms",
+          "Action": "Call 2",
+          "Timer Status": "Reset (expires 60ms)",
+          "Function Called?": "No"
+        },
+        {
+          "Time": "20ms",
+          "Action": "Call 3",
+          "Timer Status": "Reset (expires 70ms)",
+          "Function Called?": "No"
+        },
+        {
+          "Time": "70ms",
+          "Action": "None",
+          "Timer Status": "Expired",
+          "Function Called?": "Yes"
+        }
       ]
     },
     "tests": [
@@ -726,7 +1263,14 @@
     "patternTag": "Rate Limiting / Closures",
     "patternExplanation": "Debouncing uses closures to maintain a timer state across multiple function calls, effectively 'grouping' them into one single execution.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p16-throttle",
@@ -749,11 +1293,31 @@
     "solution": "function throttle(fn, limit) {\n  let inThrottle;\n  \n  return function(...args) {\n    const context = this;\n    if (!inThrottle) {\n      fn.apply(context, args);\n      inThrottle = true;\n      setTimeout(() => inThrottle = false, limit);\n    }\n  };\n}",
     "traceTable": {
       "inputLabel": "throttledFn() called every 10ms (limit 50ms)",
-      "columns": ["Time", "Action", "Throttled?", "Function Called?"],
+      "columns": [
+        "Time",
+        "Action",
+        "Throttled?",
+        "Function Called?"
+      ],
       "rows": [
-        { "Time": "0ms", "Action": "Call 1", "Throttled?": "No", "Function Called?": "Yes" },
-        { "Time": "10ms", "Action": "Call 2", "Throttled?": "Yes", "Function Called?": "No" },
-        { "Time": "50ms", "Action": "Call 6", "Throttled?": "No", "Function Called?": "Yes" }
+        {
+          "Time": "0ms",
+          "Action": "Call 1",
+          "Throttled?": "No",
+          "Function Called?": "Yes"
+        },
+        {
+          "Time": "10ms",
+          "Action": "Call 2",
+          "Throttled?": "Yes",
+          "Function Called?": "No"
+        },
+        {
+          "Time": "50ms",
+          "Action": "Call 6",
+          "Throttled?": "No",
+          "Function Called?": "Yes"
+        }
       ]
     },
     "tests": [
@@ -767,7 +1331,14 @@
     "patternTag": "Rate Limiting",
     "patternExplanation": "Throttling is used to control the rate of execution. Unlike debouncing which waits for a pause, throttling guarantees execution at a regular interval.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "netflix",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-p17-deep-clone",
@@ -791,21 +1362,55 @@
     "solution": "function deepClone(obj) {\n  // Handle primitives and null\n  if (obj === null || typeof obj !== 'object') {\n    return obj;\n  }\n\n  // Handle Arrays\n  if (Array.isArray(obj)) {\n    return obj.map(item => deepClone(item));\n  }\n\n  // Handle Objects\n  const clonedObj = {};\n  for (const key in obj) {\n    if (Object.prototype.hasOwnProperty.call(obj, key)) {\n      clonedObj[key] = deepClone(obj[key]);\n    }\n  }\n\n  return clonedObj;\n}",
     "traceTable": {
       "inputLabel": "deepClone({a: [1]})",
-      "columns": ["Key", "Value", "Action", "Clone State"],
+      "columns": [
+        "Key",
+        "Value",
+        "Action",
+        "Clone State"
+      ],
       "rows": [
-        { "Key": "a", "Value": "[1]", "Action": "Recurse on [1]", "Clone State": "{a: []}" },
-        { "Key": "0", "Value": "1", "Action": "Assign 1", "Clone State": "{a: [1]}" }
+        {
+          "Key": "a",
+          "Value": "[1]",
+          "Action": "Recurse on [1]",
+          "Clone State": "{a: []}"
+        },
+        {
+          "Key": "0",
+          "Value": "1",
+          "Action": "Assign 1",
+          "Clone State": "{a: [1]}"
+        }
       ]
     },
     "tests": [
       {
-        "input": [{ "a": 1, "b": { "c": 2 }, "d": [3, 4] }],
+        "input": [
+          {
+            "a": 1,
+            "b": {
+              "c": 2
+            },
+            "d": [
+              3,
+              4
+            ]
+          }
+        ],
         "expected": true,
         "label": "Deep clone nested structures",
         "testRunnerWrapper": "function runner(fn, input) {\n  const original = input[0];\n  const cloned = fn(original);\n  // Check if they are equal but different references\n  const isDeepEqual = JSON.stringify(original) === JSON.stringify(cloned);\n  const isDifferentRef = original !== cloned && original.b !== cloned.b && original.d !== cloned.d;\n  return isDeepEqual && isDifferentRef;\n}"
       },
       {
-        "input": [[1, [2, 3]]],
+        "input": [
+          [
+            1,
+            [
+              2,
+              3
+            ]
+          ]
+        ],
         "expected": true,
         "label": "Deep clone arrays",
         "testRunnerWrapper": "function runner(fn, input) {\n  const original = input[0];\n  const cloned = fn(original);\n  return JSON.stringify(original) === JSON.stringify(cloned) && original !== cloned && original[1] !== cloned[1];\n}"
@@ -814,7 +1419,14 @@
     "patternTag": "Recursion",
     "patternExplanation": "Deep cloning is a classic recursive problem. The base case is encountering a primitive value, while the recursive step involves traversing into nested objects and arrays.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-p18-deep-equal",
@@ -838,26 +1450,77 @@
     "solution": "function deepEqual(a, b) {\n  // Identical primitives or same reference\n  if (a === b) return true;\n\n  // One is primitive, one is object (or both are different primitives)\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  // Different number of properties\n  if (keysA.length !== keysB.length) return false;\n\n  for (const key of keysA) {\n    // B doesn't have the key or values are not deeply equal\n    if (!Object.prototype.hasOwnProperty.call(b, key) || !deepEqual(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}",
     "traceTable": {
       "inputLabel": "deepEqual({x:1}, {x:1})",
-      "columns": ["Compare", "Result", "Reason"],
+      "columns": [
+        "Compare",
+        "Result",
+        "Reason"
+      ],
       "rows": [
-        { "Compare": "{x:1} vs {x:1}", "Result": "Continue", "Reason": "Both are objects" },
-        { "Compare": "Keys length", "Result": "Continue", "Reason": "Both have 1 key" },
-        { "Compare": "a.x vs b.x", "Result": "True", "Reason": "1 === 1" }
+        {
+          "Compare": "{x:1} vs {x:1}",
+          "Result": "Continue",
+          "Reason": "Both are objects"
+        },
+        {
+          "Compare": "Keys length",
+          "Result": "Continue",
+          "Reason": "Both have 1 key"
+        },
+        {
+          "Compare": "a.x vs b.x",
+          "Result": "True",
+          "Reason": "1 === 1"
+        }
       ]
     },
     "tests": [
       {
-        "input": [{ "a": 1, "b": { "c": 2 } }, { "a": 1, "b": { "c": 2 } }],
+        "input": [
+          {
+            "a": 1,
+            "b": {
+              "c": 2
+            }
+          },
+          {
+            "a": 1,
+            "b": {
+              "c": 2
+            }
+          }
+        ],
         "expected": true,
         "label": "Deeply equal objects"
       },
       {
-        "input": [{ "a": 1, "b": { "c": 2 } }, { "a": 1, "b": { "c": 3 } }],
+        "input": [
+          {
+            "a": 1,
+            "b": {
+              "c": 2
+            }
+          },
+          {
+            "a": 1,
+            "b": {
+              "c": 3
+            }
+          }
+        ],
         "expected": false,
         "label": "Different nested values"
       },
       {
-        "input": [[1, 2], [1, 2]],
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
         "expected": true,
         "label": "Deeply equal arrays"
       }
@@ -865,7 +1528,14 @@
     "patternTag": "Recursion",
     "patternExplanation": "Deep equality requires structural comparison. This is done by recursively diving into objects and arrays until primitives are reached.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "bloomberg",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p19-event-emitter",
@@ -887,16 +1557,34 @@
     "solution": "class EventEmitter {\n  constructor() {\n    this.events = {};\n  }\n\n  on(eventName, listener) {\n    if (!this.events[eventName]) {\n      this.events[eventName] = [];\n    }\n    this.events[eventName].push(listener);\n  }\n\n  emit(eventName, ...args) {\n    const listeners = this.events[eventName];\n    if (listeners) {\n      listeners.forEach(listener => listener(...args));\n    }\n  }\n\n  off(eventName, listener) {\n    const listeners = this.events[eventName];\n    if (listeners) {\n      this.events[eventName] = listeners.filter(l => l !== listener);\n    }\n  }\n}",
     "traceTable": {
       "inputLabel": "emitter.on('hi', f); emitter.emit('hi', 1);",
-      "columns": ["Action", "Event", "Listeners Count", "Output"],
+      "columns": [
+        "Action",
+        "Event",
+        "Listeners Count",
+        "Output"
+      ],
       "rows": [
-        { "Action": "on", "Event": "hi", "Listeners Count": "1", "Output": "-" },
-        { "Action": "emit", "Event": "hi", "Listeners Count": "1", "Output": "f(1) called" }
+        {
+          "Action": "on",
+          "Event": "hi",
+          "Listeners Count": "1",
+          "Output": "-"
+        },
+        {
+          "Action": "emit",
+          "Event": "hi",
+          "Listeners Count": "1",
+          "Output": "f(1) called"
+        }
       ]
     },
     "tests": [
       {
         "input": [],
-        "expected": [10, 10],
+        "expected": [
+          10,
+          10
+        ],
         "label": "Subscribe and emit",
         "testRunnerWrapper": "function runner(EventEmitter) {\n  const emitter = new EventEmitter();\n  const results = [];\n  const handler = (val) => results.push(val);\n  \n  emitter.on('test', handler);\n  emitter.on('test', handler);\n  emitter.emit('test', 10);\n  \n  return results;\n}"
       },
@@ -910,7 +1598,15 @@
     "patternTag": "Observer Pattern",
     "patternExplanation": "The Event Emitter is a realization of the Observer pattern, facilitating decoupled communication between different parts of a system.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "bloomberg",
+      "meta",
+      "netflix",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-p20-custom-setinterval",
@@ -933,10 +1629,22 @@
     "solution": "function mySetInterval(fn, delay) {\n  let timerId;\n\n  function run() {\n    timerId = setTimeout(() => {\n      fn();\n      run(); // Schedule next run\n    }, delay);\n  }\n\n  run();\n\n  return {\n    clear: () => clearTimeout(timerId)\n  };\n}",
     "traceTable": {
       "inputLabel": "mySetInterval(f, 100)",
-      "columns": ["Time", "Action", "Next Run Scheduled?"],
+      "columns": [
+        "Time",
+        "Action",
+        "Next Run Scheduled?"
+      ],
       "rows": [
-        { "Time": "100ms", "Action": "Execute f()", "Next Run Scheduled?": "Yes (at 200ms)" },
-        { "Time": "200ms", "Action": "Execute f()", "Next Run Scheduled?": "Yes (at 300ms)" }
+        {
+          "Time": "100ms",
+          "Action": "Execute f()",
+          "Next Run Scheduled?": "Yes (at 200ms)"
+        },
+        {
+          "Time": "200ms",
+          "Action": "Execute f()",
+          "Next Run Scheduled?": "Yes (at 300ms)"
+        }
       ]
     },
     "tests": [
@@ -950,7 +1658,12 @@
     "patternTag": "Asynchronous Control Flow",
     "patternExplanation": "Using setTimeout for intervals is often preferred over setInterval because it ensures that the next execution only starts after the previous one finishes (preventing overlap if the function takes long to execute).",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-p21-json-stringify",
@@ -975,15 +1688,39 @@
     "solution": "function myJSONStringify(value) {\n  const type = typeof value;\n\n  if (type === 'undefined' || type === 'function' || type === 'symbol') {\n    return undefined;\n  }\n\n  if (type !== 'object' || value === null) {\n    if (type === 'string') return `\"${value}\"`;\n    return String(value);\n  }\n\n  if (Array.isArray(value)) {\n    const arr = value.map(item => {\n      const res = myJSONStringify(item);\n      return (typeof item === 'function' || typeof item === 'symbol' || res === undefined) ? 'null' : res;\n    });\n    return `[${arr.join(',')}]`;\n  }\n\n  const pairs = [];\n  Object.keys(value).forEach(key => {\n    const val = value[key];\n    if (typeof val !== 'function' && typeof val !== 'symbol' && val !== undefined) {\n      pairs.push(`\"${key}\":${myJSONStringify(val)}`);\n    }\n  });\n\n  return `{${pairs.join(',')}}`;\n}",
     "traceTable": {
       "inputLabel": "myJSONStringify({a: 1, b: 'hi'})",
-      "columns": ["Key", "Value", "Action", "Result"],
+      "columns": [
+        "Key",
+        "Value",
+        "Action",
+        "Result"
+      ],
       "rows": [
-        { "Key": "a", "Value": "1", "Action": "Stringify 1", "Result": "\"a\":1" },
-        { "Key": "b", "Value": "'hi'", "Action": "Stringify 'hi'", "Result": "\"b\":\"hi\"" }
+        {
+          "Key": "a",
+          "Value": "1",
+          "Action": "Stringify 1",
+          "Result": "\"a\":1"
+        },
+        {
+          "Key": "b",
+          "Value": "'hi'",
+          "Action": "Stringify 'hi'",
+          "Result": "\"b\":\"hi\""
+        }
       ]
     },
     "tests": [
       {
-        "input": [{ "a": 1, "b": "test", "c": [true, null] }],
+        "input": [
+          {
+            "a": 1,
+            "b": "test",
+            "c": [
+              true,
+              null
+            ]
+          }
+        ],
         "expected": "{\"a\":1,\"b\":\"test\",\"c\":[true,null]}",
         "label": "Complex object"
       },
@@ -997,7 +1734,14 @@
     "patternTag": "Recursion / Serialization",
     "patternExplanation": "JSON.stringify is a recursive serialization problem. It requires careful handling of different data types and their specific serialization rules.",
     "estimatedMinutes": 25,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "bloomberg",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-p22-json-parse",
@@ -1019,27 +1763,51 @@
     "solution": "function myJSONParse(jsonStr) {\n  // Using the Function constructor is slightly cleaner than eval\n  return (new Function('return ' + jsonStr))();\n}",
     "traceTable": {
       "inputLabel": "myJSONParse('{\"a\":1}')",
-      "columns": ["Input", "Action", "Result"],
+      "columns": [
+        "Input",
+        "Action",
+        "Result"
+      ],
       "rows": [
-        { "Input": "'{\"a\":1}'", "Action": "Evaluate as JS", "Result": "{a: 1}" }
+        {
+          "Input": "'{\"a\":1}'",
+          "Action": "Evaluate as JS",
+          "Result": "{a: 1}"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["{\"a\":1,\"b\":\"test\"}"],
-        "expected": { "a": 1, "b": "test" },
+        "input": [
+          "{\"a\":1,\"b\":\"test\"}"
+        ],
+        "expected": {
+          "a": 1,
+          "b": "test"
+        },
         "label": "Parse object"
       },
       {
-        "input": ["[1,2,3]"],
-        "expected": [1, 2, 3],
+        "input": [
+          "[1,2,3]"
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
         "label": "Parse array"
       }
     ],
     "patternTag": "Serialization",
     "patternExplanation": "JSON.parse converts a string representation back into live JavaScript objects. Using the Function constructor or eval leverages the JS engine's own parser.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-p23-pipe-compose",
@@ -1062,10 +1830,25 @@
     "solution": "function pipe(...fns) {\n  return function(initialValue) {\n    return fns.reduce((acc, fn) => fn(acc), initialValue);\n  };\n}\n\nfunction compose(...fns) {\n  return function(initialValue) {\n    return fns.reduceRight((acc, fn) => fn(acc), initialValue);\n  };\n}",
     "traceTable": {
       "inputLabel": "pipe(add1, double)(2)",
-      "columns": ["Step", "Function", "Input", "Output"],
+      "columns": [
+        "Step",
+        "Function",
+        "Input",
+        "Output"
+      ],
       "rows": [
-        { "Step": "1", "Function": "add1", "Input": "2", "Output": "3" },
-        { "Step": "2", "Function": "double", "Input": "3", "Output": "6" }
+        {
+          "Step": "1",
+          "Function": "add1",
+          "Input": "2",
+          "Output": "3"
+        },
+        {
+          "Step": "2",
+          "Function": "double",
+          "Input": "3",
+          "Output": "6"
+        }
       ]
     },
     "tests": [
@@ -1085,7 +1868,13 @@
     "patternTag": "Functional Programming",
     "patternExplanation": "Pipe and Compose are fundamental in functional programming for building complex logic by chaining simple, pure functions.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "stripe"
+    ]
   },
   {
     "id": "js-p24-array-reduceright",
@@ -1110,22 +1899,51 @@
     "solution": "Array.prototype.myReduceRight = function(callback, initialValue) {\n  if (this.length === 0 && initialValue === undefined) {\n    throw new TypeError('Reduce of empty array with no initial value');\n  }\n\n  let i = this.length - 1;\n  let accumulator = initialValue;\n\n  if (initialValue === undefined) {\n    accumulator = this[i];\n    i--;\n  }\n\n  while (i >= 0) {\n    if (i in this) {\n      accumulator = callback(accumulator, this[i], i, this);\n    }\n    i--;\n  }\n\n  return accumulator;\n};",
     "traceTable": {
       "inputLabel": "[1, 2, 3].reduceRight((a, b) => a - b)",
-      "columns": ["Index", "Current Value", "Accumulator"],
+      "columns": [
+        "Index",
+        "Current Value",
+        "Accumulator"
+      ],
       "rows": [
-        { "Index": "Start", "Current Value": "-", "Accumulator": "3" },
-        { "Index": "1", "Current Value": "2", "Accumulator": "3 - 2 = 1" },
-        { "Index": "0", "Current Value": "1", "Accumulator": "1 - 1 = 0" }
+        {
+          "Index": "Start",
+          "Current Value": "-",
+          "Accumulator": "3"
+        },
+        {
+          "Index": "1",
+          "Current Value": "2",
+          "Accumulator": "3 - 2 = 1"
+        },
+        {
+          "Index": "0",
+          "Current Value": "1",
+          "Accumulator": "1 - 1 = 0"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[1, 2, 3, 4]],
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
         "expected": "4321",
         "label": "String concatenation right-to-left",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myReduceRight((acc, curr) => acc + curr, \"\");\n}"
       },
       {
-        "input": [[10, 20, 30]],
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
         "expected": 0,
         "label": "Subtract from right",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myReduceRight((acc, curr) => acc - curr);\n}"
@@ -1134,7 +1952,11 @@
     "patternTag": "Array Iteration",
     "patternExplanation": "reduceRight is useful when the order of operations matters, such as function composition or when processing data that is naturally ordered from end to beginning.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p25-array-find",
@@ -1158,21 +1980,50 @@
     "solution": "Array.prototype.myFind = function(callback, thisArg) {\n  if (this == null) {\n    throw new TypeError('Array.prototype.myFind called on null or undefined');\n  }\n  if (typeof callback !== 'function') {\n    throw new TypeError('callback must be a function');\n  }\n\n  const O = Object(this);\n  const len = O.length >>> 0;\n\n  for (let i = 0; i < len; i++) {\n    if (i in O) {\n      const element = O[i];\n      if (callback.call(thisArg, element, i, O)) {\n        return element;\n      }\n    }\n  }\n\n  return undefined;\n};",
     "traceTable": {
       "inputLabel": "[5, 12, 8].find(x => x > 10)",
-      "columns": ["Index", "Element", "Condition", "Action"],
+      "columns": [
+        "Index",
+        "Element",
+        "Condition",
+        "Action"
+      ],
       "rows": [
-        { "Index": "0", "Element": "5", "Condition": "5 > 10 (False)", "Action": "Continue" },
-        { "Index": "1", "Element": "12", "Condition": "12 > 10 (True)", "Action": "Return 12" }
+        {
+          "Index": "0",
+          "Element": "5",
+          "Condition": "5 > 10 (False)",
+          "Action": "Continue"
+        },
+        {
+          "Index": "1",
+          "Element": "12",
+          "Condition": "12 > 10 (True)",
+          "Action": "Return 12"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[5, 12, 8, 130, 44]],
+        "input": [
+          [
+            5,
+            12,
+            8,
+            130,
+            44
+          ]
+        ],
         "expected": 12,
         "label": "Find first number > 10",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFind(element => element > 10);\n}"
       },
       {
-        "input": [[5, 8, 4]],
+        "input": [
+          [
+            5,
+            8,
+            4
+          ]
+        ],
         "expected": "undefined",
         "label": "No element matches",
         "testRunnerWrapper": "function runner(fn, input) {\n  const res = input[0].myFind(element => element > 10);\n  return res === undefined ? 'undefined' : res;\n}"
@@ -1181,7 +2032,11 @@
     "patternTag": "Array Iteration",
     "patternExplanation": "Array.find is an efficient way to search for an item when you only need the first match, as it stops iterating as soon as the predicate is satisfied.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p26-array-findindex",
@@ -1205,21 +2060,50 @@
     "solution": "Array.prototype.myFindIndex = function(callback, thisArg) {\n  if (this == null) {\n    throw new TypeError('Array.prototype.myFindIndex called on null or undefined');\n  }\n  if (typeof callback !== 'function') {\n    throw new TypeError('callback must be a function');\n  }\n\n  const O = Object(this);\n  const len = O.length >>> 0;\n\n  for (let i = 0; i < len; i++) {\n    if (i in O) {\n      if (callback.call(thisArg, O[i], i, O)) {\n        return i;\n      }\n    }\n  }\n\n  return -1;\n};",
     "traceTable": {
       "inputLabel": "[5, 12, 8].findIndex(x => x > 10)",
-      "columns": ["Index", "Element", "Condition", "Action"],
+      "columns": [
+        "Index",
+        "Element",
+        "Condition",
+        "Action"
+      ],
       "rows": [
-        { "Index": "0", "Element": "5", "Condition": "5 > 10 (False)", "Action": "Continue" },
-        { "Index": "1", "Element": "12", "Condition": "12 > 10 (True)", "Action": "Return 1" }
+        {
+          "Index": "0",
+          "Element": "5",
+          "Condition": "5 > 10 (False)",
+          "Action": "Continue"
+        },
+        {
+          "Index": "1",
+          "Element": "12",
+          "Condition": "12 > 10 (True)",
+          "Action": "Return 1"
+        }
       ]
     },
     "tests": [
       {
-        "input": [[5, 12, 8, 130, 44]],
+        "input": [
+          [
+            5,
+            12,
+            8,
+            130,
+            44
+          ]
+        ],
         "expected": 1,
         "label": "Find index of first number > 10",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFindIndex(element => element > 10);\n}"
       },
       {
-        "input": [[5, 8, 4]],
+        "input": [
+          [
+            5,
+            8,
+            4
+          ]
+        ],
         "expected": -1,
         "label": "No element matches",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myFindIndex(element => element > 10);\n}"
@@ -1228,7 +2112,11 @@
     "patternTag": "Array Iteration",
     "patternExplanation": "Array.findIndex is a variation of the search pattern that returns the position rather than the value, which is useful for operations like splicing or identifying specific records.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple"
+    ]
   },
   {
     "id": "js-p27-string-repeat",
@@ -1252,21 +2140,39 @@
     "solution": "String.prototype.myRepeat = function(count) {\n  if (this == null) {\n    throw new TypeError('String.prototype.myRepeat called on null or undefined');\n  }\n  \n  let str = String(this);\n  count = Number(count);\n  \n  if (count < 0) {\n    throw new RangeError('repeat count must be non-negative');\n  }\n  if (count === Infinity) {\n    throw new RangeError('repeat count must be less than infinity');\n  }\n  \n  count = Math.floor(count);\n  if (str.length === 0 || count === 0) {\n    return '';\n  }\n\n  // Efficient implementation using doubling\n  let result = '';\n  while (count > 0) {\n    if (count % 2 === 1) result += str;\n    if (count > 1) str += str;\n    count = Math.floor(count / 2);\n  }\n  return result;\n};",
     "traceTable": {
       "inputLabel": "'abc'.repeat(3)",
-      "columns": ["Count", "Result (Current)", "Str (Doubling)"],
+      "columns": [
+        "Count",
+        "Result (Current)",
+        "Str (Doubling)"
+      ],
       "rows": [
-        { "Count": "3", "Result (Current)": "'abc'", "Str (Doubling)": "'abcabc'" },
-        { "Count": "1", "Result (Current)": "'abcabcabc'", "Str (Doubling)": "'abcabcabcabc'" }
+        {
+          "Count": "3",
+          "Result (Current)": "'abc'",
+          "Str (Doubling)": "'abcabc'"
+        },
+        {
+          "Count": "1",
+          "Result (Current)": "'abcabcabc'",
+          "Str (Doubling)": "'abcabcabcabc'"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["abc", 3],
+        "input": [
+          "abc",
+          3
+        ],
         "expected": "abcabcabc",
         "label": "Repeat 3 times",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myRepeat(input[1]);\n}"
       },
       {
-        "input": ["*", 5],
+        "input": [
+          "*",
+          5
+        ],
         "expected": "*****",
         "label": "Repeat character 5 times",
         "testRunnerWrapper": "function runner(fn, input) {\n  return input[0].myRepeat(input[1]);\n}"
@@ -1275,7 +2181,10 @@
     "patternTag": "String Manipulation",
     "patternExplanation": "String.repeat demonstrates how to efficiently build strings. While simple concatenation works, the doubling (binary exponential) approach is much faster for large counts.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon"
+    ]
   },
   {
     "id": "js-p28-string-startswith",
@@ -1298,24 +2207,44 @@
     "solution": "String.prototype.myStartsWith = function(searchString, position = 0) {\n  if (this == null) {\n    throw new TypeError('String.prototype.myStartsWith called on null or undefined');\n  }\n  \n  const str = String(this);\n  const search = String(searchString);\n  const pos = position > 0 ? position : 0;\n  \n  return str.substring(pos, pos + search.length) === search;\n};",
     "traceTable": {
       "inputLabel": "'Hello world'.startsWith('world', 6)",
-      "columns": ["Pos", "Search Length", "Substring", "Match?"],
+      "columns": [
+        "Pos",
+        "Search Length",
+        "Substring",
+        "Match?"
+      ],
       "rows": [
-        { "Pos": "6", "Search Length": "5", "Substring": "'world'", "Match?": "True" }
+        {
+          "Pos": "6",
+          "Search Length": "5",
+          "Substring": "'world'",
+          "Match?": "True"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["Hello world", "Hello"],
+        "input": [
+          "Hello world",
+          "Hello"
+        ],
         "expected": true,
         "label": "Starts with 'Hello'"
       },
       {
-        "input": ["Hello world", "world", 6],
+        "input": [
+          "Hello world",
+          "world",
+          6
+        ],
         "expected": true,
         "label": "Starts with 'world' at index 6"
       },
       {
-        "input": ["Hello world", "hello"],
+        "input": [
+          "Hello world",
+          "hello"
+        ],
         "expected": false,
         "label": "Case sensitivity check"
       }
@@ -1324,7 +2253,10 @@
     "patternTag": "String Comparison",
     "patternExplanation": "String.startsWith is a common utility for prefix matching. It illustrates basic string slicing and comparison logic.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple"
+    ]
   },
   {
     "id": "js-p29-number-isnan",
@@ -1346,32 +2278,50 @@
     "solution": "function myIsNaN(value) {\n  // The key difference: Number.isNaN doesn't coerce input to Number\n  return typeof value === 'number' && value !== value;\n}",
     "traceTable": {
       "inputLabel": "myIsNaN('abc')",
-      "columns": ["Value", "Type", "Self-Equality", "Result"],
+      "columns": [
+        "Value",
+        "Type",
+        "Self-Equality",
+        "Result"
+      ],
       "rows": [
-        { "Value": "'abc'", "Type": "string", "Self-Equality": "True", "Result": "False" }
+        {
+          "Value": "'abc'",
+          "Type": "string",
+          "Self-Equality": "True",
+          "Result": "False"
+        }
       ]
     },
     "tests": [
       {
-        "input": ["NaN"],
+        "input": [
+          "NaN"
+        ],
         "expected": true,
         "label": "Correctly identifies NaN",
         "isEval": true
       },
       {
-        "input": ["'NaN'"],
+        "input": [
+          "'NaN'"
+        ],
         "expected": false,
         "label": "Correctly identifies string 'NaN' as false",
         "isEval": true
       },
       {
-        "input": ["undefined"],
+        "input": [
+          "undefined"
+        ],
         "expected": false,
         "label": "Correctly identifies undefined as false",
         "isEval": true
       },
       {
-        "input": [123],
+        "input": [
+          123
+        ],
         "expected": false,
         "label": "Correctly identifies a number as false"
       }
@@ -1379,7 +2329,11 @@
     "patternTag": "Type Checking",
     "patternExplanation": "Number.isNaN demonstrates a critical lesson in JS type safety: avoiding implicit coercion. It uses the unique property of NaN (non-reflexivity) to perform an accurate check.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "js-p30-fetch-timeout",
@@ -1403,10 +2357,22 @@
     "solution": "function fetchWithTimeout(url, options = {}, timeout = 5000) {\n  const controller = new AbortController();\n  const { signal } = controller;\n\n  const timer = setTimeout(() => {\n    controller.abort();\n  }, timeout);\n\n  return fetch(url, { ...options, signal })\n    .then(response => {\n      clearTimeout(timer);\n      return response;\n    })\n    .catch(error => {\n      clearTimeout(timer);\n      if (error.name === 'AbortError') {\n        throw new Error('Request timed out');\n      }\n      throw error;\n    });\n}",
     "traceTable": {
       "inputLabel": "fetchWithTimeout(url, {}, 100)",
-      "columns": ["Timer Status", "Fetch Status", "Result"],
+      "columns": [
+        "Timer Status",
+        "Fetch Status",
+        "Result"
+      ],
       "rows": [
-        { "Timer Status": "Hits 100ms", "Fetch Status": "Pending", "Result": "Rejects (AbortError)" },
-        { "Timer Status": "Cleared", "Fetch Status": "Done (50ms)", "Result": "Resolves (Response)" }
+        {
+          "Timer Status": "Hits 100ms",
+          "Fetch Status": "Pending",
+          "Result": "Rejects (AbortError)"
+        },
+        {
+          "Timer Status": "Cleared",
+          "Fetch Status": "Done (50ms)",
+          "Result": "Resolves (Response)"
+        }
       ]
     },
     "tests": [
@@ -1426,6 +2392,11 @@
     "patternTag": "Asynchronous Patterns",
     "patternExplanation": "Fetch with timeout is a practical application of the AbortController API and Promise management, essential for building resilient web applications.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "netflix",
+      "stripe",
+      "uber"
+    ]
   }
 ]

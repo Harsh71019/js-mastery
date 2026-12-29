@@ -163,6 +163,13 @@
         "expected": 3,
         "label": "single number is 3"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta",
+      "microsoft"
     ]
   },
   {
@@ -729,6 +736,10 @@
         ],
         "label": "negative number"
       }
+    ],
+    "companies": [
+      "apple",
+      "microsoft"
     ]
   },
   {
@@ -1146,6 +1157,11 @@
         "expected": 1,
         "label": "128 has 1 set bit"
       }
+    ],
+    "companies": [
+      "apple",
+      "google",
+      "microsoft"
     ]
   },
   {
@@ -1215,6 +1231,10 @@
         "expected": 4,
         "label": "0 to 15 has 4 bits different"
       }
+    ],
+    "companies": [
+      "apple",
+      "meta"
     ]
   },
   {
@@ -1281,6 +1301,11 @@
         "expected": false,
         "label": "0 is not power of 2"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "google"
     ]
   },
   {
@@ -1357,6 +1382,9 @@
         "expected": 0,
         "label": "zero returns 0"
       }
+    ],
+    "companies": [
+      "apple"
     ]
   },
   {
@@ -1428,6 +1456,10 @@
         "expected": 1,
         "label": "1 has one 1 (odd parity)"
       }
+    ],
+    "companies": [
+      "apple",
+      "google"
     ]
   },
   {
@@ -1912,6 +1944,10 @@
         "expected": 255,
         "label": "all ones reversed is 255"
       }
+    ],
+    "companies": [
+      "apple",
+      "microsoft"
     ]
   },
   {
@@ -1993,6 +2029,10 @@
         "expected": 32,
         "label": "next above 17 is 32"
       }
+    ],
+    "companies": [
+      "apple",
+      "uber"
     ]
   },
   {
@@ -2137,6 +2177,11 @@
         ],
         "label": "0 and 1 subsets"
       }
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
     ]
   },
   {
@@ -2203,6 +2248,10 @@
         "expected": false,
         "label": "11 is 1011 (not alternating)"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple"
     ]
   }
 ]

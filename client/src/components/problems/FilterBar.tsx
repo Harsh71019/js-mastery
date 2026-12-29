@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Search, X, RotateCcw, SlidersHorizontal, ChevronDown } from 'lucide-react'
 import type { Difficulty, CategorySlug, ProblemType } from '@/types/problem'
 import { CATEGORIES } from '@/data/categories'
+import { COMPANIES } from '@/data/companies'
 import { Select } from '@/components/ui/Select'
 import { RubberSegment } from '@/components/bits'
 import { useStudyListsStore } from '@/store/useStudyListsStore'
@@ -13,6 +14,7 @@ export interface FilterState {
   readonly difficulty: Difficulty | 'all'
   readonly category: CategorySlug | 'all'
   readonly collectionId: string | 'all'
+  readonly company?: string | 'all'
   readonly studyListId?: string | 'all'
   readonly status: StatusFilter
   readonly type: ProblemType | 'all'
@@ -38,6 +40,11 @@ const COLLECTIONS = [
   { value: 'all', label: 'All Collections' },
   { value: 'blind75', label: 'Blind 75' },
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
+]
+
+const COMPANY_OPTIONS = [
+  { value: 'all', label: 'All Companies' },
+  ...COMPANIES.map((c) => ({ value: c.slug, label: c.name })),
 ]
 
 const CATEGORY_OPTIONS = [
@@ -77,6 +84,7 @@ export const FilterBar = ({
   ]
 
   const activeStudyListId = filters.studyListId ?? 'all'
+  const activeCompany = filters.company ?? 'all'
 
   const update = (partial: Partial<FilterState>): void =>
     onFiltersChange({ ...filters, ...partial })
@@ -86,6 +94,7 @@ export const FilterBar = ({
     filters.difficulty !== 'all' ||
     filters.category !== 'all' ||
     filters.collectionId !== 'all' ||
+    activeCompany !== 'all' ||
     activeStudyListId !== 'all' ||
     filters.status !== 'all' ||
     (filters.type !== 'all' && filters.type !== 'coding')
@@ -95,6 +104,7 @@ export const FilterBar = ({
     filters.difficulty !== 'all',
     filters.category !== 'all',
     filters.collectionId !== 'all',
+    activeCompany !== 'all',
     activeStudyListId !== 'all',
     filters.status !== 'all',
     filters.type !== 'all' && filters.type !== 'coding',
@@ -106,6 +116,7 @@ export const FilterBar = ({
       difficulty: 'all',
       category: 'all',
       collectionId: 'all',
+      company: 'all',
       studyListId: 'all',
       status: 'all',
       type: 'coding',
@@ -203,6 +214,15 @@ export const FilterBar = ({
           value={filters.collectionId}
           onChange={(event) => update({ collectionId: event.target.value })}
           options={COLLECTIONS}
+          className="text-xs font-geist flex-1 sm:flex-initial"
+        />
+
+        {/* Company Select */}
+        <Select
+          value={activeCompany}
+          onChange={(event) => update({ company: event.target.value })}
+          options={COMPANY_OPTIONS}
+          aria-label="Filter by company"
           className="text-xs font-geist flex-1 sm:flex-initial"
         />
 

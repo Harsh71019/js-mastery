@@ -638,6 +638,10 @@
         ],
         "label": "depth 0"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "google"
     ]
   },
   {
@@ -2721,6 +2725,9 @@
         "expected": [],
         "label": "empty array"
       }
+    ],
+    "companies": [
+      "airbnb"
     ]
   },
   {
@@ -3984,6 +3991,12 @@
         "expected": [],
         "label": "empty array"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "microsoft"
     ]
   },
   {
@@ -4171,6 +4184,10 @@
         "expected": [],
         "label": "empty array"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "amazon"
     ]
   },
   {
@@ -4278,6 +4295,10 @@
         "expected": [],
         "label": "empty array"
       }
+    ],
+    "companies": [
+      "amazon",
+      "meta"
     ]
   },
   {
@@ -4383,6 +4404,11 @@
         "expected": [],
         "label": "empty first array"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "meta"
     ]
   },
   {
@@ -4486,6 +4512,10 @@
         "expected": [],
         "label": "empty first"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "amazon"
     ]
   },
   {
@@ -4581,6 +4611,9 @@
         ],
         "label": "one empty array"
       }
+    ],
+    "companies": [
+      "bloomberg"
     ]
   },
   {
@@ -4695,6 +4728,10 @@
         "expected": [],
         "label": "second empty"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "stripe"
     ]
   }
 ]

@@ -2,6 +2,18 @@ export type Difficulty = 'Beginner' | 'Easy' | 'Medium' | 'Hard'
 
 export type ProblemType = 'coding' | 'mcq' | 'trick'
 
+export type CompanySlug =
+  | 'google'
+  | 'amazon'
+  | 'meta'
+  | 'apple'
+  | 'netflix'
+  | 'microsoft'
+  | 'uber'
+  | 'airbnb'
+  | 'stripe'
+  | 'bloomberg'
+
 export type CategorySlug =
   | 'basic-loops'
   | 'reverse-loops'
@@ -60,6 +72,7 @@ export interface ProblemSummary {
   readonly estimatedMinutes: number
   readonly type?: ProblemType
   readonly collectionId?: string
+  readonly companies?: readonly string[]
 }
 
 export interface LogicStep {
@@ -86,6 +99,7 @@ export interface Problem {
   readonly patternExplanation: string
   readonly estimatedMinutes: number
   readonly collectionId?: string
+  readonly companies?: readonly string[]
 }
 
 export interface McqProblem {
@@ -102,6 +116,7 @@ export interface McqProblem {
   readonly patternExplanation: string
   readonly estimatedMinutes: number
   readonly collectionId?: string
+  readonly companies?: readonly string[]
 }
 
 export interface TrickProblem {
@@ -119,6 +134,7 @@ export interface TrickProblem {
   readonly patternExplanation: string
   readonly estimatedMinutes: number
   readonly collectionId?: string
+  readonly companies?: readonly string[]
 }
 
 export type AnyProblem = Problem | McqProblem | TrickProblem

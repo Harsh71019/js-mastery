@@ -48,7 +48,7 @@ import { RecallDiffPanel } from '@/components/review/RecallDiffPanel'
 import { Modal } from '@/components/ui/Modal'
 import { Divider } from '@/components/ui/Divider'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
-import { DifficultyBadge } from '@/components/ui/Badge'
+import { DifficultyBadge, CompanyBadge } from '@/components/ui/Badge'
 
 const selectIncrementAttempts = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.incrementAttempts
@@ -662,6 +662,20 @@ export const CodingProblemView = ({
                         </span>
                       )}
                     </div>
+                    {problem.companies && problem.companies.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted/70 font-geist mr-0.5">
+                          Asked at:
+                        </span>
+                        {problem.companies.map((slug) => (
+                          <CompanyBadge
+                            key={slug}
+                            slug={slug}
+                            onClick={() => navigate(`/problems?company=${encodeURIComponent(slug)}`)}
+                          />
+                        ))}
+                      </div>
+                    )}
                     <h1 className="font-display text-foreground text-2xl font-bold mb-4 tracking-tight">
                       {problem.title}
                     </h1>

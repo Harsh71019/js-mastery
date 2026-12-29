@@ -34,6 +34,7 @@ const BaseProblemSchema = z.object({
   estimatedMinutes:   z.number().positive(),
   status:             z.enum([ProblemStatus.Draft, ProblemStatus.Published]).optional(),
   collectionId:       z.string().optional(),
+  companies:          z.array(z.string().min(1)).optional(),
 })
 
 export const CreateProblemSchema = BaseProblemSchema.extend({
@@ -85,6 +86,7 @@ export const ProblemListQuerySchema = z.object({
   type: z.enum(['coding', 'mcq', 'trick', 'quiz']).optional(),
   patternTag: filterValue,
   collectionId: filterValue,
+  company: filterValue,
   studyListId: filterValue,
   status: z.enum(['all', 'solved', 'unsolved']).optional(),
 })

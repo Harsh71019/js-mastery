@@ -5,7 +5,7 @@ import { type PaginationParams } from '../utils/pagination'
 export const findPublished = (filter: FilterQuery<unknown>, pagination: PaginationParams) =>
   Promise.all([
     Problem.find({ ...filter, status: 'published' })
-      .select('id title category difficulty patternTag estimatedMinutes type -_id')
+      .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
       .sort({ _id: 1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
@@ -15,7 +15,7 @@ export const findPublished = (filter: FilterQuery<unknown>, pagination: Paginati
 
 export const findPublishedByIds = (ids: readonly string[]) =>
   Problem.find({ id: { $in: [...ids] }, status: 'published' })
-    .select('id title category difficulty patternTag estimatedMinutes type -_id')
+    .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
     .lean()
 
 export const findByIdPublished = (id: string) =>
@@ -94,6 +94,15 @@ export const aggregateCollectionCounts = () =>
     { $group: { _id: '$collectionId', count: { $sum: 1 } } },
     { $project: { _id: 0, id: '$_id', count: 1 } },
     { $sort: { id: 1 } },
+  ])
+
+export const aggregateCompanyCounts = () =>
+  Problem.aggregate([
+    { $match: { status: 'published', companies: { $exists: true, $ne: [] } } },
+    { $unwind: '$companies' },
+    { $group: { _id: '$companies', count: { $sum: 1 } } },
+    { $project: { _id: 0, slug: '$_id', count: 1 } },
+    { $sort: { count: -1, slug: 1 } },
   ])
 
 export const upsertOne = (id: string, doc: Record<string, unknown>) =>

@@ -19,19 +19,71 @@
     "solution": "function simulateStack(arr, element) {\n  arr.push(element);\n  arr.pop();\n  arr.push(element);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2], element = 3",
-      "columns": ["Operation", "Array State", "Returned Value"],
+      "columns": [
+        "Operation",
+        "Array State",
+        "Returned Value"
+      ],
       "rows": [
-        ["Initial", "[1, 2]", "-"],
-        ["push(3)", "[1, 2, 3]", "3 (new length)"],
-        ["pop()", "[1, 2]", "3 (removed element)"],
-        ["push(3)", "[1, 2, 3]", "3 (new length)"]
+        [
+          "Initial",
+          "[1, 2]",
+          "-"
+        ],
+        [
+          "push(3)",
+          "[1, 2, 3]",
+          "3 (new length)"
+        ],
+        [
+          "pop()",
+          "[1, 2]",
+          "3 (removed element)"
+        ],
+        [
+          "push(3)",
+          "[1, 2, 3]",
+          "3 (new length)"
+        ]
       ]
     },
     "skeletonHint": "arr.push(val) adds to the end; arr.pop() removes from the end.",
     "tests": [
-      { "input": [[1, 2], 3], "expected": [1, 2, 3] },
-      { "input": [[], "a"], "expected": ["a"] },
-      { "input": [["x"], "y"], "expected": ["x", "y"] }
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          "a"
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            "x"
+          ],
+          "y"
+        ],
+        "expected": [
+          "x",
+          "y"
+        ]
+      }
     ],
     "patternTag": "Stack Operations",
     "patternExplanation": "Push and Pop are O(1) operations that manage the end of the array.",
@@ -58,19 +110,71 @@
     "solution": "function simulateQueue(arr, element) {\n  arr.unshift(element);\n  arr.shift();\n  arr.unshift(element);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2], element = 3",
-      "columns": ["Operation", "Array State", "Returned Value"],
+      "columns": [
+        "Operation",
+        "Array State",
+        "Returned Value"
+      ],
       "rows": [
-        ["Initial", "[1, 2]", "-"],
-        ["unshift(3)", "[3, 1, 2]", "3 (new length)"],
-        ["shift()", "[1, 2]", "3 (removed element)"],
-        ["unshift(3)", "[3, 1, 2]", "3 (new length)"]
+        [
+          "Initial",
+          "[1, 2]",
+          "-"
+        ],
+        [
+          "unshift(3)",
+          "[3, 1, 2]",
+          "3 (new length)"
+        ],
+        [
+          "shift()",
+          "[1, 2]",
+          "3 (removed element)"
+        ],
+        [
+          "unshift(3)",
+          "[3, 1, 2]",
+          "3 (new length)"
+        ]
       ]
     },
     "skeletonHint": "unshift(val) adds to the front; shift() removes from the front.",
     "tests": [
-      { "input": [[1, 2], 3], "expected": [3, 1, 2] },
-      { "input": [[], "a"], "expected": ["a"] },
-      { "input": [["x"], "y"], "expected": ["y", "x"] }
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [],
+          "a"
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            "x"
+          ],
+          "y"
+        ],
+        "expected": [
+          "y",
+          "x"
+        ]
+      }
     ],
     "patternTag": "Queue Operations",
     "patternExplanation": "Shift and Unshift are O(n) operations because they modify the indices of all existing elements.",
@@ -95,16 +199,67 @@
     "solution": "function getSlice(arr) {\n  const slice1 = arr.slice(1, 3);\n  const slice2 = arr.slice(-2);\n  return [slice1, slice2];\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 20, 30, 40, 50]",
-      "columns": ["Method", "Arguments", "Result"],
+      "columns": [
+        "Method",
+        "Arguments",
+        "Result"
+      ],
       "rows": [
-        ["slice", "1, 3", "[20, 30]"],
-        ["slice", "-2", "[40, 50]"]
+        [
+          "slice",
+          "1, 3",
+          "[20, 30]"
+        ],
+        [
+          "slice",
+          "-2",
+          "[40, 50]"
+        ]
       ]
     },
     "skeletonHint": "arr.slice(start, end) stops before the end index. arr.slice(-n) gets the last n items.",
     "tests": [
-      { "input": [[10, 20, 30, 40, 50]], "expected": [[20, 30], [40, 50]] },
-      { "input": [["a", "b", "c", "d"]], "expected": [["b", "c"], ["c", "d"]] }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        ],
+        "expected": [
+          [
+            20,
+            30
+          ],
+          [
+            40,
+            50
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        ],
+        "expected": [
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ]
+      }
     ],
     "patternTag": "Array Slicing",
     "patternExplanation": "Slice is a non-mutating way to extract data from an array.",
@@ -129,16 +284,60 @@
     "solution": "function removeWithSplice(arr, index) {\n  arr.splice(index, 1);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = ['a', 'b', 'c'], index = 1",
-      "columns": ["index", "deleteCount", "Resulting Array"],
+      "columns": [
+        "index",
+        "deleteCount",
+        "Resulting Array"
+      ],
       "rows": [
-        ["1", "1", "['a', 'c']"]
+        [
+          "1",
+          "1",
+          "['a', 'c']"
+        ]
       ]
     },
     "skeletonHint": "Syntax: arr.splice(start, deleteCount)",
     "tests": [
-      { "input": [[1, 2, 3, 4], 2], "expected": [1, 2, 4] },
-      { "input": [["apple", "banana", "cherry"], 0], "expected": ["banana", "cherry"] },
-      { "input": [[10], 0], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "apple",
+            "banana",
+            "cherry"
+          ],
+          0
+        ],
+        "expected": [
+          "banana",
+          "cherry"
+        ]
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          0
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Array Mutation",
     "patternExplanation": "Splice is the primary tool for in-place array modification.",
@@ -163,16 +362,63 @@
     "solution": "function insertWithSplice(arr, index, element) {\n  arr.splice(index, 0, element);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 3], index = 1, element = 2",
-      "columns": ["index", "deleteCount", "item", "Result"],
+      "columns": [
+        "index",
+        "deleteCount",
+        "item",
+        "Result"
+      ],
       "rows": [
-        ["1", "0", "2", "[1, 2, 3]"]
+        [
+          "1",
+          "0",
+          "2",
+          "[1, 2, 3]"
+        ]
       ]
     },
     "skeletonHint": "The third argument to splice is the item to add.",
     "tests": [
-      { "input": [[1, 3], 1, 2], "expected": [1, 2, 3] },
-      { "input": [[], 0, "first"], "expected": ["first"] },
-      { "input": [["a", "b"], 2, "c"], "expected": ["a", "b", "c"] }
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          1,
+          2
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          0,
+          "first"
+        ],
+        "expected": [
+          "first"
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          2,
+          "c"
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
     ],
     "patternTag": "Array Insertion",
     "patternExplanation": "Splice allows flexible insertion at any point in the array.",
@@ -197,17 +443,68 @@
     "solution": "function findIndices(arr, search) {\n  const index1 = arr.indexOf(search);\n  const index2 = arr.findIndex(item => item.startsWith(search));\n  return [index1, index2];\n}",
     "traceTable": {
       "inputLabel": "arr=['apple', 'banana', 'apricot'], search='ap'",
-      "columns": ["Method", "Condition", "Result"],
+      "columns": [
+        "Method",
+        "Condition",
+        "Result"
+      ],
       "rows": [
-        ["indexOf", "exactly 'ap'", "-1"],
-        ["findIndex", "startsWith('ap')", "0"]
+        [
+          "indexOf",
+          "exactly 'ap'",
+          "-1"
+        ],
+        [
+          "findIndex",
+          "startsWith('ap')",
+          "0"
+        ]
       ]
     },
     "skeletonHint": "item.startsWith(search) can be used inside findIndex.",
     "tests": [
-      { "input": [["apple", "banana", "apricot"], "ba"], "expected": [-1, 1] },
-      { "input": [["apple", "banana", "apricot"], "apple"], "expected": [0, 0] },
-      { "input": [["x", "y", "z"], "a"], "expected": [-1, -1] }
+      {
+        "input": [
+          [
+            "apple",
+            "banana",
+            "apricot"
+          ],
+          "ba"
+        ],
+        "expected": [
+          -1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "apple",
+            "banana",
+            "apricot"
+          ],
+          "apple"
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "z"
+          ],
+          "a"
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      }
     ],
     "patternTag": "Searching Arrays",
     "patternExplanation": "indexOf is for exact matches; findIndex is for predicate-based searches.",
@@ -232,16 +529,57 @@
     "solution": "function checkIncludes(arr, obj) {\n  const res1 = arr.includes(obj);\n  const res2 = arr.includes({ name: obj.name });\n  return [res1, res2];\n}",
     "traceTable": {
       "inputLabel": "arr=[{name:'A'}], obj=arr[0]",
-      "columns": ["Check", "Reason", "Result"],
+      "columns": [
+        "Check",
+        "Reason",
+        "Result"
+      ],
       "rows": [
-        ["includes(obj)", "Same reference", "true"],
-        ["includes({name:'A'})", "New reference", "false"]
+        [
+          "includes(obj)",
+          "Same reference",
+          "true"
+        ],
+        [
+          "includes({name:'A'})",
+          "New reference",
+          "false"
+        ]
       ]
     },
     "skeletonHint": "Objects are compared by reference, not by content.",
     "tests": [
-      { "input": [[{ "name": "Alice" }, { "name": "Bob" }], { "name": "Alice" }], "expected": [false, false] },
-      { "input": [[], { "name": "X" }], "expected": [false, false] }
+      {
+        "input": [
+          [
+            {
+              "name": "Alice"
+            },
+            {
+              "name": "Bob"
+            }
+          ],
+          {
+            "name": "Alice"
+          }
+        ],
+        "expected": [
+          false,
+          false
+        ]
+      },
+      {
+        "input": [
+          [],
+          {
+            "name": "X"
+          }
+        ],
+        "expected": [
+          false,
+          false
+        ]
+      }
     ],
     "patternTag": "Referential Equality",
     "patternExplanation": "includes() fails for 'equal' objects that have different references.",
@@ -265,16 +603,53 @@
     "solution": "function reverseArray(arr) {\n  arr.reverse();\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["Initial", "Action", "Final"],
+      "columns": [
+        "Initial",
+        "Action",
+        "Final"
+      ],
       "rows": [
-        ["[1, 2, 3]", "reverse()", "[3, 2, 1]"]
+        [
+          "[1, 2, 3]",
+          "reverse()",
+          "[3, 2, 1]"
+        ]
       ]
     },
     "skeletonHint": "arr.reverse() modifies the original array.",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": [3, 2, 1] },
-      { "input": [["a", "b"]], "expected": ["b", "a"] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          "b",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "In-place Mutation",
     "patternExplanation": "Reversing an array in-place is O(n) and saves memory compared to creating a copy.",
@@ -298,17 +673,69 @@
     "solution": "function sortNumbers(arr) {\n  arr.sort((a, b) => a - b);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 2, 30, 4]",
-      "columns": ["Sorting Style", "Result"],
+      "columns": [
+        "Sorting Style",
+        "Result"
+      ],
       "rows": [
-        ["Default (String)", "[10, 2, 30, 4]"],
-        ["Numeric (a - b)", "[2, 4, 10, 30]"]
+        [
+          "Default (String)",
+          "[10, 2, 30, 4]"
+        ],
+        [
+          "Numeric (a - b)",
+          "[2, 4, 10, 30]"
+        ]
       ]
     },
     "skeletonHint": "Use a compare function: (a, b) => a - b",
     "tests": [
-      { "input": [[10, 2, 30, 4]], "expected": [2, 4, 10, 30] },
-      { "input": [[-1, -5, 0, 10]], "expected": [-5, -1, 0, 10] },
-      { "input": [[5, 5, 5]], "expected": [5, 5, 5] }
+      {
+        "input": [
+          [
+            10,
+            2,
+            30,
+            4
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          10,
+          30
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            -5,
+            0,
+            10
+          ]
+        ],
+        "expected": [
+          -5,
+          -1,
+          0,
+          10
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          5,
+          5
+        ]
+      }
     ],
     "patternTag": "Custom Sorting",
     "patternExplanation": "The compare function defines the sort order based on return value (negative, zero, or positive).",
@@ -333,17 +760,81 @@
     "solution": "function combineArrays(arr1, arr2) {\n  const res1 = arr1.concat(arr2);\n  const res2 = [...arr1, ...arr2];\n  return [res1, res2];\n}",
     "traceTable": {
       "inputLabel": "arr1=[1], arr2=[2]",
-      "columns": ["Method", "Result"],
+      "columns": [
+        "Method",
+        "Result"
+      ],
       "rows": [
-        ["concat", "[1, 2]"],
-        ["spread", "[1, 2]"]
+        [
+          "concat",
+          "[1, 2]"
+        ],
+        [
+          "spread",
+          "[1, 2]"
+        ]
       ]
     },
     "skeletonHint": "Spread syntax: [...arr1, ...arr2]",
     "tests": [
-      { "input": [[1, 2], [3, 4]], "expected": [[1, 2, 3, 4], [1, 2, 3, 4]] },
-      { "input": [[], ["a"]], "expected": [["a"], ["a"]] },
-      { "input": [["x"], []], "expected": [["x"], ["x"]] }
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            "a"
+          ]
+        ],
+        "expected": [
+          [
+            "a"
+          ],
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            "x"
+          ],
+          []
+        ],
+        "expected": [
+          [
+            "x"
+          ],
+          [
+            "x"
+          ]
+        ]
+      }
     ],
     "patternTag": "Array Combination",
     "patternExplanation": "Merging arrays creates a new array while preserving the original inputs.",
@@ -368,16 +859,53 @@
     "solution": "function joinWithDelimiter(words, delimiter) {\n  return words.join(delimiter);\n}",
     "traceTable": {
       "inputLabel": "words=['A', 'B'], delimiter='-'",
-      "columns": ["Method", "Delimiter", "Result"],
+      "columns": [
+        "Method",
+        "Delimiter",
+        "Result"
+      ],
       "rows": [
-        ["join", "'-'", "'A-B'"]
+        [
+          "join",
+          "'-'",
+          "'A-B'"
+        ]
       ]
     },
     "skeletonHint": "Syntax: arr.join(separator)",
     "tests": [
-      { "input": [["Hello", "World"], " "], "expected": "Hello World" },
-      { "input": [["a", "b", "c"], "-"], "expected": "a-b-c" },
-      { "input": [["1", "2", "3"], ""], "expected": "123" }
+      {
+        "input": [
+          [
+            "Hello",
+            "World"
+          ],
+          " "
+        ],
+        "expected": "Hello World"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "-"
+        ],
+        "expected": "a-b-c"
+      },
+      {
+        "input": [
+          [
+            "1",
+            "2",
+            "3"
+          ],
+          ""
+        ],
+        "expected": "123"
+      }
     ],
     "patternTag": "String Conversion",
     "patternExplanation": "Join is the standard way to convert an array into a single formatted string.",
@@ -403,18 +931,58 @@
     "solution": "function sumWithForEach(arr) {\n  let sum = 0;\n  arr.forEach(num => {\n    sum += num;\n  });\n  return sum;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["Iteration", "Current Element", "Running Sum"],
+      "columns": [
+        "Iteration",
+        "Current Element",
+        "Running Sum"
+      ],
       "rows": [
-        ["1", "1", "1"],
-        ["2", "2", "3"],
-        ["3", "3", "6"]
+        [
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3",
+          "6"
+        ]
       ]
     },
     "skeletonHint": "arr.forEach(element => { ... })",
     "tests": [
-      { "input": [[1, 2, 3, 4]], "expected": 10 },
-      { "input": [[10, -5, 5]], "expected": 10 },
-      { "input": [[]], "expected": 0 }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            10,
+            -5,
+            5
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      }
     ],
     "patternTag": "Array Iteration",
     "patternExplanation": "forEach provides a clean, declarative way to iterate over all elements.",
@@ -439,18 +1007,65 @@
     "solution": "function doubleValues(arr) {\n  return arr.map(num => num * 2);\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["Input Element", "Transformation", "Output Element"],
+      "columns": [
+        "Input Element",
+        "Transformation",
+        "Output Element"
+      ],
       "rows": [
-        ["1", "1 * 2", "2"],
-        ["2", "2 * 2", "4"],
-        ["3", "3 * 2", "6"]
+        [
+          "1",
+          "1 * 2",
+          "2"
+        ],
+        [
+          "2",
+          "2 * 2",
+          "4"
+        ],
+        [
+          "3",
+          "3 * 2",
+          "6"
+        ]
       ]
     },
     "skeletonHint": "arr.map(x => x * 2)",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": [2, 4, 6] },
-      { "input": [[0, -1, 10]], "expected": [0, -2, 20] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            -1,
+            10
+          ]
+        ],
+        "expected": [
+          0,
+          -2,
+          20
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Functional Transformation",
     "patternExplanation": "Map is the foundation of functional programming in JS, allowing for immutable transformations.",
@@ -475,19 +1090,77 @@
     "solution": "function getEvens(arr) {\n  return arr.filter(num => num % 2 === 0);\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3, 4]",
-      "columns": ["Element", "Condition (num % 2 === 0)", "Included?"],
+      "columns": [
+        "Element",
+        "Condition (num % 2 === 0)",
+        "Included?"
+      ],
       "rows": [
-        ["1", "false", "No"],
-        ["2", "true", "Yes"],
-        ["3", "false", "No"],
-        ["4", "true", "Yes"]
+        [
+          "1",
+          "false",
+          "No"
+        ],
+        [
+          "2",
+          "true",
+          "Yes"
+        ],
+        [
+          "3",
+          "false",
+          "No"
+        ],
+        [
+          "4",
+          "true",
+          "Yes"
+        ]
       ]
     },
     "skeletonHint": "Use the modulo operator (%) to check for evenness.",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5, 6]], "expected": [2, 4, 6] },
-      { "input": [[1, 3, 5]], "expected": [] },
-      { "input": [[2, 4, 8]], "expected": [2, 4, 8] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            8
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          8
+        ]
+      }
     ],
     "patternTag": "Array Filtering",
     "patternExplanation": "Filter allows you to selectively extract data based on specific criteria.",
@@ -513,18 +1186,58 @@
     "solution": "function calculateSum(arr) {\n  return arr.reduce((acc, curr) => acc + curr, 0);\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3], initial = 0",
-      "columns": ["Accumulator (acc)", "Current (curr)", "Next Accumulator"],
+      "columns": [
+        "Accumulator (acc)",
+        "Current (curr)",
+        "Next Accumulator"
+      ],
       "rows": [
-        ["0", "1", "1"],
-        ["1", "2", "3"],
-        ["3", "3", "6"]
+        [
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3",
+          "6"
+        ]
       ]
     },
     "skeletonHint": "arr.reduce((accumulator, currentValue) => { ... }, initialValue)",
     "tests": [
-      { "input": [[1, 2, 3, 4]], "expected": 10 },
-      { "input": [[10, 20, 30]], "expected": 60 },
-      { "input": [[]], "expected": 0 }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": 60
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      }
     ],
     "patternTag": "Array Reduction",
     "patternExplanation": "Reduce is a powerful tool for aggregating array data into a single output.",
@@ -550,24 +1263,65 @@
     "solution": "function mapById(users) {\n  return users.reduce((acc, user) => {\n    acc[user.id] = user;\n    return acc;\n  }, {});\n}",
     "traceTable": {
       "inputLabel": "users = [{id: 1, name: 'Alice'}, {id: 2, name: 'Bob'}]",
-      "columns": ["Accumulator", "Current User", "Next Accumulator"],
+      "columns": [
+        "Accumulator",
+        "Current User",
+        "Next Accumulator"
+      ],
       "rows": [
-        ["{}", "{id: 1, name: 'Alice'}", "{1: {id: 1, name: 'Alice'}}"],
-        ["{1: ...}", "{id: 2, name: 'Bob'}", "{1: ..., 2: {id: 2, name: 'Bob'}}"]
+        [
+          "{}",
+          "{id: 1, name: 'Alice'}",
+          "{1: {id: 1, name: 'Alice'}}"
+        ],
+        [
+          "{1: ...}",
+          "{id: 2, name: 'Bob'}",
+          "{1: ..., 2: {id: 2, name: 'Bob'}}"
+        ]
       ]
     },
     "skeletonHint": "Return the accumulator (acc) in every iteration of reduce.",
     "tests": [
       {
-        "input": [[{ "id": "u1", "name": "Alice" }, { "id": "u2", "name": "Bob" }]],
-        "expected": { "u1": { "id": "u1", "name": "Alice" }, "u2": { "id": "u2", "name": "Bob" } }
+        "input": [
+          [
+            {
+              "id": "u1",
+              "name": "Alice"
+            },
+            {
+              "id": "u2",
+              "name": "Bob"
+            }
+          ]
+        ],
+        "expected": {
+          "u1": {
+            "id": "u1",
+            "name": "Alice"
+          },
+          "u2": {
+            "id": "u2",
+            "name": "Bob"
+          }
+        }
       },
-      { "input": [[]], "expected": {} }
+      {
+        "input": [
+          []
+        ],
+        "expected": {}
+      }
     ],
     "patternTag": "Data Transformation",
     "patternExplanation": "Mapping arrays to objects is a key performance optimization for frequent data lookups.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "stripe"
+    ]
   },
   {
     "id": "js-a17-every-validation",
@@ -587,18 +1341,57 @@
     "solution": "function allPositive(nums) {\n  return nums.every(num => num > 0);\n}",
     "traceTable": {
       "inputLabel": "nums = [1, 2, -1]",
-      "columns": ["Element", "Check (> 0)", "Short-circuit?"],
+      "columns": [
+        "Element",
+        "Check (> 0)",
+        "Short-circuit?"
+      ],
       "rows": [
-        ["1", "true", "No"],
-        ["2", "true", "No"],
-        ["-1", "false", "Yes (Returns false)"]
+        [
+          "1",
+          "true",
+          "No"
+        ],
+        [
+          "2",
+          "true",
+          "No"
+        ],
+        [
+          "-1",
+          "false",
+          "Yes (Returns false)"
+        ]
       ]
     },
     "skeletonHint": "every() stops as soon as it finds one element that fails the test.",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": true },
-      { "input": [[1, -1, 2]], "expected": false },
-      { "input": [[]], "expected": true }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            2
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": true
+      }
     ],
     "patternTag": "Array Validation",
     "patternExplanation": "Every is used for universal quantification (checking if a rule applies to everything).",
@@ -623,17 +1416,58 @@
     "solution": "function hasAdmin(users) {\n  return users.some(user => user.role === 'admin');\n}",
     "traceTable": {
       "inputLabel": "users = [{role: 'user'}, {role: 'admin'}]",
-      "columns": ["Element", "Check (role === 'admin')", "Short-circuit?"],
+      "columns": [
+        "Element",
+        "Check (role === 'admin')",
+        "Short-circuit?"
+      ],
       "rows": [
-        ["{role: 'user'}", "false", "No"],
-        ["{role: 'admin'}", "true", "Yes (Returns true)"]
+        [
+          "{role: 'user'}",
+          "false",
+          "No"
+        ],
+        [
+          "{role: 'admin'}",
+          "true",
+          "Yes (Returns true)"
+        ]
       ]
     },
     "skeletonHint": "some() stops as soon as it finds one element that passes the test.",
     "tests": [
-      { "input": [[{ "role": "user" }, { "role": "admin" }]], "expected": true },
-      { "input": [[{ "role": "user" }, { "role": "guest" }]], "expected": false },
-      { "input": [[]], "expected": false }
+      {
+        "input": [
+          [
+            {
+              "role": "user"
+            },
+            {
+              "role": "admin"
+            }
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            {
+              "role": "user"
+            },
+            {
+              "role": "guest"
+            }
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": false
+      }
     ],
     "patternTag": "Array Searching",
     "patternExplanation": "Some is used for existential quantification (checking if at least one item exists).",
@@ -658,19 +1492,55 @@
     "solution": "function findFirstAdmin(users) {\n  return users.find(user => user.role === 'admin');\n}",
     "traceTable": {
       "inputLabel": "users = [{id: 1, role: 'user'}, {id: 2, role: 'admin'}]",
-      "columns": ["Element", "Check (role === 'admin')", "Result"],
+      "columns": [
+        "Element",
+        "Check (role === 'admin')",
+        "Result"
+      ],
       "rows": [
-        ["{id: 1, ...}", "false", "Continue"],
-        ["{id: 2, ...}", "true", "Return this object"]
+        [
+          "{id: 1, ...}",
+          "false",
+          "Continue"
+        ],
+        [
+          "{id: 2, ...}",
+          "true",
+          "Return this object"
+        ]
       ]
     },
     "skeletonHint": "find() returns the value itself, not its index.",
     "tests": [
       {
-        "input": [[{ "id": 1, "role": "user" }, { "id": 2, "role": "admin" }]],
-        "expected": { "id": 2, "role": "admin" }
+        "input": [
+          [
+            {
+              "id": 1,
+              "role": "user"
+            },
+            {
+              "id": 2,
+              "role": "admin"
+            }
+          ]
+        ],
+        "expected": {
+          "id": 2,
+          "role": "admin"
+        }
       },
-      { "input": [[{ "id": 1, "role": "user" }]], "expected": null }
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "role": "user"
+            }
+          ]
+        ],
+        "expected": null
+      }
     ],
     "patternTag": "Element Retrieval",
     "patternExplanation": "Find is perfect for retrieving a specific record from a collection based on a unique property.",
@@ -695,17 +1565,51 @@
     "solution": "function createSequence(n, val) {\n  return Array(n).fill(val);\n}",
     "traceTable": {
       "inputLabel": "n = 3, val = 'x'",
-      "columns": ["Operation", "State"],
+      "columns": [
+        "Operation",
+        "State"
+      ],
       "rows": [
-        ["Array(3)", "[empty × 3]"],
-        ["fill('x')", "['x', 'x', 'x']"]
+        [
+          "Array(3)",
+          "[empty × 3]"
+        ],
+        [
+          "fill('x')",
+          "['x', 'x', 'x']"
+        ]
       ]
     },
     "skeletonHint": "Array(n) creates an empty array of length n.",
     "tests": [
-      { "input": [3, "a"], "expected": ["a", "a", "a"] },
-      { "input": [2, 0], "expected": [0, 0] },
-      { "input": [0, "empty"], "expected": [] }
+      {
+        "input": [
+          3,
+          "a"
+        ],
+        "expected": [
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          2,
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          0,
+          "empty"
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Array Initialization",
     "patternExplanation": "Fill is a fast way to pre-allocate and initialize an array with a constant value.",
@@ -731,17 +1635,58 @@
     "solution": "function uniqueArray(arr) {\n  return Array.from(new Set(arr));\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 2, 3]",
-      "columns": ["Operation", "Result"],
+      "columns": [
+        "Operation",
+        "Result"
+      ],
       "rows": [
-        ["new Set(arr)", "Set {1, 2, 3}"],
-        ["Array.from(set)", "[1, 2, 3]"]
+        [
+          "new Set(arr)",
+          "Set {1, 2, 3}"
+        ],
+        [
+          "Array.from(set)",
+          "[1, 2, 3]"
+        ]
       ]
     },
     "skeletonHint": "Array.from(iterable) is the official way to convert Sets to Arrays.",
     "tests": [
-      { "input": [[1, 2, 2, 3, 3]], "expected": [1, 2, 3] },
-      { "input": [["a", "b", "a"]], "expected": ["a", "b"] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Uniqueness Pattern",
     "patternExplanation": "Combining Set and Array.from is the most concise way to get unique elements in JS.",
@@ -766,16 +1711,77 @@
     "solution": "function flattenOnce(arr) {\n  return arr.flat();\n}",
     "traceTable": {
       "inputLabel": "arr = [1, [2, 3], [[4]]]",
-      "columns": ["Operation", "Result"],
+      "columns": [
+        "Operation",
+        "Result"
+      ],
       "rows": [
-        ["flat() (depth 1)", "[1, 2, 3, [4]]"]
+        [
+          "flat() (depth 1)",
+          "[1, 2, 3, [4]]"
+        ]
       ]
     },
     "skeletonHint": "arr.flat() is equivalent to arr.flat(1).",
     "tests": [
-      { "input": [[1, [2, 3], 4]], "expected": [1, 2, 3, 4] },
-      { "input": [[[1], [2], [3]]], "expected": [1, 2, 3] },
-      { "input": [[1, [2, [3]]]], "expected": [1, 2, [3]] }
+      {
+        "input": [
+          [
+            1,
+            [
+              2,
+              3
+            ],
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          [
+            3
+          ]
+        ]
+      }
     ],
     "patternTag": "Array Flattening",
     "patternExplanation": "Flat simplifies nested array structures into a more linear form.",
@@ -800,16 +1806,53 @@
     "solution": "function splitAndFlat(sentences) {\n  return sentences.flatMap(s => s.split(' '));\n}",
     "traceTable": {
       "inputLabel": "sentences = ['Hello world', 'JS is fun']",
-      "columns": ["Element", "map(split)", "Resulting flatMap"],
+      "columns": [
+        "Element",
+        "map(split)",
+        "Resulting flatMap"
+      ],
       "rows": [
-        ["'Hello world'", "['Hello', 'world']", "-"],
-        ["'JS is fun'", "['JS', 'is', 'fun']", "['Hello', 'world', 'JS', 'is', 'fun']"]
+        [
+          "'Hello world'",
+          "['Hello', 'world']",
+          "-"
+        ],
+        [
+          "'JS is fun'",
+          "['JS', 'is', 'fun']",
+          "['Hello', 'world', 'JS', 'is', 'fun']"
+        ]
       ]
     },
     "skeletonHint": "s.split(' ') returns an array of words.",
     "tests": [
-      { "input": [["a b", "c d"]], "expected": ["a", "b", "c", "d"] },
-      { "input": [["one", "two three"]], "expected": ["one", "two", "three"] }
+      {
+        "input": [
+          [
+            "a b",
+            "c d"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      {
+        "input": [
+          [
+            "one",
+            "two three"
+          ]
+        ],
+        "expected": [
+          "one",
+          "two",
+          "three"
+        ]
+      }
     ],
     "patternTag": "Mapping & Flattening",
     "patternExplanation": "flatMap is efficient for operations that produce an array for each element and need a combined result.",
@@ -834,17 +1877,55 @@
     "solution": "function getIndices(arr) {\n  return [...arr.keys()];\n}",
     "traceTable": {
       "inputLabel": "arr = ['a', 'b', 'c']",
-      "columns": ["Operation", "Result"],
+      "columns": [
+        "Operation",
+        "Result"
+      ],
       "rows": [
-        ["arr.keys()", "Array Iterator {}"],
-        ["[...keys]", "[0, 1, 2]"]
+        [
+          "arr.keys()",
+          "Array Iterator {}"
+        ],
+        [
+          "[...keys]",
+          "[0, 1, 2]"
+        ]
       ]
     },
     "skeletonHint": "[...arr.keys()] is a quick way to get all indices of an array.",
     "tests": [
-      { "input": [["x", "y", "z"]], "expected": [0, 1, 2] },
-      { "input": [[10, 20]], "expected": [0, 1] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "z"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            20
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Array Metadata",
     "patternExplanation": "Keys provides access to the structural indices of the array independently of its values.",
@@ -869,17 +1950,60 @@
     "solution": "function getEntries(arr) {\n  return [...arr.entries()];\n}",
     "traceTable": {
       "inputLabel": "arr = ['a', 'b']",
-      "columns": ["Operation", "Result"],
+      "columns": [
+        "Operation",
+        "Result"
+      ],
       "rows": [
-        ["arr.entries()", "Array Iterator {}"],
-        ["[...entries]", "[[0, 'a'], [1, 'b']]"]
+        [
+          "arr.entries()",
+          "Array Iterator {}"
+        ],
+        [
+          "[...entries]",
+          "[[0, 'a'], [1, 'b']]"
+        ]
       ]
     },
     "skeletonHint": "Each entry is a [key, value] pair.",
     "tests": [
-      { "input": [["x", "y"]], "expected": [[0, "x"], [1, "y"]] },
-      { "input": [[10]], "expected": [[0, 10]] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            "x"
+          ],
+          [
+            1,
+            "y"
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            10
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            10
+          ]
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Array Metadata",
     "patternExplanation": "Entries allows for simultaneous access to both index and value during iteration.",
@@ -904,16 +2028,74 @@
     "solution": "function accessElement(arr, row, col) {\n  return arr[row][col];\n}",
     "traceTable": {
       "inputLabel": "arr=[[1,2],[3,4]], row=1, col=0",
-      "columns": ["row", "col", "Access", "Result"],
+      "columns": [
+        "row",
+        "col",
+        "Access",
+        "Result"
+      ],
       "rows": [
-        ["1", "0", "arr[1][0]", "3"]
+        [
+          "1",
+          "0",
+          "arr[1][0]",
+          "3"
+        ]
       ]
     },
     "skeletonHint": "arr[row] gets the inner array; [col] gets the item from it.",
     "tests": [
-      { "input": [[[1, 2], [3, 4]], 0, 1], "expected": 2 },
-      { "input": [[[1, 2], [3, 4]], 1, 0], "expected": 3 },
-      { "input": [[["a", "b"], ["c", "d"]], 1, 1], "expected": "d" }
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          0,
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          1,
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          1,
+          1
+        ],
+        "expected": "d"
+      }
     ],
     "patternTag": "Multidimensional Arrays",
     "patternExplanation": "2D arrays are simply arrays where each element is itself an array. Row-major order is standard in JS.",
@@ -938,22 +2120,81 @@
     "solution": "function sumDiagonal(matrix) {\n  let sum = 0;\n  for (let i = 0; i < matrix.length; i++) {\n    if (matrix[i][i] !== undefined) {\n      sum += matrix[i][i];\n    }\n  }\n  return sum;\n}",
     "traceTable": {
       "inputLabel": "matrix=[[1,0],[0,1]]",
-      "columns": ["i", "matrix[i][i]", "sum"],
+      "columns": [
+        "i",
+        "matrix[i][i]",
+        "sum"
+      ],
       "rows": [
-        ["0", "1", "1"],
-        ["1", "1", "2"]
+        [
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "2"
+        ]
       ]
     },
     "skeletonHint": "A single loop can access the diagonal by using the same index for both dimensions.",
     "tests": [
-      { "input": [[[1, 2], [3, 4]]], "expected": 5 },
-      { "input": [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]], "expected": 3 },
-      { "input": [[[]]], "expected": 0 }
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            []
+          ]
+        ],
+        "expected": 0
+      }
     ],
     "patternTag": "Diagonal Traversal",
     "patternExplanation": "Main diagonal elements share the same index for both dimensions.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google"
+    ]
   },
   {
     "id": "js-a28-transpose",
@@ -973,24 +2214,111 @@
     "solution": "function transpose(matrix) {\n  if (matrix.length === 0) return [];\n  const rows = matrix.length;\n  const cols = matrix[0].length;\n  const result = Array.from({ length: cols }, () => Array(rows).fill(0));\n  for (let i = 0; i < rows; i++) {\n    for (let j = 0; j < cols; j++) {\n      result[j][i] = matrix[i][j];\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "matrix=[[1,2],[3,4]]",
-      "columns": ["i", "j", "matrix[i][j]", "result[j][i]"],
+      "columns": [
+        "i",
+        "j",
+        "matrix[i][j]",
+        "result[j][i]"
+      ],
       "rows": [
-        ["0", "0", "1", "result[0][0]=1"],
-        ["0", "1", "2", "result[1][0]=2"],
-        ["1", "0", "3", "result[0][1]=3"],
-        ["1", "1", "4", "result[1][1]=4"]
+        [
+          "0",
+          "0",
+          "1",
+          "result[0][0]=1"
+        ],
+        [
+          "0",
+          "1",
+          "2",
+          "result[1][0]=2"
+        ],
+        [
+          "1",
+          "0",
+          "3",
+          "result[0][1]=3"
+        ],
+        [
+          "1",
+          "1",
+          "4",
+          "result[1][1]=4"
+        ]
       ]
     },
     "skeletonHint": "Initialize the result matrix with 'cols' rows and 'rows' columns.",
     "tests": [
-      { "input": [[[1, 2], [3, 4]]], "expected": [[1, 3], [2, 4]] },
-      { "input": [[[1, 2, 3], [4, 5, 6]]], "expected": [[1, 4], [2, 5], [3, 6]] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            6
+          ]
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Matrix Transformation",
     "patternExplanation": "Transposition flips a matrix over its diagonal.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "js-a29-remove-duplicates",
@@ -1010,23 +2338,80 @@
     "solution": "function removeDuplicates(arr) {\n  return arr.filter((item, index) => arr.indexOf(item) === index);\n}",
     "traceTable": {
       "inputLabel": "arr=[1, 2, 1]",
-      "columns": ["item", "index", "indexOf(item)", "Keep?"],
+      "columns": [
+        "item",
+        "index",
+        "indexOf(item)",
+        "Keep?"
+      ],
       "rows": [
-        ["1", "0", "0", "Yes"],
-        ["2", "1", "1", "Yes"],
-        ["1", "2", "0", "No"]
+        [
+          "1",
+          "0",
+          "0",
+          "Yes"
+        ],
+        [
+          "2",
+          "1",
+          "1",
+          "Yes"
+        ],
+        [
+          "1",
+          "2",
+          "0",
+          "No"
+        ]
       ]
     },
     "skeletonHint": "indexOf always returns the first index where a value is found.",
     "tests": [
-      { "input": [[1, 2, 2, 3, 1]], "expected": [1, 2, 3] },
-      { "input": [["a", "b", "a"]], "expected": ["a", "b"] },
-      { "input": [[]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Deduplication",
     "patternExplanation": "indexOf always returns the first occurrence, so if index !== indexOf(item), it's a duplicate.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "js-a30-intersection",
@@ -1047,23 +2432,91 @@
     "solution": "function intersection(arr1, arr2) {\n  const intersect = arr1.filter(item => arr2.includes(item));\n  return Array.from(new Set(intersect));\n}",
     "traceTable": {
       "inputLabel": "arr1=[1,2,2], arr2=[2,3]",
-      "columns": ["item", "arr2.includes?", "intersect", "Final (Unique)"],
+      "columns": [
+        "item",
+        "arr2.includes?",
+        "intersect",
+        "Final (Unique)"
+      ],
       "rows": [
-        ["1", "No", "[]", "-"],
-        ["2", "Yes", "[2]", "-"],
-        ["2", "Yes", "[2, 2]", "[2]"]
+        [
+          "1",
+          "No",
+          "[]",
+          "-"
+        ],
+        [
+          "2",
+          "Yes",
+          "[2]",
+          "-"
+        ],
+        [
+          "2",
+          "Yes",
+          "[2, 2]",
+          "[2]"
+        ]
       ]
     },
     "skeletonHint": "Filter elements from arr1 that exist in arr2, then unique them.",
     "tests": [
-      { "input": [[1, 2, 3], [2, 3, 4]], "expected": [2, 3] },
-      { "input": [[1, 1], [1, 2]], "expected": [1] },
-      { "input": [[1, 2], [3, 4]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Set Operations",
     "patternExplanation": "Intersection finds the commonality between two collections.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "meta"
+    ]
   },
   {
     "id": "js-a31-difference",
@@ -1084,23 +2537,85 @@
     "solution": "function difference(arr1, arr2) {\n  return arr1.filter(item => !arr2.includes(item));\n}",
     "traceTable": {
       "inputLabel": "arr1=[1, 2, 3], arr2=[2, 4]",
-      "columns": ["item", "arr2.includes?", "Result"],
+      "columns": [
+        "item",
+        "arr2.includes?",
+        "Result"
+      ],
       "rows": [
-        ["1", "false", "Keep"],
-        ["2", "true", "Discard"],
-        ["3", "false", "Keep"]
+        [
+          "1",
+          "false",
+          "Keep"
+        ],
+        [
+          "2",
+          "true",
+          "Discard"
+        ],
+        [
+          "3",
+          "false",
+          "Keep"
+        ]
       ]
     },
     "skeletonHint": "arr1.filter(x => !arr2.includes(x))",
     "tests": [
-      { "input": [[1, 2, 3], [2, 4]], "expected": [1, 3] },
-      { "input": [["a", "b"], ["c"]], "expected": ["a", "b"] },
-      { "input": [[1, 2], [1, 2]], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Set Operations",
     "patternExplanation": "Difference identifies unique elements in the source collection that don't exist in the target.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon"
+    ]
   },
   {
     "id": "js-a32-chunk",
@@ -1122,23 +2637,101 @@
     "solution": "function chunkArray(arr, size) {\n  const chunks = [];\n  for (let i = 0; i < arr.length; i += size) {\n    chunks.push(arr.slice(i, i + size));\n  }\n  return chunks;\n}",
     "traceTable": {
       "inputLabel": "arr=[1, 2, 3, 4, 5], size=2",
-      "columns": ["i", "slice(i, i+size)", "chunks"],
+      "columns": [
+        "i",
+        "slice(i, i+size)",
+        "chunks"
+      ],
       "rows": [
-        ["0", "[1, 2]", "[[1, 2]]"],
-        ["2", "[3, 4]", "[[1, 2], [3, 4]]"],
-        ["4", "[5]", "[[1, 2], [3, 4], [5]]"]
+        [
+          "0",
+          "[1, 2]",
+          "[[1, 2]]"
+        ],
+        [
+          "2",
+          "[3, 4]",
+          "[[1, 2], [3, 4]]"
+        ],
+        [
+          "4",
+          "[5]",
+          "[[1, 2], [3, 4], [5]]"
+        ]
       ]
     },
     "skeletonHint": "Use a for loop where the increment is 'size'.",
     "tests": [
-      { "input": [[1, 2, 3, 4], 2], "expected": [[1, 2], [3, 4]] },
-      { "input": [[1, 2, 3, 4, 5], 2], "expected": [[1, 2], [3, 4], [5]] },
-      { "input": [[1], 5], "expected": [[1]] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          5
+        ],
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
     ],
     "patternTag": "Array Chunking",
     "patternExplanation": "Chunking transforms a flat list into a nested structure for batched processing.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-a33-shuffle",
@@ -1159,21 +2752,57 @@
     "solution": "function shuffle(arr) {\n  for (let i = arr.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [arr[i], arr[j]] = [arr[j], arr[i]];\n  }\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["i", "j (random)", "Action", "Array State"],
+      "columns": [
+        "i",
+        "j (random)",
+        "Action",
+        "Array State"
+      ],
       "rows": [
-        ["2", "0", "Swap arr[2], arr[0]", "[3, 2, 1]"],
-        ["1", "1", "Swap arr[1], arr[1]", "[3, 2, 1]"]
+        [
+          "2",
+          "0",
+          "Swap arr[2], arr[0]",
+          "[3, 2, 1]"
+        ],
+        [
+          "1",
+          "1",
+          "Swap arr[1], arr[1]",
+          "[3, 2, 1]"
+        ]
       ]
     },
     "skeletonHint": "Use destructuring assignment for a clean swap: [a, b] = [b, a].",
     "tests": [
-      { "input": [[]], "expected": [] },
-      { "input": [[100]], "expected": [100] }
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            100
+          ]
+        ],
+        "expected": [
+          100
+        ]
+      }
     ],
     "patternTag": "Randomization",
     "patternExplanation": "Fisher-Yates ensures every permutation is equally likely by choosing from the remaining unshuffled elements.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "netflix",
+      "uber"
+    ]
   },
   {
     "id": "js-a34-rotate",
@@ -1194,21 +2823,73 @@
     "solution": "function rotateArray(arr, k) {\n  if (arr.length === 0) return arr;\n  const steps = k % arr.length;\n  const rightPart = arr.splice(-steps);\n  arr.unshift(...rightPart);\n  return arr;\n}",
     "traceTable": {
       "inputLabel": "arr=[1,2,3], k=1",
-      "columns": ["steps", "splice(-1)", "unshift", "Result"],
+      "columns": [
+        "steps",
+        "splice(-1)",
+        "unshift",
+        "Result"
+      ],
       "rows": [
-        ["1", "[3]", "arr=[1,2]", "[3,1,2]"]
+        [
+          "1",
+          "[3]",
+          "arr=[1,2]",
+          "[3,1,2]"
+        ]
       ]
     },
     "skeletonHint": "arr.splice(-k) removes and returns the last k elements.",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5], 2], "expected": [4, 5, 1, 2, 3] },
-      { "input": [[1, 2], 3], "expected": [2, 1] },
-      { "input": [[], 5], "expected": [] }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          5,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": []
+      }
     ],
     "patternTag": "Array Rotation",
     "patternExplanation": "Rotation can be performed in-place using splice/unshift or by reversing sub-sections.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "microsoft"
+    ]
   },
   {
     "id": "js-a35-flatten-recursive",
@@ -1229,22 +2910,93 @@
     "solution": "function flattenRecursive(arr) {\n  return arr.reduce((acc, val) => {\n    return acc.concat(Array.isArray(val) ? flattenRecursive(val) : val);\n  }, []);\n}",
     "traceTable": {
       "inputLabel": "arr = [1, [2]]",
-      "columns": ["val", "isArray?", "Action", "acc"],
+      "columns": [
+        "val",
+        "isArray?",
+        "Action",
+        "acc"
+      ],
       "rows": [
-        ["1", "false", "concat(1)", "[1]"],
-        ["[2]", "true", "recurse([2])", "[1, 2]"]
+        [
+          "1",
+          "false",
+          "concat(1)",
+          "[1]"
+        ],
+        [
+          "[2]",
+          "true",
+          "recurse([2])",
+          "[1, 2]"
+        ]
       ]
     },
     "skeletonHint": "acc.concat() can take either a single value or an array.",
     "tests": [
-      { "input": [[1, [2, [3]], 4]], "expected": [1, 2, 3, 4] },
-      { "input": [[[1], [[2]]]], "expected": [1, 2] },
-      { "input": [[1, 2, 3]], "expected": [1, 2, 3] }
+      {
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3
+              ]
+            ],
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ],
+            [
+              [
+                2
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      }
     ],
     "patternTag": "Recursion",
     "patternExplanation": "Recursive flattening allows handling arrays with arbitrary levels of nesting.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "js-a36-second-largest",
@@ -1266,21 +3018,62 @@
     "solution": "function findSecondLargest(arr) {\n  const unique = Array.from(new Set(arr));\n  if (unique.length < 2) return null;\n  unique.sort((a, b) => b - a);\n  return unique[1];\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 5, 10, 8]",
-      "columns": ["Unique Set", "Sorted Desc", "Result"],
+      "columns": [
+        "Unique Set",
+        "Sorted Desc",
+        "Result"
+      ],
       "rows": [
-        ["[10, 5, 8]", "[10, 8, 5]", "8"]
+        [
+          "[10, 5, 8]",
+          "[10, 8, 5]",
+          "8"
+        ]
       ]
     },
     "skeletonHint": "Use new Set(arr) to easily remove duplicates.",
     "tests": [
-      { "input": [[10, 20, 4, 45, 99, 99]], "expected": 45 },
-      { "input": [[1, 1, 1]], "expected": null },
-      { "input": [[5, 10]], "expected": 5 }
+      {
+        "input": [
+          [
+            10,
+            20,
+            4,
+            45,
+            99,
+            99
+          ]
+        ],
+        "expected": 45
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "input": [
+          [
+            5,
+            10
+          ]
+        ],
+        "expected": 5
+      }
     ],
     "patternTag": "Array Statistics",
     "patternExplanation": "Finding rank-based statistics often requires deduplication and sorting.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "microsoft"
+    ]
   },
   {
     "id": "js-a37-move-zeros",
@@ -1302,21 +3095,77 @@
     "solution": "function moveZeros(arr) {\n  const nonZeros = arr.filter(x => x !== 0);\n  const zeros = arr.filter(x => x === 0);\n  return [...nonZeros, ...zeros];\n}",
     "traceTable": {
       "inputLabel": "arr = [0, 1, 0, 3, 12]",
-      "columns": ["Non-zeros", "Zeros", "Combined"],
+      "columns": [
+        "Non-zeros",
+        "Zeros",
+        "Combined"
+      ],
       "rows": [
-        ["[1, 3, 12]", "[0, 0]", "[1, 3, 12, 0, 0]"]
+        [
+          "[1, 3, 12]",
+          "[0, 0]",
+          "[1, 3, 12, 0, 0]"
+        ]
       ]
     },
     "skeletonHint": "The spread operator (...) is useful for combining arrays.",
     "tests": [
-      { "input": [[0, 1, 0, 3, 12]], "expected": [1, 3, 12, 0, 0] },
-      { "input": [[0, 0, 1]], "expected": [1, 0, 0] },
-      { "input": [[1, 2, 3]], "expected": [1, 2, 3] }
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            3,
+            12
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          12,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      }
     ],
     "patternTag": "Array Partitioning",
     "patternExplanation": "Partitioning allows you to reorder elements based on a predicate while maintaining stability.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "bloomberg",
+      "meta"
+    ]
   },
   {
     "id": "js-a38-sort-objects",
@@ -1336,26 +3185,76 @@
     "solution": "function sortUsersByAge(users) {\n  return users.sort((a, b) => a.age - b.age);\n}",
     "traceTable": {
       "inputLabel": "users = [{age: 30}, {age: 20}]",
-      "columns": ["a.age", "b.age", "Comparison (a-b)", "Order"],
+      "columns": [
+        "a.age",
+        "b.age",
+        "Comparison (a-b)",
+        "Order"
+      ],
       "rows": [
-        ["30", "20", "10 (positive)", "Swap"]
+        [
+          "30",
+          "20",
+          "10 (positive)",
+          "Swap"
+        ]
       ]
     },
     "skeletonHint": "The compare function (a, b) => a.age - b.age works for ascending numbers.",
     "tests": [
       {
-        "input": [[{ "name": "A", "age": 25 }, { "name": "B", "age": 20 }]],
-        "expected": [{ "name": "B", "age": 20 }, { "name": "A", "age": 25 }]
+        "input": [
+          [
+            {
+              "name": "A",
+              "age": 25
+            },
+            {
+              "name": "B",
+              "age": 20
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "name": "B",
+            "age": 20
+          },
+          {
+            "name": "A",
+            "age": 25
+          }
+        ]
       },
       {
-        "input": [[{ "age": 40 }, { "age": 40 }]],
-        "expected": [{ "age": 40 }, { "age": 40 }]
+        "input": [
+          [
+            {
+              "age": 40
+            },
+            {
+              "age": 40
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "age": 40
+          },
+          {
+            "age": 40
+          }
+        ]
       }
     ],
     "patternTag": "Object Sorting",
     "patternExplanation": "Accessing nested properties in a sort callback is standard for ordering data collections.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "bloomberg",
+      "uber"
+    ]
   },
   {
     "id": "js-a39-group-by",
@@ -1377,27 +3276,79 @@
     "solution": "function groupByCategory(items) {\n  return items.reduce((acc, item) => {\n    if (!acc[item.category]) {\n      acc[item.category] = [];\n    }\n    acc[item.category].push(item);\n    return acc;\n  }, {});\n}",
     "traceTable": {
       "inputLabel": "items = [{id: 1, category: 'A'}, {id: 2, category: 'A'}]",
-      "columns": ["Item Category", "Accumulator State", "Action"],
+      "columns": [
+        "Item Category",
+        "Accumulator State",
+        "Action"
+      ],
       "rows": [
-        ["'A'", "{}", "acc['A'] = [{id:1}]"],
-        ["'A'", "{'A': [...]}", "acc['A'].push({id:2})"]
+        [
+          "'A'",
+          "{}",
+          "acc['A'] = [{id:1}]"
+        ],
+        [
+          "'A'",
+          "{'A': [...]}",
+          "acc['A'].push({id:2})"
+        ]
       ]
     },
     "skeletonHint": "Don't forget to return 'acc' at the end of the reduce callback.",
     "tests": [
       {
-        "input": [[{ "id": 1, "category": "fruit" }, { "id": 2, "category": "veg" }, { "id": 3, "category": "fruit" }]],
+        "input": [
+          [
+            {
+              "id": 1,
+              "category": "fruit"
+            },
+            {
+              "id": 2,
+              "category": "veg"
+            },
+            {
+              "id": 3,
+              "category": "fruit"
+            }
+          ]
+        ],
         "expected": {
-          "fruit": [{ "id": 1, "category": "fruit" }, { "id": 3, "category": "fruit" }],
-          "veg": [{ "id": 2, "category": "veg" }]
+          "fruit": [
+            {
+              "id": 1,
+              "category": "fruit"
+            },
+            {
+              "id": 3,
+              "category": "fruit"
+            }
+          ],
+          "veg": [
+            {
+              "id": 2,
+              "category": "veg"
+            }
+          ]
         }
       },
-      { "input": [[]], "expected": {} }
+      {
+        "input": [
+          []
+        ],
+        "expected": {}
+      }
     ],
     "patternTag": "Grouping Data",
     "patternExplanation": "Reducing an array to a grouped object is essential for data organization and visualization.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-a40-last-index-of",
@@ -1417,16 +3368,57 @@
     "solution": "function findLastIndex(arr, target) {\n  return arr.lastIndexOf(target);\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3, 1, 2], target = 1",
-      "columns": ["Method", "Target", "Result"],
+      "columns": [
+        "Method",
+        "Target",
+        "Result"
+      ],
       "rows": [
-        ["lastIndexOf", "1", "3"]
+        [
+          "lastIndexOf",
+          "1",
+          "3"
+        ]
       ]
     },
     "skeletonHint": "lastIndexOf returns -1 if the value is not found.",
     "tests": [
-      { "input": [[1, 2, 3, 1, 2, 3], 2], "expected": 4 },
-      { "input": [[5, 5, 5], 5], "expected": 2 },
-      { "input": [[1, 2, 3], 4], "expected": -1 }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": -1
+      }
     ],
     "patternTag": "Searching Arrays",
     "patternExplanation": "Searching from the end is useful when you need the most recent occurrence of an item.",

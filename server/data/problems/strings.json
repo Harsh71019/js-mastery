@@ -1613,6 +1613,10 @@
         "expected": "",
         "label": "all spaces"
       }
+    ],
+    "companies": [
+      "meta",
+      "microsoft"
     ]
   },
   {
@@ -2019,6 +2023,9 @@
         "expected": "",
         "label": "empty string"
       }
+    ],
+    "companies": [
+      "stripe"
     ]
   },
   {
@@ -2158,6 +2165,12 @@
         "expected": "",
         "label": "empty string"
       }
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "microsoft"
     ]
   },
   {
@@ -2587,6 +2600,9 @@
         "expected": "rhythm",
         "label": "no vowels"
       }
+    ],
+    "companies": [
+      "amazon"
     ]
   },
   {

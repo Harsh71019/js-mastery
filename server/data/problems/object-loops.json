@@ -170,7 +170,11 @@
     ],
     "patternTag": "Object.entries Iteration",
     "patternExplanation": "Object.entries() yields [key, value] tuples — destructuring them in the loop header makes swapping or transforming key-value pairs clean and direct.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "airbnb",
+      "bloomberg"
+    ]
   },
   {
     "id": "object-loops-3",
@@ -277,7 +281,14 @@
     ],
     "patternTag": "Object Iteration (Recursive Key Traversal)",
     "patternExplanation": "Traversing keys recursively handles nested object hierarchies while properly short-circuiting on primitive mismatches.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "airbnb",
+      "amazon",
+      "bloomberg",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "object-loops-4",
@@ -367,7 +378,11 @@
     ],
     "patternTag": "Object Iteration (Inversion Mapping)",
     "patternExplanation": "Flipping keys and values tests dynamic key access and handling collisions through conditional array accumulation.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "airbnb",
+      "bloomberg"
+    ]
   },
   {
     "id": "object-loops-5",
@@ -459,7 +474,13 @@
     ],
     "patternTag": "Object Iteration (Property Whitelisting)",
     "patternExplanation": "Filtering object properties based on a whitelist is a core utility pattern in data sanitization and state manipulation.",
-    "estimatedMinutes": 6
+    "estimatedMinutes": 6,
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "object-loops-6",
@@ -547,7 +568,11 @@
     ],
     "patternTag": "Object Iteration (Hash Table Accumulation)",
     "patternExplanation": "Using an object as a hash map to aggregate item counts in a single O(n) pass is the basis of countless frequency patterns.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "companies": [
+      "amazon",
+      "meta"
+    ]
   },
   {
     "id": "object-loops-7",
@@ -926,6 +951,10 @@
         ],
         "label": "string values"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "stripe"
     ]
   },
   {
@@ -1022,6 +1051,10 @@
         "expected": {},
         "label": "both empty"
       }
+    ],
+    "companies": [
+      "bloomberg",
+      "stripe"
     ]
   },
   {
@@ -1384,6 +1417,9 @@
         "expected": false,
         "label": "two properties"
       }
+    ],
+    "companies": [
+      "amazon"
     ]
   },
   {
@@ -1838,6 +1874,10 @@
         },
         "label": "word inversion"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "bloomberg"
     ]
   },
   {
@@ -2000,6 +2040,10 @@
         "expected": {},
         "label": "both empty"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "uber"
     ]
   },
   {
@@ -2201,6 +2245,12 @@
         "expected": {},
         "label": "empty object"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
     ]
   },
   {
@@ -2301,6 +2351,12 @@
         "expected": {},
         "label": "empty object"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
     ]
   },
   {
@@ -2447,6 +2503,10 @@
         "expected": false,
         "label": "different characters"
       }
+    ],
+    "companies": [
+      "apple",
+      "microsoft"
     ]
   },
   {

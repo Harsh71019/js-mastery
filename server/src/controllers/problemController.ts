@@ -25,6 +25,10 @@ export const collectionCounts = catchAsync(async (_req: Request, res: Response) 
   res.json(success(await problemService.getCollectionCounts()))
 })
 
+export const companyCounts = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await problemService.getCompanyCounts()))
+})
+
 export const studyPlans = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await getStudyPlans()))
 })

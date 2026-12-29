@@ -20,6 +20,7 @@ export interface ProblemListOptions {
   type?:        string
   patternTag?:  string
   collectionId?: string
+  company?:     string
   studyListId?: string
   status?: string
 }
@@ -35,7 +36,7 @@ const stripHiddenExpected = (tests: RawTest[]): RawTest[] =>
   tests.map((t) => (t.hidden ? { ...t, expected: null } : t))
 
 export const listProblems = async (opts: ProblemListOptions): Promise<ProblemListResult> => {
-  const { query, category, difficulty, search, type, patternTag, collectionId, studyListId, status } = opts
+  const { query, category, difficulty, search, type, patternTag, collectionId, company, studyListId, status } = opts
   const pagination = parsePagination(query)
 
   const filter: Record<string, unknown> = {}
@@ -44,6 +45,7 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   if (search)       filter.title        = { $regex: escapeRegex(search), $options: 'i' }
   if (patternTag)   filter.patternTag   = patternTag
   if (collectionId) filter.collectionId = collectionId
+  if (company)      filter.companies    = company
   if (type === 'coding')    filter.type = { $in: ['coding', null] }
   else if (type === 'quiz') filter.type = { $in: ['mcq', 'trick'] }
   else if (type)            filter.type = type
@@ -87,6 +89,8 @@ export const getPatterns = () => problemRepo.aggregatePatterns()
 export const getCategoryCounts = () => problemRepo.aggregateCategoryCounts()
 
 export const getCollectionCounts = () => problemRepo.aggregateCollectionCounts()
+
+export const getCompanyCounts = () => problemRepo.aggregateCompanyCounts()
 
 export const getQuizStats = async () => {
   const [quizzes, progress] = await Promise.all([

@@ -111,7 +111,12 @@
     ],
     "patternTag": "Prefix Sum",
     "patternExplanation": "A prefix sum array stores cumulative totals so any range sum query [i..j] can be answered in O(1) as prefix[j] - prefix[i-1] — trading one O(n) build pass for fast queries.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "prefix-suffix-2",
@@ -230,7 +235,16 @@
     ],
     "patternTag": "Prefix × Suffix Product",
     "patternExplanation": "Two passes — one left-to-right, one right-to-left — build prefix and suffix product arrays. Their product at each index gives the answer without division, in O(n) time.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "prefix-suffix-3",
@@ -346,7 +360,14 @@
     ],
     "patternTag": "Prefix Sum (Running Balance)",
     "patternExplanation": "Using totalSum and tracking leftSum enables evaluating rightSum in O(1) at each step, yielding an O(n) solution without allocating extra arrays.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "prefix-suffix-4",
@@ -456,7 +477,16 @@
     ],
     "patternTag": "Prefix Sum (Map Lookup)",
     "patternExplanation": "If prefixSum[j] - prefixSum[i] = k, then the subarray between i and j sums to k. A hash map tracks frequencies of past prefix sums in O(n) time.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "prefix-suffix-5",
@@ -584,7 +614,13 @@
     ],
     "patternTag": "Prefix Sum (Precomputed Accumulation)",
     "patternExplanation": "Precomputing the cumulative sum allows any arbitrary interval sum to be computed in O(1) time by taking the difference of two prefix entries.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "prefix-suffix-6",
@@ -691,7 +727,11 @@
     ],
     "patternTag": "Prefix Suffix (Simultaneous Difference)",
     "patternExplanation": "Accumulating from left while subtracting from total provides both prefixes and suffixes in a single pass with O(1) auxiliary space.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "google"
+    ]
   },
   {
     "id": "prefix-suffix-contiguous-array",
@@ -815,7 +855,13 @@
     "patternTag": "Prefix Sum + Hash Map",
     "patternExplanation": "By treating 0 as -1, equal count of 0s and 1s becomes a sub-array sum of 0, solvable with prefix sum index tracking in O(n).",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "prefix-suffix-continuous-subarray-sum",
@@ -938,6 +984,12 @@
     "patternTag": "Prefix Sum Modulo Arithmetic",
     "patternExplanation": "If prefixSum[j] % k === prefixSum[i] % k, then sum(nums[i+1..j]) is a multiple of k.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta"
+    ]
   }
 ]

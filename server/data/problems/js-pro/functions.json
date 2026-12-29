@@ -19,24 +19,48 @@
     "tests": [
       {
         "input": [],
-        "expected": [1, 2, 3],
+        "expected": [
+          1,
+          2,
+          3
+        ],
         "label": "Call counter 3 times"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const counter = fn();\n  return [counter(), counter(), counter()];\n}",
     "traceTable": {
       "inputLabel": "const count = createCounter()",
-      "columns": ["Call", "Internal count", "Return value"],
+      "columns": [
+        "Call",
+        "Internal count",
+        "Return value"
+      ],
       "rows": [
-        { "Call": "1st", "Internal count": 1, "Return value": 1 },
-        { "Call": "2nd", "Internal count": 2, "Return value": 2 },
-        { "Call": "3rd", "Internal count": 3, "Return value": 3 }
+        {
+          "Call": "1st",
+          "Internal count": 1,
+          "Return value": 1
+        },
+        {
+          "Call": "2nd",
+          "Internal count": 2,
+          "Return value": 2
+        },
+        {
+          "Call": "3rd",
+          "Internal count": 3,
+          "Return value": 3
+        }
       ]
     },
     "patternTag": "Closure",
     "patternExplanation": "Closures allow a function to access and manipulate variables from its outer scope even after the outer function has finished executing.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta"
+    ]
   },
   {
     "id": "fn-2",
@@ -58,12 +82,17 @@
     "solution": "function createSecretHolder(secret) {\n  let _secret = secret;\n  return {\n    getSecret: () => _secret,\n    setSecret: (newSecret) => {\n      _secret = newSecret;\n    }\n  };\n}",
     "tests": [
       {
-        "input": ["initial"],
+        "input": [
+          "initial"
+        ],
         "expected": "initial",
         "label": "Initial secret"
       },
       {
-        "input": ["initial", "updated"],
+        "input": [
+          "initial",
+          "updated"
+        ],
         "expected": "updated",
         "label": "Updated secret"
       }
@@ -71,16 +100,32 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const holder = fn(input[0]);\n  if (input.length > 1) {\n    holder.setSecret(input[1]);\n  }\n  return holder.getSecret();\n}",
     "traceTable": {
       "inputLabel": "const h = createSecretHolder('top-secret')",
-      "columns": ["Method", "Argument", "Internal secret"],
+      "columns": [
+        "Method",
+        "Argument",
+        "Internal secret"
+      ],
       "rows": [
-        { "Method": "getSecret", "Argument": "none", "Internal secret": "'top-secret'" },
-        { "Method": "setSecret", "Argument": "'new-code'", "Internal secret": "'new-code'" }
+        {
+          "Method": "getSecret",
+          "Argument": "none",
+          "Internal secret": "'top-secret'"
+        },
+        {
+          "Method": "setSecret",
+          "Argument": "'new-code'",
+          "Internal secret": "'new-code'"
+        }
       ]
     },
     "patternTag": "Encapsulation",
     "patternExplanation": "Closures provide a way to create private variables that cannot be accessed directly from outside the function scope, only through provided methods.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "fn-3",
@@ -102,12 +147,18 @@
     "solution": "function executeTwice(fn, x) {\n  return fn(fn(x));\n}",
     "tests": [
       {
-        "input": ["x => x + 1", 5],
+        "input": [
+          "x => x + 1",
+          5
+        ],
         "expected": 7,
         "label": "Add 1 twice"
       },
       {
-        "input": ["x => x * 2", 3],
+        "input": [
+          "x => x * 2",
+          3
+        ],
         "expected": 12,
         "label": "Multiply 2 twice"
       }
@@ -115,10 +166,22 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('return (' + input[0] + ')')();\n  return fn(callback, input[1]);\n}",
     "traceTable": {
       "inputLabel": "executeTwice(x => x * 2, 3)",
-      "columns": ["Step", "Action", "Result"],
+      "columns": [
+        "Step",
+        "Action",
+        "Result"
+      ],
       "rows": [
-        { "Step": 1, "Action": "fn(3)", "Result": 6 },
-        { "Step": 2, "Action": "fn(6)", "Result": 12 }
+        {
+          "Step": 1,
+          "Action": "fn(3)",
+          "Result": 6
+        },
+        {
+          "Step": 2,
+          "Action": "fn(6)",
+          "Result": 12
+        }
       ]
     },
     "patternTag": "Higher-Order Function",
@@ -145,12 +208,22 @@
     "solution": "function invokeWithContext(fn, context) {\n  return fn.call(context);\n}",
     "tests": [
       {
-        "input": ["function() { return 'Hello ' + this.name; }", { "name": "Alice" }],
+        "input": [
+          "function() { return 'Hello ' + this.name; }",
+          {
+            "name": "Alice"
+          }
+        ],
         "expected": "Hello Alice",
         "label": "Call with Alice context"
       },
       {
-        "input": ["function() { return this.id; }", { "id": 123 }],
+        "input": [
+          "function() { return this.id; }",
+          {
+            "id": 123
+          }
+        ],
         "expected": 123,
         "label": "Call with ID context"
       }
@@ -158,15 +231,29 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('return ' + input[0])();\n  return fn(callback, input[1]);\n}",
     "traceTable": {
       "inputLabel": "invokeWithContext(greet, { name: 'Alice' })",
-      "columns": ["Method", "Context object", "this.name inside fn", "Result"],
+      "columns": [
+        "Method",
+        "Context object",
+        "this.name inside fn",
+        "Result"
+      ],
       "rows": [
-        { "Method": "call", "Context object": "{ name: 'Alice' }", "this.name inside fn": "'Alice'", "Result": "'Hello Alice'" }
+        {
+          "Method": "call",
+          "Context object": "{ name: 'Alice' }",
+          "this.name inside fn": "'Alice'",
+          "Result": "'Hello Alice'"
+        }
       ]
     },
     "patternTag": "Function Context",
     "patternExplanation": "The call() method calls a function with a given 'this' value and arguments provided individually.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "netflix"
+    ]
   },
   {
     "id": "fn-5",
@@ -187,7 +274,16 @@
     "solution": "function invokeWithApply(fn, context, args) {\n  return fn.apply(context, args);\n}",
     "tests": [
       {
-        "input": ["function(a, b) { return this.prefix + (a + b); }", { "prefix": "Sum: " }, [10, 20]],
+        "input": [
+          "function(a, b) { return this.prefix + (a + b); }",
+          {
+            "prefix": "Sum: "
+          },
+          [
+            10,
+            20
+          ]
+        ],
         "expected": "Sum: 30",
         "label": "Apply with prefix and numbers"
       }
@@ -195,15 +291,29 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('return ' + input[0])();\n  return fn(callback, input[1], input[2]);\n}",
     "traceTable": {
       "inputLabel": "invokeWithApply(add, context, [10, 20])",
-      "columns": ["Method", "Context", "Args Array", "Result"],
+      "columns": [
+        "Method",
+        "Context",
+        "Args Array",
+        "Result"
+      ],
       "rows": [
-        { "Method": "apply", "Context": "{ prefix: 'Sum: ' }", "Args Array": "[10, 20]", "Result": "'Sum: 30'" }
+        {
+          "Method": "apply",
+          "Context": "{ prefix: 'Sum: ' }",
+          "Args Array": "[10, 20]",
+          "Result": "'Sum: 30'"
+        }
       ]
     },
     "patternTag": "Function Context",
     "patternExplanation": "The apply() method calls a function with a given 'this' value, and arguments provided as an array (or an array-like object).",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "netflix"
+    ]
   },
   {
     "id": "fn-6",
@@ -224,7 +334,12 @@
     "solution": "function createBoundFunction(fn, context) {\n  return fn.bind(context);\n}",
     "tests": [
       {
-        "input": ["function() { return this.user; }", { "user": "Bob" }],
+        "input": [
+          "function() { return this.user; }",
+          {
+            "user": "Bob"
+          }
+        ],
         "expected": "Bob",
         "label": "Bind and execute"
       }
@@ -232,16 +347,36 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('return ' + input[0])();\n  const bound = fn(callback, input[1]);\n  return bound();\n}",
     "traceTable": {
       "inputLabel": "const bound = createBoundFunction(fn, { user: 'Bob' })",
-      "columns": ["Step", "Action", "Context Bound", "Result of bound()"],
+      "columns": [
+        "Step",
+        "Action",
+        "Context Bound",
+        "Result of bound()"
+      ],
       "rows": [
-        { "Step": 1, "Action": "bind", "Context Bound": "{ user: 'Bob' }", "Result of bound()": "N/A" },
-        { "Step": 2, "Action": "call bound()", "Context Bound": "Inherited", "Result of bound()": "'Bob'" }
+        {
+          "Step": 1,
+          "Action": "bind",
+          "Context Bound": "{ user: 'Bob' }",
+          "Result of bound()": "N/A"
+        },
+        {
+          "Step": 2,
+          "Action": "call bound()",
+          "Context Bound": "Inherited",
+          "Result of bound()": "'Bob'"
+        }
       ]
     },
     "patternTag": "Function Context",
     "patternExplanation": "The bind() method creates a new function that, when called, has its 'this' keyword set to the provided value.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
   },
   {
     "id": "fn-7",
@@ -262,24 +397,49 @@
     "solution": "function getContextObject(val) {\n  return {\n    value: val,\n    regular: function() {\n      return this.value;\n    },\n    arrow: () => {\n      return this.value;\n    }\n  };\n}",
     "tests": [
       {
-        "input": [42],
-        "expected": [42, null],
+        "input": [
+          42
+        ],
+        "expected": [
+          42,
+          null
+        ],
         "label": "Check regular vs arrow"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const obj = fn(input[0]);\n  const regResult = obj.regular();\n  const arrowResult = obj.arrow();\n  // In most test environments, arrowResult will be undefined/null\n  return [regResult, arrowResult === undefined ? null : arrowResult];\n}",
     "traceTable": {
       "inputLabel": "const obj = getContextObject(42)",
-      "columns": ["Method", "Type", "this binding", "Result"],
+      "columns": [
+        "Method",
+        "Type",
+        "this binding",
+        "Result"
+      ],
       "rows": [
-        { "Method": "obj.regular()", "Type": "Regular", "this binding": "The object 'obj'", "Result": "42" },
-        { "Method": "obj.arrow()", "Type": "Arrow", "this binding": "Lexical scope", "Result": "undefined" }
+        {
+          "Method": "obj.regular()",
+          "Type": "Regular",
+          "this binding": "The object 'obj'",
+          "Result": "42"
+        },
+        {
+          "Method": "obj.arrow()",
+          "Type": "Arrow",
+          "this binding": "Lexical scope",
+          "Result": "undefined"
+        }
       ]
     },
     "patternTag": "Lexical this",
     "patternExplanation": "Arrow functions do not have their own 'this'. They inherit 'this' from the enclosing lexical scope, which is useful for callbacks but not for defining object methods.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "bloomberg",
+      "netflix"
+    ]
   },
   {
     "id": "fn-8",
@@ -300,12 +460,18 @@
     "solution": "function add(x) {\n  return function(y) {\n    return x + y;\n  };\n}",
     "tests": [
       {
-        "input": [1, 2],
+        "input": [
+          1,
+          2
+        ],
         "expected": 3,
         "label": "add(1)(2)"
       },
       {
-        "input": [10, 20],
+        "input": [
+          10,
+          20
+        ],
         "expected": 30,
         "label": "add(10)(20)"
       }
@@ -313,16 +479,37 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(input[0])(input[1]);\n}",
     "traceTable": {
       "inputLabel": "add(1)(2)",
-      "columns": ["Call", "Argument", "Scope Context", "Return Value"],
+      "columns": [
+        "Call",
+        "Argument",
+        "Scope Context",
+        "Return Value"
+      ],
       "rows": [
-        { "Call": "add(1)", "Argument": "x=1", "Scope Context": "Outer", "Return Value": "[Function]" },
-        { "Call": "(2)", "Argument": "y=2", "Scope Context": "Inner (sees x=1)", "Return Value": "3" }
+        {
+          "Call": "add(1)",
+          "Argument": "x=1",
+          "Scope Context": "Outer",
+          "Return Value": "[Function]"
+        },
+        {
+          "Call": "(2)",
+          "Argument": "y=2",
+          "Scope Context": "Inner (sees x=1)",
+          "Return Value": "3"
+        }
       ]
     },
     "patternTag": "Currying",
     "patternExplanation": "Currying is a transformation of functions that translates a function from callable as f(a, b, c) into callable as f(a)(b)(c).",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "fn-9",
@@ -343,12 +530,21 @@
     "solution": "function partial(fn, ...args) {\n  return function(...moreArgs) {\n    return fn(...args, ...moreArgs);\n  };\n}",
     "tests": [
       {
-        "input": ["(a, b, c) => a + b + c", 1, 2, 3],
+        "input": [
+          "(a, b, c) => a + b + c",
+          1,
+          2,
+          3
+        ],
         "expected": 6,
         "label": "Partial add with 1, 2 then 3"
       },
       {
-        "input": ["(greet, name) => greet + ' ' + name", "Hello", "World"],
+        "input": [
+          "(greet, name) => greet + ' ' + name",
+          "Hello",
+          "World"
+        ],
         "expected": "Hello World",
         "label": "Partial greeting"
       }
@@ -356,15 +552,32 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const callback = new Function('...args', 'return (' + input[0] + ')(...args)');\n  const initialArgs = input.slice(1, input.length - 1);\n  const lastArg = input[input.length - 1];\n  const partiallyApplied = fn(callback, ...initialArgs);\n  return partiallyApplied(lastArg);\n}",
     "traceTable": {
       "inputLabel": "partial(add3, 1, 2)(3)",
-      "columns": ["Function", "Initial Args", "New Args", "Final Call", "Result"],
+      "columns": [
+        "Function",
+        "Initial Args",
+        "New Args",
+        "Final Call",
+        "Result"
+      ],
       "rows": [
-        { "Function": "add3", "Initial Args": "[1, 2]", "New Args": "[3]", "Final Call": "add3(1, 2, 3)", "Result": "6" }
+        {
+          "Function": "add3",
+          "Initial Args": "[1, 2]",
+          "New Args": "[3]",
+          "Final Call": "add3(1, 2, 3)",
+          "Result": "6"
+        }
       ]
     },
     "patternTag": "Partial Application",
     "patternExplanation": "Partial application refers to the process of fixing a number of arguments to a function, producing another function of smaller arity.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "google",
+      "stripe"
+    ]
   },
   {
     "id": "fn-10",
@@ -387,25 +600,68 @@
     "solution": "function memoize(fn) {\n  const cache = new Map();\n  return function(...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) {\n      return cache.get(key);\n    }\n    const result = fn(...args);\n    cache.set(key, result);\n    return result;\n  };\n}",
     "tests": [
       {
-        "input": ["(n) => n * n", [5, 5, 2]],
-        "expected": [25, 25, 4, 2],
+        "input": [
+          "(n) => n * n",
+          [
+            5,
+            5,
+            2
+          ]
+        ],
+        "expected": [
+          25,
+          25,
+          4,
+          2
+        ],
         "label": "Memoize square function (called with 5 twice, then 2)"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const inner = new Function('return (' + input[0] + ')')();\n  const context = { calls: 0 };\n  const boundFn = function(...args) {\n    context.calls++;\n    return inner(...args);\n  };\n  const memoized = fn(boundFn);\n  const results = input[1].map(arg => memoized(arg));\n  return [...results, context.calls];\n}",
     "traceTable": {
       "inputLabel": "memoizedSquare(5)",
-      "columns": ["Call", "Arg", "Cache Hit", "Internal Calls", "Result"],
+      "columns": [
+        "Call",
+        "Arg",
+        "Cache Hit",
+        "Internal Calls",
+        "Result"
+      ],
       "rows": [
-        { "Call": "1st", "Arg": "5", "Cache Hit": "No", "Internal Calls": "1", "Result": "25" },
-        { "Call": "2nd", "Arg": "5", "Cache Hit": "Yes", "Internal Calls": "1", "Result": "25" },
-        { "Call": "3rd", "Arg": "2", "Cache Hit": "No", "Internal Calls": "2", "Result": "4" }
+        {
+          "Call": "1st",
+          "Arg": "5",
+          "Cache Hit": "No",
+          "Internal Calls": "1",
+          "Result": "25"
+        },
+        {
+          "Call": "2nd",
+          "Arg": "5",
+          "Cache Hit": "Yes",
+          "Internal Calls": "1",
+          "Result": "25"
+        },
+        {
+          "Call": "3rd",
+          "Arg": "2",
+          "Cache Hit": "No",
+          "Internal Calls": "2",
+          "Result": "4"
+        }
       ]
     },
     "patternTag": "Memoization",
     "patternExplanation": "Memoization is an optimization technique used primarily to speed up computer programs by storing the results of expensive function calls and returning the cached result when the same inputs occur again.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "fn-11",
@@ -426,17 +682,23 @@
     "solution": "function factorial(n) {\n  if (n === 0) return 1;\n  return n * factorial(n - 1);\n}",
     "tests": [
       {
-        "input": [5],
+        "input": [
+          5
+        ],
         "expected": 120,
         "label": "Factorial of 5"
       },
       {
-        "input": [0],
+        "input": [
+          0
+        ],
         "expected": 1,
         "label": "Factorial of 0"
       },
       {
-        "input": [3],
+        "input": [
+          3
+        ],
         "expected": 6,
         "label": "Factorial of 3"
       }
@@ -444,12 +706,37 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(input[0]);\n}",
     "traceTable": {
       "inputLabel": "factorial(3)",
-      "columns": ["Step", "Call", "Expression", "Return"],
+      "columns": [
+        "Step",
+        "Call",
+        "Expression",
+        "Return"
+      ],
       "rows": [
-        { "Step": 1, "Call": "factorial(3)", "Expression": "3 * factorial(2)", "Return": "6" },
-        { "Step": 2, "Call": "factorial(2)", "Expression": "2 * factorial(1)", "Return": "2" },
-        { "Step": 3, "Call": "factorial(1)", "Expression": "1 * factorial(0)", "Return": "1" },
-        { "Step": 4, "Call": "factorial(0)", "Expression": "Base Case", "Return": "1" }
+        {
+          "Step": 1,
+          "Call": "factorial(3)",
+          "Expression": "3 * factorial(2)",
+          "Return": "6"
+        },
+        {
+          "Step": 2,
+          "Call": "factorial(2)",
+          "Expression": "2 * factorial(1)",
+          "Return": "2"
+        },
+        {
+          "Step": 3,
+          "Call": "factorial(1)",
+          "Expression": "1 * factorial(0)",
+          "Return": "1"
+        },
+        {
+          "Step": 4,
+          "Call": "factorial(0)",
+          "Expression": "Base Case",
+          "Return": "1"
+        }
       ]
     },
     "patternTag": "Recursion",
@@ -476,17 +763,23 @@
     "solution": "function fibonacci(n) {\n  if (n <= 1) return n;\n  return fibonacci(n - 1) + fibonacci(n - 2);\n}",
     "tests": [
       {
-        "input": [0],
+        "input": [
+          0
+        ],
         "expected": 0,
         "label": "Fibonacci(0)"
       },
       {
-        "input": [1],
+        "input": [
+          1
+        ],
         "expected": 1,
         "label": "Fibonacci(1)"
       },
       {
-        "input": [6],
+        "input": [
+          6
+        ],
         "expected": 8,
         "label": "Fibonacci(6)"
       }
@@ -494,19 +787,47 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(input[0]);\n}",
     "traceTable": {
       "inputLabel": "fibonacci(4)",
-      "columns": ["Call", "Result Calculation", "Final Value"],
+      "columns": [
+        "Call",
+        "Result Calculation",
+        "Final Value"
+      ],
       "rows": [
-        { "Call": "fib(4)", "Result Calculation": "fib(3) + fib(2)", "Final Value": "3" },
-        { "Call": "fib(3)", "Result Calculation": "fib(2) + fib(1)", "Final Value": "2" },
-        { "Call": "fib(2)", "Result Calculation": "fib(1) + fib(0)", "Final Value": "1" },
-        { "Call": "fib(1)", "Result Calculation": "Base Case", "Final Value": "1" },
-        { "Call": "fib(0)", "Result Calculation": "Base Case", "Final Value": "0" }
+        {
+          "Call": "fib(4)",
+          "Result Calculation": "fib(3) + fib(2)",
+          "Final Value": "3"
+        },
+        {
+          "Call": "fib(3)",
+          "Result Calculation": "fib(2) + fib(1)",
+          "Final Value": "2"
+        },
+        {
+          "Call": "fib(2)",
+          "Result Calculation": "fib(1) + fib(0)",
+          "Final Value": "1"
+        },
+        {
+          "Call": "fib(1)",
+          "Result Calculation": "Base Case",
+          "Final Value": "1"
+        },
+        {
+          "Call": "fib(0)",
+          "Result Calculation": "Base Case",
+          "Final Value": "0"
+        }
       ]
     },
     "patternTag": "Recursion",
     "patternExplanation": "The Fibonacci sequence is a classic example of recursion where each number is the sum of the two preceding ones.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "microsoft"
+    ]
   },
   {
     "id": "fn-13",
@@ -535,16 +856,31 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn();\n}",
     "traceTable": {
       "inputLabel": "getIIFEResult()",
-      "columns": ["Phase", "Action", "Result"],
+      "columns": [
+        "Phase",
+        "Action",
+        "Result"
+      ],
       "rows": [
-        { "Phase": "Definition", "Action": "Define anonymous function", "Result": "Function Object" },
-        { "Phase": "Invocation", "Action": "() immediately follows", "Result": "'Success'" }
+        {
+          "Phase": "Definition",
+          "Action": "Define anonymous function",
+          "Result": "Function Object"
+        },
+        {
+          "Phase": "Invocation",
+          "Action": "() immediately follows",
+          "Result": "'Success'"
+        }
       ]
     },
     "patternTag": "IIFE",
     "patternExplanation": "An IIFE is a JavaScript function that runs as soon as it is defined. It's often used to create a private scope.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple"
+    ]
   },
   {
     "id": "fn-14",
@@ -566,12 +902,20 @@
     "solution": "function pipe(...fns) {\n  return function(x) {\n    return fns.reduce((v, f) => f(v), x);\n  };\n}",
     "tests": [
       {
-        "input": ["x => x + 1", "x => x * 2", 5],
+        "input": [
+          "x => x + 1",
+          "x => x * 2",
+          5
+        ],
         "expected": 12,
         "label": "pipe(add1, double)(5) -> (5+1)*2 = 12"
       },
       {
-        "input": ["x => x.toUpperCase()", "x => x + '!'", "hello"],
+        "input": [
+          "x => x.toUpperCase()",
+          "x => x + '!'",
+          "hello"
+        ],
         "expected": "HELLO!",
         "label": "pipe(upper, exclaim)('hello')"
       }
@@ -579,16 +923,33 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const functions = input.slice(0, input.length - 1).map(s => new Function('return (' + s + ')')());\n  const initialValue = input[input.length - 1];\n  return fn(...functions)(initialValue);\n}",
     "traceTable": {
       "inputLabel": "pipe(add1, double)(5)",
-      "columns": ["Function", "Input", "Output"],
+      "columns": [
+        "Function",
+        "Input",
+        "Output"
+      ],
       "rows": [
-        { "Function": "add1", "Input": "5", "Output": "6" },
-        { "Function": "double", "Input": "6", "Output": "12" }
+        {
+          "Function": "add1",
+          "Input": "5",
+          "Output": "6"
+        },
+        {
+          "Function": "double",
+          "Input": "6",
+          "Output": "12"
+        }
       ]
     },
     "patternTag": "Composition",
     "patternExplanation": "Function composition is the process of combining two or more functions to produce a new function. 'Piping' specifically refers to left-to-right composition.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "google",
+      "stripe"
+    ]
   },
   {
     "id": "fn-15",
@@ -615,12 +976,17 @@
         "label": "0 arguments"
       },
       {
-        "input": [5],
+        "input": [
+          5
+        ],
         "expected": 15,
         "label": "1 argument (5 + 10)"
       },
       {
-        "input": [10, 20],
+        "input": [
+          10,
+          20
+        ],
         "expected": 30,
         "label": "2 arguments (10 + 20)"
       }
@@ -628,17 +994,40 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(...input);\n}",
     "traceTable": {
       "inputLabel": "flexibleAdd(...args)",
-      "columns": ["Args Passed", "Length", "Logic Applied", "Result"],
+      "columns": [
+        "Args Passed",
+        "Length",
+        "Logic Applied",
+        "Result"
+      ],
       "rows": [
-        { "Args Passed": "[]", "Length": "0", "Logic Applied": "Return 0", "Result": "0" },
-        { "Args Passed": "[5]", "Length": "1", "Logic Applied": "5 + 10", "Result": "15" },
-        { "Args Passed": "[10, 20]", "Length": "2", "Logic Applied": "10 + 20", "Result": "30" }
+        {
+          "Args Passed": "[]",
+          "Length": "0",
+          "Logic Applied": "Return 0",
+          "Result": "0"
+        },
+        {
+          "Args Passed": "[5]",
+          "Length": "1",
+          "Logic Applied": "5 + 10",
+          "Result": "15"
+        },
+        {
+          "Args Passed": "[10, 20]",
+          "Length": "2",
+          "Logic Applied": "10 + 20",
+          "Result": "30"
+        }
       ]
     },
     "patternTag": "Overloading",
     "patternExplanation": "Function overloading can be simulated in JavaScript by inspecting the number and types of arguments passed at runtime.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "bloomberg"
+    ]
   },
   {
     "id": "fn-16",
@@ -661,25 +1050,59 @@
     "solution": "function once(fn) {\n  let called = false;\n  let result;\n  return function(...args) {\n    if (!called) {\n      called = true;\n      result = fn(...args);\n    }\n    return result;\n  };\n}",
     "tests": [
       {
-        "input": ["(x) => x + 1", 5],
-        "expected": [6, 6, 6],
+        "input": [
+          "(x) => x + 1",
+          5
+        ],
+        "expected": [
+          6,
+          6,
+          6
+        ],
         "label": "Called multiple times"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  let calls = 0;\n  const original = new Function('x', 'this.calls++; return x + 1;');\n  const context = { calls: 0 };\n  const onceFn = fn(original.bind(context));\n  const res1 = onceFn(input[1]);\n  const res2 = onceFn(input[1] + 10);\n  const res3 = onceFn(input[1] + 20);\n  // context.calls should be 1\n  return [res1, res2, res3, context.calls].slice(0, 3);\n}",
     "traceTable": {
       "inputLabel": "const onceAdd = once(x => x + 1)",
-      "columns": ["Call", "Input", "Executed Original?", "Return Value"],
+      "columns": [
+        "Call",
+        "Input",
+        "Executed Original?",
+        "Return Value"
+      ],
       "rows": [
-        { "Call": "1st", "Input": "5", "Executed Original?": "Yes", "Return Value": "6" },
-        { "Call": "2nd", "Input": "10", "Executed Original?": "No", "Return Value": "6" },
-        { "Call": "3rd", "Input": "15", "Executed Original?": "No", "Return Value": "6" }
+        {
+          "Call": "1st",
+          "Input": "5",
+          "Executed Original?": "Yes",
+          "Return Value": "6"
+        },
+        {
+          "Call": "2nd",
+          "Input": "10",
+          "Executed Original?": "No",
+          "Return Value": "6"
+        },
+        {
+          "Call": "3rd",
+          "Input": "15",
+          "Executed Original?": "No",
+          "Return Value": "6"
+        }
       ]
     },
     "patternTag": "Once Pattern",
     "patternExplanation": "The 'once' pattern uses a closure to maintain state (whether the function has been called) and cache the result of the first execution.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "fn-17",
@@ -700,7 +1123,12 @@
     "solution": "function sumAll(...args) {\n  return args.reduce((acc, curr) => acc + curr, 0);\n}",
     "tests": [
       {
-        "input": [1, 2, 3, 4],
+        "input": [
+          1,
+          2,
+          3,
+          4
+        ],
         "expected": 10,
         "label": "Sum 1, 2, 3, 4"
       },
@@ -710,7 +1138,9 @@
         "label": "No arguments"
       },
       {
-        "input": [10],
+        "input": [
+          10
+        ],
         "expected": 10,
         "label": "Single argument"
       }
@@ -718,9 +1148,19 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(...input);\n}",
     "traceTable": {
       "inputLabel": "sumAll(1, 2, 3)",
-      "columns": ["Arguments", "Rest Array", "Calculation", "Result"],
+      "columns": [
+        "Arguments",
+        "Rest Array",
+        "Calculation",
+        "Result"
+      ],
       "rows": [
-        { "Arguments": "1, 2, 3", "Rest Array": "[1, 2, 3]", "Calculation": "1+2+3", "Result": "6" }
+        {
+          "Arguments": "1, 2, 3",
+          "Rest Array": "[1, 2, 3]",
+          "Calculation": "1+2+3",
+          "Result": "6"
+        }
       ]
     },
     "patternTag": "Rest Parameters",
@@ -747,12 +1187,17 @@
     "solution": "function greet(name = 'Guest', greeting = 'Hello') {\n  return `${greeting}, ${name}!`;\n}",
     "tests": [
       {
-        "input": ["Alice", "Welcome"],
+        "input": [
+          "Alice",
+          "Welcome"
+        ],
         "expected": "Welcome, Alice!",
         "label": "Both arguments provided"
       },
       {
-        "input": ["Bob"],
+        "input": [
+          "Bob"
+        ],
         "expected": "Hello, Bob!",
         "label": "Only name provided"
       },
@@ -765,10 +1210,28 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  return fn(...input);\n}",
     "traceTable": {
       "inputLabel": "greet('Alice')",
-      "columns": ["Arg1 (name)", "Arg2 (greeting)", "Used Name", "Used Greeting", "Result"],
+      "columns": [
+        "Arg1 (name)",
+        "Arg2 (greeting)",
+        "Used Name",
+        "Used Greeting",
+        "Result"
+      ],
       "rows": [
-        { "Arg1 (name)": "'Alice'", "Arg2 (greeting)": "undefined", "Used Name": "'Alice'", "Used Greeting": "'Hello'", "Result": "'Hello, Alice!'" },
-        { "Arg1 (name)": "undefined", "Arg2 (greeting)": "undefined", "Used Name": "'Guest'", "Used Greeting": "'Hello'", "Result": "'Hello, Guest!'" }
+        {
+          "Arg1 (name)": "'Alice'",
+          "Arg2 (greeting)": "undefined",
+          "Used Name": "'Alice'",
+          "Used Greeting": "'Hello'",
+          "Result": "'Hello, Alice!'"
+        },
+        {
+          "Arg1 (name)": "undefined",
+          "Arg2 (greeting)": "undefined",
+          "Used Name": "'Guest'",
+          "Used Greeting": "'Hello'",
+          "Result": "'Hello, Guest!'"
+        }
       ]
     },
     "patternTag": "Default Parameters",
@@ -795,18 +1258,35 @@
     "solution": "function getFuncInfo(fn) {\n  return {\n    name: fn.name,\n    length: fn.length\n  };\n}",
     "tests": [
       {
-        "input": ["function calculate(a, b, c) {}"],
-        "expected": { "name": "calculate", "length": 3 },
+        "input": [
+          "function calculate(a, b, c) {}"
+        ],
+        "expected": {
+          "name": "calculate",
+          "length": 3
+        },
         "label": "Check named function with 3 args"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const target = new Function('a', 'b', 'c', 'return');\n  // Object.defineProperty to set name since new Function gives 'anonymous'\n  Object.defineProperty(target, 'name', { value: 'calculate' });\n  return fn(target);\n}",
     "traceTable": {
       "inputLabel": "getFuncInfo(function test(x, y) {})",
-      "columns": ["Property", "Meaning", "Value"],
+      "columns": [
+        "Property",
+        "Meaning",
+        "Value"
+      ],
       "rows": [
-        { "Property": "name", "Meaning": "Function identifier", "Value": "'test'" },
-        { "Property": "length", "Meaning": "Number of formal parameters", "Value": "2" }
+        {
+          "Property": "name",
+          "Meaning": "Function identifier",
+          "Value": "'test'"
+        },
+        {
+          "Property": "length",
+          "Meaning": "Number of formal parameters",
+          "Value": "2"
+        }
       ]
     },
     "patternTag": "Function Objects",
@@ -834,24 +1314,58 @@
     "solution": "function createCallbacks(n) {\n  const callbacks = [];\n  for (let i = 0; i < n; i++) {\n    callbacks.push(function() {\n      return i;\n    });\n  }\n  return callbacks;\n}",
     "tests": [
       {
-        "input": [3],
-        "expected": [0, 1, 2],
+        "input": [
+          3
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ],
         "label": "Call all callbacks"
       }
     ],
     "testRunnerWrapper": "function runner(fn, input) {\n  const callbacks = fn(input[0]);\n  return callbacks.map(c => c());\n}",
     "traceTable": {
       "inputLabel": "createCallbacks(3)",
-      "columns": ["Index", "Variable Type", "Closure Scope", "Return Value"],
+      "columns": [
+        "Index",
+        "Variable Type",
+        "Closure Scope",
+        "Return Value"
+      ],
       "rows": [
-        { "Index": "0", "Variable Type": "let (block-scoped)", "Closure Scope": "Unique for i=0", "Return Value": "0" },
-        { "Index": "1", "Variable Type": "let (block-scoped)", "Closure Scope": "Unique for i=1", "Return Value": "1" },
-        { "Index": "2", "Variable Type": "let (block-scoped)", "Closure Scope": "Unique for i=2", "Return Value": "2" }
+        {
+          "Index": "0",
+          "Variable Type": "let (block-scoped)",
+          "Closure Scope": "Unique for i=0",
+          "Return Value": "0"
+        },
+        {
+          "Index": "1",
+          "Variable Type": "let (block-scoped)",
+          "Closure Scope": "Unique for i=1",
+          "Return Value": "1"
+        },
+        {
+          "Index": "2",
+          "Variable Type": "let (block-scoped)",
+          "Closure Scope": "Unique for i=2",
+          "Return Value": "2"
+        }
       ]
     },
     "patternTag": "Closure Scope",
     "patternExplanation": "Variables declared with 'var' are function-scoped, while 'let' is block-scoped. In a loop, 'let' creates a new binding for each iteration, which is essential for closures to capture the correct value.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "netflix"
+    ]
   }
 ]
