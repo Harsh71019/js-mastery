@@ -30,8 +30,6 @@ export const Layout = (): React.JSX.Element => {
     if (navigationType === 'PUSH') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
 
-  const hideSidebarCompletely = isProblemRoute && collapsed
-
   return (
     <ClickSpark
       sparkColor={['#4f8dff', '#9b7bff', '#2dd4a0']}
@@ -81,12 +79,7 @@ export const Layout = (): React.JSX.Element => {
       )}
 
       <div className="flex min-h-dvh w-full pt-(--app-header-height)">
-        {!hideSidebarCompletely && (
-          <Sidebar
-            compact={collapsed}
-            onToggleCompact={() => save(collapsed ? 'expanded' : 'collapsed')}
-          />
-        )}
+        {!collapsed && <Sidebar />}
 
         <main
           className={`min-w-0 flex-1 ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] ${

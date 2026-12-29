@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 
-interface BreadcrumbItem {
+export interface BreadcrumbItem {
   readonly label: string
   readonly path?: string
   readonly active?: boolean
