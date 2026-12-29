@@ -13,6 +13,7 @@ const DEFAULT_FILTERS: FilterState = {
   difficulty: 'all',
   category: 'all',
   collectionId: 'all',
+  company: 'all',
   status: 'all',
   type: 'all',
 }
@@ -31,9 +32,10 @@ export const PatternPage = (): React.JSX.Element => {
       type: filters.type,
       status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
+      company: !filters.company || filters.company === 'all' ? undefined : filters.company,
       patternTag: tag,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.status, tag],
+    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.company, filters.status, tag],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
@@ -64,7 +66,7 @@ export const PatternPage = (): React.JSX.Element => {
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-2xl border-b-0 overflow-hidden">
+        <div className="glass-card rounded-t-2xl border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

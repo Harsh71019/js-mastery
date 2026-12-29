@@ -169,7 +169,12 @@
     ],
     "patternTag": "Mirror Check",
     "patternExplanation": "Compare index i from the start with index (length - 1 - i) from the end, looping only to the midpoint — this is the in-place palindrome check.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "reverse-loops-3",
@@ -589,7 +594,13 @@
     ],
     "patternTag": "Reverse Loops (Word Token Reversal)",
     "patternExplanation": "Traversing tokenized word arrays backwards reverses token order without mutating individual word character order.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "microsoft"
+    ]
   },
   {
     "id": "reverse-loops-8",

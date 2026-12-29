@@ -383,37 +383,73 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   {/* Main In-Depth Markdown Content */}
                   <div className="prose prose-invert max-w-none text-text-secondary font-geist leading-relaxed space-y-5 text-sm sm:text-base">
                     {article?.content ? (
-                      article.content.split('\n\n').map((paragraph, idx) => {
-                        if (paragraph.startsWith('### ')) {
-                          return (
-                            <h3 key={idx} className="text-lg font-bold text-white tracking-tight pt-4 border-t border-white/5 font-geist">
-                              {paragraph.replace('### ', '')}
-                            </h3>
-                          )
-                        }
-                        if (paragraph.startsWith('## ')) {
-                          return (
-                            <h2 key={idx} className="text-xl font-bold text-white tracking-tight pt-6 font-geist flex items-center gap-2">
-                              <Layers size={18} className="text-accent-blue" />
-                              {paragraph.replace('## ', '')}
-                            </h2>
-                          )
-                        }
-                        if (paragraph.startsWith('```')) {
-                          const lines = paragraph.split('\n')
-                          const code = lines.slice(1, -1).join('\n')
-                          return (
-                            <pre key={idx} className="p-4 rounded-xl bg-black/60 border border-white/10 font-mono text-xs text-text-secondary overflow-x-auto">
-                              <code>{code}</code>
-                            </pre>
-                          )
-                        }
-                        return (
-                          <p key={idx} className="text-text-secondary text-sm sm:text-[15px] leading-relaxed">
-                            {paragraph}
-                          </p>
+                      article.content
+                        .split(/(```[\s\S]*?```)/g)
+                        .flatMap((chunk) =>
+                          chunk.startsWith('```')
+                            ? [chunk]
+                            : chunk.split('\n\n').map((p) => p.trim()).filter(Boolean)
                         )
-                      })
+                        .map((block, idx) => {
+                          if (block.startsWith('```')) {
+                            const lines = block.split('\n')
+                            const lang = lines[0]?.replace(/^```/, '').trim().toLowerCase() || ''
+                            const code = lines.slice(1, -1).join('\n')
+                            const isDiagram = lang === 'diagram' || lang === 'ascii' || lang === ''
+                            return (
+                              <div
+                                key={idx}
+                                className="rounded-2xl bg-black/60 border border-white/10 overflow-hidden shadow-lg"
+                              >
+                                <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-white/[0.03]">
+                                  <span className="text-[10px] font-bold uppercase tracking-widest text-accent-blue font-geist">
+                                    {isDiagram ? 'Visual Execution Diagram' : lang.toUpperCase()}
+                                  </span>
+                                  <span className="text-[9px] font-bold uppercase tracking-wider text-text-tertiary font-geist">
+                                    {isDiagram ? 'Step-by-Step Trace' : 'Code'}
+                                  </span>
+                                </div>
+                                <pre className="p-4 font-mono text-xs text-text-primary/90 leading-relaxed overflow-x-auto whitespace-pre">
+                                  <code>{code}</code>
+                                </pre>
+                              </div>
+                            )
+                          }
+                          if (block.startsWith('### ')) {
+                            return (
+                              <h3 key={idx} className="text-lg font-bold text-white tracking-tight pt-4 border-t border-white/5 font-geist">
+                                {block.replace('### ', '')}
+                              </h3>
+                            )
+                          }
+                          if (block.startsWith('## ')) {
+                            return (
+                              <h2 key={idx} className="text-xl font-bold text-white tracking-tight pt-6 font-geist flex items-center gap-2">
+                                <Layers size={18} className="text-accent-blue shrink-0" />
+                                {block.replace('## ', '')}
+                              </h2>
+                            )
+                          }
+                          const formatInline = (text: string) =>
+                            text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((tok, i) => {
+                              if (tok.startsWith('**') && tok.endsWith('**')) {
+                                return <strong key={i} className="font-semibold text-white">{tok.slice(2, -2)}</strong>
+                              }
+                              if (tok.startsWith('`') && tok.endsWith('`')) {
+                                return (
+                                  <code key={i} className="px-1.5 py-0.5 rounded bg-white/[0.06] text-accent-amber font-mono text-[13px] border border-white/10">
+                                    {tok.slice(1, -1)}
+                                  </code>
+                                )
+                              }
+                              return <React.Fragment key={i}>{tok}</React.Fragment>
+                            })
+                          return (
+                            <p key={idx} className="text-text-secondary text-sm sm:text-[15px] leading-relaxed whitespace-pre-line">
+                              {formatInline(block)}
+                            </p>
+                          )
+                        })
                     ) : (
                       <div className="p-6 rounded-xl bg-white/[0.02] border border-white/5 text-center text-text-tertiary">
                         <BookOpen size={24} className="mx-auto mb-2 opacity-50" />

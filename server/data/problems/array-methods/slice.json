@@ -15,17 +15,62 @@
     "starterCode": "function getMiddlePortion(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3, 4]",
-      "columns": ["start", "end", "result"],
+      "columns": [
+        "start",
+        "end",
+        "result"
+      ],
       "rows": [
-        { "start": 1, "end": 3, "result": "[2, 3]" }
+        {
+          "start": 1,
+          "end": 3,
+          "result": "[2, 3]"
+        }
       ]
     },
     "skeletonHint": "function getMiddlePortion(arr) {\n  return arr.slice(____, arr.length - ____);\n}",
     "solution": "function getMiddlePortion(arr) {\n  return arr.slice(1, arr.length - 1);\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5]], "expected": [2, 3, 4], "label": "5 elements" },
-      { "input": [["a", "b", "c"]], "expected": ["b"], "label": "3 elements" },
-      { "input": [[1, 2]], "expected": [], "label": "2 elements (empty result)" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          4
+        ],
+        "label": "5 elements"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": [
+          "b"
+        ],
+        "label": "3 elements"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [],
+        "label": "2 elements (empty result)"
+      }
     ],
     "patternTag": "Array Slicing",
     "patternExplanation": ".slice(start, end) extracts a section of an array without modifying the original.",
@@ -47,16 +92,44 @@
     "starterCode": "function cloneArray(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 20]",
-      "columns": ["operation", "result", "isSameRef?"],
+      "columns": [
+        "operation",
+        "result",
+        "isSameRef?"
+      ],
       "rows": [
-        { "operation": "arr.slice()", "result": "[10, 20]", "isSameRef?": "false" }
+        {
+          "operation": "arr.slice()",
+          "result": "[10, 20]",
+          "isSameRef?": "false"
+        }
       ]
     },
     "skeletonHint": "function cloneArray(arr) {\n  return arr.____();\n}",
     "solution": "function cloneArray(arr) {\n  return arr.slice();\n}",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": [1, 2, 3], "label": "clones data" },
-      { "input": [[]], "expected": [], "label": "clones empty" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "clones data"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "clones empty"
+      }
     ],
     "patternTag": "Array Cloning",
     "patternExplanation": "Calling .slice() with no arguments is a classic way to create a shallow copy of an array.",
@@ -78,17 +151,64 @@
     "starterCode": "function getLastN(arr, n) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3, 4], n = 2",
-      "columns": ["index", "result"],
+      "columns": [
+        "index",
+        "result"
+      ],
       "rows": [
-        { "index": -2, "result": "[3, 4]" }
+        {
+          "index": -2,
+          "result": "[3, 4]"
+        }
       ]
     },
     "skeletonHint": "function getLastN(arr, n) {\n  return arr.slice(-____);\n}",
     "solution": "function getLastN(arr, n) {\n  if (n === 0) return [];\n  return arr.slice(-n);\n}",
     "tests": [
-      { "input": [[10, 20, 30, 40], 2], "expected": [30, 40], "label": "last 2" },
-      { "input": [["a", "b", "c"], 1], "expected": ["c"], "label": "last 1" },
-      { "input": [[1, 2], 5], "expected": [1, 2], "label": "n exceeds length" }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          2
+        ],
+        "expected": [
+          30,
+          40
+        ],
+        "label": "last 2"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expected": [
+          "c"
+        ],
+        "label": "last 1"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "n exceeds length"
+      }
     ],
     "patternTag": "Negative Indexing",
     "patternExplanation": "A negative start index in .slice() counts from the end of the array, making it perfect for 'take' operations.",
@@ -110,17 +230,52 @@
     "starterCode": "function allButLast(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["start", "end", "result"],
+      "columns": [
+        "start",
+        "end",
+        "result"
+      ],
       "rows": [
-        { "start": 0, "end": -1, "result": "[1, 2]" }
+        {
+          "start": 0,
+          "end": -1,
+          "result": "[1, 2]"
+        }
       ]
     },
     "skeletonHint": "function allButLast(arr) {\n  return arr.slice(0, -____);\n}",
     "solution": "function allButLast(arr) {\n  return arr.slice(0, -1);\n}",
     "tests": [
-      { "input": [[10, 20, 30]], "expected": [10, 20], "label": "3 elements" },
-      { "input": [["alone"]], "expected": [], "label": "1 element" },
-      { "input": [[]], "expected": [], "label": "empty array" }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": [
+          10,
+          20
+        ],
+        "label": "3 elements"
+      },
+      {
+        "input": [
+          [
+            "alone"
+          ]
+        ],
+        "expected": [],
+        "label": "1 element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array"
+      }
     ],
     "patternTag": "Negative Indexing",
     "patternExplanation": "Just like the start index, the end index can be negative to indicate a position relative to the end of the array.",
@@ -143,22 +298,87 @@
     "starterCode": "function getPage(items, pageNumber, pageSize) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "items=[1..10], page=2, size=3",
-      "columns": ["start", "end", "items"],
+      "columns": [
+        "start",
+        "end",
+        "items"
+      ],
       "rows": [
-        { "start": 3, "end": 6, "items": "[4, 5, 6]" }
+        {
+          "start": 3,
+          "end": 6,
+          "items": "[4, 5, 6]"
+        }
       ]
     },
     "skeletonHint": "function getPage(items, pageNumber, pageSize) {\n  const start = (____ - 1) * ____;\n  const end = start + ____;\n  return items.slice(____, ____);\n}",
     "solution": "function getPage(items, pageNumber, pageSize) {\n  const start = (pageNumber - 1) * pageSize;\n  const end = start + pageSize;\n  return items.slice(start, end);\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5, 6], 1, 3], "expected": [1, 2, 3], "label": "first page" },
-      { "input": [[1, 2, 3, 4, 5, 6], 2, 3], "expected": [4, 5, 6], "label": "second page" },
-      { "input": [[1, 2, 3, 4, 5, 6], 3, 3], "expected": [], "label": "page out of bounds" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          1,
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "first page"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          2,
+          3
+        ],
+        "expected": [
+          4,
+          5,
+          6
+        ],
+        "label": "second page"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3,
+          3
+        ],
+        "expected": [],
+        "label": "page out of bounds"
+      }
     ],
     "patternTag": "Data Chunking",
     "patternExplanation": "Pagination is essentially taking a fixed-size window from a larger dataset using slice.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "stripe"
+    ]
   },
   {
     "id": "array-methods-slice-filename-ext",
@@ -177,17 +397,43 @@
     "starterCode": "function getExtension(filename) {\n  const chars = filename.split('');\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "filename = 'test.js'",
-      "columns": ["dotIdx", "sliceFrom", "result"],
+      "columns": [
+        "dotIdx",
+        "sliceFrom",
+        "result"
+      ],
       "rows": [
-        { "dotIdx": 4, "sliceFrom": 5, "result": "'js'" }
+        {
+          "dotIdx": 4,
+          "sliceFrom": 5,
+          "result": "'js'"
+        }
       ]
     },
     "skeletonHint": "function getExtension(filename) {\n  const chars = filename.split('');\n  const dotIdx = chars.lastIndexOf('.');\n  if (dotIdx === -1) return '';\n  return chars.slice(____).join('');\n}",
     "solution": "function getExtension(filename) {\n  const chars = filename.split('');\n  const dotIdx = chars.lastIndexOf('.');\n  if (dotIdx === -1) return '';\n  return chars.slice(dotIdx + 1).join('');\n}",
     "tests": [
-      { "input": ["photo.jpg"], "expected": "jpg", "label": "standard extension" },
-      { "input": ["archive.tar.gz"], "expected": "gz", "label": "double dots" },
-      { "input": ["README"], "expected": "", "label": "no extension" }
+      {
+        "input": [
+          "photo.jpg"
+        ],
+        "expected": "jpg",
+        "label": "standard extension"
+      },
+      {
+        "input": [
+          "archive.tar.gz"
+        ],
+        "expected": "gz",
+        "label": "double dots"
+      },
+      {
+        "input": [
+          "README"
+        ],
+        "expected": "",
+        "label": "no extension"
+      }
     ],
     "patternTag": "Searching + Extraction",
     "patternExplanation": "Combining search methods like lastIndexOf with extraction methods like slice is a fundamental string/array processing pattern.",
@@ -209,17 +455,62 @@
     "starterCode": "function getFirstN(arr, n) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3], n = 2",
-      "columns": ["start", "end", "result"],
+      "columns": [
+        "start",
+        "end",
+        "result"
+      ],
       "rows": [
-        { "start": 0, "end": 2, "result": "[1, 2]" }
+        {
+          "start": 0,
+          "end": 2,
+          "result": "[1, 2]"
+        }
       ]
     },
     "skeletonHint": "function getFirstN(arr, n) {\n  return arr.slice(____, ____);\n}",
     "solution": "function getFirstN(arr, n) {\n  return arr.slice(0, n);\n}",
     "tests": [
-      { "input": [[10, 20, 30], 2], "expected": [10, 20], "label": "take 2" },
-      { "input": [[1, 2], 5], "expected": [1, 2], "label": "n exceeds length" },
-      { "input": [[1, 2], 0], "expected": [], "label": "take 0" }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          2
+        ],
+        "expected": [
+          10,
+          20
+        ],
+        "label": "take 2"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "n exceeds length"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "expected": [],
+        "label": "take 0"
+      }
     ],
     "patternTag": "Data Extraction",
     "patternExplanation": "Slice(0, n) is the idiomatic way to 'take' the beginning of a collection.",
@@ -242,22 +533,81 @@
     "starterCode": "function rotateLeft(arr, k) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr=[1,2,3], k=1",
-      "columns": ["front", "back", "combined"],
+      "columns": [
+        "front",
+        "back",
+        "combined"
+      ],
       "rows": [
-        { "front": "[1]", "back": "[2, 3]", "combined": "[2, 3, 1]" }
+        {
+          "front": "[1]",
+          "back": "[2, 3]",
+          "combined": "[2, 3, 1]"
+        }
       ]
     },
     "skeletonHint": "function rotateLeft(arr, k) {\n  const n = k % arr.length;\n  const firstPart = arr.slice(0, ____);\n  const secondPart = arr.slice(____);\n  return secondPart.concat(____);\n}",
     "solution": "function rotateLeft(arr, k) {\n  if (arr.length === 0) return [];\n  const n = k % arr.length;\n  const firstPart = arr.slice(0, n);\n  const secondPart = arr.slice(n);\n  return secondPart.concat(firstPart);\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5], 2], "expected": [3, 4, 5, 1, 2], "label": "rotate by 2" },
-      { "input": [[1, 2, 3], 3], "expected": [1, 2, 3], "label": "rotate by length (no change)" },
-      { "input": [[10, 20], 1], "expected": [20, 10], "label": "rotate by 1" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          4,
+          5,
+          1,
+          2
+        ],
+        "label": "rotate by 2"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "rotate by length (no change)"
+      },
+      {
+        "input": [
+          [
+            10,
+            20
+          ],
+          1
+        ],
+        "expected": [
+          20,
+          10
+        ],
+        "label": "rotate by 1"
+      }
     ],
     "patternTag": "Array Reorganization",
     "patternExplanation": "Slice and concat allow you to split and rebuild an array in a different order without dangerous mutations.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "microsoft"
+    ]
   },
   {
     "id": "array-methods-slice-middle-only",
@@ -275,17 +625,65 @@
     "starterCode": "function getExactMiddle(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3, 4]",
-      "columns": ["length", "start", "end", "result"],
+      "columns": [
+        "length",
+        "start",
+        "end",
+        "result"
+      ],
       "rows": [
-        { "length": 4, "start": 1, "end": 3, "result": "[2, 3]" }
+        {
+          "length": 4,
+          "start": 1,
+          "end": 3,
+          "result": "[2, 3]"
+        }
       ]
     },
     "skeletonHint": "function getExactMiddle(arr) {\n  const mid = Math.floor(arr.length / 2);\n  if (arr.length % 2 === 0) {\n    return arr.slice(mid - 1, ____);\n  } else {\n    return arr.slice(mid, ____);\n  }\n}",
     "solution": "function getExactMiddle(arr) {\n  const len = arr.length;\n  if (len === 0) return [];\n  const mid = Math.floor(len / 2);\n  if (len % 2 === 0) {\n    return arr.slice(mid - 1, mid + 1);\n  } else {\n    return arr.slice(mid, mid + 1);\n  }\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5]], "expected": [3], "label": "odd length" },
-      { "input": [[10, 20, 30, 40]], "expected": [20, 30], "label": "even length" },
-      { "input": [[99]], "expected": [99], "label": "single element" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          3
+        ],
+        "label": "odd length"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ],
+        "expected": [
+          20,
+          30
+        ],
+        "label": "even length"
+      },
+      {
+        "input": [
+          [
+            99
+          ]
+        ],
+        "expected": [
+          99
+        ],
+        "label": "single element"
+      }
     ],
     "patternTag": "Selection Logic",
     "patternExplanation": "Slice's start and end logic must be carefully calculated when dealing with center-based extractions.",
@@ -308,17 +706,67 @@
     "starterCode": "function removeAtIndexImmutable(arr, index) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = ['A', 'B', 'C'], idx = 1",
-      "columns": ["before", "after", "result"],
+      "columns": [
+        "before",
+        "after",
+        "result"
+      ],
       "rows": [
-        { "before": "['A']", "after": "['C']", "result": "['A', 'C']" }
+        {
+          "before": "['A']",
+          "after": "['C']",
+          "result": "['A', 'C']"
+        }
       ]
     },
     "skeletonHint": "function removeAtIndexImmutable(arr, index) {\n  return arr.slice(0, ____).concat(arr.slice(____));\n}",
     "solution": "function removeAtIndexImmutable(arr, index) {\n  return arr.slice(0, index).concat(arr.slice(index + 1));\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4], 1], "expected": [1, 3, 4], "label": "remove middle" },
-      { "input": [[10, 20, 30], 0], "expected": [20, 30], "label": "remove first" },
-      { "input": [[1, 2], 1], "expected": [1], "label": "remove last" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          3,
+          4
+        ],
+        "label": "remove middle"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          0
+        ],
+        "expected": [
+          20,
+          30
+        ],
+        "label": "remove first"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ],
+        "label": "remove last"
+      }
     ],
     "patternTag": "Immutable Patterns",
     "patternExplanation": "Combining slice(0, i) and slice(i + 1) is the standard immutable pattern for deleting an item from an array.",

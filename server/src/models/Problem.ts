@@ -44,7 +44,7 @@ const ProblemSchema = new Schema(
     estimatedMinutes: { type: Number, required: true },
     status: { type: String, enum: ['draft', 'published'], default: 'published' },
     collectionId: { type: String, default: 'general' },
-    companies: { type: [String], default: undefined },
+    companies: { type: [String], default: [] },
 
     // Coding-only (optional for mcq/trick)
     functionName: { type: String },
@@ -70,6 +70,7 @@ const ProblemSchema = new Schema(
 
 ProblemSchema.index({ status: 1, category: 1, difficulty: 1 })
 ProblemSchema.index({ status: 1, collectionId: 1 })
+ProblemSchema.index({ status: 1, companies: 1 })
 ProblemSchema.index({ status: 1, patternTag: 1 })
 ProblemSchema.index({ status: 1, type: 1 })
 ProblemSchema.index(

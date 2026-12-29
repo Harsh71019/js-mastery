@@ -22,6 +22,7 @@ export const findPublished = async (
         patternTag: 1,
         estimatedMinutes: 1,
         type: 1,
+        companies: 1,
         _id: 0,
         score: { $meta: 'textScore' },
       })
@@ -40,7 +41,7 @@ export const findPublished = async (
 
   return Promise.all([
     Problem.find(queryFilter)
-      .select('id title category difficulty patternTag estimatedMinutes type -_id')
+      .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
       .sort({ _id: 1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
@@ -51,7 +52,7 @@ export const findPublished = async (
 
 export const findPublishedByIds = (ids: readonly string[]) =>
   Problem.find({ id: { $in: [...ids] }, status: 'published' })
-    .select('id title category difficulty patternTag estimatedMinutes type -_id')
+    .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
     .lean()
 
 export const findByIdPublished = (id: string) =>
@@ -130,6 +131,15 @@ export const aggregateCollectionCounts = () =>
     { $group: { _id: '$collectionId', count: { $sum: 1 } } },
     { $project: { _id: 0, id: '$_id', count: 1 } },
     { $sort: { id: 1 } },
+  ])
+
+export const aggregateCompanyCounts = () =>
+  Problem.aggregate([
+    { $match: { status: 'published', companies: { $exists: true, $ne: [] } } },
+    { $unwind: '$companies' },
+    { $group: { _id: '$companies', count: { $sum: 1 } } },
+    { $project: { _id: 0, slug: '$_id', count: 1 } },
+    { $sort: { count: -1, slug: 1 } },
   ])
 
 export const upsertOne = (id: string, doc: Record<string, unknown>) =>

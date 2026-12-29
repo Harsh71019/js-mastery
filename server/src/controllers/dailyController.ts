@@ -12,6 +12,10 @@ export const getDaily = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(result))
 })
 
+export const getRetention = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await dailyService.getDailyRetentionSummary()))
+})
+
 export const complete = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await dailyService.completeDaily()))
 })

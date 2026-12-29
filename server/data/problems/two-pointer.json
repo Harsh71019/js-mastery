@@ -100,7 +100,15 @@
     ],
     "patternTag": "Two Pointer (Converging)",
     "patternExplanation": "Start pointers at opposite ends and move them toward each other based on whether the current sum is too small or too large — exploits sorted order to avoid O(n²) brute force.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-2",
@@ -199,7 +207,15 @@
     ],
     "patternTag": "Two Pointer (Slow-Fast)",
     "patternExplanation": "A slow pointer marks where to write; a fast pointer reads ahead. When fast finds something new, slow advances and the value is written there — modifies the array in O(1) extra space.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-3",
@@ -291,7 +307,14 @@
     ],
     "patternTag": "Two Pointer (Converging)",
     "patternExplanation": "Move pointers from both ends inward, skipping non-alphanumeric chars and checking equality in O(n) time and O(1) space.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-4",
@@ -404,7 +427,15 @@
     ],
     "patternTag": "Two Pointer (Greedy Inward)",
     "patternExplanation": "Always advance the pointer with smaller height because keeping the shorter line can never produce a larger area with smaller width.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-5",
@@ -528,7 +559,14 @@
     ],
     "patternTag": "Two Pointer (Read-Write)",
     "patternExplanation": "A slow write pointer marks the boundary of non-zero elements while a fast read pointer finds non-zeros to swap forward.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-6",
@@ -658,7 +696,14 @@
     ],
     "patternTag": "Two Pointer (Outside-In)",
     "patternExplanation": "Since the largest squares must originate from the outer ends (large negative or large positive), compare ends and populate from back to front in O(n).",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "two-pointer-7",
@@ -773,7 +818,13 @@
     ],
     "patternTag": "Two Pointer (Opposite Ends Swap)",
     "patternExplanation": "Swapping elements from both boundaries moving inward reverses the entire sequence in O(n/2) steps with O(1) space.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-trapping-rain-water",
@@ -904,7 +955,17 @@
     "patternTag": "Two Pointers (Inward Squeeze)",
     "patternExplanation": "Using two pointers moving inward from both ends allows computing water trapped based on the smaller bounded boundary in O(n) time and O(1) space.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "two-pointer-sort-colors",
@@ -1057,7 +1118,16 @@
     "patternTag": "Three Pointers (Dutch National Flag)",
     "patternExplanation": "Dijkstra Dutch National Flag algorithm partitions an array into three segments in a single pass O(n) and O(1) space.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "two-pointer-3sum-closest",
@@ -1168,7 +1238,15 @@
     "patternTag": "Sorted Two Pointers",
     "patternExplanation": "Sorting the array enables directional two-pointer traversal inside an outer loop, reducing an O(n^3) search to O(n^2).",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "two-pointer-backspace-string-compare",
@@ -1259,6 +1337,11 @@
     "patternTag": "Reverse Two Pointers",
     "patternExplanation": "Iterating backward from string ends handles backspaces naturally in O(1) auxiliary space without building stack strings.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
+    ]
   }
 ]

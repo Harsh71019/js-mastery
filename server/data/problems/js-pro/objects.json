@@ -591,7 +591,12 @@
     "patternTag": "Recursive Merging",
     "patternExplanation": "Deep merging is essential for combining configuration objects where you don't want to lose nested default values.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-o9-shallow-vs-deep-clone",
@@ -679,7 +684,12 @@
     "patternTag": "Deep Copying",
     "patternExplanation": "Deep cloning is critical in state management (like React or Redux) to ensure immutability and prevent accidental side effects.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-o10-assign-vs-spread",
@@ -931,7 +941,11 @@
     "patternTag": "Prototypal Inheritance",
     "patternExplanation": "Direct prototypal inheritance allows objects to share behavior without the overhead of class-based hierarchies.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "js-o14-class-constructor",
@@ -1261,7 +1275,11 @@
     "patternTag": "Constructor Assignment",
     "patternExplanation": "The constructor is the initialization phase of an object where `this` provides the context for the new instance's properties.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "netflix"
+    ]
   },
   {
     "id": "js-o20-method-overriding",
@@ -1367,7 +1385,12 @@
     "patternTag": "Prototype Chain",
     "patternExplanation": "Understanding the prototype chain is fundamental to how inheritance and property lookup work in JavaScript.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "microsoft"
+    ]
   },
   {
     "id": "js-o22-instanceof-simulation",
@@ -1433,7 +1456,13 @@
     "patternTag": "Type Checking",
     "patternExplanation": "Simulating internal operators like `instanceof` deepens understanding of the JavaScript object model.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "js-o23-constructor-prototype",
@@ -1483,7 +1512,11 @@
     "patternTag": "Constructor Pattern",
     "patternExplanation": "The constructor pattern uses `new` to create objects and `prototype` to share methods efficiently across all instances.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "js-o24-factory-vs-class",
@@ -1618,7 +1651,11 @@
     "patternTag": "Property Descriptors",
     "patternExplanation": "Property descriptors provide fine-grained control over how object properties behave, which is essential for building robust APIs and libraries.",
     "estimatedMinutes": 12,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "apple",
+      "bloomberg"
+    ]
   },
   {
     "id": "js-o26-object-to-query-string",
@@ -1685,7 +1722,13 @@
     "patternTag": "URL Encoding",
     "patternExplanation": "Transforming objects to query strings is a common task in frontend development for constructing API requests and managing browser history.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-o27-query-string-to-object",
@@ -1754,7 +1797,13 @@
     "patternTag": "Data Parsing",
     "patternExplanation": "Extracting data from URLs requires robust parsing to handle encoding and potentially missing values.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "stripe",
+      "uber"
+    ]
   },
   {
     "id": "js-o28-json-stringify-replacer",
@@ -1838,7 +1887,12 @@
     "patternTag": "Serialization Control",
     "patternExplanation": "The JSON replacer function is a powerful tool for filtering sensitive data or pruning complex objects before storage or transmission.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "bloomberg",
+      "stripe"
+    ]
   },
   {
     "id": "js-o29-circular-reference-check",
@@ -1904,7 +1958,13 @@
     "patternTag": "Cycle Detection",
     "patternExplanation": "Detecting cycles is essential for graph algorithms and for preventing infinite recursion when processing nested data structures.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "bloomberg",
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "js-o30-prototype-pollution-check",
@@ -1968,7 +2028,12 @@
     "patternTag": "Security / Defending",
     "patternExplanation": "Sanitizing keys during object manipulation is a critical security practice to prevent attackers from manipulating global object behavior.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "google",
+      "microsoft",
+      "stripe"
+    ]
   },
   {
     "id": "ds16",
@@ -2145,7 +2210,13 @@
     "patternTag": "Recursive Tree Traversal",
     "patternExplanation": "Recursively walks nested dictionary nodes building dot-separated property paths.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "bloomberg",
+      "google",
+      "meta",
+      "stripe"
+    ]
   },
   {
     "id": "practical-unflatten-object",
@@ -2249,6 +2320,11 @@
     "patternTag": "Path Tokenization & Tree Construction",
     "patternExplanation": "Tokenizes string keys by delimiter and traverses pointers to construct the nested hierarchy.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "bloomberg",
+      "google",
+      "stripe"
+    ]
   }
 ]

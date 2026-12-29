@@ -1,10 +1,19 @@
 import type { ClientSession } from 'mongoose'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
+import * as submissionRepo from '../repositories/submissionRepository'
 import { ConflictError, NotFoundError } from '../middleware/AppError'
 import { practiceDate, selectDailyIndex } from '../utils/daily'
 import { updateDailyStreak } from '../utils/dailyStreak'
 import { serializeProgress } from '../utils/serializeProgress'
+import {
+  DESIRABLE_DIFFICULTY_TARGET,
+  evaluateRetentionCandidate,
+  rankRetentionQueue,
+  summarizeMemoryHealth,
+  type EvaluatedRetentionItem,
+  type RetentionCandidateInput,
+} from '../utils/retention'
 
 type ProgressDocument = Awaited<ReturnType<typeof progressRepo.findOrCreate>>
 
@@ -72,3 +81,105 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
   const problems = await progressRepo.findAllProblemProgress()
   return serializeProgress(doc, problems)
 })
+
+const isSolvedOnDate = (iso: string | undefined, targetDate: string): boolean => {
+  if (!iso) return false
+  const parsed = new Date(iso)
+  return Number.isFinite(parsed.getTime()) && practiceDate(parsed) === targetDate
+}
+
+export const getDailyRetentionSummary = async () => {
+  const now = new Date()
+  const today = practiceDate(now)
+  const problemProgressList = await progressRepo.findAllProblemProgress()
+
+  const validSolved = problemProgressList.filter((entry) => Boolean(entry.solvedAt))
+  if (validSolved.length === 0) {
+    return {
+      date: today,
+      totalSolved: 0,
+      solvedTodayCount: 0,
+      averageRetrievability: 0,
+      memoryHealth: { critical: 0, optimalWindow: 0, fading: 0, fresh: 0 },
+      lastSolved: [] as EvaluatedRetentionItem[],
+      retentionPick: null as EvaluatedRetentionItem | null,
+      retentionQueue: [] as EvaluatedRetentionItem[],
+      algorithm: {
+        model: 'FSRS-PowerLaw + Desirable-Difficulty',
+        targetRetrievability: Math.round(DESIRABLE_DIFFICULTY_TARGET * 100),
+      },
+    }
+  }
+
+  const solvedIds = validSolved.map((entry) => entry.problemId)
+  const [problems, telemetryRows] = await Promise.all([
+    problemRepo.findPublishedByIds(solvedIds),
+    submissionRepo.summarizeSolvedTelemetry(solvedIds),
+  ])
+
+  const problemMap = new Map(problems.map((p) => [p.id, p]))
+  const telemetryMap = new Map(telemetryRows.map((row) => [row.problemId, row]))
+
+  const evaluated: EvaluatedRetentionItem[] = validSolved.map((entry) => {
+    const id = entry.problemId
+    const problem = problemMap.get(id)
+    const telemetry = telemetryMap.get(id)
+    const candidate: RetentionCandidateInput = {
+      id,
+      title: problem?.title ?? entry.title ?? id,
+      category: problem?.category ?? entry.category ?? 'general',
+      difficulty: problem?.difficulty ?? entry.difficulty ?? 'Easy',
+      patternTag: problem?.patternTag,
+      type: (problem?.type ?? entry.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
+      estimatedMinutes: problem?.estimatedMinutes ?? 15,
+      solvedAt: entry.solvedAt,
+      lastReviewedAt: entry.lastReviewedAt,
+      lastRecalledAt: entry.lastRecalledAt,
+      nextReviewDue: entry.nextReviewDue,
+      reviewInterval: entry.reviewInterval,
+      attempts: entry.attempts,
+      recallCount: entry.recallCount,
+      recallSkipped: entry.recallSkipped,
+      executionTimeMs: entry.executionTimeMs,
+      telemetry: telemetry
+        ? {
+            lastAcceptedAt: telemetry.lastAcceptedAt,
+            confidence: telemetry.confidence,
+            perceivedDifficulty: telemetry.perceivedDifficulty,
+            approach: telemetry.approach,
+            usedHint: telemetry.usedHint,
+            viewedSolution: telemetry.viewedSolution,
+            usedMentor: telemetry.usedMentor,
+            failedCount: telemetry.failedCount,
+          }
+        : undefined,
+    }
+    return evaluateRetentionCandidate(candidate, now, today)
+  })
+
+  const solvedTodayCount = evaluated.filter(
+    (item) => isSolvedOnDate(item.lastPracticedAt, today) || isSolvedOnDate(item.solvedAt, today),
+  ).length
+
+  const lastSolved = [...evaluated]
+    .sort((a, b) => Date.parse(b.lastPracticedAt) - Date.parse(a.lastPracticedAt))
+    .slice(0, 10)
+
+  const retentionQueue = rankRetentionQueue(evaluated, 5)
+  const { averageRetrievability, memoryHealth } = summarizeMemoryHealth(evaluated)
+
+  return {
+    date: today,
+    totalSolved: evaluated.length,
+    solvedTodayCount,
+    averageRetrievability,
+    memoryHealth,
+    lastSolved,
+    retentionPick: retentionQueue[0] ?? null,
+    retentionQueue,
+    algorithm: {
+      model: 'FSRS-PowerLaw + Desirable-Difficulty',
+      targetRetrievability: Math.round(DESIRABLE_DIFFICULTY_TARGET * 100),
+    },
+  }
+}

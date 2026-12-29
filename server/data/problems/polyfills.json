@@ -101,7 +101,12 @@
     ],
     "patternTag": "Higher-Order Function",
     "patternExplanation": "forEach is a loop in disguise — it delegates what to do per element to a callback, separating iteration from behavior. Re-implementing it reveals exactly what the native version does.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "apple",
+      "microsoft"
+    ]
   },
   {
     "id": "polyfills-2",
@@ -206,7 +211,13 @@
     ],
     "patternTag": "Higher-Order Function",
     "patternExplanation": "map collects callback return values into a new array — it never modifies the original. Building it from scratch cements the difference between forEach (side effects) and map (new array).",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "polyfills-3",
@@ -331,7 +342,13 @@
     ],
     "patternTag": "Polyfill (Recursive Array Traversal)",
     "patternExplanation": "Polyfilling Array.prototype.flat demonstrates recursion depth control and dynamic array concatenation.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "airbnb",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "polyfills-4",
@@ -438,7 +455,12 @@
     ],
     "patternTag": "Polyfill (Callback Predicate Application)",
     "patternExplanation": "Implementing functional array iteration primitives reinforces the underlying mechanics of higher-order JavaScript functions.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "companies": [
+      "amazon",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "polyfills-5",
@@ -545,7 +567,13 @@
     ],
     "patternTag": "Polyfill (Stateful Folding Loop)",
     "patternExplanation": "Understanding how reduce folds state sequentially across iterations is fundamental for building transducers and state pipelines.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "airbnb",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "polyfills-6",
@@ -677,6 +705,11 @@
     ],
     "patternTag": "Polyfill (Strided Slice Chunking)",
     "patternExplanation": "Advancing the loop counter by arbitrary stride k enables batching array streams efficiently.",
-    "estimatedMinutes": 6
+    "estimatedMinutes": 6,
+    "companies": [
+      "airbnb",
+      "amazon",
+      "meta"
+    ]
   }
 ]

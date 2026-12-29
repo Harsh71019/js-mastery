@@ -95,7 +95,17 @@
     ],
     "patternTag": "Heap / Hash Map",
     "patternExplanation": "Hashing provides O(n) frequency counting. Using a heap allows us to find the top k in O(n log k), while bucket sort can achieve O(n) by using frequencies as array indices.",
-    "estimatedMinutes": 20
+    "estimatedMinutes": 20,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "netflix",
+      "uber"
+    ]
   },
   {
     "id": "find-median-from-data-stream",
@@ -233,7 +243,17 @@
     ],
     "patternTag": "Two Heaps",
     "patternExplanation": "Two heaps allow us to efficiently track the middle elements of a dynamic data stream. Max-heap keeps the smaller half and Min-heap keeps the larger half, making median retrieval O(1) and insertion O(log n).",
-    "estimatedMinutes": 35
+    "estimatedMinutes": 35,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "netflix",
+      "uber"
+    ]
   },
   {
     "id": "kth-largest-element-in-an-array",
@@ -356,7 +376,16 @@
     "patternTag": "Min-Heap / QuickSelect",
     "patternExplanation": "Using QuickSelect finds the kth element in average O(n) time and O(1) space, avoiding a full O(n log n) sort.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "top-k-frequent-words",
@@ -477,7 +506,14 @@
     "patternTag": "Heap / Priority Queue Multi-key Sort",
     "patternExplanation": "Frequency counting followed by priority ordering by frequency descending and alphabetical ascending.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "task-scheduler",
@@ -581,6 +617,14 @@
     "patternTag": "Greedy / Max-Heap Scheduling",
     "patternExplanation": "Arranging tasks around the most frequent element creates slots filled by other tasks or CPU idles.",
     "estimatedMinutes": 20,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   }
 ]

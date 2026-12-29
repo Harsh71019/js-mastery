@@ -1,5 +1,252 @@
 [
   {
+    "id": "lydia-hallie-event-loop-promises-visualized",
+    "title": "JavaScript Visualized: The Event Loop, Microtasks, Macrotasks & Async/Await",
+    "url": "https://dev.to/lydiahallie/javascript-visualized-event-loop-3dif",
+    "company": "Lydia Hallie · JS Visualized",
+    "region": "Global",
+    "tags": [
+      "JavaScript",
+      "Event Loop",
+      "Promises",
+      "Async/Await",
+      "Microtasks",
+      "V8"
+    ],
+    "summary": "A visual, step-by-step breakdown of how the Call Stack, Web APIs, Microtask Queue, Macrotask Queue, and async/await work together in JavaScript — inspired by Lydia Hallie's JS Visualized lectures.",
+    "difficulty": "Intermediate",
+    "estimatedReadingTime": 14,
+    "status": "published",
+    "domain": "javascript-v8",
+    "takeaways": [
+      "JavaScript executes on a single Call Stack; concurrency comes from Browser/Node Web APIs offloading timers, I/O, and network calls.",
+      "Every time the Call Stack becomes empty, the Event Loop drains the ENTIRE Microtask Queue (Promise callbacks, queueMicrotask, MutationObserver) before taking a single Macrotask (setTimeout, setInterval, I/O).",
+      "Microtasks that enqueue more microtasks run in the SAME turn — an infinite microtask loop will starve rendering and timers completely.",
+      "An async function runs synchronously until its first await; everything after await is suspended and scheduled as a microtask once the awaited Promise settles."
+    ],
+    "content": "## Why the Event Loop Exists\n\nJavaScript is **single-threaded**: it has exactly one **Call Stack** and can execute only one frame at a time. If a slow network request or a 3-second timer blocked the Call Stack, the entire browser tab (clicks, scrolling, animations) would freeze.\n\nTo stay non-blocking, the JS runtime delegates async work to the host environment (**Web APIs** in the browser, **libuv** in Node.js) and coordinates callbacks using **two priority queues** watched by the **Event Loop**.\n\n```diagram\n+-----------------------------------------------------------------------+\n|                       JAVASCRIPT RUNTIME (V8)                         |\n|                                                                       |\n|   +-------------------------+        +----------------------------+   |\n|   |       CALL STACK        |        |         MEMORY HEAP        |   |\n|   |  (LIFO - Synchronous)   |        |  (Objects, Closures, Fns)  |   |\n|   |  +-------------------+  |        +----------------------------+   |\n|   |  | console.log(\"6\")  |  |                                         |\n|   |  | main()            |  |        +----------------------------+   |\n|   |  +-------------------+  | -----> |     WEB APIs / libuv       |   |\n|   +------------+------------+        |  setTimeout, fetch, DOM    |   |\n|                ^                     +-------------+--------------+   |\n|                |                                   |                  |\n|         [ EVENT LOOP ]  <-- Checks: Is Call Stack empty?              |\n|          |          |                              |                  |\n|          | (1st)    | (2nd, only when              v                  |\n|          | Drain    |  Microtasks empty)   Callback Ready             |\n|          | ALL      |                       /          \\              |\n|          v          v                      v            v             |\n|   +--------------------+         +--------------------+               |\n|   |  MICROTASK QUEUE   |         |  MACROTASK QUEUE   |               |\n|   |  (HIGH PRIORITY)   |         |  (Task Queue)      |               |\n|   |  - Promise.then    |         |  - setTimeout      |               |\n|   |  - await resumes   |         |  - setInterval     |               |\n|   |  - queueMicrotask  |         |  - MessageChannel  |               |\n|   |  - MutationObserver|         |  - UI click events |               |\n|   +--------------------+         +--------------------+               |\n+-----------------------------------------------------------------------+\n```\n\n## The Golden Rule of Every Event Loop Tick\n\n1. **Run synchronous script / current task** until the Call Stack is completely empty.\n2. **Drain the Microtask Queue completely** — FIFO. If a microtask queues another microtask, that new microtask ALSO runs before moving on.\n3. **Browser Render Opportunity** (roughly every 16.6ms at 60Hz): run `requestAnimationFrame`, style, layout, and paint.\n4. **Pick ONE Macrotask** from the Macrotask Queue, push it onto the Call Stack, and repeat from Step 1.\n\n## Step-by-Step Visual Trace: `async/await` + `Promise` + `setTimeout`\n\nConsider this classic Lydia Hallie interview question:\n\n```js\nconsole.log(\"1\");\n\nsetTimeout(() => console.log(\"2\"), 0);\n\nconst run = async () => {\n  console.log(\"3\");\n  await Promise.resolve().then(() => console.log(\"4\"));\n  console.log(\"5\");\n};\n\nrun();\nconsole.log(\"6\");\n```\n\nWatch how each line moves through the Call Stack and queues:\n\n```diagram\nSTEP 1: Synchronous Execution (Call Stack active)\n  - console.log(\"1\")         --> Prints: 1\n  - setTimeout(cb2, 0)       --> Handed to Web API --> Macrotask Queue: [cb2]\n  - run() called             --> Enters run() SYNCHRONOUSLY!\n      - console.log(\"3\")     --> Prints: 3\n      - Promise.resolve()    --> Already fulfilled; .then(cb4) queued!\n        Microtask Queue: [cb4]\n      - await suspends run() --> Pops run() off Call Stack, waits for .then() promise\n  - console.log(\"6\")         --> Prints: 6\n  - Call Stack is now EMPTY!\n\nSTEP 2: Drain Microtask Queue (HIGH PRIORITY)\n  - Dequeue cb4              --> Prints: 4\n  - The .then() promise now resolves --> Queues continuation of run()!\n    Microtask Queue: [resume_run]\n  - Microtask Queue still non-empty! Dequeue resume_run:\n      - console.log(\"5\")     --> Prints: 5\n  - Microtask Queue is now EMPTY!\n\nSTEP 3: Next Macrotask\n  - Dequeue cb2 (setTimeout) --> Prints: 2\n\nFINAL OUTPUT:  1 -> 3 -> 6 -> 4 -> 5 -> 2\n```\n\n### The Subtle `new Promise` Executor Trap\n\nMany developers mistakenly think everything inside `new Promise((resolve) => { ... })` is asynchronous. It is NOT! The **executor function runs synchronously** the instant `new Promise` is constructed. Only the `.then()` / `.catch()` / `.finally()` reaction callbacks are queued as microtasks.\n\n### Microtask Starvation Warning\n\nBecause the Event Loop refuses to paint or run macrotasks until the Microtask Queue is 100% empty, a recursive microtask (`function loop() { Promise.resolve().then(loop); }`) freezes the browser UI indefinitely — whereas a recursive `setTimeout(loop, 0)` yields between ticks so the page remains responsive.",
+    "codeSnippets": [
+      {
+        "language": "javascript",
+        "title": "Desugaring async/await into Explicit Microtasks",
+        "code": "// These two functions behave identically on the Event Loop:\nasync function fetchUser() {\n  console.log('A: sync before await');\n  const data = await Promise.resolve({ id: 1 });\n  console.log('B: microtask after await', data.id);\n}\n\nfunction fetchUserDesugared() {\n  console.log('A: sync before await');\n  return Promise.resolve({ id: 1 }).then((data) => {\n    console.log('B: microtask after await', data.id);\n  });\n}",
+        "explanation": "Everything before the first await runs synchronously on the Call Stack. Everything after await is wrapped in a .then() callback and scheduled in the Microtask Queue."
+      },
+      {
+        "language": "javascript",
+        "title": "Microtask Priority vs Macrotask (queueMicrotask vs setTimeout)",
+        "code": "setTimeout(() => console.log('macrotask 1'), 0);\n\nqueueMicrotask(() => {\n  console.log('microtask 1');\n  queueMicrotask(() => console.log('nested microtask 2'));\n});\n\nPromise.resolve().then(() => console.log('promise microtask 3'));\nconsole.log('sync 0');\n// Output: sync 0 -> microtask 1 -> promise microtask 3 -> nested microtask 2 -> macrotask 1",
+        "explanation": "queueMicrotask and Promise.then share the same FIFO Microtask Queue. Nested microtasks still run BEFORE setTimeout."
+      }
+    ],
+    "knowledgeCheck": [
+      {
+        "question": "When the Call Stack empties, what does the Event Loop execute first if both queues have pending callbacks?",
+        "options": [
+          "One callback from the Macrotask Queue, then one from the Microtask Queue",
+          "ALL callbacks in the Microtask Queue (including newly enqueued microtasks) before taking ONE Macrotask",
+          "All setTimeout(fn, 0) callbacks first, then Promise.then callbacks",
+          "requestAnimationFrame always runs before Promise.then"
+        ],
+        "correctIndex": 1,
+        "explanation": "The Microtask Queue is completely drained to empty after every task before the browser paints or picks the next Macrotask."
+      },
+      {
+        "question": "What does `new Promise((resolve) => { console.log('A'); resolve('B'); }).then(console.log); console.log('C');` output?",
+        "options": [
+          "C, A, B",
+          "A, B, C",
+          "A, C, B",
+          "B, A, C"
+        ],
+        "correctIndex": 2,
+        "explanation": "The Promise executor runs synchronously ('A'), then 'C' logs synchronously, and finally the .then microtask logs 'B'."
+      },
+      {
+        "question": "Why does `function bomb() { Promise.resolve().then(bomb); }` freeze the browser tab?",
+        "options": [
+          "It overflows the Call Stack with a RangeError",
+          "It infinitely refills the Microtask Queue so the Event Loop can never reach rendering or Macrotasks",
+          "Promise.resolve() blocks the CPU thread",
+          "V8 disables garbage collection during Promises"
+        ],
+        "correctIndex": 1,
+        "explanation": "Because each microtask pushes another microtask onto the queue, the Microtask Queue never empties — starving UI paints and click events."
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "Explain the difference between Macrotasks, Microtasks, and requestAnimationFrame.",
+        "sampleAnswer": "Each Event Loop turn executes one Macrotask (script, setTimeout, I/O, click), then drains the entire Microtask Queue (Promise reactions, queueMicrotask, MutationObserver). Before painting the next frame (~16.6ms), the browser runs requestAnimationFrame callbacks so DOM mutations align cleanly with the display refresh."
+      },
+      {
+        "question": "Does `await 42` still yield to the Event Loop even though 42 is not a Promise?",
+        "sampleAnswer": "Yes! According to the ECMAScript spec, `await expr` wraps `expr` in `Promise.resolve(expr)` and suspends the async function, scheduling the remaining lines as a microtask. Synchronous code outside the async function always runs before the line after `await 42`."
+      }
+    ]
+  },
+  {
+    "id": "lydia-hallie-closures-scope-hoisting-visualized",
+    "title": "JavaScript Visualized: Execution Contexts, Closures, Scope Chain & Hoisting/TDZ",
+    "url": "https://dev.to/lydiahallie/javascript-visualized-scope-chain-13pd",
+    "company": "Lydia Hallie · JS Visualized",
+    "region": "Global",
+    "tags": [
+      "JavaScript",
+      "Closures",
+      "Scope Chain",
+      "Hoisting",
+      "TDZ",
+      "Execution Context"
+    ],
+    "summary": "Understand what actually happens inside V8 during Creation vs Execution phases, why hoisting is NOT code movement, how the Scope Chain resolves bindings, and how Closures retain lexical environments in memory.",
+    "difficulty": "Intermediate",
+    "estimatedReadingTime": 13,
+    "status": "published",
+    "domain": "javascript-v8",
+    "takeaways": [
+      "Hoisting does NOT physically move code; it is the Engine allocating memory for declarations during the Creation Phase before line 1 executes.",
+      "var is initialized to undefined; function declarations store a pointer to the full function; let/const are allocated UNINITIALIZED inside the Temporal Dead Zone (TDZ).",
+      "The Scope Chain is determined LEXICALLY (where a function is written in source code), never dynamically by where it is called.",
+      "A Closure is a function bundled with a live reference (not a frozen copy!) to its outer Lexical Environment — which survives on the Heap even after the outer function pops off the Call Stack."
+    ],
+    "content": "## The Two Phases of Every Execution Context\n\nWhenever JavaScript runs a script or invokes a function, the engine creates an **Execution Context** in two distinct phases:\n\n```diagram\n+-------------------------------------------------------------------+\n|               EXECUTION CONTEXT LIFECYCLE                         |\n+-------------------------------------------------------------------+\n|  PHASE 1: CREATION PHASE (Before line 1 runs!)                    |\n|  +-------------------------------------------------------------+  |\n|  |  var count           -->  undefined  (hoisted + initialized)|  |\n|  |  function greet() {} -->  <fn ref>   (hoisted + full body)  |  |\n|  |  let score           -->  <uninitialized>  [TDZ!]           |  |\n|  |  const MAX           -->  <uninitialized>  [TDZ!]           |  |\n|  |  [[OuterEnv]]        -->  Pointer to parent Lexical Env     |  |\n|  +-------------------------------------------------------------+  |\n|                              |                                    |\n|                              v                                    |\n|  PHASE 2: EXECUTION PHASE (Line-by-line evaluation)               |\n|  +-------------------------------------------------------------+  |\n|  |  - Reading score before `let score = 10` -> ReferenceError! |  |\n|  |  - Executing `let score = 10` -> exits TDZ, sets value = 10 |  |\n|  |  - Invoking a function -> pushes NEW Execution Context      |  |\n|  +-------------------------------------------------------------+  |\n+-------------------------------------------------------------------+\n```\n\n### Why `let` Shadowing Throws in the TDZ\n\nLook at this famous trap:\n`let x = 1; { console.log(x); let x = 2; }`\nWhy doesn't it log `1`? Because during the block's Creation Phase, the engine sees `let x` inside the block and creates a local uninitialized binding `x` that **shadows** the outer `x`. Accessing `x` before `let x = 2` hits the local TDZ and throws `ReferenceError`!\n\n## The Scope Chain (Lexical Lookup)\n\nWhen code references a variable, V8 checks the current Lexical Environment. If not found, it follows the `[[OuterEnv]]` pointer outward until it hits the Global Environment (or throws `ReferenceError`).\n\n```diagram\n  Global Lexical Env { appName: \"JSGod\", outer: null }\n           ^\n           | [[OuterEnv]]\n  outer() Lexical Env { secret: 42 }\n           ^\n           | [[OuterEnv]]\n  inner() Lexical Env { bonus: 8 }\n    -> Looks up: bonus (local: 8) + secret (parent: 42) + appName (global)\n```\n\nCrucially, **Scope is Lexical**: if `inner` is passed to another function defined elsewhere, `inner` STILL looks up variables through `outer()`, NOT through its caller.\n\n## Closures: The Live \"Backpack\" on the Heap\n\nWhen `outer()` returns `inner`, `outer()`'s Execution Context pops off the **Call Stack**. Normally its local variables would be garbage-collected — EXCEPT `inner` holds an internal `[[Environment]]` link to `outer()`'s **Lexical Environment** on the **Heap**!\n\n```diagram\n  CALL STACK (outer() is GONE!)        MEMORY HEAP\n  +--------------------------+         +---------------------------------+\n  | counter()                |         | Closure Env (outer's Heap box)  |\n  |  -> reads/mutates count -+-------> |   count: 0 -> 1 -> 2  (LIVE!)   |\n  +--------------------------+         +---------------------------------+\n                                                       ^\n  const c1 = makeCounter();  --> Env #1 { count: 2 } --+\n  const c2 = makeCounter();  --> Env #2 { count: 0 } (Completely separate!)\n```\n\n### Closures Capture LIVE Bindings, Not Snapshots\n\nThis explains the classic `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0)` puzzle:\n- With `var`, there is only **ONE** shared `i` binding in the enclosing function/global scope. All 3 closures point to that single box, which holds `3` after the loop ends -> prints `3, 3, 3`.\n- With `let`, the ECMAScript spec creates a **brand-new Lexical Environment per iteration**, copying `i` into each iteration's box -> prints `0, 1, 2`.",
+    "codeSnippets": [
+      {
+        "language": "javascript",
+        "title": "Per-Iteration Lexical Environment (let vs var)",
+        "code": "// var: ONE shared binding -> logs 3, 3, 3\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log('var:', i), 0);\n}\n\n// let: NEW lexical binding per iteration -> logs 0, 1, 2\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => console.log('let:', j), 0);\n}",
+        "explanation": "let in a for-loop header creates a fresh Lexical Environment on every iteration so each closure captures its own independent binding."
+      },
+      {
+        "language": "javascript",
+        "title": "Stale Closure Trap vs Live Binding",
+        "code": "function createLogger() {\n  let count = 0;\n  const message = `Count is ${count}`; // Snapshot string evaluated ONCE!\n  return {\n    inc() { count++; },\n    logSnapshot() { console.log(message); },      // Always \"Count is 0\"\n    logLive() { console.log(`Count is ${count}`); } // Always current count\n  };\n}\nconst l = createLogger();\nl.inc(); l.inc();\nl.logSnapshot(); // \"Count is 0\"\nl.logLive();     // \"Count is 2\"",
+        "explanation": "Closures keep live references to variables (count), but template strings evaluated once at creation time (message) hold a frozen primitive value — the exact cause of React stale closures."
+      }
+    ],
+    "knowledgeCheck": [
+      {
+        "question": "What happens when you run `let x = 10; { console.log(x); let x = 20; }`?",
+        "options": [
+          "Logs 10",
+          "Logs undefined",
+          "Throws ReferenceError (Cannot access 'x' before initialization)",
+          "Logs 20"
+        ],
+        "correctIndex": 2,
+        "explanation": "The inner `let x` is hoisted into the block's Lexical Environment in an uninitialized TDZ state, shadowing the outer `x`."
+      },
+      {
+        "question": "Why does a closure keep outer variables alive after the outer function returns?",
+        "options": [
+          "JavaScript copies outer variables onto the global window object",
+          "The returned inner function retains an internal [[Environment]] reference to the outer Lexical Environment on the Heap",
+          "The outer Execution Context never pops off the Call Stack",
+          "Closures disable the Garbage Collector for the entire script"
+        ],
+        "correctIndex": 1,
+        "explanation": "Because the Heap-allocated Lexical Environment is still reachable via the inner function's [[Environment]] pointer, the GC cannot collect it."
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "Can closures cause memory leaks in production JavaScript apps?",
+        "sampleAnswer": "Yes. In V8, sibling closures created in the same scope share a single Context object on the Heap. If one long-lived closure (like a global event listener) shares a scope with a huge unused buffer referenced by another closure, that entire Context stays retained until all closures sharing it are released."
+      },
+      {
+        "question": "What is the difference between Lexical Scope and Dynamic Scope?",
+        "sampleAnswer": "Lexical scope (used by JavaScript variables) resolves names based on where functions are authored in source code. Dynamic scope (closer to how JS `this` behaves for regular functions) resolves based on the runtime call site."
+      }
+    ]
+  },
+  {
+    "id": "lydia-hallie-js-intrinsics-coercion-prototypes-v8",
+    "title": "JavaScript Depth: Coercion (!!, ==, ToPrimitive), `this`, Prototypes & V8 Internals",
+    "url": "https://dev.to/lydiahallie/javascript-visualized-prototypal-inheritance-47co",
+    "company": "Lydia Hallie · JS Visualized",
+    "region": "Global",
+    "tags": [
+      "JavaScript",
+      "Coercion",
+      "Prototypes",
+      "this",
+      "V8",
+      "ECMAScript"
+    ],
+    "summary": "Master the ECMAScript abstract operations behind !!undefined, [] == ![], `this` binding precedence, [[Prototype]] delegation chains, and how V8 compiles hot JS with Ignition and TurboFan.",
+    "difficulty": "Advanced",
+    "estimatedReadingTime": 16,
+    "status": "published",
+    "domain": "javascript-v8",
+    "takeaways": [
+      "Exactly 8 values are falsy in JavaScript: false, 0, -0, 0n, \"\", null, undefined, and NaN. EVERYTHING else — including [], {}, \"false\", and new Boolean(false) — is truthy.",
+      "Double bang (!!) simply invokes the spec's ToBoolean operation twice: !x negates ToBoolean(x), and !!x converts any value into its true boolean equivalent.",
+      "`this` precedence (highest to lowest): 1. new binding, 2. explicit (call/apply/bind), 3. implicit (obj.fn()), 4. default (undefined in strict mode / globalThis in sloppy). Arrow functions ignore all 4 and capture lexical `this`.",
+      "Every object has a hidden [[Prototype]] pointer. Property reads walk up the chain; property writes ALWAYS create/update an own property on the receiver (unless a prototype setter intercepts it)."
+    ],
+    "content": "## 1. Mastering `!!`, Truthiness, and Abstract Equality (`==`)\n\nEvery \"WTF JavaScript\" puzzle becomes 100% predictable once you know the **3 ECMAScript Abstract Operations**: `ToBoolean`, `ToNumber`, and `ToPrimitive`.\n\n```diagram\n+-------------------------------------------------------------------+\n|              THE COMPLETE FALSY TABLE (ONLY 8 VALUES!)            |\n+-------------------------------------------------------------------+\n|  Falsy (!!x === false):                                           |\n|    false, 0, -0, 0n, \"\", null, undefined, NaN                     |\n|                                                                   |\n|  Truthy Traps (!!x === true):                                     |\n|    !![] === true            (ALL objects/arrays are truthy!)      |\n|    !!{} === true            (Empty object is truthy!)             |\n|    !!\"false\" === true       (Non-empty string is truthy!)         |\n|    !!new Boolean(false) === true  (Boxed object is truthy!)       |\n+-------------------------------------------------------------------+\n```\n\n### Decoding `[] == ![]` Step by Step\n\nWhy does `[] == ![]` evaluate to `true`? Follow the ECMAScript spec mechanically:\n\n```diagram\n  Expression:    []  ==  ![]\n                          |\n  1. Unary ! runs first:  ![]  -->  !ToBoolean([])  -->  !true  -->  false\n     Now we have:  []  ==  false\n\n  2. Rule (Object == Boolean): convert Boolean via ToNumber(false) -> 0\n     Now we have:  []  ==  0\n\n  3. Rule (Object == Number): convert Object via ToPrimitive([])\n     [].valueOf() is [] (not primitive) -> [].toString() -> \"\"\n     Now we have:  \"\"  ==  0\n\n  4. Rule (String == Number): ToNumber(\"\") -> 0\n     Now we have:  0  ==  0   =====>   TRUE!\n```\n\n## 2. The 4 Rules of `this` Binding (Exact Precedence)\n\nFor regular functions, `this` is NOT determined where the function is written — it is determined **at the call site** in strict precedence order:\n\n```diagram\n  PRECEDENCE (HIGHEST -> LOWEST)\n  1. `new Fn()`         --> Brand-new object linked to Fn.prototype\n  2. `fn.call/apply/bind(ctx)` --> Explicitly forced `ctx` (first .bind wins!)\n  3. `obj.fn()`         --> The object directly to the left of the dot (`obj`)\n  4. `fn()`             --> `undefined` (strict mode) or `globalThis` (sloppy)\n\n  EXCEPTION: Arrow Functions `() => {}`\n  -> Have NO `this` binding of their own!\n  -> Lexically inherit `this` from the enclosing scope; call/apply/bind are IGNORED.\n```\n\n## 3. Prototypal Inheritance (`[[Prototype]]` Chain)\n\nJavaScript doesn't copy methods into instances like classical OOP. Instead, objects link to prototype objects via their hidden `[[Prototype]]` slot:\n\n```diagram\n  const dog = new Dog(\"Rex\");\n\n  +----------------------+       [[Prototype]]       +------------------------+\n  | dog (instance)       | ------------------------> | Dog.prototype          |\n  |  name: \"Rex\"         |                           |  bark: [Function]      |\n  +----------------------+                           +-----------+------------+\n                                                                 | [[Prototype]]\n                                                                 v\n                                                     +------------------------+\n                                                     | Object.prototype       |\n                                                     |  toString: [Function]  |\n                                                     |  hasOwnProperty: [Fn]  |\n                                                     +-----------+------------+\n                                                                 | [[Prototype]]\n                                                                 v\n                                                               null  (End of chain!)\n```\n\n- **Reading `dog.toString()`**: Not on `dog` -> not on `Dog.prototype` -> found on `Object.prototype`!\n- **Writing `dog.bark = () => \"woof\"`**: Creates an **own property** on `dog` that **shadows** `Dog.prototype.bark` without mutating the prototype.\n\n## 4. Inside the V8 JavaScript Engine (Ignition + TurboFan)\n\nHow does V8 execute dynamic JavaScript at near-native speed?\n\n```diagram\n  JS Source --> Parser --> AST --> Ignition (Bytecode Interpreter)\n                                        |\n                                        | Profiles hot functions + Hidden Classes (Shapes)\n                                        v\n                                   TurboFan (Optimizing JIT Compiler)\n                                        |\n                                        +--> Fast Machine Code (if types stay monomorphic!)\n                                        +--> Deoptimize back to Ignition (if shape changes!)\n```\n\n**Performance Pro-Tip:** Always initialize object properties in the **same order** with consistent types so V8 reuses the same **Hidden Class (Shape)** and Inline Caches (ICs) stay monomorphic.",
+    "codeSnippets": [
+      {
+        "language": "javascript",
+        "title": "Custom [Symbol.toPrimitive] Hook in Action",
+        "code": "const magic = {\n  value: 10,\n  [Symbol.toPrimitive](hint) {\n    if (hint === 'number') return this.value;\n    if (hint === 'string') return `Magic(${this.value})`;\n    return this.value;\n  }\n};\n\nconsole.log(+magic);        // 10 (hint: 'number')\nconsole.log(`${magic}`);    // 'Magic(10)' (hint: 'string')\nconsole.log(magic + 5);     // 15 (hint: 'default')",
+        "explanation": "JavaScript's coercion operators (+, template literals, ==) invoke [Symbol.toPrimitive](hint) first before falling back to valueOf() and toString()."
+      },
+      {
+        "language": "javascript",
+        "title": "Proving `this` Precedence: new > bind > implicit",
+        "code": "function User(name) {\n  this.name = name;\n}\nconst forced = { name: 'BoundObj' };\nconst BoundUser = User.bind(forced);\n\nBoundUser('Alice');\nconsole.log(forced.name); // 'Alice' (explicit bind)\n\nconst instance = new BoundUser('Bob');\nconsole.log(instance.name); // 'Bob' (`new` beats `.bind()`!)\nconsole.log(forced.name);   // Still 'Alice'",
+        "explanation": "The `new` operator has higher precedence than `.bind()`, creating a fresh instance instead of mutating the bound context."
+      }
+    ],
+    "knowledgeCheck": [
+      {
+        "question": "What does `[!!undefined, !!true, !!\"false\", !![]]` evaluate to?",
+        "options": [
+          "[false, true, false, false]",
+          "[false, true, true, true]",
+          "[undefined, true, false, true]",
+          "[false, true, true, false]"
+        ],
+        "correctIndex": 1,
+        "explanation": "undefined is falsy (false), true is true, non-empty string \"false\" is truthy (true), and empty array [] is an object so it is truthy (true)."
+      },
+      {
+        "question": "What happens when you call `fn.bind(objA).bind(objB)()`?",
+        "options": [
+          "`this` is objB because the last bind overrides",
+          "`this` is objA because a bound function cannot be rebound",
+          "Throws a TypeError",
+          "`this` becomes undefined"
+        ],
+        "correctIndex": 1,
+        "explanation": "Once a function is bound with .bind(), its [[BoundThis]] is permanent — subsequent .bind()/.call()/.apply() calls cannot change `this` (only `new` can)."
+      },
+      {
+        "question": "Why is `Object.create(null)` often used for pure dictionary maps in JS?",
+        "options": [
+          "It allocates memory on the Stack instead of the Heap",
+          "It has no [[Prototype]] chain, preventing prototype pollution and collisions with keys like `toString` or `constructor`",
+          "It makes all properties automatically immutable",
+          "It converts keys to numbers instead of strings"
+        ],
+        "correctIndex": 1,
+        "explanation": "An object created with Object.create(null) has [[Prototype]] === null, so it inherits zero properties from Object.prototype."
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "Why does `0.1 + 0.2 === 0.3` return `false` in JavaScript?",
+        "sampleAnswer": "JavaScript Numbers are IEEE 754 64-bit binary floating-point values. Neither 0.1 nor 0.2 can be represented exactly in base-2, so their sum is 0.30000000000000004. Compare floating-point values using `Math.abs(a - b) < Number.EPSILON` or integer cents for money."
+      },
+      {
+        "question": "What is V8 Hidden Class (Shape) deoptimization and how do you avoid it?",
+        "sampleAnswer": "V8 assigns each object a Hidden Class describing its property layout. Adding properties in different orders or using `delete obj.prop` forces V8 to transition shapes or switch to slow dictionary mode, causing TurboFan inline caches to become polymorphic/megamorphic. Initialize all properties in the same order in constructors and assign `undefined` instead of `delete`."
+      }
+    ]
+  },
+  {
     "id": "stripe-idempotency",
     "title": "Designing robust APIs with idempotency",
     "url": "https://stripe.com/blog/idempotency",

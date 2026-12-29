@@ -17,22 +17,63 @@
     "solution": "function reverseBits(n) {\n  let result = 0;\n  for (let i = 0; i < 32; i++) {\n    // Shift result left to make room for the next bit\n    result = (result << 1) | (n & 1);\n    // Shift n right to process the next bit\n    n = n >>> 1;\n  }\n  // Use unsigned right shift by 0 to convert to unsigned 32-bit integer\n  return result >>> 0;\n}",
     "traceTable": {
       "inputLabel": "n = 43261596 (000000101...)",
-      "columns": ["i", "n & 1", "new result", "new n"],
+      "columns": [
+        "i",
+        "n & 1",
+        "new result",
+        "new n"
+      ],
       "rows": [
-        { "i": "0", "n & 1": "0", "new result": "0", "new n": "21630798" },
-        { "i": "1", "n & 1": "0", "new result": "0", "new n": "10815399" },
-        { "i": "2", "n & 1": "1", "new result": "1", "new n": "5407699" }
+        {
+          "i": "0",
+          "n & 1": "0",
+          "new result": "0",
+          "new n": "21630798"
+        },
+        {
+          "i": "1",
+          "n & 1": "0",
+          "new result": "0",
+          "new n": "10815399"
+        },
+        {
+          "i": "2",
+          "n & 1": "1",
+          "new result": "1",
+          "new n": "5407699"
+        }
       ]
     },
     "skeletonHint": "Use a loop that runs 32 times. In each iteration, take the last bit of `n` using `n & 1`, add it to your result, then shift `n` to the right and your result to the left. Be careful with signed/unsigned shifts in JavaScript (`>>>` is your friend).",
     "tests": [
-      { "input": [43261596], "expected": 964176192 },
-      { "input": [1], "expected": 2147483648 },
-      { "input": [4294967295], "expected": 4294967295 }
+      {
+        "input": [
+          43261596
+        ],
+        "expected": 964176192
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected": 2147483648
+      },
+      {
+        "input": [
+          4294967295
+        ],
+        "expected": 4294967295
+      }
     ],
     "patternTag": "Bit Manipulation",
     "patternExplanation": "The problem requires manipulating individual bits of an integer. Shifting and bitwise OR/AND operations are the primary tools for this.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "number-of-1-bits",
@@ -52,22 +93,68 @@
     "solution": "function hammingWeight(n) {\n  let count = 0;\n  while (n !== 0) {\n    // Brian Kernighan's Algorithm: n & (n - 1) drops the lowest set bit\n    n = n & (n - 1);\n    count++;\n  }\n  return count;\n}",
     "traceTable": {
       "inputLabel": "n = 11 (1011 in binary)",
-      "columns": ["Iteration", "n (binary)", "n - 1 (binary)", "n & (n - 1)", "count"],
+      "columns": [
+        "Iteration",
+        "n (binary)",
+        "n - 1 (binary)",
+        "n & (n - 1)",
+        "count"
+      ],
       "rows": [
-        { "Iteration": "1", "n (binary)": "1011", "n - 1 (binary)": "1010", "n & (n - 1)": "1010", "count": "1" },
-        { "Iteration": "2", "n (binary)": "1010", "n - 1 (binary)": "1001", "n & (n - 1)": "1000", "count": "2" },
-        { "Iteration": "3", "n (binary)": "1000", "n - 1 (binary)": "0111", "n & (n - 1)": "0000", "count": "3" }
+        {
+          "Iteration": "1",
+          "n (binary)": "1011",
+          "n - 1 (binary)": "1010",
+          "n & (n - 1)": "1010",
+          "count": "1"
+        },
+        {
+          "Iteration": "2",
+          "n (binary)": "1010",
+          "n - 1 (binary)": "1001",
+          "n & (n - 1)": "1000",
+          "count": "2"
+        },
+        {
+          "Iteration": "3",
+          "n (binary)": "1000",
+          "n - 1 (binary)": "0111",
+          "n & (n - 1)": "0000",
+          "count": "3"
+        }
       ]
     },
     "skeletonHint": "You can either check each of the 32 bits by shifting and masking, or use a clever trick: `n & (n - 1)` always removes the rightmost set bit. How many times can you do that until `n` becomes 0?",
     "tests": [
-      { "input": [11], "expected": 3 },
-      { "input": [128], "expected": 1 },
-      { "input": [4294967293], "expected": 31 }
+      {
+        "input": [
+          11
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          128
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          4294967293
+        ],
+        "expected": 31
+      }
     ],
     "patternTag": "Bit Manipulation",
     "patternExplanation": "Efficiently counting bits involves bitwise operations. Brian Kernighan's algorithm is a classic way to count set bits by repeatedly stripping the lowest bit.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "sum-of-two-integers",
@@ -134,7 +221,13 @@
     ],
     "patternTag": "Bit Manipulation",
     "patternExplanation": "The problem specifically forbids standard arithmetic operators, requiring bitwise logic to simulate a half-adder or full-adder circuit.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "counting-bits",
@@ -214,7 +307,13 @@
     ],
     "patternTag": "Bit Manipulation",
     "patternExplanation": "This problem combines bit manipulation with dynamic programming. The count of bits for a number can be derived from the count of bits for a smaller number.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "microsoft"
+    ]
   },
   {
     "id": "missing-number",
@@ -234,22 +333,82 @@
     "solution": "function missingNumber(nums) {\n  let res = nums.length;\n  for (let i = 0; i < nums.length; i++) {\n    res ^= i ^ nums[i];\n  }\n  return res;\n}",
     "traceTable": {
       "inputLabel": "nums = [3,0,1]",
-      "columns": ["i", "nums[i]", "res (XOR sequence)"],
+      "columns": [
+        "i",
+        "nums[i]",
+        "res (XOR sequence)"
+      ],
       "rows": [
-        { "i": "Initial", "nums[i]": "-", "res (XOR sequence)": "3 (n)" },
-        { "i": "0", "nums[i]": "3", "res (XOR sequence)": "3 ^ 0 ^ 3 = 0" },
-        { "i": "1", "nums[i]": "0", "res (XOR sequence)": "0 ^ 1 ^ 0 = 1" },
-        { "i": "2", "nums[i]": "1", "res (XOR sequence)": "1 ^ 2 ^ 1 = 2" }
+        {
+          "i": "Initial",
+          "nums[i]": "-",
+          "res (XOR sequence)": "3 (n)"
+        },
+        {
+          "i": "0",
+          "nums[i]": "3",
+          "res (XOR sequence)": "3 ^ 0 ^ 3 = 0"
+        },
+        {
+          "i": "1",
+          "nums[i]": "0",
+          "res (XOR sequence)": "0 ^ 1 ^ 0 = 1"
+        },
+        {
+          "i": "2",
+          "nums[i]": "1",
+          "res (XOR sequence)": "1 ^ 2 ^ 1 = 2"
+        }
       ]
     },
     "skeletonHint": "You can use the formula for the sum of the first n numbers (n*(n+1)/2) and subtract the sum of the array, or use bitwise XOR. XORing a number with itself cancels it out, so XORing all expected and actual numbers will leave only the missing one.",
     "tests": [
-      { "input": [[3, 0, 1]], "expected": 2 },
-      { "input": [[0, 1]], "expected": 2 },
-      { "input": [[9, 6, 4, 2, 3, 5, 7, 0, 1]], "expected": 8 }
+      {
+        "input": [
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            9,
+            6,
+            4,
+            2,
+            3,
+            5,
+            7,
+            0,
+            1
+          ]
+        ],
+        "expected": 8
+      }
     ],
     "patternTag": "Bit Manipulation",
     "patternExplanation": "XOR is ideal here because it's commutative and associative, and x ^ x = 0. By XORing every index and every value, all pairs cancel out except for the missing number.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   }
 ]

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 
 export interface GlideSelectOption {
@@ -87,6 +88,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   const [phase, setPhase] = useState<Phase>('closed');
   const [active, setActive] = useState<number | null>(null);
   const [side, setSide] = useState<'top' | 'bottom'>(placement);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: menuWidth });
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -98,21 +100,37 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   const S = SIZES[size] ?? SIZES.md;
   const step = S.row + GAP;
   const popOut = Math.round((popDuration * 2) / 3);
+  const menuRadius = Math.min(radius, 16);
+  const innerRadius = Math.min(Math.max(3, menuRadius - 4), 12);
+
+  const updateMenuPosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    const el = menuRef.current;
+    if (!trigger) return;
+    const r = trigger.getBoundingClientRect();
+    const width = Math.max(menuWidth, Math.ceil(r.width));
+    const measuredHeight = el ? Math.min(el.scrollHeight + 8, 288) : Math.min(items.length * step + 10, 288);
+    const need = measuredHeight + MENU_GAP;
+    const nextSide: 'top' | 'bottom' =
+      placement === 'bottom' && r.bottom + need > window.innerHeight && r.top - need >= 0
+        ? 'top'
+        : placement === 'top' && r.top - need < 0 && r.bottom + need <= window.innerHeight
+          ? 'bottom'
+          : placement;
+    setSide(nextSide);
+
+    const rawLeft = align === 'right' ? r.right - width : r.left;
+    const clampedLeft = Math.max(8, Math.min(rawLeft, window.innerWidth - width - 8));
+    const top = nextSide === 'bottom' ? r.bottom + MENU_GAP : Math.max(8, r.top - MENU_GAP - measuredHeight);
+    setMenuPos({ top, left: clampedLeft, width });
+  }, [align, items.length, menuWidth, placement, step]);
 
   useLayoutEffect(() => {
     if (phase !== 'open') return;
     const el = menuRef.current;
-    const root = rootRef.current;
-    if (!el || !root) return;
-    const r = root.getBoundingClientRect();
-    const need = el.offsetHeight + MENU_GAP;
-    setSide(
-      placement === 'bottom' && r.bottom + need > window.innerHeight
-        ? 'top'
-        : placement === 'top' && r.top - need < 0
-          ? 'bottom'
-          : placement
-    );
+    const trigger = triggerRef.current;
+    if (!el || !trigger) return;
+    updateMenuPosition();
     el.style.transitionDuration = instant.current ? '0ms' : '';
     el.dataset.state = 'closed';
     void el.offsetHeight;
@@ -127,6 +145,22 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'closed') return undefined;
+    const onViewportChange = (e?: Event) => {
+      if (e?.target && menuRef.current && (e.target === menuRef.current || menuRef.current.contains(e.target as Node))) {
+        return;
+      }
+      updateMenuPosition();
+    };
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('scroll', onViewportChange, true);
+    return () => {
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('scroll', onViewportChange, true);
+    };
+  }, [phase, updateMenuPosition]);
 
   useLayoutEffect(() => {
     const p = pillRef.current;
@@ -207,7 +241,10 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   useEffect(() => {
     if (phase === 'closed') return undefined;
     const onDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close('pop');
+      const target = e.target as Node;
+      const inRoot = rootRef.current?.contains(target) ?? false;
+      const inMenu = menuRef.current?.contains(target) ?? false;
+      if (!inRoot && !inMenu) close('pop');
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
@@ -256,30 +293,100 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   };
 
   const origin = `${side === 'bottom' ? 'top' : 'bottom'} ${align}`;
+  const cssVars = {
+    '--gs-accent': accentColor,
+    '--gs-surface': surfaceColor,
+    '--gs-highlight': highlightColor,
+    '--gs-text': textColor,
+    '--gs-radius': `${radius}px`,
+    '--gs-menu-radius': `${menuRadius}px`,
+    '--gs-inner-radius': `${innerRadius}px`,
+    '--gs-chip': `${S.chip}px`,
+    '--gs-row': `${S.row}px`,
+    '--gs-font': `${S.font}px`,
+    '--gs-menu-w': `${menuPos.width}px`,
+    '--gs-pop': `${popDuration}ms`,
+    '--gs-pop-out': `${popOut}ms`,
+    '--gs-glide': `${glideDuration}ms`,
+    '--gs-origin': origin
+  } as CSSProperties;
+
+  const menuPortal =
+    phase !== 'closed' && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={menuRef}
+            className="fixed z-[200] max-h-72 overflow-y-auto scale-95 p-1 opacity-0 [width:var(--gs-menu-w)] [border-radius:var(--gs-menu-radius)] [background:var(--gs-surface)] [box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--gs-text)_12%,transparent),inset_0_2px_1px_-1px_#ffffff12,0_8px_28px_-4px_rgba(0,0,0,0.72),0_2px_6px_rgba(0,0,0,0.45)] [transform-origin:var(--gs-origin)] [transition:opacity_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1),scale_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100! data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:pointer-events-none data-[state=closed]:[transition-duration:var(--gs-pop-out)] motion-reduce:[transform:none]! motion-reduce:[transition:opacity_var(--gs-pop)_ease] motion-reduce:data-[state=closed]:[transition-duration:var(--gs-pop-out)]"
+            style={{
+              ...cssVars,
+              top: `${menuPos.top}px`,
+              left: `${menuPos.left}px`,
+            }}
+            data-state="open"
+            data-side={side}
+            data-align={align}
+          >
+            <div
+              id={`${id}-list`}
+              role="listbox"
+              aria-label={ariaLabel}
+              className="group/list relative grid touch-none gap-px"
+              data-live={active !== null ? '' : undefined}
+              onPointerOver={onListOver}
+              onPointerLeave={() => {
+                if (!scrub.current && !rememberPosition) setActive(null);
+              }}
+              onPointerDown={onListDown}
+              onPointerMove={onListMove}
+              onPointerUp={onListUp}
+              onPointerCancel={onListUp}
+              onLostPointerCapture={onListUp}
+            >
+              <span
+                ref={pillRef}
+                className="pointer-events-none absolute top-0 right-0 left-0 opacity-0 [height:var(--gs-row)] [border-radius:var(--gs-inner-radius)] [background:var(--gs-highlight)] [transition:transform_var(--gs-glide)_cubic-bezier(0.23,1,0.32,1),opacity_150ms_ease] motion-reduce:[transition:opacity_150ms_ease]"
+                aria-hidden="true"
+              />
+              {items.map((it, i) => (
+                <div
+                  key={it.value}
+                  id={`${id}-${i}`}
+                  role="option"
+                  aria-selected={i === selected}
+                  onClick={e => {
+                    if (e.detail === 0) pick(i, true);
+                  }}
+                  data-index={i}
+                  className="relative z-[1] flex cursor-pointer items-center gap-2 pr-2 pl-2.5 select-none [-webkit-tap-highlight-color:transparent] [height:var(--gs-row)] [border-radius:var(--gs-inner-radius)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_150ms_ease] aria-selected:[background:color-mix(in_srgb,var(--gs-highlight)_60%,transparent)] group-data-[live]/list:aria-selected:bg-transparent"
+                >
+                  <span className="min-w-0 flex-1 truncate font-medium">{it.label}</span>
+                  {showTags && it.tag ? (
+                    <span className="shrink-0 [background:color-mix(in_srgb,var(--gs-text)_6%,transparent)] rounded-[5px] px-[5px] py-[3px] leading-[1.2] [color:color-mix(in_srgb,var(--gs-text)_68%,transparent)] [font-size:calc(var(--gs-font)_-_2px)]">
+                      {it.tag}
+                    </span>
+                  ) : null}
+                  <span
+                    className="inline-flex shrink-0 invisible [color:var(--gs-accent)] data-[on]:visible"
+                    data-on={i === selected ? '' : undefined}
+                    aria-hidden="true"
+                  >
+                    <Check size={15} strokeWidth={2.4} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <div
       ref={rootRef}
       className={`group relative inline-block data-[disabled]:opacity-50 ${className}`}
       data-size={size}
       data-disabled={disabled ? '' : undefined}
-      style={
-        {
-          '--gs-accent': accentColor,
-          '--gs-surface': surfaceColor,
-          '--gs-highlight': highlightColor,
-          '--gs-text': textColor,
-          '--gs-radius': `${radius}px`,
-          '--gs-inner-radius': `${Math.max(3, radius - 4)}px`,
-          '--gs-chip': `${S.chip}px`,
-          '--gs-row': `${S.row}px`,
-          '--gs-font': `${S.font}px`,
-          '--gs-menu-w': `${menuWidth}px`,
-          '--gs-pop': `${popDuration}ms`,
-          '--gs-pop-out': `${popOut}ms`,
-          '--gs-glide': `${glideDuration}ms`,
-          '--gs-origin': origin
-        } as CSSProperties
-      }
+      style={cssVars}
       onAnimationEnd={e => {
         if (e.animationName === 'gs-swap' && rootRef.current) delete rootRef.current.dataset.swap;
       }}
@@ -323,65 +430,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
           <ChevronDown size={15} strokeWidth={2} />
         </span>
       </button>
-      {phase !== 'closed' ? (
-        <div
-          ref={menuRef}
-          className="absolute z-20 min-w-full scale-95 p-1 opacity-0 [width:var(--gs-menu-w)] [border-radius:var(--gs-radius)] [background:var(--gs-surface)] [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--gs-text)_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_2px_4px_#0000000f,0_8px_24px_-6px_#00000030] [transform-origin:var(--gs-origin)] [transition:opacity_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1),scale_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100! data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:pointer-events-none data-[state=closed]:[transition-duration:var(--gs-pop-out)] data-[side=bottom]:top-[calc(100%+6px)] data-[side=top]:bottom-[calc(100%+6px)] data-[align=left]:left-0 data-[align=right]:right-0 motion-reduce:[transform:none]! motion-reduce:[transition:opacity_var(--gs-pop)_ease] motion-reduce:data-[state=closed]:[transition-duration:var(--gs-pop-out)]"
-          data-state="open"
-          data-side={side}
-          data-align={align}
-        >
-          <div
-            id={`${id}-list`}
-            role="listbox"
-            aria-label={ariaLabel}
-            className="group/list relative grid touch-none gap-px"
-            data-live={active !== null ? '' : undefined}
-            onPointerOver={onListOver}
-            onPointerLeave={() => {
-              if (!scrub.current && !rememberPosition) setActive(null);
-            }}
-            onPointerDown={onListDown}
-            onPointerMove={onListMove}
-            onPointerUp={onListUp}
-            onPointerCancel={onListUp}
-            onLostPointerCapture={onListUp}
-          >
-            <span
-              ref={pillRef}
-              className="pointer-events-none absolute top-0 right-0 left-0 opacity-0 [height:var(--gs-row)] [border-radius:var(--gs-inner-radius)] [background:var(--gs-highlight)] [transition:transform_var(--gs-glide)_cubic-bezier(0.23,1,0.32,1),opacity_150ms_ease] motion-reduce:[transition:opacity_150ms_ease]"
-              aria-hidden="true"
-            />
-            {items.map((it, i) => (
-              <div
-                key={it.value}
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={i === selected}
-                onClick={e => {
-                  if (e.detail === 0) pick(i, true);
-                }}
-                data-index={i}
-                className="relative z-[1] flex cursor-pointer items-center gap-2 pr-2 pl-2.5 select-none [-webkit-tap-highlight-color:transparent] [height:var(--gs-row)] [border-radius:var(--gs-inner-radius)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_150ms_ease] aria-selected:[background:color-mix(in_srgb,var(--gs-highlight)_60%,transparent)] group-data-[live]/list:aria-selected:bg-transparent"
-              >
-                <span className="min-w-0 flex-1 truncate font-medium">{it.label}</span>
-                {showTags && it.tag ? (
-                  <span className="shrink-0 [background:color-mix(in_srgb,var(--gs-text)_6%,transparent)] rounded-[5px] px-[5px] py-[3px] leading-[1.2] [color:color-mix(in_srgb,var(--gs-text)_68%,transparent)] [font-size:calc(var(--gs-font)_-_2px)]">
-                    {it.tag}
-                  </span>
-                ) : null}
-                <span
-                  className="inline-flex shrink-0 invisible [color:var(--gs-accent)] data-[on]:visible"
-                  data-on={i === selected ? '' : undefined}
-                  aria-hidden="true"
-                >
-                  <Check size={15} strokeWidth={2.4} />
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
+      {menuPortal}
     </div>
   );
 };
