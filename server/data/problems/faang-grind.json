@@ -52,41 +52,73 @@
     "tests": [
       {
         "input": [
-          [10, 15, 20]
+          [
+            10,
+            15,
+            20
+          ]
         ],
         "expected": 15,
         "label": "three steps"
       },
       {
         "input": [
-          [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]
+          [
+            1,
+            100,
+            1,
+            1,
+            1,
+            100,
+            1,
+            1,
+            100,
+            1
+          ]
         ],
         "expected": 6,
         "label": "alternating high costs"
       },
       {
         "input": [
-          [0, 0, 0, 0]
+          [
+            0,
+            0,
+            0,
+            0
+          ]
         ],
         "expected": 0,
         "label": "all zero costs"
       },
       {
         "input": [
-          [5, 10]
+          [
+            5,
+            10
+          ]
         ],
         "expected": 5,
         "label": "two steps"
       },
       {
         "input": [
-          [1, 2, 3, 4, 5]
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
         ],
         "expected": 6,
         "label": "increasing costs",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Rolling two variables computes the minimum cost at each step in O(n) time and O(1) space."
   },
   {
     "id": "grind-partition-equal-subset-sum",
@@ -145,41 +177,67 @@
     "tests": [
       {
         "input": [
-          [1, 5, 11, 5]
+          [
+            1,
+            5,
+            11,
+            5
+          ]
         ],
         "expected": true,
         "label": "classic partition"
       },
       {
         "input": [
-          [1, 2, 3, 5]
+          [
+            1,
+            2,
+            3,
+            5
+          ]
         ],
         "expected": false,
         "label": "odd sum"
       },
       {
         "input": [
-          [2, 2, 3, 5]
+          [
+            2,
+            2,
+            3,
+            5
+          ]
         ],
         "expected": false,
         "label": "even sum but impossible"
       },
       {
         "input": [
-          [1]
+          [
+            1
+          ]
         ],
         "expected": false,
         "label": "single element"
       },
       {
         "input": [
-          [3, 3, 3, 4, 5]
+          [
+            3,
+            3,
+            3,
+            4,
+            5
+          ]
         ],
         "expected": true,
         "label": "non-greedy partition",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "0/1 Knapsack DP checks each of m numbers against subset sums up to target n = sum/2 using a 1D boolean array."
   },
   {
     "id": "grind-best-time-stock-ii",
@@ -259,41 +317,73 @@
     "tests": [
       {
         "input": [
-          [7, 1, 5, 3, 6, 4]
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
         ],
         "expected": 7,
         "label": "multiple peaks"
       },
       {
         "input": [
-          [1, 2, 3, 4, 5]
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
         ],
         "expected": 4,
         "label": "monotonically increasing"
       },
       {
         "input": [
-          [7, 6, 4, 3, 1]
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
         ],
         "expected": 0,
         "label": "monotonically decreasing"
       },
       {
         "input": [
-          [5]
+          [
+            5
+          ]
         ],
         "expected": 0,
         "label": "single day"
       },
       {
         "input": [
-          [2, 1, 4, 5, 2, 9, 7]
+          [
+            2,
+            1,
+            4,
+            5,
+            2,
+            9,
+            7
+          ]
         ],
         "expected": 11,
         "label": "mixed swings",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Greedily summing every positive day-over-day price difference runs in O(n) time and O(1) space."
   },
   {
     "id": "grind-edit-distance",
@@ -355,32 +445,50 @@
     "estimatedMinutes": 30,
     "tests": [
       {
-        "input": ["horse", "ros"],
+        "input": [
+          "horse",
+          "ros"
+        ],
         "expected": 3,
         "label": "horse to ros"
       },
       {
-        "input": ["intention", "execution"],
+        "input": [
+          "intention",
+          "execution"
+        ],
         "expected": 5,
         "label": "intention to execution"
       },
       {
-        "input": ["", "abc"],
+        "input": [
+          "",
+          "abc"
+        ],
         "expected": 3,
         "label": "empty to non-empty"
       },
       {
-        "input": ["same", "same"],
+        "input": [
+          "same",
+          "same"
+        ],
         "expected": 0,
         "label": "identical strings"
       },
       {
-        "input": ["kitten", "sitting"],
+        "input": [
+          "kitten",
+          "sitting"
+        ],
         "expected": 3,
         "label": "kitten to sitting",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "2D DP computes the minimum edits across all prefix pairs of lengths m and n in O(m * n) time."
   },
   {
     "id": "grind-target-sum-ways",
@@ -443,7 +551,13 @@
     "tests": [
       {
         "input": [
-          [1, 1, 1, 1, 1],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
           3
         ],
         "expected": 5,
@@ -451,7 +565,9 @@
       },
       {
         "input": [
-          [1],
+          [
+            1
+          ],
           1
         ],
         "expected": 1,
@@ -459,7 +575,9 @@
       },
       {
         "input": [
-          [1],
+          [
+            1
+          ],
           2
         ],
         "expected": 0,
@@ -467,7 +585,12 @@
       },
       {
         "input": [
-          [0, 0, 0, 1],
+          [
+            0,
+            0,
+            0,
+            1
+          ],
           1
         ],
         "expected": 8,
@@ -475,14 +598,23 @@
       },
       {
         "input": [
-          [1, 2, 3, 4, 5],
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
           3
         ],
         "expected": 3,
         "label": "distinct integers",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "State-map or subset-sum DP transitions across m elements and n reachable sums in O(m * n) time and O(n) space."
   },
   {
     "id": "grind-flood-fill",
@@ -546,56 +678,175 @@
     "tests": [
       {
         "input": [
-          [[1, 1, 1], [1, 1, 0], [1, 0, 1]],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
           1,
           1,
           2
         ],
-        "expected": [[2, 2, 2], [2, 2, 0], [2, 0, 1]],
+        "expected": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
         "label": "standard flood fill"
       },
       {
         "input": [
-          [[0, 0, 0], [0, 0, 0]],
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
           0,
           0,
           0
         ],
-        "expected": [[0, 0, 0], [0, 0, 0]],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
         "label": "target color equals original"
       },
       {
         "input": [
-          [[0, 0, 0], [0, 1, 1]],
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ],
           1,
           1,
           1
         ],
-        "expected": [[0, 0, 0], [0, 1, 1]],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
         "label": "no-op on matching island"
       },
       {
         "input": [
-          [[5]],
+          [
+            [
+              5
+            ]
+          ],
           0,
           0,
           9
         ],
-        "expected": [[9]],
+        "expected": [
+          [
+            9
+          ]
+        ],
         "label": "1x1 grid"
       },
       {
         "input": [
-          [[2, 2, 1], [2, 1, 1], [1, 1, 2]],
+          [
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ],
           0,
           0,
           4
         ],
-        "expected": [[4, 4, 1], [4, 1, 1], [1, 1, 2]],
+        "expected": [
+          [
+            4,
+            4,
+            1
+          ],
+          [
+            4,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
         "label": "diagonal not connected",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "DFS/BFS repaints each connected pixel at most once across the m x n image."
   },
   {
     "id": "grind-rotting-oranges",
@@ -665,41 +916,93 @@
     "tests": [
       {
         "input": [
-          [[2, 1, 1], [1, 1, 0], [0, 1, 1]]
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
         ],
         "expected": 4,
         "label": "all rot in 4 minutes"
       },
       {
         "input": [
-          [[2, 1, 1], [0, 1, 1], [1, 0, 1]]
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
         ],
         "expected": -1,
         "label": "unreachable corner orange"
       },
       {
         "input": [
-          [[0, 2]]
+          [
+            [
+              0,
+              2
+            ]
+          ]
         ],
         "expected": 0,
         "label": "no fresh oranges"
       },
       {
         "input": [
-          [[1]]
+          [
+            [
+              1
+            ]
+          ]
         ],
         "expected": -1,
         "label": "only fresh orange"
       },
       {
         "input": [
-          [[2, 1, 0, 1, 2]]
+          [
+            [
+              2,
+              1,
+              0,
+              1,
+              2
+            ]
+          ]
         ],
         "expected": 1,
         "label": "two rotten sources",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Multi-source BFS spreads minute-by-minute, visiting each grid cell at most once."
   },
   {
     "id": "grind-find-town-judge",
@@ -755,7 +1058,12 @@
       {
         "input": [
           2,
-          [[1, 2]]
+          [
+            [
+              1,
+              2
+            ]
+          ]
         ],
         "expected": 2,
         "label": "two people"
@@ -763,7 +1071,16 @@
       {
         "input": [
           3,
-          [[1, 3], [2, 3]]
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
         ],
         "expected": 3,
         "label": "three people judge 3"
@@ -771,7 +1088,20 @@
       {
         "input": [
           3,
-          [[1, 3], [2, 3], [3, 1]]
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ]
         ],
         "expected": -1,
         "label": "cycle no judge"
@@ -787,13 +1117,37 @@
       {
         "input": [
           4,
-          [[1, 3], [1, 4], [2, 3], [2, 4], [4, 3]]
+          [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ]
         ],
         "expected": 3,
         "label": "four people",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Tracking net trust score (in-degree minus out-degree) scans all trust edges E and people V in linear time."
   },
   {
     "id": "grind-shortest-path-binary-matrix",
@@ -846,41 +1200,105 @@
     "tests": [
       {
         "input": [
-          [[0, 1], [1, 0]]
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
         ],
         "expected": 2,
         "label": "diagonal 2x2 path"
       },
       {
         "input": [
-          [[0, 0, 0], [1, 1, 0], [1, 1, 0]]
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
         ],
         "expected": 4,
         "label": "3x3 path"
       },
       {
         "input": [
-          [[1, 0, 0], [1, 1, 0], [1, 1, 0]]
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
         ],
         "expected": -1,
         "label": "blocked start"
       },
       {
         "input": [
-          [[0]]
+          [
+            [
+              0
+            ]
+          ]
         ],
         "expected": 1,
         "label": "1x1 open grid"
       },
       {
         "input": [
-          [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
         ],
         "expected": -1,
         "label": "blocked middle wall",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n^2)",
+    "complexityExplanation": "8-directional BFS visits each cell of the n x n binary matrix at most once to find the shortest path."
   },
   {
     "id": "grind-is-graph-bipartite",
@@ -944,41 +1362,149 @@
     "tests": [
       {
         "input": [
-          [[1, 2, 3], [0, 2], [0, 1, 3], [0, 2]]
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
         ],
         "expected": false,
         "label": "odd cycle conflict"
       },
       {
         "input": [
-          [[1, 3], [0, 2], [1, 3], [0, 2]]
+          [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
         ],
         "expected": true,
         "label": "4-cycle bipartite"
       },
       {
         "input": [
-          [[], [2, 4, 6], [1, 4, 8, 9], [7, 8], [1, 2, 8, 9], [6, 9], [1, 5, 7, 8, 9], [3, 6, 9], [2, 3, 4, 6, 9], [2, 4, 5, 6, 7, 8]]
+          [
+            [],
+            [
+              2,
+              4,
+              6
+            ],
+            [
+              1,
+              4,
+              8,
+              9
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              1,
+              2,
+              8,
+              9
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              1,
+              5,
+              7,
+              8,
+              9
+            ],
+            [
+              3,
+              6,
+              9
+            ],
+            [
+              2,
+              3,
+              4,
+              6,
+              9
+            ],
+            [
+              2,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          ]
         ],
         "expected": false,
         "label": "disconnected with conflict"
       },
       {
         "input": [
-          [[1], [0], [3], [2]]
+          [
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              3
+            ],
+            [
+              2
+            ]
+          ]
         ],
         "expected": true,
         "label": "two disconnected edges"
       },
       {
         "input": [
-          [[]]
+          [
+            []
+          ]
         ],
         "expected": true,
         "label": "single isolated node",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "BFS 2-coloring visits every vertex and edge once, storing a color array of size V."
   },
   {
     "id": "grind-search-2d-sorted-matrix",
@@ -1041,7 +1567,43 @@
     "tests": [
       {
         "input": [
-          [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]],
+          [
+            [
+              1,
+              4,
+              7,
+              11,
+              15
+            ],
+            [
+              2,
+              5,
+              8,
+              12,
+              19
+            ],
+            [
+              3,
+              6,
+              9,
+              16,
+              22
+            ],
+            [
+              10,
+              13,
+              14,
+              17,
+              24
+            ],
+            [
+              18,
+              21,
+              23,
+              26,
+              30
+            ]
+          ],
           5
         ],
         "expected": true,
@@ -1049,7 +1611,43 @@
       },
       {
         "input": [
-          [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]],
+          [
+            [
+              1,
+              4,
+              7,
+              11,
+              15
+            ],
+            [
+              2,
+              5,
+              8,
+              12,
+              19
+            ],
+            [
+              3,
+              6,
+              9,
+              16,
+              22
+            ],
+            [
+              10,
+              13,
+              14,
+              17,
+              24
+            ],
+            [
+              18,
+              21,
+              23,
+              26,
+              30
+            ]
+          ],
           20
         ],
         "expected": false,
@@ -1057,7 +1655,11 @@
       },
       {
         "input": [
-          [[-5]],
+          [
+            [
+              -5
+            ]
+          ],
           -5
         ],
         "expected": true,
@@ -1065,7 +1667,13 @@
       },
       {
         "input": [
-          [[1, 3, 5]],
+          [
+            [
+              1,
+              3,
+              5
+            ]
+          ],
           4
         ],
         "expected": false,
@@ -1073,14 +1681,30 @@
       },
       {
         "input": [
-          [[1], [4], [7], [11]],
+          [
+            [
+              1
+            ],
+            [
+              4
+            ],
+            [
+              7
+            ],
+            [
+              11
+            ]
+          ],
           7
         ],
         "expected": true,
         "label": "single column hit",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Staircase search from top-right eliminates one row or column per step in O(n + m) time and O(1) space."
   },
   {
     "id": "grind-valid-sudoku",
@@ -1144,15 +1768,105 @@
       {
         "input": [
           [
-            ["5", "3", ".", ".", "7", ".", ".", ".", "."],
-            ["6", ".", ".", "1", "9", "5", ".", ".", "."],
-            [".", "9", "8", ".", ".", ".", ".", "6", "."],
-            ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
-            ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
-            ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
-            [".", "6", ".", ".", ".", ".", "2", "8", "."],
-            [".", ".", ".", "4", "1", "9", ".", ".", "5"],
-            [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+            [
+              "5",
+              "3",
+              ".",
+              ".",
+              "7",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              "6",
+              ".",
+              ".",
+              "1",
+              "9",
+              "5",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              "9",
+              "8",
+              ".",
+              ".",
+              ".",
+              ".",
+              "6",
+              "."
+            ],
+            [
+              "8",
+              ".",
+              ".",
+              ".",
+              "6",
+              ".",
+              ".",
+              ".",
+              "3"
+            ],
+            [
+              "4",
+              ".",
+              ".",
+              "8",
+              ".",
+              "3",
+              ".",
+              ".",
+              "1"
+            ],
+            [
+              "7",
+              ".",
+              ".",
+              ".",
+              "2",
+              ".",
+              ".",
+              ".",
+              "6"
+            ],
+            [
+              ".",
+              "6",
+              ".",
+              ".",
+              ".",
+              ".",
+              "2",
+              "8",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              "4",
+              "1",
+              "9",
+              ".",
+              ".",
+              "5"
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              "8",
+              ".",
+              ".",
+              "7",
+              "9"
+            ]
           ]
         ],
         "expected": true,
@@ -1161,15 +1875,105 @@
       {
         "input": [
           [
-            ["8", "3", ".", ".", "7", ".", ".", ".", "."],
-            ["6", ".", ".", "1", "9", "5", ".", ".", "."],
-            [".", "9", "8", ".", ".", ".", ".", "6", "."],
-            ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
-            ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
-            ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
-            [".", "6", ".", ".", ".", ".", "2", "8", "."],
-            [".", ".", ".", "4", "1", "9", ".", ".", "5"],
-            [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+            [
+              "8",
+              "3",
+              ".",
+              ".",
+              "7",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              "6",
+              ".",
+              ".",
+              "1",
+              "9",
+              "5",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              "9",
+              "8",
+              ".",
+              ".",
+              ".",
+              ".",
+              "6",
+              "."
+            ],
+            [
+              "8",
+              ".",
+              ".",
+              ".",
+              "6",
+              ".",
+              ".",
+              ".",
+              "3"
+            ],
+            [
+              "4",
+              ".",
+              ".",
+              "8",
+              ".",
+              "3",
+              ".",
+              ".",
+              "1"
+            ],
+            [
+              "7",
+              ".",
+              ".",
+              ".",
+              "2",
+              ".",
+              ".",
+              ".",
+              "6"
+            ],
+            [
+              ".",
+              "6",
+              ".",
+              ".",
+              ".",
+              ".",
+              "2",
+              "8",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              "4",
+              "1",
+              "9",
+              ".",
+              ".",
+              "5"
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              "8",
+              ".",
+              ".",
+              "7",
+              "9"
+            ]
           ]
         ],
         "expected": false,
@@ -1178,15 +1982,105 @@
       {
         "input": [
           [
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ]
           ]
         ],
         "expected": true,
@@ -1195,15 +2089,105 @@
       {
         "input": [
           [
-            ["1", "2", "3", "4", "5", "6", "7", "8", "1"],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "1"
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ]
           ]
         ],
         "expected": false,
@@ -1212,22 +2196,115 @@
       {
         "input": [
           [
-            ["1", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", "1", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."],
-            [".", ".", ".", ".", ".", ".", ".", ".", "."]
+            [
+              "1",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              "1",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              ".",
+              "."
+            ]
           ]
         ],
         "expected": false,
         "label": "duplicate only in 3x3 box",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "A Sudoku board is always fixed at 9 x 9 (81 cells), so validating rows, columns, and boxes takes constant time and space."
   },
   {
     "id": "grind-reshape-matrix",
@@ -1294,51 +2371,136 @@
     "tests": [
       {
         "input": [
-          [[1, 2], [3, 4]],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
           1,
           4
         ],
-        "expected": [[1, 2, 3, 4]],
+        "expected": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
         "label": "2x2 to 1x4"
       },
       {
         "input": [
-          [[1, 2], [3, 4]],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
           2,
           4
         ],
-        "expected": [[1, 2], [3, 4]],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
         "label": "incompatible dimensions"
       },
       {
         "input": [
-          [[1, 2, 3, 4]],
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
           2,
           2
         ],
-        "expected": [[1, 2], [3, 4]],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
         "label": "1x4 to 2x2"
       },
       {
         "input": [
-          [[1, 2], [3, 4], [5, 6]],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ],
           2,
           3
         ],
-        "expected": [[1, 2, 3], [4, 5, 6]],
+        "expected": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ],
         "label": "3x2 to 2x3"
       },
       {
         "input": [
-          [[9]],
+          [
+            [
+              9
+            ]
+          ],
           1,
           1
         ],
-        "expected": [[9]],
+        "expected": [
+          [
+            9
+          ]
+        ],
         "label": "1x1 matrix",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Mapping flat indices visits every element once to populate the reshaped m x n matrix."
   },
   {
     "id": "grind-count-negatives-matrix",
@@ -1410,41 +2572,102 @@
     "tests": [
       {
         "input": [
-          [[4, 3, 2, -1], [3, 2, 1, -1], [1, 1, -1, -2], [-1, -1, -2, -3]]
+          [
+            [
+              4,
+              3,
+              2,
+              -1
+            ],
+            [
+              3,
+              2,
+              1,
+              -1
+            ],
+            [
+              1,
+              1,
+              -1,
+              -2
+            ],
+            [
+              -1,
+              -1,
+              -2,
+              -3
+            ]
+          ]
         ],
         "expected": 8,
         "label": "4x4 mixed grid"
       },
       {
         "input": [
-          [[3, 2], [1, 0]]
+          [
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
         ],
         "expected": 0,
         "label": "no negatives"
       },
       {
         "input": [
-          [[-1, -2], [-3, -4]]
+          [
+            [
+              -1,
+              -2
+            ],
+            [
+              -3,
+              -4
+            ]
+          ]
         ],
         "expected": 4,
         "label": "all negatives"
       },
       {
         "input": [
-          [[5, 1, 0], [-5, -5, -5]]
+          [
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              -5,
+              -5,
+              -5
+            ]
+          ]
         ],
         "expected": 3,
         "label": "second row all negative"
       },
       {
         "input": [
-          [[-1]]
+          [
+            [
+              -1
+            ]
+          ]
         ],
         "expected": 1,
         "label": "single negative cell",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Staircase traversal from bottom-left (or top-right) counts negatives in O(n + m) time and O(1) space."
   },
   {
     "id": "grind-game-of-life",
@@ -1513,41 +2736,162 @@
     "tests": [
       {
         "input": [
-          [[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
         ],
-        "expected": [[0, 0, 0], [1, 0, 1], [0, 1, 1], [0, 1, 0]],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
         "label": "glider step"
       },
       {
         "input": [
-          [[1, 1], [1, 0]]
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
         ],
-        "expected": [[1, 1], [1, 1]],
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
         "label": "2x2 block formation"
       },
       {
         "input": [
-          [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
         ],
-        "expected": [[0, 1, 0], [0, 1, 0], [0, 1, 0]],
+        "expected": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
         "label": "blinker oscillator"
       },
       {
         "input": [
-          [[1]]
+          [
+            [
+              1
+            ]
+          ]
         ],
-        "expected": [[0]],
+        "expected": [
+          [
+            0
+          ]
+        ],
         "label": "single live cell dies"
       },
       {
         "input": [
-          [[0, 0], [0, 0]]
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "expected": [[0, 0], [0, 0]],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "label": "all dead stays dead",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "In-place bit-state encoding updates all m * n cells across two passes with O(1) auxiliary space."
   },
   {
     "id": "grind-diameter-binary-tree",
@@ -1632,10 +2976,22 @@
             "val": 1,
             "left": {
               "val": 2,
-              "left": { "val": 4, "left": null, "right": null },
-              "right": { "val": 5, "left": null, "right": null }
+              "left": {
+                "val": 4,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "val": 5,
+                "left": null,
+                "right": null
+              }
             },
-            "right": { "val": 3, "left": null, "right": null }
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": null
+            }
           }
         ],
         "expected": 3,
@@ -1645,7 +3001,11 @@
         "input": [
           {
             "val": 1,
-            "left": { "val": 2, "left": null, "right": null },
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": null
+            },
             "right": null
           }
         ],
@@ -1654,13 +3014,19 @@
       },
       {
         "input": [
-          { "val": 1, "left": null, "right": null }
+          {
+            "val": 1,
+            "left": null,
+            "right": null
+          }
         ],
         "expected": 0,
         "label": "single node"
       },
       {
-        "input": [null],
+        "input": [
+          null
+        ],
         "expected": 0,
         "label": "empty tree"
       },
@@ -1672,13 +3038,21 @@
               "val": 2,
               "left": {
                 "val": 4,
-                "left": { "val": 6, "left": null, "right": null },
+                "left": {
+                  "val": 6,
+                  "left": null,
+                  "right": null
+                },
                 "right": null
               },
               "right": {
                 "val": 5,
                 "left": null,
-                "right": { "val": 7, "left": null, "right": null }
+                "right": {
+                  "val": 7,
+                  "left": null,
+                  "right": null
+                }
               }
             },
             "right": null
@@ -1688,7 +3062,10 @@
         "label": "diameter does not pass through root",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(h)",
+    "complexityExplanation": "Post-order DFS computes subtree heights and updates max diameter in a single O(n) pass with O(h) stack space."
   },
   {
     "id": "grind-balanced-binary-tree",
@@ -1756,11 +3133,23 @@
         "input": [
           {
             "val": 3,
-            "left": { "val": 9, "left": null, "right": null },
+            "left": {
+              "val": 9,
+              "left": null,
+              "right": null
+            },
             "right": {
               "val": 20,
-              "left": { "val": 15, "left": null, "right": null },
-              "right": { "val": 7, "left": null, "right": null }
+              "left": {
+                "val": 15,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "val": 7,
+                "left": null,
+                "right": null
+              }
             }
           }
         ],
@@ -1775,19 +3164,37 @@
               "val": 2,
               "left": {
                 "val": 3,
-                "left": { "val": 4, "left": null, "right": null },
-                "right": { "val": 4, "left": null, "right": null }
+                "left": {
+                  "val": 4,
+                  "left": null,
+                  "right": null
+                },
+                "right": {
+                  "val": 4,
+                  "left": null,
+                  "right": null
+                }
               },
-              "right": { "val": 3, "left": null, "right": null }
+              "right": {
+                "val": 3,
+                "left": null,
+                "right": null
+              }
             },
-            "right": { "val": 2, "left": null, "right": null }
+            "right": {
+              "val": 2,
+              "left": null,
+              "right": null
+            }
           }
         ],
         "expected": false,
         "label": "unbalanced left subtree"
       },
       {
-        "input": [null],
+        "input": [
+          null
+        ],
         "expected": true,
         "label": "empty tree"
       },
@@ -1797,7 +3204,11 @@
             "val": 1,
             "left": {
               "val": 2,
-              "left": { "val": 3, "left": null, "right": null },
+              "left": {
+                "val": 3,
+                "left": null,
+                "right": null
+              },
               "right": null
             },
             "right": null
@@ -1812,13 +3223,21 @@
             "val": 1,
             "left": {
               "val": 2,
-              "left": { "val": 4, "left": null, "right": null },
+              "left": {
+                "val": 4,
+                "left": null,
+                "right": null
+              },
               "right": null
             },
             "right": {
               "val": 3,
               "left": null,
-              "right": { "val": 5, "left": null, "right": null }
+              "right": {
+                "val": 5,
+                "left": null,
+                "right": null
+              }
             }
           }
         ],
@@ -1826,7 +3245,10 @@
         "label": "symmetric depth-3 balanced",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(h)",
+    "complexityExplanation": "Bottom-up height check prunes unbalanced subtrees early, visiting each node at most once in O(n) time and O(h) space."
   },
   {
     "id": "grind-root-to-leaf-path-sum",
@@ -1894,18 +3316,34 @@
               "val": 4,
               "left": {
                 "val": 11,
-                "left": { "val": 7, "left": null, "right": null },
-                "right": { "val": 2, "left": null, "right": null }
+                "left": {
+                  "val": 7,
+                  "left": null,
+                  "right": null
+                },
+                "right": {
+                  "val": 2,
+                  "left": null,
+                  "right": null
+                }
               },
               "right": null
             },
             "right": {
               "val": 8,
-              "left": { "val": 13, "left": null, "right": null },
+              "left": {
+                "val": 13,
+                "left": null,
+                "right": null
+              },
               "right": {
                 "val": 4,
                 "left": null,
-                "right": { "val": 1, "left": null, "right": null }
+                "right": {
+                  "val": 1,
+                  "left": null,
+                  "right": null
+                }
               }
             }
           },
@@ -1918,8 +3356,16 @@
         "input": [
           {
             "val": 1,
-            "left": { "val": 2, "left": null, "right": null },
-            "right": { "val": 3, "left": null, "right": null }
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": null
+            }
           },
           5
         ],
@@ -1927,7 +3373,10 @@
         "label": "no matching path"
       },
       {
-        "input": [null, 0],
+        "input": [
+          null,
+          0
+        ],
         "expected": false,
         "label": "empty tree with target 0"
       },
@@ -1935,7 +3384,11 @@
         "input": [
           {
             "val": 1,
-            "left": { "val": 2, "left": null, "right": null },
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": null
+            },
             "right": null
           },
           1
@@ -1948,7 +3401,11 @@
           {
             "val": -2,
             "left": null,
-            "right": { "val": -3, "left": null, "right": null }
+            "right": {
+              "val": -3,
+              "left": null,
+              "right": null
+            }
           },
           -5
         ],
@@ -1956,7 +3413,10 @@
         "label": "negative values",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(h)",
+    "complexityExplanation": "Top-down DFS checks remaining target sum at every node in O(n) time and O(h) recursion space."
   },
   {
     "id": "grind-symmetric-binary-tree",
@@ -2019,13 +3479,29 @@
             "val": 1,
             "left": {
               "val": 2,
-              "left": { "val": 3, "left": null, "right": null },
-              "right": { "val": 4, "left": null, "right": null }
+              "left": {
+                "val": 3,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "val": 4,
+                "left": null,
+                "right": null
+              }
             },
             "right": {
               "val": 2,
-              "left": { "val": 4, "left": null, "right": null },
-              "right": { "val": 3, "left": null, "right": null }
+              "left": {
+                "val": 4,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "val": 3,
+                "left": null,
+                "right": null
+              }
             }
           }
         ],
@@ -2039,12 +3515,20 @@
             "left": {
               "val": 2,
               "left": null,
-              "right": { "val": 3, "left": null, "right": null }
+              "right": {
+                "val": 3,
+                "left": null,
+                "right": null
+              }
             },
             "right": {
               "val": 2,
               "left": null,
-              "right": { "val": 3, "left": null, "right": null }
+              "right": {
+                "val": 3,
+                "left": null,
+                "right": null
+              }
             }
           }
         ],
@@ -2052,13 +3536,19 @@
         "label": "same orientation not mirrored"
       },
       {
-        "input": [null],
+        "input": [
+          null
+        ],
         "expected": true,
         "label": "empty tree"
       },
       {
         "input": [
-          { "val": 7, "left": null, "right": null }
+          {
+            "val": 7,
+            "left": null,
+            "right": null
+          }
         ],
         "expected": true,
         "label": "single node"
@@ -2067,15 +3557,26 @@
         "input": [
           {
             "val": 1,
-            "left": { "val": 2, "left": null, "right": null },
-            "right": { "val": 3, "left": null, "right": null }
+            "left": {
+              "val": 2,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": null
+            }
           }
         ],
         "expected": false,
         "label": "different child values",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(h)",
+    "complexityExplanation": "Mirror DFS compares pairs of symmetric nodes once in O(n) time using O(h) call-stack space."
   },
   {
     "id": "grind-binary-tree-right-side-view",
@@ -2139,16 +3640,28 @@
             "left": {
               "val": 2,
               "left": null,
-              "right": { "val": 5, "left": null, "right": null }
+              "right": {
+                "val": 5,
+                "left": null,
+                "right": null
+              }
             },
             "right": {
               "val": 3,
               "left": null,
-              "right": { "val": 4, "left": null, "right": null }
+              "right": {
+                "val": 4,
+                "left": null,
+                "right": null
+              }
             }
           }
         ],
-        "expected": [1, 3, 4],
+        "expected": [
+          1,
+          3,
+          4
+        ],
         "label": "both branches depth 3"
       },
       {
@@ -2157,13 +3670,25 @@
             "val": 1,
             "left": {
               "val": 2,
-              "left": { "val": 4, "left": null, "right": null },
+              "left": {
+                "val": 4,
+                "left": null,
+                "right": null
+              },
               "right": null
             },
-            "right": { "val": 3, "left": null, "right": null }
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": null
+            }
           }
         ],
-        "expected": [1, 3, 4],
+        "expected": [
+          1,
+          3,
+          4
+        ],
         "label": "left subtree deeper than right"
       },
       {
@@ -2171,14 +3696,23 @@
           {
             "val": 1,
             "left": null,
-            "right": { "val": 3, "left": null, "right": null }
+            "right": {
+              "val": 3,
+              "left": null,
+              "right": null
+            }
           }
         ],
-        "expected": [1, 3],
+        "expected": [
+          1,
+          3
+        ],
         "label": "right child only"
       },
       {
-        "input": [null],
+        "input": [
+          null
+        ],
         "expected": [],
         "label": "empty tree"
       },
@@ -2191,18 +3725,34 @@
               "left": null,
               "right": {
                 "val": 40,
-                "left": { "val": 50, "left": null, "right": null },
+                "left": {
+                  "val": 50,
+                  "left": null,
+                  "right": null
+                },
                 "right": null
               }
             },
-            "right": { "val": 30, "left": null, "right": null }
+            "right": {
+              "val": 30,
+              "left": null,
+              "right": null
+            }
           }
         ],
-        "expected": [10, 30, 40, 50],
+        "expected": [
+          10,
+          30,
+          40,
+          50
+        ],
         "label": "deep left zigzag visible from right",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Level-order BFS visits every node once and records the last node per level, with an O(n) queue."
   },
   {
     "id": "grind-leaders-in-array",
@@ -2281,30 +3831,64 @@
     "tests": [
       {
         "input": [
-          [16, 17, 4, 3, 5, 2]
+          [
+            16,
+            17,
+            4,
+            3,
+            5,
+            2
+          ]
         ],
-        "expected": [17, 5, 2],
+        "expected": [
+          17,
+          5,
+          2
+        ],
         "label": "standard example"
       },
       {
         "input": [
-          [1, 2, 3, 4]
+          [
+            1,
+            2,
+            3,
+            4
+          ]
         ],
-        "expected": [4],
+        "expected": [
+          4
+        ],
         "label": "ascending array"
       },
       {
         "input": [
-          [10, 8, 5, 2]
+          [
+            10,
+            8,
+            5,
+            2
+          ]
         ],
-        "expected": [10, 8, 5, 2],
+        "expected": [
+          10,
+          8,
+          5,
+          2
+        ],
         "label": "strictly descending"
       },
       {
         "input": [
-          [5, 5, 5]
+          [
+            5,
+            5,
+            5
+          ]
         ],
-        "expected": [5],
+        "expected": [
+          5
+        ],
         "label": "equal elements (strict check)"
       },
       {
@@ -2315,7 +3899,10 @@
         "label": "empty array",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Scanning right-to-left tracks the running maximum in O(n) time, collecting leader elements into the output array."
   },
   {
     "id": "grind-next-greater-element-right",
@@ -2396,30 +3983,68 @@
     "tests": [
       {
         "input": [
-          [4, 5, 2, 10, 8]
+          [
+            4,
+            5,
+            2,
+            10,
+            8
+          ]
         ],
-        "expected": [5, 10, 10, -1, -1],
+        "expected": [
+          5,
+          10,
+          10,
+          -1,
+          -1
+        ],
         "label": "mixed peaks"
       },
       {
         "input": [
-          [3, 2, 1]
+          [
+            3,
+            2,
+            1
+          ]
         ],
-        "expected": [-1, -1, -1],
+        "expected": [
+          -1,
+          -1,
+          -1
+        ],
         "label": "strictly decreasing"
       },
       {
         "input": [
-          [1, 2, 3, 4]
+          [
+            1,
+            2,
+            3,
+            4
+          ]
         ],
-        "expected": [2, 3, 4, -1],
+        "expected": [
+          2,
+          3,
+          4,
+          -1
+        ],
         "label": "strictly increasing"
       },
       {
         "input": [
-          [2, 2, 5]
+          [
+            2,
+            2,
+            5
+          ]
         ],
-        "expected": [5, 5, -1],
+        "expected": [
+          5,
+          5,
+          -1
+        ],
         "label": "duplicate values"
       },
       {
@@ -2430,7 +4055,10 @@
         "label": "empty array",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A monotonic stack pushes and pops each index at most once, solving all elements in O(n) time and O(n) space."
   },
   {
     "id": "grind-matrix-diagonal-difference",
@@ -2495,41 +4123,107 @@
     "tests": [
       {
         "input": [
-          [[11, 2, 4], [4, 5, 6], [10, 8, -12]]
+          [
+            [
+              11,
+              2,
+              4
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              10,
+              8,
+              -12
+            ]
+          ]
         ],
         "expected": 15,
         "label": "3x3 with negative number"
       },
       {
         "input": [
-          [[1, 2], [3, 4]]
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
         ],
         "expected": 0,
         "label": "2x2 balanced diagonals"
       },
       {
         "input": [
-          [[42]]
+          [
+            [
+              42
+            ]
+          ]
         ],
         "expected": 0,
         "label": "1x1 matrix"
       },
       {
         "input": [
-          [[1, 0, 0, 2], [0, 3, 4, 0], [0, 5, 6, 0], [7, 0, 0, 8]]
+          [
+            [
+              1,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              3,
+              4,
+              0
+            ],
+            [
+              0,
+              5,
+              6,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              8
+            ]
+          ]
         ],
         "expected": 0,
         "label": "4x4 equal sums"
       },
       {
         "input": [
-          [[-5, 10], [2, 3]]
+          [
+            [
+              -5,
+              10
+            ],
+            [
+              2,
+              3
+            ]
+          ]
         ],
         "expected": 14,
         "label": "2x2 negative primary",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "A single loop over i = 0..n-1 reads both primary (i, i) and secondary (i, n-1-i) diagonals in O(n) time and O(1) space."
   },
   {
     "id": "grind-collect-deep-key-paths",
@@ -2597,9 +4291,21 @@
     "tests": [
       {
         "input": [
-          { "user": { "name": "Ada", "roles": ["admin"] }, "active": true }
+          {
+            "user": {
+              "name": "Ada",
+              "roles": [
+                "admin"
+              ]
+            },
+            "active": true
+          }
         ],
-        "expected": ["user.name", "user.roles", "active"],
+        "expected": [
+          "user.name",
+          "user.roles",
+          "active"
+        ],
         "label": "nested object with array leaf"
       },
       {
@@ -2611,27 +4317,58 @@
       },
       {
         "input": [
-          { "a": { "b": { "c": null } }, "d": {} }
+          {
+            "a": {
+              "b": {
+                "c": null
+              }
+            },
+            "d": {}
+          }
         ],
-        "expected": ["a.b.c", "d"],
+        "expected": [
+          "a.b.c",
+          "d"
+        ],
         "label": "null and empty nested object"
       },
       {
         "input": [
-          { "x": 10, "y": 20 }
+          {
+            "x": 10,
+            "y": 20
+          }
         ],
-        "expected": ["x", "y"],
+        "expected": [
+          "x",
+          "y"
+        ],
         "label": "flat object"
       },
       {
         "input": [
-          { "cfg": { "db": { "host": "localhost", "port": 5432 }, "retry": 3 } }
+          {
+            "cfg": {
+              "db": {
+                "host": "localhost",
+                "port": 5432
+              },
+              "retry": 3
+            }
+          }
         ],
-        "expected": ["cfg.db.host", "cfg.db.port", "cfg.retry"],
+        "expected": [
+          "cfg.db.host",
+          "cfg.db.port",
+          "cfg.retry"
+        ],
         "label": "3-level nested config",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Recursive DFS visits each key-value entry in the nested object once, storing all collected key paths."
   },
   {
     "id": "grind-shallow-object-equality",
@@ -2687,24 +4424,43 @@
     "tests": [
       {
         "input": [
-          { "a": 1, "b": 2 },
-          { "b": 2, "a": 1 }
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "b": 2,
+            "a": 1
+          }
         ],
         "expected": true,
         "label": "same keys in different order"
       },
       {
         "input": [
-          { "a": { "x": 1 } },
-          { "a": { "x": 1 } }
+          {
+            "a": {
+              "x": 1
+            }
+          },
+          {
+            "a": {
+              "x": 1
+            }
+          }
         ],
         "expected": false,
         "label": "different nested object references"
       },
       {
         "input": [
-          { "a": 1 },
-          { "a": 1, "b": 2 }
+          {
+            "a": 1
+          },
+          {
+            "a": 1,
+            "b": 2
+          }
         ],
         "expected": false,
         "label": "extra key in second object"
@@ -2719,13 +4475,22 @@
       },
       {
         "input": [
-          { "a": 1, "b": null },
-          { "a": 1, "b": null }
+          {
+            "a": 1,
+            "b": null
+          },
+          {
+            "a": 1,
+            "b": null
+          }
         ],
         "expected": true,
         "label": "equal null property values",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Comparing key arrays and values inspects each of the n top-level properties once."
   }
 ]

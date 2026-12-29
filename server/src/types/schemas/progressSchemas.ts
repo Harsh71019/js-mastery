@@ -42,6 +42,12 @@ const solvedEntry = SolveBodySchema.extend({
   recallCount: count.optional(),
   recallSkipped: count.optional(),
   lastRecalledAt: instant.optional(),
+  complexityAttempts: count.optional(),
+  complexityCorrectCount: count.optional(),
+  lastTimeComplexity: z.string().max(64).optional(),
+  lastSpaceComplexity: z.string().max(64).optional(),
+  lastComplexityCorrect: z.boolean().optional(),
+  lastComplexityCheckedAt: instant.optional(),
 })
 
 export const ImportBodySchema = z.object({

@@ -106,7 +106,10 @@
       "amazon",
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "polyfills-2",
@@ -217,7 +220,10 @@
       "bloomberg",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "polyfills-3",
@@ -348,7 +354,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "polyfills-4",
@@ -460,7 +469,10 @@
       "amazon",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "polyfills-5",
@@ -573,7 +585,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "polyfills-6",
@@ -710,6 +725,9 @@
       "airbnb",
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

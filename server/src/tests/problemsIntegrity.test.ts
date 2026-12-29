@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { Problem } from '../models/Problem'
+import { isValidBigOString } from '../utils/complexity'
 
 interface RawTestCase {
   input: unknown
@@ -31,6 +32,9 @@ interface RawProblem {
   tests?: RawTestCase[]
   options?: string[]
   correctIndex?: number
+  optimalTimeComplexity?: string
+  optimalSpaceComplexity?: string
+  complexityExplanation?: string
 }
 
 const PROBLEMS_DIR = path.resolve(__dirname, '../../data/problems')
@@ -320,6 +324,25 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     }
 
     assert.deepEqual(strippedErrors, [])
+  })
+
+  it('includes valid optimalTimeComplexity, optimalSpaceComplexity, and complexityExplanation on all coding problems', () => {
+    const errors: string[] = []
+
+    for (const { file, problem } of allProblems) {
+      if (problem.type === 'mcq' || problem.type === 'trick') continue
+      if (!isValidBigOString(problem.optimalTimeComplexity)) {
+        errors.push(`[${file}] ${problem.id}: invalid optimalTimeComplexity "${String(problem.optimalTimeComplexity)}"`)
+      }
+      if (!isValidBigOString(problem.optimalSpaceComplexity)) {
+        errors.push(`[${file}] ${problem.id}: invalid optimalSpaceComplexity "${String(problem.optimalSpaceComplexity)}"`)
+      }
+      if (typeof problem.complexityExplanation !== 'string' || !problem.complexityExplanation.trim()) {
+        errors.push(`[${file}] ${problem.id}: missing complexityExplanation`)
+      }
+    }
+
+    assert.deepEqual(errors, [])
   })
 
   it('passes all visible (Run) and full (Submit) tests for every coding problem solution', async () => {

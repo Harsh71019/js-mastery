@@ -27,6 +27,12 @@ export interface SolvedEntry {
   readonly recallCount?:     number
   readonly recallSkipped?:   number
   readonly lastRecalledAt?:  string
+  readonly complexityAttempts?:      number
+  readonly complexityCorrectCount?:  number
+  readonly lastTimeComplexity?:      string
+  readonly lastSpaceComplexity?:     string
+  readonly lastComplexityCorrect?:   boolean
+  readonly lastComplexityCheckedAt?: string
 }
 
 export interface ProblemMeta {

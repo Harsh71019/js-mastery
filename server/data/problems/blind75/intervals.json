@@ -133,7 +133,10 @@
       "microsoft",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting intervals by start time dominates at O(n log n), followed by a single linear merge pass using O(n) output space."
   },
   {
     "id": "insert-interval",
@@ -277,7 +280,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Because intervals are already sorted, a single linear sweep merges overlapping intervals in O(n) time and space."
   },
   {
     "id": "meeting-rooms",
@@ -364,7 +370,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting meetings by start time takes O(n log n) and checking adjacent overlaps takes O(n) with O(1) extra space."
   },
   {
     "id": "meeting-rooms-ii",
@@ -488,7 +497,10 @@
       "microsoft",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting start and end timestamps (or using a min-heap) tracks simultaneous rooms in O(n log n) time and O(n) space."
   },
   {
     "id": "non-overlapping-intervals",
@@ -600,6 +612,9 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting by end time takes O(n log n), and greedily keeping earliest-ending intervals needs O(1) auxiliary space."
   }
 ]

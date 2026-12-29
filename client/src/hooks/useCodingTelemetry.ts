@@ -52,6 +52,13 @@ export interface CodingTelemetryState {
     perceivedDifficulty?: 'easy' | 'fair' | 'hard'
     approach?: 'optimal' | 'brute-force' | 'needed-hint'
   }) => void
+  readonly recordComplexity: (complexity: {
+    selectedTimeComplexity: string
+    selectedSpaceComplexity: string
+    timeComplexityCorrect: boolean
+    spaceComplexityCorrect: boolean
+    complexityCorrect: boolean
+  }) => void
   readonly getSnapshotForSubmission: () => {
     sessionId: string
     solveDurationMs: number
@@ -115,6 +122,11 @@ export const useCodingTelemetry = (
     confidence: undefined as 'shaky' | 'solid' | 'mastered' | undefined,
     perceivedDifficulty: undefined as 'easy' | 'fair' | 'hard' | undefined,
     approach: undefined as 'optimal' | 'brute-force' | 'needed-hint' | undefined,
+    selectedTimeComplexity: undefined as string | undefined,
+    selectedSpaceComplexity: undefined as string | undefined,
+    timeComplexityCorrect: undefined as boolean | undefined,
+    spaceComplexityCorrect: undefined as boolean | undefined,
+    complexityCorrect: undefined as boolean | undefined,
   })
 
   const dirtyRef = useRef(false)
@@ -186,6 +198,11 @@ export const useCodingTelemetry = (
         ...(m.confidence ? { confidence: m.confidence } : {}),
         ...(m.perceivedDifficulty ? { perceivedDifficulty: m.perceivedDifficulty } : {}),
         ...(m.approach ? { approach: m.approach } : {}),
+        ...(m.selectedTimeComplexity ? { selectedTimeComplexity: m.selectedTimeComplexity } : {}),
+        ...(m.selectedSpaceComplexity ? { selectedSpaceComplexity: m.selectedSpaceComplexity } : {}),
+        ...(m.timeComplexityCorrect !== undefined ? { timeComplexityCorrect: m.timeComplexityCorrect } : {}),
+        ...(m.spaceComplexityCorrect !== undefined ? { spaceComplexityCorrect: m.spaceComplexityCorrect } : {}),
+        ...(m.complexityCorrect !== undefined ? { complexityCorrect: m.complexityCorrect } : {}),
       }
     },
     [accumulateCurrentTabTime, mode],
@@ -416,6 +433,26 @@ export const useCodingTelemetry = (
     [flush],
   )
 
+  const recordComplexity = useCallback(
+    (complexity: {
+      selectedTimeComplexity: string
+      selectedSpaceComplexity: string
+      timeComplexityCorrect: boolean
+      spaceComplexityCorrect: boolean
+      complexityCorrect: boolean
+    }) => {
+      const m = metricsRef.current
+      m.selectedTimeComplexity = complexity.selectedTimeComplexity
+      m.selectedSpaceComplexity = complexity.selectedSpaceComplexity
+      m.timeComplexityCorrect = complexity.timeComplexityCorrect
+      m.spaceComplexityCorrect = complexity.spaceComplexityCorrect
+      m.complexityCorrect = complexity.complexityCorrect
+      dirtyRef.current = true
+      flush(false)
+    },
+    [flush],
+  )
+
   const getSnapshotForSubmission = useCallback(() => {
     const m = metricsRef.current
     return {
@@ -440,6 +477,7 @@ export const useCodingTelemetry = (
     recordCustomCaseAdded,
     recordExecution,
     recordReflection,
+    recordComplexity,
     getSnapshotForSubmission,
     flush,
   }

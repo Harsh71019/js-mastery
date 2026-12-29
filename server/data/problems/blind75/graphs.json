@@ -96,7 +96,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Topological sort (Kahn BFS or DFS) visits each course vertex V and prerequisite edge E once, storing the adjacency list."
   },
   {
     "id": "number-of-islands",
@@ -221,7 +224,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "DFS/BFS visits each cell of the m x n grid at most once; worst-case recursion/queue holds O(m * n) cells."
   },
   {
     "id": "alien-dictionary",
@@ -306,7 +312,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Building the character precedence graph and running topological sort scales linearly with unique characters V and edges E."
   },
   {
     "id": "graph-valid-tree",
@@ -409,7 +418,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "DFS/BFS or Union-Find checks connectivity and acyclicity across all V vertices and E edges."
   },
   {
     "id": "number-of-connected-components-in-an-undirected-graph",
@@ -521,7 +533,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Traversing the adjacency list (or Union-Find) visits every node and edge once in O(V + E) time and space."
   },
   {
     "id": "pacific-atlantic-water-flow",
@@ -691,7 +706,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Reverse DFS/BFS from both ocean borders visits each cell at most twice, with two O(m * n) visited matrices."
   },
   {
     "id": "clone-graph",
@@ -775,7 +793,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "DFS/BFS with a visited Hash Map clones each node V and reconnects each edge E once."
   },
   {
     "id": "course-schedule-ii",
@@ -883,6 +904,9 @@
       "microsoft",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Kahn's algorithm processes each vertex and directed edge once while storing the adjacency list and in-degree counts."
   }
 ]

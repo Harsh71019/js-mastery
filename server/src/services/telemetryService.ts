@@ -53,6 +53,11 @@ export interface TelemetrySessionDoc {
   confidence?: string | null
   perceivedDifficulty?: string | null
   approach?: string | null
+  selectedTimeComplexity?: string | null
+  selectedSpaceComplexity?: string | null
+  timeComplexityCorrect?: boolean | null
+  spaceComplexityCorrect?: boolean | null
+  complexityCorrect?: boolean | null
 }
 
 export interface TelemetrySubmissionDoc {
@@ -77,6 +82,11 @@ export interface TelemetrySubmissionDoc {
   confidence?: string | null
   perceivedDifficulty?: string | null
   approach?: string | null
+  selectedTimeComplexity?: string | null
+  selectedSpaceComplexity?: string | null
+  timeComplexityCorrect?: boolean | null
+  spaceComplexityCorrect?: boolean | null
+  complexityCorrect?: boolean | null
 }
 
 export const recordSession = (sessionId: string, data: UpsertCodingSessionInput) =>
@@ -340,6 +350,11 @@ export const buildTelemetryDashboard = (
     perceivedDifficulty: { easy: 0, fair: 0, hard: 0 },
     approach: { optimal: 0, 'brute-force': 0, 'needed-hint': 0 },
   }
+  let complexityTotalGraded = 0
+  let complexityBothCorrect = 0
+  let complexityTimeCorrect = 0
+  let complexitySpaceCorrect = 0
+
   for (const sub of submissions) {
     if (sub.confidence && sub.confidence in reflectionCounts.confidence) {
       reflectionCounts.confidence[sub.confidence as keyof typeof reflectionCounts.confidence]++
@@ -350,6 +365,28 @@ export const buildTelemetryDashboard = (
     if (sub.approach && sub.approach in reflectionCounts.approach) {
       reflectionCounts.approach[sub.approach as keyof typeof reflectionCounts.approach]++
     }
+    if (typeof sub.complexityCorrect === 'boolean') {
+      complexityTotalGraded++
+      if (sub.complexityCorrect) complexityBothCorrect++
+      if (sub.timeComplexityCorrect) complexityTimeCorrect++
+      if (sub.spaceComplexityCorrect) complexitySpaceCorrect++
+    }
+  }
+
+  const complexityStats = {
+    totalGraded: complexityTotalGraded,
+    bothCorrect: complexityBothCorrect,
+    timeCorrect: complexityTimeCorrect,
+    spaceCorrect: complexitySpaceCorrect,
+    accuracyRate: complexityTotalGraded > 0
+      ? Math.round((complexityBothCorrect / complexityTotalGraded) * 1000) / 10
+      : 0,
+    timeAccuracyRate: complexityTotalGraded > 0
+      ? Math.round((complexityTimeCorrect / complexityTotalGraded) * 1000) / 10
+      : 0,
+    spaceAccuracyRate: complexityTotalGraded > 0
+      ? Math.round((complexitySpaceCorrect / complexityTotalGraded) * 1000) / 10
+      : 0,
   }
 
   return {
@@ -378,7 +415,9 @@ export const buildTelemetryDashboard = (
       totalFormats,
       totalCustomCases,
       totalMentorOpens,
+      complexityAccuracyRate: complexityStats.accuracyRate,
     },
+    complexity: complexityStats,
     independence: {
       totalSolvedSessions: solvedSessions.length,
       independent: independentSolves,

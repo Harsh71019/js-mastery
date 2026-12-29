@@ -19,21 +19,96 @@
     "solution": "function firstAndLast(arr) {\n  if (arr.length === 0) return [];\n  return [arr[0], arr[arr.length - 1]];\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 20, 30, 40]",
-      "columns": ["length", "first", "last", "result"],
+      "columns": [
+        "length",
+        "first",
+        "last",
+        "result"
+      ],
       "rows": [
-        { "length": 4, "first": 10, "last": 40, "result": [10, 40] }
+        {
+          "length": 4,
+          "first": 10,
+          "last": 40,
+          "result": [
+            10,
+            40
+          ]
+        }
       ]
     },
     "patternTag": "Array Indexing",
     "patternExplanation": "Direct index access at 0 and arr.length - 1 runs in O(1) time without modifying the original array.",
     "estimatedMinutes": 3,
     "tests": [
-      { "input": [[10, 20, 30, 40]], "expected": [10, 40], "label": "multiple numbers" },
-      { "input": [["a", "b", "c"]], "expected": ["a", "c"], "label": "strings" },
-      { "input": [[7]], "expected": [7, 7], "label": "single element" },
-      { "input": [[]], "expected": [], "label": "empty array", "hidden": true },
-      { "input": [[true, null, false]], "expected": [true, false], "label": "mixed types", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ],
+        "expected": [
+          10,
+          40
+        ],
+        "label": "multiple numbers"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": [
+          "a",
+          "c"
+        ],
+        "label": "strings"
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": [
+          7,
+          7
+        ],
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            true,
+            null,
+            false
+          ]
+        ],
+        "expected": [
+          true,
+          false
+        ],
+        "label": "mixed types",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "ladder-insert-at-index",
@@ -55,21 +130,118 @@
     "solution": "function insertAtIndex(arr, index, value) {\n  const pos = Math.max(0, Math.min(index, arr.length));\n  return [...arr.slice(0, pos), value, ...arr.slice(pos)];\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 4], index = 2, value = 3",
-      "columns": ["pos", "leftSlice", "rightSlice", "result"],
+      "columns": [
+        "pos",
+        "leftSlice",
+        "rightSlice",
+        "result"
+      ],
       "rows": [
-        { "pos": 2, "leftSlice": [1, 2], "rightSlice": [4], "result": [1, 2, 3, 4] }
+        {
+          "pos": 2,
+          "leftSlice": [
+            1,
+            2
+          ],
+          "rightSlice": [
+            4
+          ],
+          "result": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
       ]
     },
     "patternTag": "Immutable Array Slicing",
     "patternExplanation": "Combining slice(0, pos) and slice(pos) around the inserted element builds a fresh array in O(n) without mutating the input.",
     "estimatedMinutes": 5,
     "tests": [
-      { "input": [[1, 2, 4], 2, 3], "expected": [1, 2, 3, 4], "label": "insert in middle" },
-      { "input": [[2, 3], 0, 1], "expected": [1, 2, 3], "label": "insert at start" },
-      { "input": [[1, 2], 5, 3], "expected": [1, 2, 3], "label": "clamp index past end" },
-      { "input": [[1, 2], -3, 0], "expected": [0, 1, 2], "label": "clamp negative index", "hidden": true },
-      { "input": [[], 0, "x"], "expected": ["x"], "label": "empty array", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            1,
+            2,
+            4
+          ],
+          2,
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "label": "insert in middle"
+      },
+      {
+        "input": [
+          [
+            2,
+            3
+          ],
+          0,
+          1
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "insert at start"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          5,
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "clamp index past end"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          -3,
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ],
+        "label": "clamp negative index",
+        "hidden": true
+      },
+      {
+        "input": [
+          [],
+          0,
+          "x"
+        ],
+        "expected": [
+          "x"
+        ],
+        "label": "empty array",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-remove-all-occurrences",
@@ -91,25 +263,134 @@
     "solution": "function removeAllValues(arr, target) {\n  const result = [];\n  for (let i = 0; i < arr.length; i++) {\n    if (arr[i] !== target) {\n      result.push(arr[i]);\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "arr = [3, 1, 3, 2, 3], target = 3",
-      "columns": ["i", "arr[i]", "keep", "result"],
+      "columns": [
+        "i",
+        "arr[i]",
+        "keep",
+        "result"
+      ],
       "rows": [
-        { "i": 0, "arr[i]": 3, "keep": false, "result": [] },
-        { "i": 1, "arr[i]": 1, "keep": true, "result": [1] },
-        { "i": 2, "arr[i]": 3, "keep": false, "result": [1] },
-        { "i": 3, "arr[i]": 2, "keep": true, "result": [1, 2] },
-        { "i": 4, "arr[i]": 3, "keep": false, "result": [1, 2] }
+        {
+          "i": 0,
+          "arr[i]": 3,
+          "keep": false,
+          "result": []
+        },
+        {
+          "i": 1,
+          "arr[i]": 1,
+          "keep": true,
+          "result": [
+            1
+          ]
+        },
+        {
+          "i": 2,
+          "arr[i]": 3,
+          "keep": false,
+          "result": [
+            1
+          ]
+        },
+        {
+          "i": 3,
+          "arr[i]": 2,
+          "keep": true,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "i": 4,
+          "arr[i]": 3,
+          "keep": false,
+          "result": [
+            1,
+            2
+          ]
+        }
       ]
     },
     "patternTag": "Selective Array Accumulation",
     "patternExplanation": "Iterating once and appending non-matching items avoids index-shifting bugs caused by splicing during iteration.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [[3, 1, 3, 2, 3], 3], "expected": [1, 2], "label": "multiple removals" },
-      { "input": [["a", "b", "c"], "z"], "expected": ["a", "b", "c"], "label": "target absent" },
-      { "input": [[5, 5, 5], 5], "expected": [], "label": "all removed" },
-      { "input": [[0, 1, false, 0], 0], "expected": [1, false], "label": "strict equality check", "hidden": true },
-      { "input": [[], 1], "expected": [], "label": "empty array", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            3,
+            1,
+            3,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "multiple removals"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "z"
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "target absent"
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": [],
+        "label": "all removed"
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            false,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          false
+        ],
+        "label": "strict equality check",
+        "hidden": true
+      },
+      {
+        "input": [
+          [],
+          1
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-merge-and-deduplicate",
@@ -131,26 +412,148 @@
     "solution": "function mergeUnique(arr1, arr2) {\n  const seen = new Set();\n  const result = [];\n  for (const item of [...arr1, ...arr2]) {\n    if (!seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "arr1 = [1, 2, 2], arr2 = [2, 3, 1]",
-      "columns": ["item", "seenBefore", "result"],
+      "columns": [
+        "item",
+        "seenBefore",
+        "result"
+      ],
       "rows": [
-        { "item": 1, "seenBefore": false, "result": [1] },
-        { "item": 2, "seenBefore": false, "result": [1, 2] },
-        { "item": 2, "seenBefore": true, "result": [1, 2] },
-        { "item": 2, "seenBefore": true, "result": [1, 2] },
-        { "item": 3, "seenBefore": false, "result": [1, 2, 3] },
-        { "item": 1, "seenBefore": true, "result": [1, 2, 3] }
+        {
+          "item": 1,
+          "seenBefore": false,
+          "result": [
+            1
+          ]
+        },
+        {
+          "item": 2,
+          "seenBefore": false,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": 2,
+          "seenBefore": true,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": 2,
+          "seenBefore": true,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": 3,
+          "seenBefore": false,
+          "result": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "item": 1,
+          "seenBefore": true,
+          "result": [
+            1,
+            2,
+            3
+          ]
+        }
       ]
     },
     "patternTag": "Seen Set Deduplication",
     "patternExplanation": "A Set provides O(1) average lookup so merging and deduplicating two arrays runs in O(n + m) time while keeping first-seen order.",
     "estimatedMinutes": 5,
     "tests": [
-      { "input": [[1, 2, 2], [2, 3, 1]], "expected": [1, 2, 3], "label": "overlapping numbers" },
-      { "input": [["a", "b"], ["c", "d"]], "expected": ["a", "b", "c", "d"], "label": "disjoint arrays" },
-      { "input": [[], [4, 4, 5]], "expected": [4, 5], "label": "first array empty" },
-      { "input": [[1, 1], []], "expected": [1], "label": "second array empty", "hidden": true },
-      { "input": [[], []], "expected": [], "label": "both empty", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "overlapping numbers"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "label": "disjoint arrays"
+      },
+      {
+        "input": [
+          [],
+          [
+            4,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          4,
+          5
+        ],
+        "label": "first array empty"
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          []
+        ],
+        "expected": [
+          1
+        ],
+        "label": "second array empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-pad-array-to-length",
@@ -172,23 +575,126 @@
     "solution": "function padArray(arr, targetLength, padValue) {\n  const result = [...arr];\n  while (result.length < targetLength) {\n    result.push(padValue);\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2], targetLength = 4, padValue = 0",
-      "columns": ["step", "length", "result"],
+      "columns": [
+        "step",
+        "length",
+        "result"
+      ],
       "rows": [
-        { "step": "init", "length": 2, "result": [1, 2] },
-        { "step": "push 0", "length": 3, "result": [1, 2, 0] },
-        { "step": "push 0", "length": 4, "result": [1, 2, 0, 0] }
+        {
+          "step": "init",
+          "length": 2,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "step": "push 0",
+          "length": 3,
+          "result": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "step": "push 0",
+          "length": 4,
+          "result": [
+            1,
+            2,
+            0,
+            0
+          ]
+        }
       ]
     },
     "patternTag": "Array Copy & Fill Loop",
     "patternExplanation": "Copying the input first guarantees immutability, and a while loop appends the exact deficit of pad values.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [[1, 2], 4, 0], "expected": [1, 2, 0, 0], "label": "pad with zeros" },
-      { "input": [["a", "b", "c"], 2, "x"], "expected": ["a", "b", "c"], "label": "already long enough" },
-      { "input": [[], 3, null], "expected": [null, null, null], "label": "empty input" },
-      { "input": [[5], 1, 9], "expected": [5], "label": "exact length match", "hidden": true },
-      { "input": [[1, 2], 0, 0], "expected": [1, 2], "label": "zero target length", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          4,
+          0
+        ],
+        "expected": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "label": "pad with zeros"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          2,
+          "x"
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "already long enough"
+      },
+      {
+        "input": [
+          [],
+          3,
+          null
+        ],
+        "expected": [
+          null,
+          null,
+          null
+        ],
+        "label": "empty input"
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          1,
+          9
+        ],
+        "expected": [
+          5
+        ],
+        "label": "exact length match",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "zero target length",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-rotate-left-by-one",
@@ -210,21 +716,101 @@
     "solution": "function rotateLeftOne(arr) {\n  if (arr.length <= 1) return [...arr];\n  return [...arr.slice(1), arr[0]];\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 20, 30, 40]",
-      "columns": ["tail", "head", "result"],
+      "columns": [
+        "tail",
+        "head",
+        "result"
+      ],
       "rows": [
-        { "tail": [20, 30, 40], "head": 10, "result": [20, 30, 40, 10] }
+        {
+          "tail": [
+            20,
+            30,
+            40
+          ],
+          "head": 10,
+          "result": [
+            20,
+            30,
+            40,
+            10
+          ]
+        }
       ]
     },
     "patternTag": "Array Rotation via Slice",
     "patternExplanation": "Slicing from index 1 and appending index 0 rotates any array left by 1 in O(n) without mutating the source.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [[10, 20, 30, 40]], "expected": [20, 30, 40, 10], "label": "four numbers" },
-      { "input": [["a", "b"]], "expected": ["b", "a"], "label": "two elements" },
-      { "input": [[99]], "expected": [99], "label": "single element" },
-      { "input": [[]], "expected": [], "label": "empty array", "hidden": true },
-      { "input": [[1, 2, 3]], "expected": [2, 3, 1], "label": "three numbers", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ],
+        "expected": [
+          20,
+          30,
+          40,
+          10
+        ],
+        "label": "four numbers"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          "b",
+          "a"
+        ],
+        "label": "two elements"
+      },
+      {
+        "input": [
+          [
+            99
+          ]
+        ],
+        "expected": [
+          99
+        ],
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          1
+        ],
+        "label": "three numbers",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-count-own-keys",
@@ -246,22 +832,81 @@
     "solution": "function countOwnKeys(obj) {\n  if (!obj || typeof obj !== 'object') return 0;\n  let count = 0;\n  for (const key in obj) {\n    if (Object.hasOwn(obj, key)) count++;\n  }\n  return count;\n}",
     "traceTable": {
       "inputLabel": "obj = { name: 'Ada', role: 'admin' }",
-      "columns": ["key", "isOwn", "count"],
+      "columns": [
+        "key",
+        "isOwn",
+        "count"
+      ],
       "rows": [
-        { "key": "name", "isOwn": true, "count": 1 },
-        { "key": "role", "isOwn": true, "count": 2 }
+        {
+          "key": "name",
+          "isOwn": true,
+          "count": 1
+        },
+        {
+          "key": "role",
+          "isOwn": true,
+          "count": 2
+        }
       ]
     },
     "patternTag": "Own Property Enumeration",
     "patternExplanation": "Guarding for...in with Object.hasOwn ensures inherited prototype properties are never counted.",
     "estimatedMinutes": 3,
     "tests": [
-      { "input": [{ "name": "Ada", "role": "admin" }], "expected": 2, "label": "two keys" },
-      { "input": [{}], "expected": 0, "label": "empty object" },
-      { "input": [{ "a": 0, "b": false, "c": null }], "expected": 3, "label": "falsy values still count" },
-      { "input": [null], "expected": 0, "label": "null input", "hidden": true },
-      { "input": [{ "x": 1, "y": 2, "z": 3, "w": 4 }], "expected": 4, "label": "four keys", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "name": "Ada",
+            "role": "admin"
+          }
+        ],
+        "expected": 2,
+        "label": "two keys"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": 0,
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false,
+            "c": null
+          }
+        ],
+        "expected": 3,
+        "label": "falsy values still count"
+      },
+      {
+        "input": [
+          null
+        ],
+        "expected": 0,
+        "label": "null input",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "x": 1,
+            "y": 2,
+            "z": 3,
+            "w": 4
+          }
+        ],
+        "expected": 4,
+        "label": "four keys",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "ladder-swap-keys-values",
@@ -283,22 +928,97 @@
     "solution": "function swapKeysValues(obj) {\n  const swapped = {};\n  for (const [key, val] of Object.entries(obj)) {\n    swapped[String(val)] = key;\n  }\n  return swapped;\n}",
     "traceTable": {
       "inputLabel": "obj = { a: 1, b: 2 }",
-      "columns": ["key", "val", "swapped"],
+      "columns": [
+        "key",
+        "val",
+        "swapped"
+      ],
       "rows": [
-        { "key": "a", "val": 1, "swapped": { "1": "a" } },
-        { "key": "b", "val": 2, "swapped": { "1": "a", "2": "b" } }
+        {
+          "key": "a",
+          "val": 1,
+          "swapped": {
+            "1": "a"
+          }
+        },
+        {
+          "key": "b",
+          "val": 2,
+          "swapped": {
+            "1": "a",
+            "2": "b"
+          }
+        }
       ]
     },
     "patternTag": "Object Entry Inversion",
     "patternExplanation": "Iterating Object.entries lets you build an inverted lookup map cleanly without mutating the source object.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [{ "a": "1", "b": "2" }], "expected": { "1": "a", "2": "b" }, "label": "string values" },
-      { "input": [{ "x": 10, "y": 20 }], "expected": { "10": "x", "20": "y" }, "label": "numeric values" },
-      { "input": [{ "a": "same", "b": "same" }], "expected": { "same": "b" }, "label": "duplicate values overwrite" },
-      { "input": [{}], "expected": {}, "label": "empty object", "hidden": true },
-      { "input": [{ "ok": true, "no": false }], "expected": { "true": "ok", "false": "no" }, "label": "boolean values", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "a": "1",
+            "b": "2"
+          }
+        ],
+        "expected": {
+          "1": "a",
+          "2": "b"
+        },
+        "label": "string values"
+      },
+      {
+        "input": [
+          {
+            "x": 10,
+            "y": 20
+          }
+        ],
+        "expected": {
+          "10": "x",
+          "20": "y"
+        },
+        "label": "numeric values"
+      },
+      {
+        "input": [
+          {
+            "a": "same",
+            "b": "same"
+          }
+        ],
+        "expected": {
+          "same": "b"
+        },
+        "label": "duplicate values overwrite"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "ok": true,
+            "no": false
+          }
+        ],
+        "expected": {
+          "true": "ok",
+          "false": "no"
+        },
+        "label": "boolean values",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-filter-object-threshold",
@@ -320,23 +1040,107 @@
     "solution": "function filterAboveThreshold(obj, threshold) {\n  const filtered = {};\n  for (const [key, val] of Object.entries(obj)) {\n    if (typeof val === 'number' && val > threshold) {\n      filtered[key] = val;\n    }\n  }\n  return filtered;\n}",
     "traceTable": {
       "inputLabel": "obj = { a: 5, b: 12, c: 8 }, threshold = 8",
-      "columns": ["key", "val", "aboveThreshold", "filtered"],
+      "columns": [
+        "key",
+        "val",
+        "aboveThreshold",
+        "filtered"
+      ],
       "rows": [
-        { "key": "a", "val": 5, "aboveThreshold": false, "filtered": {} },
-        { "key": "b", "val": 12, "aboveThreshold": true, "filtered": { "b": 12 } },
-        { "key": "c", "val": 8, "aboveThreshold": false, "filtered": { "b": 12 } }
+        {
+          "key": "a",
+          "val": 5,
+          "aboveThreshold": false,
+          "filtered": {}
+        },
+        {
+          "key": "b",
+          "val": 12,
+          "aboveThreshold": true,
+          "filtered": {
+            "b": 12
+          }
+        },
+        {
+          "key": "c",
+          "val": 8,
+          "aboveThreshold": false,
+          "filtered": {
+            "b": 12
+          }
+        }
       ]
     },
     "patternTag": "Object Entry Filtering",
     "patternExplanation": "Filtering over Object.entries preserves key-value associations while keeping the original object intact.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [{ "a": 5, "b": 12, "c": 8 }, 8], "expected": { "b": 12 }, "label": "strictly greater check" },
-      { "input": [{ "x": 100, "y": 50 }, 10], "expected": { "x": 100, "y": 50 }, "label": "all pass" },
-      { "input": [{ "a": -5, "b": -1 }, 0], "expected": {}, "label": "none pass" },
-      { "input": [{ "a": -2, "b": -10 }, -5], "expected": { "a": -2 }, "label": "negative threshold", "hidden": true },
-      { "input": [{}, 5], "expected": {}, "label": "empty object", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "a": 5,
+            "b": 12,
+            "c": 8
+          },
+          8
+        ],
+        "expected": {
+          "b": 12
+        },
+        "label": "strictly greater check"
+      },
+      {
+        "input": [
+          {
+            "x": 100,
+            "y": 50
+          },
+          10
+        ],
+        "expected": {
+          "x": 100,
+          "y": 50
+        },
+        "label": "all pass"
+      },
+      {
+        "input": [
+          {
+            "a": -5,
+            "b": -1
+          },
+          0
+        ],
+        "expected": {},
+        "label": "none pass"
+      },
+      {
+        "input": [
+          {
+            "a": -2,
+            "b": -10
+          },
+          -5
+        ],
+        "expected": {
+          "a": -2
+        },
+        "label": "negative threshold",
+        "hidden": true
+      },
+      {
+        "input": [
+          {},
+          5
+        ],
+        "expected": {},
+        "label": "empty object",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-merge-objects-override",
@@ -358,23 +1162,120 @@
     "solution": "function mergeObjects(base, overrides) {\n  const merged = {};\n  for (const [k, v] of Object.entries(base)) {\n    merged[k] = v;\n  }\n  for (const [k, v] of Object.entries(overrides)) {\n    merged[k] = v;\n  }\n  return merged;\n}",
     "traceTable": {
       "inputLabel": "base = { host: 'localhost', port: 3000 }, overrides = { port: 8080 }",
-      "columns": ["phase", "key", "value", "merged"],
+      "columns": [
+        "phase",
+        "key",
+        "value",
+        "merged"
+      ],
       "rows": [
-        { "phase": "base", "key": "host", "value": "localhost", "merged": { "host": "localhost" } },
-        { "phase": "base", "key": "port", "value": 3000, "merged": { "host": "localhost", "port": 3000 } },
-        { "phase": "overrides", "key": "port", "value": 8080, "merged": { "host": "localhost", "port": 8080 } }
+        {
+          "phase": "base",
+          "key": "host",
+          "value": "localhost",
+          "merged": {
+            "host": "localhost"
+          }
+        },
+        {
+          "phase": "base",
+          "key": "port",
+          "value": 3000,
+          "merged": {
+            "host": "localhost",
+            "port": 3000
+          }
+        },
+        {
+          "phase": "overrides",
+          "key": "port",
+          "value": 8080,
+          "merged": {
+            "host": "localhost",
+            "port": 8080
+          }
+        }
       ]
     },
     "patternTag": "Sequential Object Merging",
     "patternExplanation": "Copying base keys first and override keys second guarantees right-hand precedence without mutating inputs.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [{ "host": "localhost", "port": 3000 }, { "port": 8080 }], "expected": { "host": "localhost", "port": 8080 }, "label": "override existing key" },
-      { "input": [{ "a": 1 }, { "b": 2 }], "expected": { "a": 1, "b": 2 }, "label": "disjoint keys" },
-      { "input": [{}, { "x": 10 }], "expected": { "x": 10 }, "label": "empty base" },
-      { "input": [{ "a": 1 }, { "a": null }], "expected": { "a": null }, "label": "null override wins", "hidden": true },
-      { "input": [{ "a": 1 }, {}], "expected": { "a": 1 }, "label": "empty overrides", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "host": "localhost",
+            "port": 3000
+          },
+          {
+            "port": 8080
+          }
+        ],
+        "expected": {
+          "host": "localhost",
+          "port": 8080
+        },
+        "label": "override existing key"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          {
+            "b": 2
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "disjoint keys"
+      },
+      {
+        "input": [
+          {},
+          {
+            "x": 10
+          }
+        ],
+        "expected": {
+          "x": 10
+        },
+        "label": "empty base"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          {
+            "a": null
+          }
+        ],
+        "expected": {
+          "a": null
+        },
+        "label": "null override wins",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          {}
+        ],
+        "expected": {
+          "a": 1
+        },
+        "label": "empty overrides",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-uppercase-object-keys",
@@ -396,22 +1297,97 @@
     "solution": "function uppercaseKeys(obj) {\n  const result = {};\n  for (const [key, val] of Object.entries(obj)) {\n    result[key.toUpperCase()] = val;\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "obj = { name: 'ada', score: 99 }",
-      "columns": ["key", "upperKey", "val", "result"],
+      "columns": [
+        "key",
+        "upperKey",
+        "val",
+        "result"
+      ],
       "rows": [
-        { "key": "name", "upperKey": "NAME", "val": "ada", "result": { "NAME": "ada" } },
-        { "key": "score", "upperKey": "SCORE", "val": 99, "result": { "NAME": "ada", "SCORE": 99 } }
+        {
+          "key": "name",
+          "upperKey": "NAME",
+          "val": "ada",
+          "result": {
+            "NAME": "ada"
+          }
+        },
+        {
+          "key": "score",
+          "upperKey": "SCORE",
+          "val": 99,
+          "result": {
+            "NAME": "ada",
+            "SCORE": 99
+          }
+        }
       ]
     },
     "patternTag": "Object Key Transformation",
     "patternExplanation": "Mapping entries into a new object with transformed keys avoids mutating the input object.",
     "estimatedMinutes": 3,
     "tests": [
-      { "input": [{ "name": "ada", "score": 99 }], "expected": { "NAME": "ada", "SCORE": 99 }, "label": "basic keys" },
-      { "input": [{ "already": 1, "MIXed": 2 }], "expected": { "ALREADY": 1, "MIXED": 2 }, "label": "mixed case keys" },
-      { "input": [{}], "expected": {}, "label": "empty object" },
-      { "input": [{ "key_1": true }], "expected": { "KEY_1": true }, "label": "underscores and digits", "hidden": true },
-      { "input": [{ "a": "lower" }], "expected": { "A": "lower" }, "label": "values stay unchanged", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "name": "ada",
+            "score": 99
+          }
+        ],
+        "expected": {
+          "NAME": "ada",
+          "SCORE": 99
+        },
+        "label": "basic keys"
+      },
+      {
+        "input": [
+          {
+            "already": 1,
+            "MIXed": 2
+          }
+        ],
+        "expected": {
+          "ALREADY": 1,
+          "MIXED": 2
+        },
+        "label": "mixed case keys"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "key_1": true
+          }
+        ],
+        "expected": {
+          "KEY_1": true
+        },
+        "label": "underscores and digits",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": "lower"
+          }
+        ],
+        "expected": {
+          "A": "lower"
+        },
+        "label": "values stay unchanged",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-has-own-key-safe",
@@ -433,21 +1409,77 @@
     "solution": "function hasSafeKey(obj, key) {\n  if (obj === null || typeof obj !== 'object') return false;\n  return Object.prototype.hasOwnProperty.call(obj, key);\n}",
     "traceTable": {
       "inputLabel": "obj = { a: undefined }, key = 'toString'",
-      "columns": ["isObject", "hasOwn", "result"],
+      "columns": [
+        "isObject",
+        "hasOwn",
+        "result"
+      ],
       "rows": [
-        { "isObject": true, "hasOwn": false, "result": false }
+        {
+          "isObject": true,
+          "hasOwn": false,
+          "result": false
+        }
       ]
     },
     "patternTag": "Safe Prototype-Free Lookup",
     "patternExplanation": "Calling Object.prototype.hasOwnProperty.call avoids prototype chain false positives and works even on null-prototype objects.",
     "estimatedMinutes": 4,
     "tests": [
-      { "input": [{ "a": 1 }, "a"], "expected": true, "label": "existing own key" },
-      { "input": [{ "a": 1 }, "toString"], "expected": false, "label": "inherited prototype method" },
-      { "input": [{ "a": null }, "a"], "expected": true, "label": "own key with null value" },
-      { "input": [null, "a"], "expected": false, "label": "null input", "hidden": true },
-      { "input": [{ "hasOwnProperty": 123 }, "hasOwnProperty"], "expected": true, "label": "shadowed hasOwnProperty key", "hidden": true }
-    ]
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "a"
+        ],
+        "expected": true,
+        "label": "existing own key"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "toString"
+        ],
+        "expected": false,
+        "label": "inherited prototype method"
+      },
+      {
+        "input": [
+          {
+            "a": null
+          },
+          "a"
+        ],
+        "expected": true,
+        "label": "own key with null value"
+      },
+      {
+        "input": [
+          null,
+          "a"
+        ],
+        "expected": false,
+        "label": "null input",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "hasOwnProperty": 123
+          },
+          "hasOwnProperty"
+        ],
+        "expected": true,
+        "label": "shadowed hasOwnProperty key",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "ladder-title-case-words",
@@ -456,7 +1488,10 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "microsoft"],
+    "companies": [
+      "amazon",
+      "microsoft"
+    ],
     "functionName": "titleCaseWords",
     "description": "Given a sentence string, normalize whitespace to single spaces (trimming leading/trailing spaces) and convert every word so its first character is uppercase and all remaining characters are lowercase. Return an empty string for blank inputs.",
     "whatShouldHappen": [
@@ -469,21 +1504,72 @@
     "solution": "function titleCaseWords(str) {\n  const trimmed = str.trim();\n  if (!trimmed) return '';\n  return trimmed\n    .split(/\\s+/)\n    .map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase())\n    .join(' ');\n}",
     "traceTable": {
       "inputLabel": "str = '  hello   WORLD '",
-      "columns": ["trimmed", "words", "mapped", "joined"],
+      "columns": [
+        "trimmed",
+        "words",
+        "mapped",
+        "joined"
+      ],
       "rows": [
-        { "trimmed": "hello   WORLD", "words": ["hello", "WORLD"], "mapped": ["Hello", "World"], "joined": "Hello World" }
+        {
+          "trimmed": "hello   WORLD",
+          "words": [
+            "hello",
+            "WORLD"
+          ],
+          "mapped": [
+            "Hello",
+            "World"
+          ],
+          "joined": "Hello World"
+        }
       ]
     },
     "patternTag": "String Split-Map-Join",
     "patternExplanation": "Trimming and splitting on /\\s+/ normalizes irregular whitespace before transforming each word independently.",
     "estimatedMinutes": 5,
     "tests": [
-      { "input": ["hello world"], "expected": "Hello World", "label": "basic lowercase sentence" },
-      { "input": ["  jAVASCRIPT   lOOPs  "], "expected": "Javascript Loops", "label": "mixed case and extra spaces" },
-      { "input": [""], "expected": "", "label": "empty string" },
-      { "input": ["   "], "expected": "", "label": "whitespace only", "hidden": true },
-      { "input": ["a b c"], "expected": "A B C", "label": "single-letter words", "hidden": true }
-    ]
+      {
+        "input": [
+          "hello world"
+        ],
+        "expected": "Hello World",
+        "label": "basic lowercase sentence"
+      },
+      {
+        "input": [
+          "  jAVASCRIPT   lOOPs  "
+        ],
+        "expected": "Javascript Loops",
+        "label": "mixed case and extra spaces"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string"
+      },
+      {
+        "input": [
+          "   "
+        ],
+        "expected": "",
+        "label": "whitespace only",
+        "hidden": true
+      },
+      {
+        "input": [
+          "a b c"
+        ],
+        "expected": "A B C",
+        "label": "single-letter words",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-word-frequency-counter",
@@ -492,7 +1578,10 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["google", "amazon"],
+    "companies": [
+      "google",
+      "amazon"
+    ],
     "functionName": "countWordFrequency",
     "description": "Given a sentence string, count how many times each alphanumeric word appears (case-insensitively), ignoring punctuation. Return an object mapping each lowercase word to its count.",
     "whatShouldHappen": [
@@ -505,24 +1594,90 @@
     "solution": "function countWordFrequency(sentence) {\n  const counts = {};\n  const words = sentence.toLowerCase().match(/[a-z0-9]+/g) || [];\n  for (const w of words) {\n    counts[w] = (counts[w] || 0) + 1;\n  }\n  return counts;\n}",
     "traceTable": {
       "inputLabel": "sentence = 'Go, go! Code 101.'",
-      "columns": ["word", "prevCount", "newCount"],
+      "columns": [
+        "word",
+        "prevCount",
+        "newCount"
+      ],
       "rows": [
-        { "word": "go", "prevCount": 0, "newCount": 1 },
-        { "word": "go", "prevCount": 1, "newCount": 2 },
-        { "word": "code", "prevCount": 0, "newCount": 1 },
-        { "word": "101", "prevCount": 0, "newCount": 1 }
+        {
+          "word": "go",
+          "prevCount": 0,
+          "newCount": 1
+        },
+        {
+          "word": "go",
+          "prevCount": 1,
+          "newCount": 2
+        },
+        {
+          "word": "code",
+          "prevCount": 0,
+          "newCount": 1
+        },
+        {
+          "word": "101",
+          "prevCount": 0,
+          "newCount": 1
+        }
       ]
     },
     "patternTag": "Frequency Map",
     "patternExplanation": "Normalizing case and tokenizing words before accumulating counts into a hash map handles punctuation cleanly in O(n) time.",
     "estimatedMinutes": 6,
     "tests": [
-      { "input": ["Go, go! Code 101."], "expected": { "go": 2, "code": 1, "101": 1 }, "label": "case and punctuation" },
-      { "input": ["the cat and the dog"], "expected": { "the": 2, "cat": 1, "and": 1, "dog": 1 }, "label": "standard sentence" },
-      { "input": ["...!!!"], "expected": {}, "label": "punctuation only" },
-      { "input": [""], "expected": {}, "label": "empty string", "hidden": true },
-      { "input": ["One one ONE"], "expected": { "one": 3 }, "label": "same word different casing", "hidden": true }
-    ]
+      {
+        "input": [
+          "Go, go! Code 101."
+        ],
+        "expected": {
+          "101": 1,
+          "go": 2,
+          "code": 1
+        },
+        "label": "case and punctuation"
+      },
+      {
+        "input": [
+          "the cat and the dog"
+        ],
+        "expected": {
+          "the": 2,
+          "cat": 1,
+          "and": 1,
+          "dog": 1
+        },
+        "label": "standard sentence"
+      },
+      {
+        "input": [
+          "...!!!"
+        ],
+        "expected": {},
+        "label": "punctuation only"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": {},
+        "label": "empty string",
+        "hidden": true
+      },
+      {
+        "input": [
+          "One one ONE"
+        ],
+        "expected": {
+          "one": 3
+        },
+        "label": "same word different casing",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-mask-sensitive-string",
@@ -531,7 +1686,10 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["stripe", "amazon"],
+    "companies": [
+      "stripe",
+      "amazon"
+    ],
     "functionName": "maskString",
     "description": "Given a string and a number visibleCount, mask all characters with '#' except the last visibleCount characters. If str.length <= visibleCount, return str unchanged. If visibleCount <= 0, mask every character.",
     "whatShouldHappen": [
@@ -544,21 +1702,71 @@
     "solution": "function maskString(str, visibleCount) {\n  const keep = Math.max(0, visibleCount);\n  if (str.length <= keep) return str;\n  return '#'.repeat(str.length - keep) + str.slice(str.length - keep);\n}",
     "traceTable": {
       "inputLabel": "str = '4111111111114242', visibleCount = 4",
-      "columns": ["keep", "maskLen", "tail", "result"],
+      "columns": [
+        "keep",
+        "maskLen",
+        "tail",
+        "result"
+      ],
       "rows": [
-        { "keep": 4, "maskLen": 12, "tail": "4242", "result": "############4242" }
+        {
+          "keep": 4,
+          "maskLen": 12,
+          "tail": "4242",
+          "result": "############4242"
+        }
       ]
     },
     "patternTag": "String Repeat & Slice",
     "patternExplanation": "Computing the prefix length once allows O(n) masking via String.prototype.repeat and slice without character-by-character concatenation.",
     "estimatedMinutes": 5,
     "tests": [
-      { "input": ["4111111111114242", 4], "expected": "############4242", "label": "credit card last 4" },
-      { "input": ["secret", 2], "expected": "####et", "label": "short string" },
-      { "input": ["abc", 5], "expected": "abc", "label": "shorter than visibleCount" },
-      { "input": ["secret", 0], "expected": "######", "label": "mask all with 0 visible", "hidden": true },
-      { "input": ["", 4], "expected": "", "label": "empty string", "hidden": true }
-    ]
+      {
+        "input": [
+          "4111111111114242",
+          4
+        ],
+        "expected": "############4242",
+        "label": "credit card last 4"
+      },
+      {
+        "input": [
+          "secret",
+          2
+        ],
+        "expected": "####et",
+        "label": "short string"
+      },
+      {
+        "input": [
+          "abc",
+          5
+        ],
+        "expected": "abc",
+        "label": "shorter than visibleCount"
+      },
+      {
+        "input": [
+          "secret",
+          0
+        ],
+        "expected": "######",
+        "label": "mask all with 0 visible",
+        "hidden": true
+      },
+      {
+        "input": [
+          "",
+          4
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-run-length-decode",
@@ -567,7 +1775,10 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["google", "meta"],
+    "companies": [
+      "google",
+      "meta"
+    ],
     "functionName": "runLengthDecode",
     "description": "Given a run-length encoded string where each character is immediately followed by a positive integer count (including multi-digit counts like 'x12y2'), return the expanded decoded string. Return '' for empty input.",
     "whatShouldHappen": [
@@ -580,22 +1791,69 @@
     "solution": "function runLengthDecode(encoded) {\n  let out = '';\n  let i = 0;\n  while (i < encoded.length) {\n    const ch = encoded[i++];\n    let numStr = '';\n    while (i < encoded.length && encoded[i] >= '0' && encoded[i] <= '9') {\n      numStr += encoded[i++];\n    }\n    out += ch.repeat(Number(numStr));\n  }\n  return out;\n}",
     "traceTable": {
       "inputLabel": "encoded = 'a3b10'",
-      "columns": ["ch", "numStr", "out"],
+      "columns": [
+        "ch",
+        "numStr",
+        "out"
+      ],
       "rows": [
-        { "ch": "a", "numStr": "3", "out": "aaa" },
-        { "ch": "b", "numStr": "10", "out": "aaabbbbbbbbbb" }
+        {
+          "ch": "a",
+          "numStr": "3",
+          "out": "aaa"
+        },
+        {
+          "ch": "b",
+          "numStr": "10",
+          "out": "aaabbbbbbbbbb"
+        }
       ]
     },
     "patternTag": "Two-Phase Pointer Parsing",
     "patternExplanation": "An inner while loop consumes multi-digit counts cleanly in a single linear pass over the encoded string.",
     "estimatedMinutes": 7,
     "tests": [
-      { "input": ["a3b2c1"], "expected": "aaabbc", "label": "single-digit counts" },
-      { "input": ["x10y2"], "expected": "xxxxxxxxxxyy", "label": "multi-digit count" },
-      { "input": [""], "expected": "", "label": "empty string" },
-      { "input": ["z1"], "expected": "z", "label": "single char", "hidden": true },
-      { "input": ["a2b1a3"], "expected": "aabaaa", "label": "repeated char segments", "hidden": true }
-    ]
+      {
+        "input": [
+          "a3b2c1"
+        ],
+        "expected": "aaabbc",
+        "label": "single-digit counts"
+      },
+      {
+        "input": [
+          "x10y2"
+        ],
+        "expected": "xxxxxxxxxxyy",
+        "label": "multi-digit count"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string"
+      },
+      {
+        "input": [
+          "z1"
+        ],
+        "expected": "z",
+        "label": "single char",
+        "hidden": true
+      },
+      {
+        "input": [
+          "a2b1a3"
+        ],
+        "expected": "aabaaa",
+        "label": "repeated char segments",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-camel-to-snake-case",
@@ -604,7 +1862,10 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["airbnb", "uber"],
+    "companies": [
+      "airbnb",
+      "uber"
+    ],
     "functionName": "camelToSnake",
     "description": "Convert a camelCase or PascalCase identifier string into lowercase snake_case. Insert an underscore before any uppercase letter that follows a lowercase letter or digit, as well as before the last uppercase letter of an acronym followed by a lowercase letter (e.g. 'parseHTMLString' -> 'parse_html_string').",
     "whatShouldHappen": [
@@ -617,23 +1878,70 @@
     "solution": "function camelToSnake(str) {\n  if (!str) return '';\n  return str\n    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')\n    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')\n    .toLowerCase();\n}",
     "traceTable": {
       "inputLabel": "str = 'parseHTMLString'",
-      "columns": ["step", "value"],
+      "columns": [
+        "step",
+        "value"
+      ],
       "rows": [
-        { "step": "lowerToUpper", "value": "parse_HTMLString" },
-        { "step": "acronymSplit", "value": "parse_HTML_String" },
-        { "step": "toLowerCase", "value": "parse_html_string" }
+        {
+          "step": "lowerToUpper",
+          "value": "parse_HTMLString"
+        },
+        {
+          "step": "acronymSplit",
+          "value": "parse_HTML_String"
+        },
+        {
+          "step": "toLowerCase",
+          "value": "parse_html_string"
+        }
       ]
     },
     "patternTag": "Boundary Regex Replacement",
     "patternExplanation": "Two targeted regex passes separate both standard camel boundaries and acronym transitions cleanly before lowercasing.",
     "estimatedMinutes": 8,
     "tests": [
-      { "input": ["camelCaseWord"], "expected": "camel_case_word", "label": "standard camelCase" },
-      { "input": ["PascalCase"], "expected": "pascal_case", "label": "PascalCase" },
-      { "input": ["parseHTMLString"], "expected": "parse_html_string", "label": "acronym handling" },
-      { "input": ["user2FaCode"], "expected": "user2_fa_code", "label": "digits before uppercase", "hidden": true },
-      { "input": [""], "expected": "", "label": "empty string", "hidden": true }
-    ]
+      {
+        "input": [
+          "camelCaseWord"
+        ],
+        "expected": "camel_case_word",
+        "label": "standard camelCase"
+      },
+      {
+        "input": [
+          "PascalCase"
+        ],
+        "expected": "pascal_case",
+        "label": "PascalCase"
+      },
+      {
+        "input": [
+          "parseHTMLString"
+        ],
+        "expected": "parse_html_string",
+        "label": "acronym handling"
+      },
+      {
+        "input": [
+          "user2FaCode"
+        ],
+        "expected": "user2_fa_code",
+        "label": "digits before uppercase",
+        "hidden": true
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "ladder-find-missing-one-to-n",
@@ -642,7 +1950,11 @@
     "difficulty": "Easy",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "microsoft", "bloomberg"],
+    "companies": [
+      "amazon",
+      "microsoft",
+      "bloomberg"
+    ],
     "functionName": "findMissingOneToN",
     "description": "Given an array containing n - 1 distinct integers drawn from the range 1..n in any order, find and return the single missing integer in O(n) time and O(1) extra space.",
     "whatShouldHappen": [
@@ -655,21 +1967,85 @@
     "solution": "function findMissingOneToN(nums) {\n  const n = nums.length + 1;\n  const expected = (n * (n + 1)) / 2;\n  let actual = 0;\n  for (const num of nums) {\n    actual += num;\n  }\n  return expected - actual;\n}",
     "traceTable": {
       "inputLabel": "nums = [3, 1, 4]",
-      "columns": ["n", "expected", "actual", "missing"],
+      "columns": [
+        "n",
+        "expected",
+        "actual",
+        "missing"
+      ],
       "rows": [
-        { "n": 4, "expected": 10, "actual": 8, "missing": 2 }
+        {
+          "n": 4,
+          "expected": 10,
+          "actual": 8,
+          "missing": 2
+        }
       ]
     },
     "patternTag": "Arithmetic Series Sum",
     "patternExplanation": "Subtracting the observed sum from Gauss's triangular sum formula n(n+1)/2 locates the missing integer in one pass with O(1) space.",
     "estimatedMinutes": 5,
     "tests": [
-      { "input": [[3, 1, 4]], "expected": 2, "label": "missing from middle" },
-      { "input": [[1, 2, 3, 4]], "expected": 5, "label": "missing n" },
-      { "input": [[2, 3, 4]], "expected": 1, "label": "missing 1" },
-      { "input": [[]], "expected": 1, "label": "empty array means n=1", "hidden": true },
-      { "input": [[6, 2, 5, 1, 4]], "expected": 3, "label": "unsorted larger array", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected": 2,
+        "label": "missing from middle"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 5,
+        "label": "missing n"
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 1,
+        "label": "missing 1"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 1,
+        "label": "empty array means n=1",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            6,
+            2,
+            5,
+            1,
+            4
+          ]
+        ],
+        "expected": 3,
+        "label": "unsorted larger array",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "ladder-group-by-key-fn",
@@ -678,7 +2054,11 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["airbnb", "stripe", "uber"],
+    "companies": [
+      "airbnb",
+      "stripe",
+      "uber"
+    ],
     "functionName": "groupByKey",
     "description": "Given an array of items and a selector function keyFn(item), return an object grouping items into arrays under the stringified key returned by keyFn. Preserve the original relative order of items within each group.",
     "whatShouldHappen": [
@@ -691,12 +2071,60 @@
     "solution": "function groupByKey(items, keyFn) {\n  return items.reduce((acc, item) => {\n    const key = String(keyFn(item));\n    if (!Object.hasOwn(acc, key)) acc[key] = [];\n    acc[key].push(item);\n    return acc;\n  }, {});\n}",
     "traceTable": {
       "inputLabel": "items = [1, 2, 3, 4], keyFn = n => n % 2 === 0 ? 'even' : 'odd'",
-      "columns": ["item", "key", "acc"],
+      "columns": [
+        "item",
+        "key",
+        "acc"
+      ],
       "rows": [
-        { "item": 1, "key": "odd", "acc": { "odd": [1] } },
-        { "item": 2, "key": "even", "acc": { "odd": [1], "even": [2] } },
-        { "item": 3, "key": "odd", "acc": { "odd": [1, 3], "even": [2] } },
-        { "item": 4, "key": "even", "acc": { "odd": [1, 3], "even": [2, 4] } }
+        {
+          "item": 1,
+          "key": "odd",
+          "acc": {
+            "odd": [
+              1
+            ]
+          }
+        },
+        {
+          "item": 2,
+          "key": "even",
+          "acc": {
+            "odd": [
+              1
+            ],
+            "even": [
+              2
+            ]
+          }
+        },
+        {
+          "item": 3,
+          "key": "odd",
+          "acc": {
+            "odd": [
+              1,
+              3
+            ],
+            "even": [
+              2
+            ]
+          }
+        },
+        {
+          "item": 4,
+          "key": "even",
+          "acc": {
+            "odd": [
+              1,
+              3
+            ],
+            "even": [
+              2,
+              4
+            ]
+          }
+        }
       ]
     },
     "patternTag": "Reduce Grouping Accumulator",
@@ -704,38 +2132,122 @@
     "estimatedMinutes": 8,
     "tests": [
       {
-        "input": [[{ "name": "Ann", "dept": "eng" }, { "name": "Bo", "dept": "sales" }, { "name": "Cy", "dept": "eng" }], "(x) => x.dept"],
-        "expected": { "eng": [{ "name": "Ann", "dept": "eng" }, { "name": "Cy", "dept": "eng" }], "sales": [{ "name": "Bo", "dept": "sales" }] },
+        "input": [
+          [
+            {
+              "name": "Ann",
+              "dept": "eng"
+            },
+            {
+              "name": "Bo",
+              "dept": "sales"
+            },
+            {
+              "name": "Cy",
+              "dept": "eng"
+            }
+          ],
+          "(x) => x.dept"
+        ],
+        "expected": {
+          "eng": [
+            {
+              "name": "Ann",
+              "dept": "eng"
+            },
+            {
+              "name": "Cy",
+              "dept": "eng"
+            }
+          ],
+          "sales": [
+            {
+              "name": "Bo",
+              "dept": "sales"
+            }
+          ]
+        },
         "label": "group objects by property",
         "isEval": true
       },
       {
-        "input": [[1, 2, 3, 4], "(n) => n % 2 === 0 ? 'even' : 'odd'"],
-        "expected": { "odd": [1, 3], "even": [2, 4] },
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          "(n) => n % 2 === 0 ? 'even' : 'odd'"
+        ],
+        "expected": {
+          "odd": [
+            1,
+            3
+          ],
+          "even": [
+            2,
+            4
+          ]
+        },
         "label": "group numbers by parity",
         "isEval": true
       },
       {
-        "input": [[], "(x) => x"],
+        "input": [
+          [],
+          "(x) => x"
+        ],
         "expected": {},
         "label": "empty array",
         "isEval": true
       },
       {
-        "input": [["ant", "bear", "apple"], "(s) => s[0]"],
-        "expected": { "a": ["ant", "apple"], "b": ["bear"] },
+        "input": [
+          [
+            "ant",
+            "bear",
+            "apple"
+          ],
+          "(s) => s[0]"
+        ],
+        "expected": {
+          "a": [
+            "ant",
+            "apple"
+          ],
+          "b": [
+            "bear"
+          ]
+        },
         "label": "group strings by first letter",
         "isEval": true,
         "hidden": true
       },
       {
-        "input": [["toString", "valueOf"], "(s) => s"],
-        "expected": { "toString": ["toString"], "valueOf": ["valueOf"] },
+        "input": [
+          [
+            "toString",
+            "valueOf"
+          ],
+          "(s) => s"
+        ],
+        "expected": {
+          "toString": [
+            "toString"
+          ],
+          "valueOf": [
+            "valueOf"
+          ]
+        },
         "label": "prototype key safety",
         "isEval": true,
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-deep-pick-nested",
@@ -744,7 +2256,11 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["google", "stripe", "airbnb"],
+    "companies": [
+      "google",
+      "stripe",
+      "airbnb"
+    ],
     "functionName": "deepPick",
     "description": "Given a nested object and an array of dot-separated path strings (e.g. ['user.name', 'user.address.city']), return a new object containing only the specified paths that exist as own properties in obj. Ignore missing paths or paths that traverse non-object values.",
     "whatShouldHappen": [
@@ -757,10 +2273,30 @@
     "solution": "function deepPick(obj, paths) {\n  const result = {};\n  for (const path of paths) {\n    if (!path) continue;\n    const parts = path.split('.');\n    let src = obj;\n    let valid = true;\n    for (const part of parts) {\n      if (src === null || typeof src !== 'object' || !Object.hasOwn(src, part)) {\n        valid = false;\n        break;\n      }\n      src = src[part];\n    }\n    if (!valid) continue;\n    let dst = result;\n    for (let i = 0; i < parts.length - 1; i++) {\n      const seg = parts[i];\n      if (!Object.hasOwn(dst, seg) || typeof dst[seg] !== 'object' || dst[seg] === null) {\n        dst[seg] = {};\n      }\n      dst = dst[seg];\n    }\n    dst[parts[parts.length - 1]] = src;\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "obj = { a: { b: 1, c: 2 }, d: 3 }, paths = ['a.b', 'a.missing']",
-      "columns": ["path", "found", "result"],
+      "columns": [
+        "path",
+        "found",
+        "result"
+      ],
       "rows": [
-        { "path": "a.b", "found": true, "result": { "a": { "b": 1 } } },
-        { "path": "a.missing", "found": false, "result": { "a": { "b": 1 } } }
+        {
+          "path": "a.b",
+          "found": true,
+          "result": {
+            "a": {
+              "b": 1
+            }
+          }
+        },
+        {
+          "path": "a.missing",
+          "found": false,
+          "result": {
+            "a": {
+              "b": 1
+            }
+          }
+        }
       ]
     },
     "patternTag": "Path Traversal & Projection",
@@ -768,33 +2304,97 @@
     "estimatedMinutes": 12,
     "tests": [
       {
-        "input": [{ "user": { "name": "Ada", "age": 30, "address": { "city": "NYC", "zip": "10001" } }, "active": true }, ["user.name", "user.address.city"]],
-        "expected": { "user": { "name": "Ada", "address": { "city": "NYC" } } },
+        "input": [
+          {
+            "user": {
+              "name": "Ada",
+              "age": 30,
+              "address": {
+                "city": "NYC",
+                "zip": "10001"
+              }
+            },
+            "active": true
+          },
+          [
+            "user.name",
+            "user.address.city"
+          ]
+        ],
+        "expected": {
+          "user": {
+            "name": "Ada",
+            "address": {
+              "city": "NYC"
+            }
+          }
+        },
         "label": "nested paths"
       },
       {
-        "input": [{ "a": 1, "b": { "c": 2 } }, ["a", "b.missing", "x.y"]],
-        "expected": { "a": 1 },
+        "input": [
+          {
+            "a": 1,
+            "b": {
+              "c": 2
+            }
+          },
+          [
+            "a",
+            "b.missing",
+            "x.y"
+          ]
+        ],
+        "expected": {
+          "a": 1
+        },
         "label": "ignore missing paths"
       },
       {
-        "input": [{ "a": 42 }, ["a.b"]],
+        "input": [
+          {
+            "a": 42
+          },
+          [
+            "a.b"
+          ]
+        ],
         "expected": {},
         "label": "primitive intermediate ignored"
       },
       {
-        "input": [{ "a": null, "b": false }, ["a", "b"]],
-        "expected": { "a": null, "b": false },
+        "input": [
+          {
+            "a": null,
+            "b": false
+          },
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": {
+          "a": null,
+          "b": false
+        },
         "label": "null and falsy leaf values preserved",
         "hidden": true
       },
       {
-        "input": [{ "x": 1 }, []],
+        "input": [
+          {
+            "x": 1
+          },
+          []
+        ],
         "expected": {},
         "label": "empty paths array",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-symmetric-array-diff",
@@ -803,7 +2403,11 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "meta", "microsoft"],
+    "companies": [
+      "amazon",
+      "meta",
+      "microsoft"
+    ],
     "functionName": "symmetricDifference",
     "description": "Given two arrays, return a new array of unique elements that exist in either arr1 or arr2, but not in both. Preserve first-seen order, listing unique elements from arr1 first followed by unique elements from arr2.",
     "whatShouldHappen": [
@@ -816,25 +2420,151 @@
     "solution": "function symmetricDifference(arr1, arr2) {\n  const set1 = new Set(arr1);\n  const set2 = new Set(arr2);\n  const result = [];\n  for (const x of set1) {\n    if (!set2.has(x)) result.push(x);\n  }\n  for (const x of set2) {\n    if (!set1.has(x)) result.push(x);\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "arr1 = [1, 2, 2, 3], arr2 = [3, 4, 4, 5]",
-      "columns": ["source", "element", "inOther", "result"],
+      "columns": [
+        "source",
+        "element",
+        "inOther",
+        "result"
+      ],
       "rows": [
-        { "source": "set1", "element": 1, "inOther": false, "result": [1] },
-        { "source": "set1", "element": 2, "inOther": false, "result": [1, 2] },
-        { "source": "set1", "element": 3, "inOther": true, "result": [1, 2] },
-        { "source": "set2", "element": 4, "inOther": false, "result": [1, 2, 4] },
-        { "source": "set2", "element": 5, "inOther": false, "result": [1, 2, 4, 5] }
+        {
+          "source": "set1",
+          "element": 1,
+          "inOther": false,
+          "result": [
+            1
+          ]
+        },
+        {
+          "source": "set1",
+          "element": 2,
+          "inOther": false,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "source": "set1",
+          "element": 3,
+          "inOther": true,
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "source": "set2",
+          "element": 4,
+          "inOther": false,
+          "result": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "source": "set2",
+          "element": 5,
+          "inOther": false,
+          "result": [
+            1,
+            2,
+            4,
+            5
+          ]
+        }
       ]
     },
     "patternTag": "Two-Set Symmetric Difference",
     "patternExplanation": "Converting both arrays to Sets deduplicates inputs and gives O(1) membership checks for O(n + m) total time.",
     "estimatedMinutes": 8,
     "tests": [
-      { "input": [[1, 2, 2, 3], [3, 4, 4, 5]], "expected": [1, 2, 4, 5], "label": "overlapping with duplicates" },
-      { "input": [[1, 2], [1, 2]], "expected": [], "label": "identical arrays" },
-      { "input": [["a", "b"], ["c", "d"]], "expected": ["a", "b", "c", "d"], "label": "disjoint arrays" },
-      { "input": [[], [7, 7, 8]], "expected": [7, 8], "label": "one empty array", "hidden": true },
-      { "input": [[], []], "expected": [], "label": "both empty", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "label": "overlapping with duplicates"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [],
+        "label": "identical arrays"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "label": "disjoint arrays"
+      },
+      {
+        "input": [
+          [],
+          [
+            7,
+            7,
+            8
+          ]
+        ],
+        "expected": [
+          7,
+          8
+        ],
+        "label": "one empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-build-hierarchy-tree",
@@ -843,7 +2573,11 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["google", "meta", "uber"],
+    "companies": [
+      "google",
+      "meta",
+      "uber"
+    ],
     "functionName": "buildHierarchyTree",
     "description": "Given an array of flat node objects { id, name, parentId } (where root nodes have parentId === null), convert them into a nested tree array where each node has shape { id, name, children: [...] }. Children may appear before their parents in the input array; preserve input order among siblings and roots without mutating input objects.",
     "whatShouldHappen": [
@@ -856,12 +2590,37 @@
     "solution": "function buildHierarchyTree(nodes) {\n  const byId = new Map();\n  for (const n of nodes) {\n    byId.set(n.id, { id: n.id, name: n.name, children: [] });\n  }\n  const roots = [];\n  for (const n of nodes) {\n    const current = byId.get(n.id);\n    if (n.parentId === null) {\n      roots.push(current);\n    } else {\n      const parent = byId.get(n.parentId);\n      if (parent) parent.children.push(current);\n    }\n  }\n  return roots;\n}",
     "traceTable": {
       "inputLabel": "nodes = [{id:2,name:'B',parentId:1}, {id:1,name:'A',parentId:null}]",
-      "columns": ["pass", "id", "parentId", "action"],
+      "columns": [
+        "pass",
+        "id",
+        "parentId",
+        "action"
+      ],
       "rows": [
-        { "pass": 1, "id": 2, "parentId": 1, "action": "create node 2 in Map" },
-        { "pass": 1, "id": 1, "parentId": null, "action": "create node 1 in Map" },
-        { "pass": 2, "id": 2, "parentId": 1, "action": "attach 2 to 1.children" },
-        { "pass": 2, "id": 1, "parentId": null, "action": "push 1 to roots" }
+        {
+          "pass": 1,
+          "id": 2,
+          "parentId": 1,
+          "action": "create node 2 in Map"
+        },
+        {
+          "pass": 1,
+          "id": 1,
+          "parentId": null,
+          "action": "create node 1 in Map"
+        },
+        {
+          "pass": 2,
+          "id": 2,
+          "parentId": 1,
+          "action": "attach 2 to 1.children"
+        },
+        {
+          "pass": 2,
+          "id": 1,
+          "parentId": null,
+          "action": "push 1 to roots"
+        }
       ]
     },
     "patternTag": "Two-Pass Adjacency Map",
@@ -869,33 +2628,169 @@
     "estimatedMinutes": 14,
     "tests": [
       {
-        "input": [[{ "id": 1, "name": "Root", "parentId": null }, { "id": 2, "name": "Child", "parentId": 1 }]],
-        "expected": [{ "id": 1, "name": "Root", "children": [{ "id": 2, "name": "Child", "children": [] }] }],
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "Root",
+              "parentId": null
+            },
+            {
+              "id": 2,
+              "name": "Child",
+              "parentId": 1
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "Root",
+            "children": [
+              {
+                "id": 2,
+                "name": "Child",
+                "children": []
+              }
+            ]
+          }
+        ],
         "label": "parent before child"
       },
       {
-        "input": [[{ "id": 3, "name": "Leaf", "parentId": 2 }, { "id": 2, "name": "Mid", "parentId": 1 }, { "id": 1, "name": "Top", "parentId": null }]],
-        "expected": [{ "id": 1, "name": "Top", "children": [{ "id": 2, "name": "Mid", "children": [{ "id": 3, "name": "Leaf", "children": [] }] }] }],
+        "input": [
+          [
+            {
+              "id": 3,
+              "name": "Leaf",
+              "parentId": 2
+            },
+            {
+              "id": 2,
+              "name": "Mid",
+              "parentId": 1
+            },
+            {
+              "id": 1,
+              "name": "Top",
+              "parentId": null
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "Top",
+            "children": [
+              {
+                "id": 2,
+                "name": "Mid",
+                "children": [
+                  {
+                    "id": 3,
+                    "name": "Leaf",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
         "label": "child before parent"
       },
       {
-        "input": [[]],
+        "input": [
+          []
+        ],
         "expected": [],
         "label": "empty node list"
       },
       {
-        "input": [[{ "id": 1, "name": "A", "parentId": null }, { "id": 2, "name": "B", "parentId": null }, { "id": 3, "name": "A1", "parentId": 1 }]],
-        "expected": [{ "id": 1, "name": "A", "children": [{ "id": 3, "name": "A1", "children": [] }] }, { "id": 2, "name": "B", "children": [] }],
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "A",
+              "parentId": null
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "parentId": null
+            },
+            {
+              "id": 3,
+              "name": "A1",
+              "parentId": 1
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "A",
+            "children": [
+              {
+                "id": 3,
+                "name": "A1",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "name": "B",
+            "children": []
+          }
+        ],
         "label": "multiple roots",
         "hidden": true
       },
       {
-        "input": [[{ "id": 10, "name": "Root", "parentId": null }, { "id": 11, "name": "C1", "parentId": 10 }, { "id": 12, "name": "C2", "parentId": 10 }]],
-        "expected": [{ "id": 10, "name": "Root", "children": [{ "id": 11, "name": "C1", "children": [] }, { "id": 12, "name": "C2", "children": [] }] }],
+        "input": [
+          [
+            {
+              "id": 10,
+              "name": "Root",
+              "parentId": null
+            },
+            {
+              "id": 11,
+              "name": "C1",
+              "parentId": 10
+            },
+            {
+              "id": 12,
+              "name": "C2",
+              "parentId": 10
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": 10,
+            "name": "Root",
+            "children": [
+              {
+                "id": 11,
+                "name": "C1",
+                "children": []
+              },
+              {
+                "id": 12,
+                "name": "C2",
+                "children": []
+              }
+            ]
+          }
+        ],
         "label": "multiple siblings preserve order",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-multi-key-object-sort",
@@ -904,7 +2799,11 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "bloomberg", "stripe"],
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "stripe"
+    ],
     "functionName": "multiKeySort",
     "description": "Given an array of objects items and an array of sort criteria [{ key, order }] (where order is 'asc' or 'desc'), return a new sorted array without mutating items. Compare values sequentially by each criterion until a difference is found; preserve relative order on full ties.",
     "whatShouldHappen": [
@@ -917,10 +2816,22 @@
     "solution": "function multiKeySort(items, criteria) {\n  return [...items].sort((a, b) => {\n    for (const { key, order } of criteria) {\n      if (a[key] === b[key]) continue;\n      const dir = order === 'desc' ? -1 : 1;\n      return (a[key] < b[key] ? -1 : 1) * dir;\n    }\n    return 0;\n  });\n}",
     "traceTable": {
       "inputLabel": "items = [{g:'B',s:10},{g:'A',s:5},{g:'A',s:20}], criteria = [{key:'g',order:'asc'},{key:'s',order:'desc'}]",
-      "columns": ["pair", "firstDiffKey", "outcome"],
+      "columns": [
+        "pair",
+        "firstDiffKey",
+        "outcome"
+      ],
       "rows": [
-        { "pair": "({g:'A',s:5}, {g:'A',s:20})", "firstDiffKey": "s (desc)", "outcome": "{g:'A',s:20} first" },
-        { "pair": "({g:'A',s:5}, {g:'B',s:10})", "firstDiffKey": "g (asc)", "outcome": "{g:'A',s:5} before {g:'B',s:10}" }
+        {
+          "pair": "({g:'A',s:5}, {g:'A',s:20})",
+          "firstDiffKey": "s (desc)",
+          "outcome": "{g:'A',s:20} first"
+        },
+        {
+          "pair": "({g:'A',s:5}, {g:'B',s:10})",
+          "firstDiffKey": "g (asc)",
+          "outcome": "{g:'A',s:5} before {g:'B',s:10}"
+        }
       ]
     },
     "patternTag": "Lexicographic Comparator Chain",
@@ -928,33 +2839,167 @@
     "estimatedMinutes": 10,
     "tests": [
       {
-        "input": [[{ "g": "B", "s": 10 }, { "g": "A", "s": 5 }, { "g": "A", "s": 20 }], [{ "key": "g", "order": "asc" }, { "key": "s", "order": "desc" }]],
-        "expected": [{ "g": "A", "s": 20 }, { "g": "A", "s": 5 }, { "g": "B", "s": 10 }],
+        "input": [
+          [
+            {
+              "g": "B",
+              "s": 10
+            },
+            {
+              "g": "A",
+              "s": 5
+            },
+            {
+              "g": "A",
+              "s": 20
+            }
+          ],
+          [
+            {
+              "key": "g",
+              "order": "asc"
+            },
+            {
+              "key": "s",
+              "order": "desc"
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "g": "A",
+            "s": 20
+          },
+          {
+            "g": "A",
+            "s": 5
+          },
+          {
+            "g": "B",
+            "s": 10
+          }
+        ],
         "label": "asc then desc"
       },
       {
-        "input": [[{ "id": 1, "v": 5 }, { "id": 2, "v": 5 }], [{ "key": "v", "order": "asc" }]],
-        "expected": [{ "id": 1, "v": 5 }, { "id": 2, "v": 5 }],
+        "input": [
+          [
+            {
+              "id": 1,
+              "v": 5
+            },
+            {
+              "id": 2,
+              "v": 5
+            }
+          ],
+          [
+            {
+              "key": "v",
+              "order": "asc"
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "v": 5
+          },
+          {
+            "id": 2,
+            "v": 5
+          }
+        ],
         "label": "stable on ties"
       },
       {
-        "input": [[], [{ "key": "x", "order": "asc" }]],
+        "input": [
+          [],
+          [
+            {
+              "key": "x",
+              "order": "asc"
+            }
+          ]
+        ],
         "expected": [],
         "label": "empty items"
       },
       {
-        "input": [[{ "a": 2, "b": 1 }, { "a": 1, "b": 9 }], []],
-        "expected": [{ "a": 2, "b": 1 }, { "a": 1, "b": 9 }],
+        "input": [
+          [
+            {
+              "a": 2,
+              "b": 1
+            },
+            {
+              "a": 1,
+              "b": 9
+            }
+          ],
+          []
+        ],
+        "expected": [
+          {
+            "a": 2,
+            "b": 1
+          },
+          {
+            "a": 1,
+            "b": 9
+          }
+        ],
         "label": "empty criteria keeps order",
         "hidden": true
       },
       {
-        "input": [[{ "p": 1, "n": "z" }, { "p": 1, "n": "a" }, { "p": 2, "n": "m" }], [{ "key": "p", "order": "desc" }, { "key": "n", "order": "asc" }]],
-        "expected": [{ "p": 2, "n": "m" }, { "p": 1, "n": "a" }, { "p": 1, "n": "z" }],
+        "input": [
+          [
+            {
+              "p": 1,
+              "n": "z"
+            },
+            {
+              "p": 1,
+              "n": "a"
+            },
+            {
+              "p": 2,
+              "n": "m"
+            }
+          ],
+          [
+            {
+              "key": "p",
+              "order": "desc"
+            },
+            {
+              "key": "n",
+              "order": "asc"
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "p": 2,
+            "n": "m"
+          },
+          {
+            "p": 1,
+            "n": "a"
+          },
+          {
+            "p": 1,
+            "n": "z"
+          }
+        ],
         "label": "numeric desc then string asc",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space)."
   },
   {
     "id": "ladder-chunk-and-sum",
@@ -963,7 +3008,10 @@
     "difficulty": "Medium",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["meta", "apple"],
+    "companies": [
+      "meta",
+      "apple"
+    ],
     "functionName": "chunkAndSum",
     "description": "Given an array of numbers and a positive integer chunk size, split the array into contiguous chunks of at most size elements (the last chunk may be shorter) and return an array containing the sum of each chunk. Return [] if nums is empty or size <= 0.",
     "whatShouldHappen": [
@@ -976,23 +3024,128 @@
     "solution": "function chunkAndSum(nums, size) {\n  if (nums.length === 0 || size <= 0) return [];\n  const sums = [];\n  for (let i = 0; i < nums.length; i += size) {\n    let sum = 0;\n    const end = Math.min(i + size, nums.length);\n    for (let j = i; j < end; j++) {\n      sum += nums[j];\n    }\n    sums.push(sum);\n  }\n  return sums;\n}",
     "traceTable": {
       "inputLabel": "nums = [1, 2, 3, 4, 5], size = 2",
-      "columns": ["i", "chunk", "sum", "sums"],
+      "columns": [
+        "i",
+        "chunk",
+        "sum",
+        "sums"
+      ],
       "rows": [
-        { "i": 0, "chunk": [1, 2], "sum": 3, "sums": [3] },
-        { "i": 2, "chunk": [3, 4], "sum": 7, "sums": [3, 7] },
-        { "i": 4, "chunk": [5], "sum": 5, "sums": [3, 7, 5] }
+        {
+          "i": 0,
+          "chunk": [
+            1,
+            2
+          ],
+          "sum": 3,
+          "sums": [
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "chunk": [
+            3,
+            4
+          ],
+          "sum": 7,
+          "sums": [
+            3,
+            7
+          ]
+        },
+        {
+          "i": 4,
+          "chunk": [
+            5
+          ],
+          "sum": 5,
+          "sums": [
+            3,
+            7,
+            5
+          ]
+        }
       ]
     },
     "patternTag": "Fixed-Stride Chunking",
     "patternExplanation": "Stepping by chunk size and bounding the inner sum with Math.min avoids allocating intermediate subarrays for O(1) auxiliary space.",
     "estimatedMinutes": 7,
     "tests": [
-      { "input": [[1, 2, 3, 4, 5], 2], "expected": [3, 7, 5], "label": "remainder chunk" },
-      { "input": [[10, 20, 30, 40], 2], "expected": [30, 70], "label": "even split" },
-      { "input": [[1, 2, 3], 10], "expected": [6], "label": "size larger than array" },
-      { "input": [[], 3], "expected": [], "label": "empty array", "hidden": true },
-      { "input": [[1, 2, 3], 0], "expected": [], "label": "non-positive size", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          7,
+          5
+        ],
+        "label": "remainder chunk"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          2
+        ],
+        "expected": [
+          30,
+          70
+        ],
+        "label": "even split"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          10
+        ],
+        "expected": [
+          6
+        ],
+        "label": "size larger than array"
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": [],
+        "label": "non-positive size",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-deep-diff-objects",
@@ -1001,7 +3154,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["google", "meta", "stripe", "airbnb"],
+    "companies": [
+      "google",
+      "meta",
+      "stripe",
+      "airbnb"
+    ],
     "functionName": "deepDiff",
     "description": "Recursively compare two plain objects objA and objB and return an object describing all differences. Keys only in objA become { status: 'removed', oldValue }. Keys only in objB become { status: 'added', newValue }. If both values are plain objects (non-null, non-array), recurse and include the nested diff only if it is non-empty. For arrays or primitives, if they differ (comparing arrays deeply element-by-element), record { status: 'changed', oldValue, newValue }. Identical keys are omitted.",
     "whatShouldHappen": [
@@ -1014,12 +3172,44 @@
     "solution": "function deepDiff(objA, objB) {\n  const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);\n  const valuesEqual = (a, b) => {\n    if (Object.is(a, b)) return true;\n    if (Array.isArray(a) && Array.isArray(b)) {\n      if (a.length !== b.length) return false;\n      for (let i = 0; i < a.length; i++) {\n        if (!valuesEqual(a[i], b[i])) return false;\n      }\n      return true;\n    }\n    if (isPlain(a) && isPlain(b)) {\n      const ka = Object.keys(a);\n      const kb = Object.keys(b);\n      if (ka.length !== kb.length) return false;\n      return ka.every((k) => Object.hasOwn(b, k) && valuesEqual(a[k], b[k]));\n    }\n    return false;\n  };\n  const diff = {};\n  const keys = new Set([...Object.keys(objA), ...Object.keys(objB)]);\n  for (const k of keys) {\n    if (!Object.hasOwn(objB, k)) {\n      diff[k] = { status: 'removed', oldValue: objA[k] };\n    } else if (!Object.hasOwn(objA, k)) {\n      diff[k] = { status: 'added', newValue: objB[k] };\n    } else if (isPlain(objA[k]) && isPlain(objB[k])) {\n      const nested = deepDiff(objA[k], objB[k]);\n      if (Object.keys(nested).length > 0) diff[k] = nested;\n    } else if (!valuesEqual(objA[k], objB[k])) {\n      diff[k] = { status: 'changed', oldValue: objA[k], newValue: objB[k] };\n    }\n  }\n  return diff;\n}",
     "traceTable": {
       "inputLabel": "objA = { a: 1, b: { x: 10 }, c: 3 }, objB = { a: 1, b: { x: 20 }, d: 4 }",
-      "columns": ["key", "classification", "entry"],
+      "columns": [
+        "key",
+        "classification",
+        "entry"
+      ],
       "rows": [
-        { "key": "a", "classification": "identical", "entry": "omitted" },
-        { "key": "b", "classification": "recurse", "entry": { "x": { "status": "changed", "oldValue": 10, "newValue": 20 } } },
-        { "key": "c", "classification": "removed", "entry": { "status": "removed", "oldValue": 3 } },
-        { "key": "d", "classification": "added", "entry": { "status": "added", "newValue": 4 } }
+        {
+          "key": "a",
+          "classification": "identical",
+          "entry": "omitted"
+        },
+        {
+          "key": "b",
+          "classification": "recurse",
+          "entry": {
+            "x": {
+              "status": "changed",
+              "oldValue": 10,
+              "newValue": 20
+            }
+          }
+        },
+        {
+          "key": "c",
+          "classification": "removed",
+          "entry": {
+            "status": "removed",
+            "oldValue": 3
+          }
+        },
+        {
+          "key": "d",
+          "classification": "added",
+          "entry": {
+            "status": "added",
+            "newValue": 4
+          }
+        }
       ]
     },
     "patternTag": "Recursive Structural Diff",
@@ -1027,33 +3217,147 @@
     "estimatedMinutes": 20,
     "tests": [
       {
-        "input": [{ "a": 1, "b": { "x": 10 }, "c": 3 }, { "a": 1, "b": { "x": 20 }, "d": 4 }],
-        "expected": { "b": { "x": { "status": "changed", "oldValue": 10, "newValue": 20 } }, "c": { "status": "removed", "oldValue": 3 }, "d": { "status": "added", "newValue": 4 } },
+        "input": [
+          {
+            "a": 1,
+            "b": {
+              "x": 10
+            },
+            "c": 3
+          },
+          {
+            "a": 1,
+            "b": {
+              "x": 20
+            },
+            "d": 4
+          }
+        ],
+        "expected": {
+          "b": {
+            "x": {
+              "status": "changed",
+              "oldValue": 10,
+              "newValue": 20
+            }
+          },
+          "c": {
+            "status": "removed",
+            "oldValue": 3
+          },
+          "d": {
+            "status": "added",
+            "newValue": 4
+          }
+        },
         "label": "added, removed, nested changed"
       },
       {
-        "input": [{ "user": { "roles": ["admin", "dev"] } }, { "user": { "roles": ["admin", "dev"] } }],
+        "input": [
+          {
+            "user": {
+              "roles": [
+                "admin",
+                "dev"
+              ]
+            }
+          },
+          {
+            "user": {
+              "roles": [
+                "admin",
+                "dev"
+              ]
+            }
+          }
+        ],
         "expected": {},
         "label": "identical nested arrays ignored"
       },
       {
-        "input": [{ "tags": [1, 2] }, { "tags": [1, 3] }],
-        "expected": { "tags": { "status": "changed", "oldValue": [1, 2], "newValue": [1, 3] } },
+        "input": [
+          {
+            "tags": [
+              1,
+              2
+            ]
+          },
+          {
+            "tags": [
+              1,
+              3
+            ]
+          }
+        ],
+        "expected": {
+          "tags": {
+            "status": "changed",
+            "oldValue": [
+              1,
+              2
+            ],
+            "newValue": [
+              1,
+              3
+            ]
+          }
+        },
         "label": "changed array reported at key"
       },
       {
-        "input": [{ "cfg": { "a": 1 }, "arr": [{ "id": 1 }] }, { "cfg": { "a": 1 }, "arr": [{ "id": 1 }] }],
+        "input": [
+          {
+            "cfg": {
+              "a": 1
+            },
+            "arr": [
+              {
+                "id": 1
+              }
+            ]
+          },
+          {
+            "cfg": {
+              "a": 1
+            },
+            "arr": [
+              {
+                "id": 1
+              }
+            ]
+          }
+        ],
         "expected": {},
         "label": "deeply equal objects inside arrays",
         "hidden": true
       },
       {
-        "input": [{ "a": 1 }, { "a": { "nested": true } }],
-        "expected": { "a": { "status": "changed", "oldValue": 1, "newValue": { "nested": true } } },
+        "input": [
+          {
+            "a": 1
+          },
+          {
+            "a": {
+              "nested": true
+            }
+          }
+        ],
+        "expected": {
+          "a": {
+            "status": "changed",
+            "oldValue": 1,
+            "newValue": {
+              "nested": true
+            }
+          }
+        },
         "label": "primitive replaced with object",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-evaluate-rpn",
@@ -1062,7 +3366,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "google", "uber", "bloomberg"],
+    "companies": [
+      "amazon",
+      "google",
+      "uber",
+      "bloomberg"
+    ],
     "functionName": "evaluateRPN",
     "description": "Given an array of arithmetic tokens in Reverse Polish Notation (integers and operators '+', '-', '*', '/'), evaluate the expression and return the integer result. Division between two integers must truncate toward zero.",
     "whatShouldHappen": [
@@ -1075,25 +3384,128 @@
     "solution": "function evaluateRPN(tokens) {\n  const stack = [];\n  for (const token of tokens) {\n    if (token === '+' || token === '-' || token === '*' || token === '/') {\n      const b = stack.pop();\n      const a = stack.pop();\n      let res;\n      if (token === '+') res = a + b;\n      else if (token === '-') res = a - b;\n      else if (token === '*') res = a * b;\n      else res = Math.trunc(a / b);\n      stack.push(res === 0 ? 0 : res);\n    } else {\n      stack.push(Number(token));\n    }\n  }\n  return stack[0];\n}",
     "traceTable": {
       "inputLabel": "tokens = ['2', '1', '+', '3', '*']",
-      "columns": ["token", "action", "stack"],
+      "columns": [
+        "token",
+        "action",
+        "stack"
+      ],
       "rows": [
-        { "token": "2", "action": "push 2", "stack": [2] },
-        { "token": "1", "action": "push 1", "stack": [2, 1] },
-        { "token": "+", "action": "2 + 1 = 3", "stack": [3] },
-        { "token": "3", "action": "push 3", "stack": [3, 3] },
-        { "token": "*", "action": "3 * 3 = 9", "stack": [9] }
+        {
+          "token": "2",
+          "action": "push 2",
+          "stack": [
+            2
+          ]
+        },
+        {
+          "token": "1",
+          "action": "push 1",
+          "stack": [
+            2,
+            1
+          ]
+        },
+        {
+          "token": "+",
+          "action": "2 + 1 = 3",
+          "stack": [
+            3
+          ]
+        },
+        {
+          "token": "3",
+          "action": "push 3",
+          "stack": [
+            3,
+            3
+          ]
+        },
+        {
+          "token": "*",
+          "action": "3 * 3 = 9",
+          "stack": [
+            9
+          ]
+        }
       ]
     },
     "patternTag": "Stack Expression Evaluation",
     "patternExplanation": "Postfix notation eliminates operator precedence rules; popping the right operand before the left preserves non-commutative '-' and '/' order.",
     "estimatedMinutes": 15,
     "tests": [
-      { "input": [["2", "1", "+", "3", "*"]], "expected": 9, "label": "basic expression" },
-      { "input": [["4", "13", "5", "/", "+"]], "expected": 6, "label": "truncating division" },
-      { "input": [["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]], "expected": 22, "label": "negative division toward zero" },
-      { "input": [["42"]], "expected": 42, "label": "single number", "hidden": true },
-      { "input": [["-6", "7", "/"]], "expected": 0, "label": "avoid negative zero", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            "2",
+            "1",
+            "+",
+            "3",
+            "*"
+          ]
+        ],
+        "expected": 9,
+        "label": "basic expression"
+      },
+      {
+        "input": [
+          [
+            "4",
+            "13",
+            "5",
+            "/",
+            "+"
+          ]
+        ],
+        "expected": 6,
+        "label": "truncating division"
+      },
+      {
+        "input": [
+          [
+            "10",
+            "6",
+            "9",
+            "3",
+            "+",
+            "-11",
+            "*",
+            "/",
+            "*",
+            "17",
+            "+",
+            "5",
+            "+"
+          ]
+        ],
+        "expected": 22,
+        "label": "negative division toward zero"
+      },
+      {
+        "input": [
+          [
+            "42"
+          ]
+        ],
+        "expected": 42,
+        "label": "single number",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "-6",
+            "7",
+            "/"
+          ]
+        ],
+        "expected": 0,
+        "label": "avoid negative zero",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-task-scheduler-cooldown",
@@ -1102,7 +3514,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["meta", "amazon", "uber", "google"],
+    "companies": [
+      "meta",
+      "amazon",
+      "uber",
+      "google"
+    ],
     "functionName": "leastTaskIntervals",
     "description": "Given an array of task labels and a non-negative integer cooldown n, each task runs in 1 interval and identical tasks must be separated by at least n intervals (during which other tasks or idle slots may run). Return the minimum number of intervals needed to complete all tasks.",
     "whatShouldHappen": [
@@ -1115,21 +3532,101 @@
     "solution": "function leastTaskIntervals(tasks, cooldown) {\n  if (tasks.length === 0) return 0;\n  const counts = new Map();\n  let maxFreq = 0;\n  for (const t of tasks) {\n    const next = (counts.get(t) || 0) + 1;\n    counts.set(t, next);\n    if (next > maxFreq) maxFreq = next;\n  }\n  let maxCount = 0;\n  for (const c of counts.values()) {\n    if (c === maxFreq) maxCount++;\n  }\n  const framed = (maxFreq - 1) * (cooldown + 1) + maxCount;\n  return Math.max(tasks.length, framed);\n}",
     "traceTable": {
       "inputLabel": "tasks = ['A','A','A','B','B','B'], cooldown = 2",
-      "columns": ["maxFreq", "maxCount", "framed", "result"],
+      "columns": [
+        "maxFreq",
+        "maxCount",
+        "framed",
+        "result"
+      ],
       "rows": [
-        { "maxFreq": 3, "maxCount": 2, "framed": 8, "result": 8 }
+        {
+          "maxFreq": 3,
+          "maxCount": 2,
+          "framed": 8,
+          "result": 8
+        }
       ]
     },
     "patternTag": "Greedy Frame Math",
     "patternExplanation": "The most frequent tasks define (maxFreq - 1) blocks of length (cooldown + 1) plus a tail of maxCount tasks; extra tasks fill idle slots or expand past the frame.",
     "estimatedMinutes": 18,
     "tests": [
-      { "input": [["A", "A", "A", "B", "B", "B"], 2], "expected": 8, "label": "two max-frequency tasks" },
-      { "input": [["A", "A", "A", "B", "B", "B"], 0], "expected": 6, "label": "zero cooldown" },
-      { "input": [["A", "A", "A", "B", "B", "B", "C", "D", "E", "F"], 2], "expected": 10, "label": "tasks exceed frame length" },
-      { "input": [[], 3], "expected": 0, "label": "empty task list", "hidden": true },
-      { "input": [["A", "A", "A", "A"], 2], "expected": 10, "label": "single task type with idle slots", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          2
+        ],
+        "expected": 8,
+        "label": "two max-frequency tasks"
+      },
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          0
+        ],
+        "expected": 6,
+        "label": "zero cooldown"
+      },
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          2
+        ],
+        "expected": 10,
+        "label": "tasks exceed frame length"
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0,
+        "label": "empty task list",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          2
+        ],
+        "expected": 10,
+        "label": "single task type with idle slots",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "ladder-min-jumps-to-end",
@@ -1138,7 +3635,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "google", "microsoft", "bloomberg"],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "bloomberg"
+    ],
     "functionName": "minJumpsToEnd",
     "description": "Given an array of non-negative integers nums where nums[i] is the maximum jump length forward from index i, return the minimum number of jumps required to reach the last index starting from index 0, or -1 if the last index is unreachable.",
     "whatShouldHappen": [
@@ -1151,23 +3653,101 @@
     "solution": "function minJumpsToEnd(nums) {\n  if (nums.length <= 1) return 0;\n  let jumps = 0;\n  let currentEnd = 0;\n  let farthest = 0;\n  for (let i = 0; i < nums.length - 1; i++) {\n    farthest = Math.max(farthest, i + nums[i]);\n    if (i === currentEnd) {\n      if (farthest <= i) return -1;\n      jumps++;\n      currentEnd = farthest;\n      if (currentEnd >= nums.length - 1) break;\n    }\n  }\n  return currentEnd >= nums.length - 1 ? jumps : -1;\n}",
     "traceTable": {
       "inputLabel": "nums = [2, 3, 1, 1, 4]",
-      "columns": ["i", "farthest", "currentEnd", "jumps"],
+      "columns": [
+        "i",
+        "farthest",
+        "currentEnd",
+        "jumps"
+      ],
       "rows": [
-        { "i": 0, "farthest": 2, "currentEnd": 2, "jumps": 1 },
-        { "i": 1, "farthest": 4, "currentEnd": 2, "jumps": 1 },
-        { "i": 2, "farthest": 4, "currentEnd": 4, "jumps": 2 }
+        {
+          "i": 0,
+          "farthest": 2,
+          "currentEnd": 2,
+          "jumps": 1
+        },
+        {
+          "i": 1,
+          "farthest": 4,
+          "currentEnd": 2,
+          "jumps": 1
+        },
+        {
+          "i": 2,
+          "farthest": 4,
+          "currentEnd": 4,
+          "jumps": 2
+        }
       ]
     },
     "patternTag": "Greedy BFS / Level DP",
     "patternExplanation": "Tracking each jump's horizon like BFS levels solves minimum-jump reachability in O(n) time and O(1) space while detecting traps when farthest stalls.",
     "estimatedMinutes": 18,
     "tests": [
-      { "input": [[2, 3, 1, 1, 4]], "expected": 2, "label": "classic two-jump path" },
-      { "input": [[3, 2, 1, 0, 4]], "expected": -1, "label": "unreachable zero trap" },
-      { "input": [[0]], "expected": 0, "label": "single element" },
-      { "input": [[0, 2, 3]], "expected": -1, "label": "stuck at index 0", "hidden": true },
-      { "input": [[1, 1, 1, 1]], "expected": 3, "label": "exact 1-step hops", "hidden": true }
-    ]
+      {
+        "input": [
+          [
+            2,
+            3,
+            1,
+            1,
+            4
+          ]
+        ],
+        "expected": 2,
+        "label": "classic two-jump path"
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            1,
+            0,
+            4
+          ]
+        ],
+        "expected": -1,
+        "label": "unreachable zero trap"
+      },
+      {
+        "input": [
+          [
+            0
+          ]
+        ],
+        "expected": 0,
+        "label": "single element"
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            3
+          ]
+        ],
+        "expected": -1,
+        "label": "stuck at index 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3,
+        "label": "exact 1-step hops",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "ladder-shortest-word-ladder",
@@ -1176,7 +3756,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["amazon", "google", "meta", "uber"],
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ],
     "functionName": "shortestWordTransform",
     "description": "Given beginWord, endWord, and an array wordList of equal-length lowercase words, return the number of words in the shortest transformation sequence from beginWord to endWord where each step changes exactly one letter and every intermediate word (and endWord) must exist in wordList. Return 0 if no transformation exists.",
     "whatShouldHappen": [
@@ -1189,24 +3774,120 @@
     "solution": "function shortestWordTransform(beginWord, endWord, wordList) {\n  const dict = new Set(wordList);\n  if (!dict.has(endWord)) return 0;\n  if (beginWord === endWord) return 1;\n  const queue = [[beginWord, 1]];\n  dict.delete(beginWord);\n  for (let head = 0; head < queue.length; head++) {\n    const [word, steps] = queue[head];\n    for (let i = 0; i < word.length; i++) {\n      for (let c = 97; c <= 122; c++) {\n        const ch = String.fromCharCode(c);\n        if (ch === word[i]) continue;\n        const next = word.slice(0, i) + ch + word.slice(i + 1);\n        if (next === endWord) return steps + 1;\n        if (dict.has(next)) {\n          dict.delete(next);\n          queue.push([next, steps + 1]);\n        }\n      }\n    }\n  }\n  return 0;\n}",
     "traceTable": {
       "inputLabel": "beginWord = 'hit', endWord = 'cog', wordList = ['hot','dot','dog','lot','log','cog']",
-      "columns": ["steps", "word", "neighborsFound"],
+      "columns": [
+        "steps",
+        "word",
+        "neighborsFound"
+      ],
       "rows": [
-        { "steps": 1, "word": "hit", "neighborsFound": ["hot"] },
-        { "steps": 2, "word": "hot", "neighborsFound": ["dot", "lot"] },
-        { "steps": 3, "word": "dot", "neighborsFound": ["dog"] },
-        { "steps": 4, "word": "dog", "neighborsFound": ["cog -> return 5"] }
+        {
+          "steps": 1,
+          "word": "hit",
+          "neighborsFound": [
+            "hot"
+          ]
+        },
+        {
+          "steps": 2,
+          "word": "hot",
+          "neighborsFound": [
+            "dot",
+            "lot"
+          ]
+        },
+        {
+          "steps": 3,
+          "word": "dot",
+          "neighborsFound": [
+            "dog"
+          ]
+        },
+        {
+          "steps": 4,
+          "word": "dog",
+          "neighborsFound": [
+            "cog -> return 5"
+          ]
+        }
       ]
     },
     "patternTag": "Implicit Graph BFS",
     "patternExplanation": "Breadth-first search over single-letter edits guarantees the shortest word chain, and deleting visited words from the dictionary Set prevents cycles.",
     "estimatedMinutes": 22,
     "tests": [
-      { "input": ["hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]], "expected": 5, "label": "standard 5-word ladder" },
-      { "input": ["hit", "cog", ["hot", "dot", "dog", "lot", "log"]], "expected": 0, "label": "endWord missing from list" },
-      { "input": ["a", "c", ["a", "b", "c"]], "expected": 2, "label": "single-letter words" },
-      { "input": ["hot", "dog", ["hot", "dog"]], "expected": 0, "label": "no valid intermediate bridge", "hidden": true },
-      { "input": ["same", "same", ["same"]], "expected": 1, "label": "begin equals end in list", "hidden": true }
-    ]
+      {
+        "input": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log",
+            "cog"
+          ]
+        ],
+        "expected": 5,
+        "label": "standard 5-word ladder"
+      },
+      {
+        "input": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log"
+          ]
+        ],
+        "expected": 0,
+        "label": "endWord missing from list"
+      },
+      {
+        "input": [
+          "a",
+          "c",
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": 2,
+        "label": "single-letter words"
+      },
+      {
+        "input": [
+          "hot",
+          "dog",
+          [
+            "hot",
+            "dog"
+          ]
+        ],
+        "expected": 0,
+        "label": "no valid intermediate bridge",
+        "hidden": true
+      },
+      {
+        "input": [
+          "same",
+          "same",
+          [
+            "same"
+          ]
+        ],
+        "expected": 1,
+        "label": "begin equals end in list",
+        "hidden": true
+      }
+    ],
+    "optimalTimeComplexity": "O(V + E)",
+    "optimalSpaceComplexity": "O(V + E)",
+    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space)."
   },
   {
     "id": "ladder-parse-query-string",
@@ -1215,7 +3896,12 @@
     "difficulty": "Hard",
     "collectionId": "edabit-ladder",
     "status": "published",
-    "companies": ["stripe", "airbnb", "google", "meta"],
+    "companies": [
+      "stripe",
+      "airbnb",
+      "google",
+      "meta"
+    ],
     "functionName": "parseQueryString",
     "description": "Parse a URL query string (with optional leading '?') into a nested object/array structure. Decode '+' as spaces and percent-encoded characters via decodeURIComponent. Support bracket paths (e.g. 'user[name]=Ada', 'items[0]=a', 'tags[]=js&tags[]=ts') and repeated flat keys ('k=1&k=2' becomes ['1', '2']). Missing '=' defaults value to ''.",
     "whatShouldHappen": [
@@ -1228,11 +3914,36 @@
     "solution": "function parseQueryString(query) {\n  const clean = query.startsWith('?') ? query.slice(1) : query;\n  if (!clean) return {};\n  const result = {};\n  const decode = (s) => decodeURIComponent(s.replace(/\\+/g, ' '));\n  const isIndex = (seg) => /^(0|[1-9]\\d*)$/.test(seg);\n\n  const parsePath = (key) => {\n    const open = key.indexOf('[');\n    if (open === -1) return [key];\n    const segments = [key.slice(0, open)];\n    const regex = /\\[([^\\]]*)\\]/g;\n    regex.lastIndex = open;\n    let match;\n    while ((match = regex.exec(key)) !== null) {\n      segments.push(match[1]);\n    }\n    return segments;\n  };\n\n  for (const part of clean.split('&')) {\n    if (!part) continue;\n    const eq = part.indexOf('=');\n    const rawKey = decode(eq === -1 ? part : part.slice(0, eq));\n    const val = decode(eq === -1 ? '' : part.slice(eq + 1));\n    const segments = parsePath(rawKey);\n\n    let curr = result;\n    for (let i = 0; i < segments.length - 1; i++) {\n      const seg = segments[i];\n      const nextSeg = segments[i + 1];\n      const needArray = nextSeg === '' || isIndex(nextSeg);\n      if (seg === '') continue;\n      if (!Object.hasOwn(curr, seg) || typeof curr[seg] !== 'object' || curr[seg] === null) {\n        curr[seg] = needArray ? [] : {};\n      }\n      curr = curr[seg];\n    }\n\n    const last = segments[segments.length - 1];\n    if (last === '') {\n      if (Array.isArray(curr)) curr.push(val);\n    } else if (Array.isArray(curr) && isIndex(last)) {\n      curr[Number(last)] = val;\n    } else if (Object.hasOwn(curr, last)) {\n      curr[last] = Array.isArray(curr[last]) ? [...curr[last], val] : [curr[last], val];\n    } else {\n      curr[last] = val;\n    }\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "query = '?user[name]=Ada+Lovelace&tags[]=js&tags[]=ts'",
-      "columns": ["pair", "segments", "action"],
+      "columns": [
+        "pair",
+        "segments",
+        "action"
+      ],
       "rows": [
-        { "pair": "user[name]=Ada+Lovelace", "segments": ["user", "name"], "action": "set result.user.name = 'Ada Lovelace'" },
-        { "pair": "tags[]=js", "segments": ["tags", ""], "action": "create result.tags = ['js']" },
-        { "pair": "tags[]=ts", "segments": ["tags", ""], "action": "push 'ts' to result.tags" }
+        {
+          "pair": "user[name]=Ada+Lovelace",
+          "segments": [
+            "user",
+            "name"
+          ],
+          "action": "set result.user.name = 'Ada Lovelace'"
+        },
+        {
+          "pair": "tags[]=js",
+          "segments": [
+            "tags",
+            ""
+          ],
+          "action": "create result.tags = ['js']"
+        },
+        {
+          "pair": "tags[]=ts",
+          "segments": [
+            "tags",
+            ""
+          ],
+          "action": "push 'ts' to result.tags"
+        }
       ]
     },
     "patternTag": "Recursive Path Hydration",
@@ -1240,32 +3951,72 @@
     "estimatedMinutes": 25,
     "tests": [
       {
-        "input": ["?user[name]=Ada+Lovelace&user[role]=admin"],
-        "expected": { "user": { "name": "Ada Lovelace", "role": "admin" } },
+        "input": [
+          "?user[name]=Ada+Lovelace&user[role]=admin"
+        ],
+        "expected": {
+          "user": {
+            "name": "Ada Lovelace",
+            "role": "admin"
+          }
+        },
         "label": "nested object with + decoding"
       },
       {
-        "input": ["tags[]=js&tags[]=node&items[0]=a&items[1]=b"],
-        "expected": { "tags": ["js", "node"], "items": ["a", "b"] },
+        "input": [
+          "tags[]=js&tags[]=node&items[0]=a&items[1]=b"
+        ],
+        "expected": {
+          "tags": [
+            "js",
+            "node"
+          ],
+          "items": [
+            "a",
+            "b"
+          ]
+        },
         "label": "bracket push and indexed arrays"
       },
       {
-        "input": ["color=red&color=blue&flag"],
-        "expected": { "color": ["red", "blue"], "flag": "" },
+        "input": [
+          "color=red&color=blue&flag"
+        ],
+        "expected": {
+          "color": [
+            "red",
+            "blue"
+          ],
+          "flag": ""
+        },
         "label": "repeated flat key and flag"
       },
       {
-        "input": [""],
+        "input": [
+          ""
+        ],
         "expected": {},
         "label": "empty string",
         "hidden": true
       },
       {
-        "input": ["?filters[0][key]=price&filters[0][val]=10%25"],
-        "expected": { "filters": [{ "key": "price", "val": "10%" }] },
+        "input": [
+          "?filters[0][key]=price&filters[0][val]=10%25"
+        ],
+        "expected": {
+          "filters": [
+            {
+              "key": "price",
+              "val": "10%"
+            }
+          ]
+        },
         "label": "array of nested objects with percent encoding",
         "hidden": true
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

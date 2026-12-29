@@ -76,7 +76,10 @@
     "companies": [
       "amazon",
       "apple"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s2-palindrome",
@@ -157,7 +160,10 @@
       "amazon",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s3-vowels",
@@ -249,7 +255,10 @@
     "patternTag": "Character Analysis",
     "patternExplanation": "Iterating over a string allows us to analyze each character individually using conditional checks.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-s4-slice",
@@ -323,7 +332,10 @@
     "patternTag": "Sub-string Extraction",
     "patternExplanation": "Slice is a versatile method for getting parts of strings using positive or negative indices.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s5-repeat",
@@ -396,7 +408,10 @@
     "patternTag": "String Generation",
     "patternExplanation": "The repeat() method is an ES6 feature that simplifies string duplication.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s6-starts-ends",
@@ -478,7 +493,10 @@
     "patternTag": "Boundary Checking",
     "patternExplanation": "startsWith() and endsWith() are ES6 methods that provide a clean way to inspect string boundaries without slicing or regex.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s7-capitalize",
@@ -559,7 +577,10 @@
     "patternTag": "String Formatting",
     "patternExplanation": "Capitalization requires isolating the first character, transforming it, and re-attaching the original tail of the string.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s8-replace-all",
@@ -635,7 +656,10 @@
     "patternTag": "Text Substitution",
     "patternExplanation": "Replacing multiple occurrences used to require regex with the /g flag, but replaceAll() provides a simpler string-based API.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s9-split-words",
@@ -707,7 +731,10 @@
     "patternTag": "String Tokenization",
     "patternExplanation": "Splitting is the primary way to tokenize strings into smaller parts for processing or analysis.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s10-trim-manual",
@@ -786,7 +813,10 @@
     "companies": [
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s11-pad-start",
@@ -858,7 +888,10 @@
     "patternTag": "String Padding",
     "patternExplanation": "Padding is useful for formatting numbers, dates, or creating aligned text outputs.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s12-email-regex",
@@ -946,7 +979,10 @@
     "status": "published",
     "companies": [
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s13-extract-digits",
@@ -1011,7 +1047,10 @@
     "patternTag": "Data Extraction",
     "patternExplanation": "Replacing unwanted characters via regex is a common way to 'clean' or 'sanitize' string data.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s14-remove-html",
@@ -1094,7 +1133,10 @@
     "companies": [
       "bloomberg",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-s15-anagram",
@@ -1186,7 +1228,10 @@
       "bloomberg",
       "google",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s16-compression",
@@ -1289,7 +1334,10 @@
       "bloomberg",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s17-longest-word",
@@ -1364,7 +1412,10 @@
     "patternTag": "Extremum Search",
     "patternExplanation": "Finding the longest or shortest element in a collection follows the standard pattern of iterating and maintaining a 'current best' variable.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s18-char-frequency",
@@ -1451,7 +1502,10 @@
     "companies": [
       "amazon",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s19-mask-card",
@@ -1528,7 +1582,10 @@
     "status": "published",
     "companies": [
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-s20-slugify",
@@ -1609,6 +1666,9 @@
     "companies": [
       "airbnb",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   }
 ]

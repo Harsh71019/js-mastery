@@ -26,6 +26,16 @@ export interface TelemetryDashboardData {
     readonly totalFormats: number
     readonly totalCustomCases: number
     readonly totalMentorOpens: number
+    readonly complexityAccuracyRate?: number
+  }
+  readonly complexity?: {
+    readonly totalGraded: number
+    readonly bothCorrect: number
+    readonly timeCorrect: number
+    readonly spaceCorrect: number
+    readonly accuracyRate: number
+    readonly timeAccuracyRate: number
+    readonly spaceAccuracyRate: number
   }
   readonly independence: {
     readonly totalSolvedSessions: number

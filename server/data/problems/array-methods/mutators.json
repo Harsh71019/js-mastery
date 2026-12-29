@@ -13,22 +13,72 @@
     "starterCode": "function addToEnd(arr, element) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2], el = 3",
-      "columns": ["action", "arr state"],
+      "columns": [
+        "action",
+        "arr state"
+      ],
       "rows": [
-        { "action": "arr.push(3)", "arr state": "[1, 2, 3]" }
+        {
+          "action": "arr.push(3)",
+          "arr state": "[1, 2, 3]"
+        }
       ]
     },
     "skeletonHint": "function addToEnd(arr, element) {\n  arr.____(____);\n  return arr;\n}",
     "solution": "function addToEnd(arr, element) {\n  arr.push(element);\n  return arr;\n}",
     "tests": [
-      { "input": [[1, 2], 3], "expected": [1, 2, 3], "label": "normal array" },
-      { "input": [[], "a"], "expected": ["a"], "label": "empty array" },
-      { "input": [[1], [2, 3]], "expected": [1, [2, 3]], "label": "pushing an array" }
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "normal array"
+      },
+      {
+        "input": [
+          [],
+          "a"
+        ],
+        "expected": [
+          "a"
+        ],
+        "label": "empty array"
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          [
+            2,
+            3
+          ]
+        ],
+        "label": "pushing an array"
+      }
     ],
     "patternTag": "End Insertion",
     "patternExplanation": ".push() mutates the array by appending one or more elements to its end.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-pop-basic",
@@ -44,22 +94,60 @@
     "starterCode": "function removeFromEnd(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = ['a', 'b', 'c']",
-      "columns": ["action", "popped item", "arr state"],
+      "columns": [
+        "action",
+        "popped item",
+        "arr state"
+      ],
       "rows": [
-        { "action": "arr.pop()", "popped item": "'c'", "arr state": "['a', 'b']" }
+        {
+          "action": "arr.pop()",
+          "popped item": "'c'",
+          "arr state": "['a', 'b']"
+        }
       ]
     },
     "skeletonHint": "function removeFromEnd(arr) {\n  arr.____();\n  return arr;\n}",
     "solution": "function removeFromEnd(arr) {\n  arr.pop();\n  return arr;\n}",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": [1, 2], "label": "normal array" },
-      { "input": [["a"]], "expected": [], "label": "single element" },
-      { "input": [[]], "expected": [], "label": "empty array (does nothing)" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "normal array"
+      },
+      {
+        "input": [
+          [
+            "a"
+          ]
+        ],
+        "expected": [],
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array (does nothing)"
+      }
     ],
     "patternTag": "End Deletion",
     "patternExplanation": ".pop() mutates the array by removing the very last element.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-unshift-basic",
@@ -75,22 +163,68 @@
     "starterCode": "function addToBeginning(arr, element) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [2, 3], el = 1",
-      "columns": ["action", "arr state"],
+      "columns": [
+        "action",
+        "arr state"
+      ],
       "rows": [
-        { "action": "arr.unshift(1)", "arr state": "[1, 2, 3]" }
+        {
+          "action": "arr.unshift(1)",
+          "arr state": "[1, 2, 3]"
+        }
       ]
     },
     "skeletonHint": "function addToBeginning(arr, element) {\n  arr.____(____);\n  return arr;\n}",
     "solution": "function addToBeginning(arr, element) {\n  arr.unshift(element);\n  return arr;\n}",
     "tests": [
-      { "input": [[2, 3], 1], "expected": [1, 2, 3], "label": "normal array" },
-      { "input": [[], 99], "expected": [99], "label": "empty array" },
-      { "input": [["y", "z"], "x"], "expected": ["x", "y", "z"], "label": "string array" }
+      {
+        "input": [
+          [
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "normal array"
+      },
+      {
+        "input": [
+          [],
+          99
+        ],
+        "expected": [
+          99
+        ],
+        "label": "empty array"
+      },
+      {
+        "input": [
+          [
+            "y",
+            "z"
+          ],
+          "x"
+        ],
+        "expected": [
+          "x",
+          "y",
+          "z"
+        ],
+        "label": "string array"
+      }
     ],
     "patternTag": "Start Insertion",
     "patternExplanation": ".unshift() mutates the array by adding one or more elements to the start, shifting existing elements to higher indices.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-shift-basic",
@@ -106,22 +240,60 @@
     "starterCode": "function removeFromBeginning(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [10, 20, 30]",
-      "columns": ["action", "shifted item", "arr state"],
+      "columns": [
+        "action",
+        "shifted item",
+        "arr state"
+      ],
       "rows": [
-        { "action": "arr.shift()", "shifted item": "10", "arr state": "[20, 30]" }
+        {
+          "action": "arr.shift()",
+          "shifted item": "10",
+          "arr state": "[20, 30]"
+        }
       ]
     },
     "skeletonHint": "function removeFromBeginning(arr) {\n  arr.____();\n  return arr;\n}",
     "solution": "function removeFromBeginning(arr) {\n  arr.shift();\n  return arr;\n}",
     "tests": [
-      { "input": [[10, 20, 30]], "expected": [20, 30], "label": "normal array" },
-      { "input": [[100]], "expected": [], "label": "single element" },
-      { "input": [[]], "expected": [], "label": "empty array" }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": [
+          20,
+          30
+        ],
+        "label": "normal array"
+      },
+      {
+        "input": [
+          [
+            100
+          ]
+        ],
+        "expected": [],
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array"
+      }
     ],
     "patternTag": "Start Deletion",
     "patternExplanation": ".shift() mutates the array by removing the first element and shifting all subsequent elements down one index.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-queue-sim",
@@ -138,23 +310,66 @@
     "starterCode": "function processQueue(queue, newPerson) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "queue = ['Alice', 'Bob'], newPerson = 'Charlie'",
-      "columns": ["action", "queue state"],
+      "columns": [
+        "action",
+        "queue state"
+      ],
       "rows": [
-        { "action": "push('Charlie')", "queue state": "['Alice', 'Bob', 'Charlie']" },
-        { "action": "shift()", "queue state": "['Bob', 'Charlie']" }
+        {
+          "action": "push('Charlie')",
+          "queue state": "['Alice', 'Bob', 'Charlie']"
+        },
+        {
+          "action": "shift()",
+          "queue state": "['Bob', 'Charlie']"
+        }
       ]
     },
     "skeletonHint": "function processQueue(queue, newPerson) {\n  queue.____(____);\n  queue.____();\n  return queue;\n}",
     "solution": "function processQueue(queue, newPerson) {\n  queue.push(newPerson);\n  queue.shift();\n  return queue;\n}",
     "tests": [
-      { "input": [["Alice", "Bob"], "Charlie"], "expected": ["Bob", "Charlie"], "label": "normal queue" },
-      { "input": [["OnlyPerson"], "NextPerson"], "expected": ["NextPerson"], "label": "single person queue" },
-      { "input": [[], "FirstPerson"], "expected": [], "label": "empty queue edge case (shifts out the person just pushed)" }
+      {
+        "input": [
+          [
+            "Alice",
+            "Bob"
+          ],
+          "Charlie"
+        ],
+        "expected": [
+          "Bob",
+          "Charlie"
+        ],
+        "label": "normal queue"
+      },
+      {
+        "input": [
+          [
+            "OnlyPerson"
+          ],
+          "NextPerson"
+        ],
+        "expected": [
+          "NextPerson"
+        ],
+        "label": "single person queue"
+      },
+      {
+        "input": [
+          [],
+          "FirstPerson"
+        ],
+        "expected": [],
+        "label": "empty queue edge case (shifts out the person just pushed)"
+      }
     ],
     "patternTag": "FIFO Operations",
     "patternExplanation": "A Queue operates on a First-In-First-Out (FIFO) basis. In arrays, this is simulated using push (enqueue) and shift (dequeue).",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-stack-sim",
@@ -171,22 +386,54 @@
     "starterCode": "function processStack(stack, newPlate) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "stack = ['plate1', 'plate2'], newPlate = 'plate3'",
-      "columns": ["action", "stack state"],
+      "columns": [
+        "action",
+        "stack state"
+      ],
       "rows": [
-        { "action": "push('plate3')", "stack state": "['plate1', 'plate2', 'plate3']" },
-        { "action": "pop()", "stack state": "['plate1', 'plate2']" }
+        {
+          "action": "push('plate3')",
+          "stack state": "['plate1', 'plate2', 'plate3']"
+        },
+        {
+          "action": "pop()",
+          "stack state": "['plate1', 'plate2']"
+        }
       ]
     },
     "skeletonHint": "function processStack(stack, newPlate) {\n  stack.____(____);\n  stack.____();\n  return stack;\n}",
     "solution": "function processStack(stack, newPlate) {\n  stack.push(newPlate);\n  stack.pop();\n  return stack;\n}",
     "tests": [
-      { "input": [["p1", "p2"], "p3"], "expected": ["p1", "p2"], "label": "normal stack (net zero change)" },
-      { "input": [[], "p1"], "expected": [], "label": "empty stack" }
+      {
+        "input": [
+          [
+            "p1",
+            "p2"
+          ],
+          "p3"
+        ],
+        "expected": [
+          "p1",
+          "p2"
+        ],
+        "label": "normal stack (net zero change)"
+      },
+      {
+        "input": [
+          [],
+          "p1"
+        ],
+        "expected": [],
+        "label": "empty stack"
+      }
     ],
     "patternTag": "LIFO Operations",
     "patternExplanation": "A Stack operates on a Last-In-First-Out (LIFO) basis. In arrays, this is simulated using push and pop.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "array-methods-transfer-elements",
@@ -204,21 +451,84 @@
     "starterCode": "function transferElement(arr1, arr2) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr1 = [1, 2], arr2 = [3, 4]",
-      "columns": ["popped", "arr1", "arr2"],
+      "columns": [
+        "popped",
+        "arr1",
+        "arr2"
+      ],
       "rows": [
-        { "popped": 2, "arr1": "[1]", "arr2": "[2, 3, 4]" }
+        {
+          "popped": 2,
+          "arr1": "[1]",
+          "arr2": "[2, 3, 4]"
+        }
       ]
     },
     "skeletonHint": "function transferElement(arr1, arr2) {\n  if (arr1.length > 0) {\n    const item = arr1.____();\n    arr2.____(____);\n  }\n  return [arr1, arr2];\n}",
     "solution": "function transferElement(arr1, arr2) {\n  if (arr1.length > 0) {\n    const item = arr1.pop();\n    arr2.unshift(item);\n  }\n  return [arr1, arr2];\n}",
     "tests": [
-      { "input": [[1, 2], [3, 4]], "expected": [[1], [2, 3, 4]], "label": "normal transfer" },
-      { "input": [[99], []], "expected": [[], [99]], "label": "transfer to empty" },
-      { "input": [[], [1, 2]], "expected": [[], [1, 2]], "label": "empty source array" }
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "label": "normal transfer"
+      },
+      {
+        "input": [
+          [
+            99
+          ],
+          []
+        ],
+        "expected": [
+          [],
+          [
+            99
+          ]
+        ],
+        "label": "transfer to empty"
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "label": "empty source array"
+      }
     ],
     "patternTag": "Cross-Array Mutation",
     "patternExplanation": "Pop and Shift return the element they removed, which makes them perfect for handing data off to another array.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

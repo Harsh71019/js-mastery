@@ -72,7 +72,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Filling the DP table visits each of the m * n cells once; rolling a single row reduces space to O(n)."
   },
   {
     "id": "climbing-stairs",
@@ -144,7 +147,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Fibonacci-style DP only needs the previous two step counts, running in O(n) time and O(1) space."
   },
   {
     "id": "decode-ways",
@@ -219,7 +225,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each character depends only on the previous two DP states, yielding O(n) time and O(1) rolling-variable space."
   },
   {
     "id": "house-robber",
@@ -315,7 +324,10 @@
       "apple",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Linear DP keeps only the best totals from the previous two houses in O(n) time and O(1) space."
   },
   {
     "id": "house-robber-ii",
@@ -391,7 +403,10 @@
       "amazon",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Running linear House Robber twice (excluding first or last house) takes O(n) time and O(1) space."
   },
   {
     "id": "word-break",
@@ -482,7 +497,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "For each prefix end i, checking splits j < i against a dictionary Set takes O(n^2) time and an O(n) DP array."
   },
   {
     "id": "longest-increasing-subsequence",
@@ -580,7 +598,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Patience sorting with binary search over a tails array finds the LIS length in O(n log n) time and O(n) space (O(n^2) with basic DP)."
   },
   {
     "id": "coin-change",
@@ -664,7 +685,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Bottom-up DP evaluates each of m coins across all amounts 1..n in O(m * n) time using an O(n) table."
   },
   {
     "id": "combination-sum-iv",
@@ -745,7 +769,10 @@
       "amazon",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Bottom-up DP sums ways for every amount up to target n across m numbers in O(m * n) time and O(n) space."
   },
   {
     "id": "longest-common-subsequence",
@@ -819,6 +846,9 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "2D DP compares every pair of prefixes from both strings of lengths m and n in O(m * n) time (space can be optimized to O(min(m, n)))."
   }
 ]

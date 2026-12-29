@@ -87,7 +87,7 @@ export const TelemetryPage = (): React.JSX.Element => {
     )
   }
 
-  const { overview, independence, errorDna, patternBreakdown, dailyTrend, hourlyPerformance, reflections, recentSessions } = data
+  const { overview, independence, errorDna, patternBreakdown, dailyTrend, hourlyPerformance, reflections, recentSessions, complexity } = data
 
   const totalInd = Math.max(1, independence.totalSolvedSessions)
   const soloPct = Math.round((independence.independent / totalInd) * 100)
@@ -319,6 +319,33 @@ export const TelemetryPage = (): React.JSX.Element => {
                 <span>Hint: <strong className="text-purple-400">{reflections.approach['needed-hint']}</strong></span>
               </div>
             </div>
+
+            {complexity && (
+              <div className="border-t border-white/10 pt-4 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-text-tertiary font-geist">
+                    Big-O Quiz Accuracy
+                  </span>
+                  <span className="text-[11px] font-mono text-foreground-muted">
+                    {complexity.totalGraded} graded
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-green font-bold uppercase font-geist">Both</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{complexity.accuracyRate}%</div>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-blue font-bold uppercase font-geist">Time</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{complexity.timeAccuracyRate}%</div>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-purple font-bold uppercase font-geist">Space</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{complexity.spaceAccuracyRate}%</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
         </section>
       </div>

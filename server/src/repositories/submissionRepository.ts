@@ -114,6 +114,16 @@ export interface SubmissionReflectionUpdate {
   approach?: 'optimal' | 'brute-force' | 'needed-hint'
 }
 
+export interface SubmissionComplexityUpdate {
+  selectedTimeComplexity: string
+  selectedSpaceComplexity: string
+  optimalTimeComplexity: string
+  optimalSpaceComplexity: string
+  timeComplexityCorrect: boolean
+  spaceComplexityCorrect: boolean
+  complexityCorrect: boolean
+}
+
 export const createOne = async (data: SubmissionData, session?: ClientSession) => {
   const [submission] = await Submission.create([{ userId: USER_ID, ...data }], { session })
   return submission!
@@ -130,6 +140,17 @@ export const updateReflection = (
   Submission.findOneAndUpdate(
     { userId: USER_ID, problemId, submissionId },
     { $set: reflection },
+    { new: true, projection: { _id: 0, code: 0, __v: 0 } },
+  ).lean()
+
+export const updateComplexity = (
+  problemId: string,
+  submissionId: string,
+  complexity: SubmissionComplexityUpdate,
+) =>
+  Submission.findOneAndUpdate(
+    { userId: USER_ID, problemId, submissionId },
+    { $set: complexity },
     { new: true, projection: { _id: 0, code: 0, __v: 0 } },
   ).lean()
 

@@ -20,6 +20,12 @@ const SolvedEntrySchema = new Schema(
     recallCount: { type: Number, default: 0 },
     recallSkipped: { type: Number, default: 0 },
     lastRecalledAt: { type: String },
+    complexityAttempts: { type: Number, default: 0 },
+    complexityCorrectCount: { type: Number, default: 0 },
+    lastTimeComplexity: { type: String },
+    lastSpaceComplexity: { type: String },
+    lastComplexityCorrect: { type: Boolean },
+    lastComplexityCheckedAt: { type: String },
   },
   { _id: false },
 )

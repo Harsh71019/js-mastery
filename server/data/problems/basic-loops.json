@@ -88,7 +88,10 @@
     ],
     "patternTag": "Accumulator",
     "patternExplanation": "The accumulator pattern initializes a variable before the loop and updates it on every iteration, producing a single result from a collection.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-2",
@@ -189,7 +192,10 @@
     ],
     "patternTag": "Running Maximum",
     "patternExplanation": "Seed a variable with the first element, then scan the rest — update whenever a larger value is found. Works in a single pass without sorting.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-3",
@@ -301,7 +307,10 @@
     ],
     "patternTag": "Conditional Counter",
     "patternExplanation": "A conditional counter increments only when a condition is met — combining a loop with an if-statement to tally matching elements.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-4",
@@ -433,7 +442,10 @@
       "apple",
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-5",
@@ -544,7 +556,10 @@
       "amazon",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-6",
@@ -656,7 +671,10 @@
     ],
     "patternTag": "Basic Loops (Conditional Counting)",
     "patternExplanation": "A standard linear scan with an accumulator counter tracks match occurrences in O(n) time.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-7",
@@ -757,7 +775,10 @@
     ],
     "patternTag": "Basic Loops (Simultaneous Extremes)",
     "patternExplanation": "Initializing extremes with the first item and updating in a single pass finds min and max in O(n) without sorting.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-8",
@@ -844,7 +865,10 @@
     ],
     "patternTag": "Basic Loops (Aggregation and Division)",
     "patternExplanation": "Accumulate total sum in O(n) and divide by length, guarding against division by zero on empty input.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-9",
@@ -931,7 +955,10 @@
         "expected": 7,
         "label": "single digit"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-10",
@@ -1042,7 +1069,10 @@
         "expected": 4,
         "label": "power of two"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-11",
@@ -1128,7 +1158,10 @@
         "expected": 6,
         "label": "larger number"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-12",
@@ -1208,7 +1241,10 @@
         "expected": 10,
         "label": "power 1"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-13",
@@ -1313,7 +1349,10 @@
         "expected": 0,
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "math-floor-division",
@@ -1379,7 +1418,10 @@
         "expected": 0,
         "label": "zero numerator"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-ceil-pages",
@@ -1445,7 +1487,10 @@
         "expected": 0,
         "label": "zero items"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-round-decimal",
@@ -1509,7 +1554,10 @@
         "expected": 0,
         "label": "rounds down to zero"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-trunc-fraction",
@@ -1573,7 +1621,10 @@
         "expected": 0,
         "label": "negative fraction truncs to -0"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-round-half-even",
@@ -1637,7 +1688,10 @@
         "expected": 0,
         "label": "zero"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-abs-difference",
@@ -1703,7 +1757,10 @@
         "expected": 0,
         "label": "identical numbers"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-sign-indicator",
@@ -1765,7 +1822,10 @@
         "expected": 0,
         "label": "negative zero"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-clamp-value",
@@ -1837,7 +1897,10 @@
         "expected": 0,
         "label": "exact boundary"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-hypot-distance",
@@ -1903,7 +1966,10 @@
         "expected": 5,
         "label": "negative coordinate"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-manhattan-distance",
@@ -1979,7 +2045,10 @@
         "expected": 5,
         "label": "vertical alignment"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-sqrt-integer",
@@ -2048,7 +2117,10 @@
     "companies": [
       "amazon",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-cbrt-cube",
@@ -2110,7 +2182,10 @@
         "expected": 0,
         "label": "cbrt of 0 is 0"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-pow-modulo",
@@ -2178,7 +2253,10 @@
         "expected": 10,
         "label": "power 1"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-log2-power",
@@ -2247,7 +2325,10 @@
       "amazon",
       "apple",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-hypot-triangle",
@@ -2319,7 +2400,10 @@
         "expected": true,
         "label": "6-8-10 right triangle"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "math-min-max-spread",
@@ -2410,7 +2494,10 @@
         },
         "label": "identical elements"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "math-diff-min-max",
@@ -2488,7 +2575,10 @@
         "expected": 99,
         "label": "two elements"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "math-second-largest",
@@ -2574,7 +2664,10 @@
     "companies": [
       "amazon",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "math-clamp-array",
@@ -2674,7 +2767,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "math-nearest-to-target",
@@ -2767,7 +2863,10 @@
         "expected": -10,
         "label": "tie takes first"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "numbers-parse-int-radix",
@@ -2831,7 +2930,10 @@
         "expected": 128,
         "label": "128"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-parse-hex-radix",
@@ -2895,7 +2997,10 @@
         "expected": 0,
         "label": "hex 0"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-to-string-radix",
@@ -2959,7 +3064,10 @@
         "expected": "1000",
         "label": "8 to binary"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-parse-float-currency",
@@ -3022,7 +3130,10 @@
         "expected": 0,
         "label": "invalid returns 0"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-integer-to-hex",
@@ -3084,7 +3195,10 @@
         "expected": "0",
         "label": "zero"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-is-integer",
@@ -3181,7 +3295,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "numbers-is-nan-check",
@@ -3277,7 +3394,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "numbers-is-finite",
@@ -3343,7 +3463,10 @@
         "expected": false,
         "label": "zero divided by zero yields NaN"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-safe-integer",
@@ -3408,7 +3531,10 @@
     ],
     "companies": [
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "numbers-safe-divide",
@@ -3474,7 +3600,10 @@
         "expected": -2,
         "label": "negative numerator"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "basic-loops-gcd",
@@ -3562,7 +3691,10 @@
     "companies": [
       "amazon",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-dec-to-bin",
@@ -3649,7 +3781,10 @@
         "expected": "10000",
         "label": "sixteen"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Halves the problem size on each iteration (O(log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-prime-factor-count",
@@ -3736,7 +3871,10 @@
         "expected": 1,
         "label": "2 is prime"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-reverse-digits",
@@ -3827,7 +3965,10 @@
       "amazon",
       "apple",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-is-number-palindrome",
@@ -3915,7 +4056,10 @@
       "amazon",
       "apple",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-comma-dual-pointer",
@@ -4013,7 +4157,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-logical-or-assign",
@@ -4110,7 +4257,10 @@
         },
         "label": "all unique"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-logical-and-assign",
@@ -4201,7 +4351,10 @@
         "expected": false,
         "label": "all below"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-nullish-assign",
@@ -4328,7 +4481,10 @@
         },
         "label": "preserves false"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "basic-loops-labeled-break-search",
@@ -4460,7 +4616,10 @@
     "companies": [
       "amazon",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-count-positives",
@@ -4568,7 +4727,10 @@
     "patternTag": "Counter Variable",
     "patternExplanation": "Maintain a running tally and increment it only when a condition is met — the foundation of every counting loop.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-product-array",
@@ -4664,7 +4826,10 @@
     "patternTag": "Running Accumulator",
     "patternExplanation": "Carry a running value through the loop and update it each iteration — the same pattern as summing, but with multiplication.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-first-even",
@@ -4764,7 +4929,10 @@
     "patternTag": "Early Exit Search",
     "patternExplanation": "Return the moment a condition is satisfied so the loop does no extra work — the pattern behind Array.prototype.find.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-sum-of-squares",
@@ -4864,7 +5032,10 @@
     "patternTag": "Transform Accumulator",
     "patternExplanation": "Apply a transformation to each element and accumulate the results — the same pattern powers reduce with a custom operation.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "basic-loops-all-positive",
@@ -4960,6 +5131,9 @@
     "patternTag": "Boolean Short-Circuit",
     "patternExplanation": "Return false on the first counterexample and true only if the whole array passes — this is the pattern behind Array.prototype.every.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]
