@@ -6,6 +6,7 @@ import * as noteRepo from '../repositories/noteRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { invalidateDailyProblemCache } from './dailyService'
+import { getOrLoadCatalogCache, invalidateCatalogCache } from '../utils/catalogCache'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
 import { parsePagination } from '../utils/pagination'
 import { resolveProblemIdFilter } from '../utils/studyList'
@@ -79,11 +80,14 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   }
 }
 
-export const getPatterns = () => problemRepo.aggregatePatterns()
+export const getPatterns = () =>
+  getOrLoadCatalogCache('patterns', () => problemRepo.aggregatePatterns())
 
-export const getCategoryCounts = () => problemRepo.aggregateCategoryCounts()
+export const getCategoryCounts = () =>
+  getOrLoadCatalogCache('categoryCounts', () => problemRepo.aggregateCategoryCounts())
 
-export const getCollectionCounts = () => problemRepo.aggregateCollectionCounts()
+export const getCollectionCounts = () =>
+  getOrLoadCatalogCache('collectionCounts', () => problemRepo.aggregateCollectionCounts())
 
 export const getQuizStats = async () => {
   const [quizzes, solvedSummaries] = await Promise.all([
@@ -241,13 +245,19 @@ export const getSubmitTests = async (id: string) => {
 
 export const createProblem = async (doc: Record<string, unknown>) => {
   const result = await problemRepo.upsertOne(doc.id as string, doc)
-  if (result.upsertedCount > 0) invalidateDailyProblemCache()
+  if (result.upsertedCount > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return { id: doc.id, created: result.upsertedCount > 0 }
 }
 
 export const bulkCreateProblems = async (problems: Record<string, unknown>[]) => {
   const result = await problemRepo.bulkUpsertOnInsert(problems)
-  if (result.inserted > 0) invalidateDailyProblemCache()
+  if (result.inserted > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return result
 }
 
@@ -298,6 +308,7 @@ export const adminCreateProblem = async (doc: CreateProblemInput) => {
 
   const problem = await problemRepo.createOne(doc as Record<string, unknown>)
   invalidateDailyProblemCache()
+  invalidateCatalogCache()
   return { id: problem.id }
 }
 
@@ -360,6 +371,7 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
   if (toInsert.length > 0) {
     await problemRepo.createMany(toInsert)
     invalidateDailyProblemCache()
+    invalidateCatalogCache()
   }
 
   return {
@@ -372,17 +384,29 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
 
 export const adminGetProblemById = (id: string) => problemRepo.findAdminById(id)
 
-export const adminPatchProblem = (id: string, updates: PatchProblemInput) =>
-  problemRepo.patchOne(id, updates as Record<string, unknown>)
+export const adminPatchProblem = async (id: string, updates: PatchProblemInput) => {
+  const updated = await problemRepo.patchOne(id, updates as Record<string, unknown>)
+  if (updated) {
+    invalidateCatalogCache()
+    if (updates.status !== undefined) invalidateDailyProblemCache()
+  }
+  return updated
+}
 
 export const adminDeleteProblem = async (id: string) => {
   const result = await problemRepo.deleteOne(id)
-  if (result.deletedCount > 0) invalidateDailyProblemCache()
+  if (result.deletedCount > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return result
 }
 
 export const adminSetStatus = async (id: string, status: 'published' | 'draft') => {
   const updated = await problemRepo.setStatus(id, status)
-  if (updated) invalidateDailyProblemCache()
+  if (updated) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return updated
 }

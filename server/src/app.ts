@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express'
+import compression from 'compression'
 import cors from 'cors'
 import helmet from 'helmet'
 import mongoose from 'mongoose'
@@ -32,6 +33,7 @@ const allowedOrigins = (env.ALLOWED_ORIGINS ?? '')
   .filter(Boolean)
 
 app.use(helmet())
+app.use(compression())
 app.use(
   cors({
     origin: allowedOrigins.length > 0 ? allowedOrigins : env.NODE_ENV === 'production' ? false : '*',
