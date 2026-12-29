@@ -8,6 +8,11 @@ import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { invalidateDailyProblemCache } from './dailyService'
 import { getOrLoadCatalogCache, invalidateCatalogCache } from '../utils/catalogCache'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
+import {
+  shouldUseTextSearch,
+  buildTextSearchFilter,
+  buildRegexSearchFilter,
+} from '../utils/problemSearch'
 import { parsePagination } from '../utils/pagination'
 import { resolveProblemIdFilter } from '../utils/studyList'
 import type { CreateProblemInput, PatchProblemInput } from '../types/schemas/problemSchemas'
@@ -39,15 +44,14 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   const { query, category, difficulty, search, type, patternTag, collectionId, studyListId, status } = opts
   const pagination = parsePagination(query)
 
-  const filter: Record<string, unknown> = {}
-  if (category)     filter.category     = category
-  if (difficulty)   filter.difficulty   = difficulty
-  if (search)       filter.title        = { $regex: escapeRegex(search), $options: 'i' }
-  if (patternTag)   filter.patternTag   = patternTag
-  if (collectionId) filter.collectionId = collectionId
-  if (type === 'coding')    filter.type = { $in: ['coding', null] }
-  else if (type === 'quiz') filter.type = { $in: ['mcq', 'trick'] }
-  else if (type)            filter.type = type
+  const baseFilter: Record<string, unknown> = {}
+  if (category)     baseFilter.category     = category
+  if (difficulty)   baseFilter.difficulty   = difficulty
+  if (patternTag)   baseFilter.patternTag   = patternTag
+  if (collectionId) baseFilter.collectionId = collectionId
+  if (type === 'coding')    baseFilter.type = { $in: ['coding', null] }
+  else if (type === 'quiz') baseFilter.type = { $in: ['mcq', 'trick'] }
+  else if (type)            baseFilter.type = type
 
   let listProblemIds: string[] | null = null
   if (studyListId) {
@@ -65,10 +69,37 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
 
   const idFilter = resolveProblemIdFilter(listProblemIds, status, solvedIds)
   if (idFilter) {
-    filter.id = idFilter
+    baseFilter.id = idFilter
   }
 
-  const [problems, total] = await problemRepo.findPublished(filter, pagination)
+  const trimmedSearch = search?.trim() ?? ''
+  let problems: unknown[]
+  let total: number
+
+  if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
+    const [textProblems, textTotal] = await problemRepo.findPublished(
+      { ...baseFilter, ...buildTextSearchFilter(trimmedSearch) },
+      pagination,
+      { sortByTextScore: true },
+    )
+    if (textTotal > 0) {
+      problems = textProblems
+      total = textTotal
+    } else {
+      ;[problems, total] = await problemRepo.findPublished(
+        { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+        pagination,
+      )
+    }
+  } else if (trimmedSearch) {
+    ;[problems, total] = await problemRepo.findPublished(
+      { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+      pagination,
+    )
+  } else {
+    ;[problems, total] = await problemRepo.findPublished(baseFilter, pagination)
+  }
+
   return {
     problems,
     pagination: {
@@ -275,13 +306,39 @@ export const adminListProblems = async (opts: AdminListOptions) => {
   const { query, status, category, difficulty, search } = opts
   const pagination = parsePagination(query)
 
-  const filter: Record<string, unknown> = {}
-  if (status)     filter.status     = status
-  if (category)   filter.category   = category
-  if (difficulty) filter.difficulty = difficulty
-  if (search)     filter.title      = { $regex: escapeRegex(search), $options: 'i' }
+  const baseFilter: Record<string, unknown> = {}
+  if (status)     baseFilter.status     = status
+  if (category)   baseFilter.category   = category
+  if (difficulty) baseFilter.difficulty = difficulty
 
-  const [problems, total] = await problemRepo.findAdmin(filter, pagination)
+  const trimmedSearch = search?.trim() ?? ''
+  let problems: unknown[]
+  let total: number
+
+  if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
+    const [textProblems, textTotal] = await problemRepo.findAdmin(
+      { ...baseFilter, ...buildTextSearchFilter(trimmedSearch) },
+      pagination,
+      { sortByTextScore: true },
+    )
+    if (textTotal > 0) {
+      problems = textProblems
+      total = textTotal
+    } else {
+      ;[problems, total] = await problemRepo.findAdmin(
+        { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+        pagination,
+      )
+    }
+  } else if (trimmedSearch) {
+    ;[problems, total] = await problemRepo.findAdmin(
+      { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+      pagination,
+    )
+  } else {
+    ;[problems, total] = await problemRepo.findAdmin(baseFilter, pagination)
+  }
+
   return {
     problems,
     pagination: {

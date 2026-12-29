@@ -44,6 +44,7 @@ const ProblemSchema = new Schema(
     estimatedMinutes: { type: Number, required: true },
     status: { type: String, enum: ['draft', 'published'], default: 'published' },
     collectionId: { type: String, default: 'general' },
+    companies: { type: [String], default: undefined },
 
     // Coding-only (optional for mcq/trick)
     functionName: { type: String },
@@ -71,5 +72,17 @@ ProblemSchema.index({ status: 1, category: 1, difficulty: 1 })
 ProblemSchema.index({ status: 1, collectionId: 1 })
 ProblemSchema.index({ status: 1, patternTag: 1 })
 ProblemSchema.index({ status: 1, type: 1 })
+ProblemSchema.index(
+  { title: 'text', patternTag: 'text', companies: 'text', description: 'text' },
+  {
+    name: 'problem_search_text_idx',
+    weights: {
+      title: 10,
+      patternTag: 6,
+      companies: 4,
+      description: 1,
+    },
+  },
+)
 
 export const Problem = model('Problem', ProblemSchema)
