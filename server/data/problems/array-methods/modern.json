@@ -13,17 +13,47 @@
     "starterCode": "function getLastItem(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2, 3]",
-      "columns": ["index", "result"],
+      "columns": [
+        "index",
+        "result"
+      ],
       "rows": [
-        { "index": -1, "result": 3 }
+        {
+          "index": -1,
+          "result": 3
+        }
       ]
     },
     "skeletonHint": "function getLastItem(arr) {\n  return arr.at(____);\n}",
     "solution": "function getLastItem(arr) {\n  return arr.at(-1);\n}",
     "tests": [
-      { "input": [[10, 20, 30]], "expected": 30, "label": "3 elements" },
-      { "input": [["alone"]], "expected": "alone", "label": "1 element" },
-      { "input": [[]], "expected": null, "label": "empty array" }
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": 30,
+        "label": "3 elements"
+      },
+      {
+        "input": [
+          [
+            "alone"
+          ]
+        ],
+        "expected": "alone",
+        "label": "1 element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": null,
+        "label": "empty array"
+      }
     ],
     "patternTag": "Modern Accessors",
     "patternExplanation": ".at(index) allows for negative indexing to easily grab elements from the end of an array without using .length.",
@@ -45,16 +75,52 @@
     "starterCode": "function getSortedCopy(nums) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "nums = [3, 1, 2]",
-      "columns": ["method", "returns", "original state"],
+      "columns": [
+        "method",
+        "returns",
+        "original state"
+      ],
       "rows": [
-        { "method": "toSorted", "returns": "[1, 2, 3]", "original state": "[3, 1, 2]" }
+        {
+          "method": "toSorted",
+          "returns": "[1, 2, 3]",
+          "original state": "[3, 1, 2]"
+        }
       ]
     },
     "skeletonHint": "function getSortedCopy(nums) {\n  return nums.toSorted((a, b) => ____ - ____);\n}",
     "solution": "function getSortedCopy(nums) {\n  return nums.toSorted((a, b) => a - b);\n}",
     "tests": [
-      { "input": [[10, 5, 8]], "expected": [5, 8, 10], "label": "3 numbers" },
-      { "input": [[1, 2, 3]], "expected": [1, 2, 3], "label": "already sorted" }
+      {
+        "input": [
+          [
+            10,
+            5,
+            8
+          ]
+        ],
+        "expected": [
+          5,
+          8,
+          10
+        ],
+        "label": "3 numbers"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "already sorted"
+      }
     ],
     "patternTag": "Immutability",
     "patternExplanation": ".toSorted() is the non-mutating version of .sort(). It returns a new array, keeping the original intact.",
@@ -75,16 +141,48 @@
     "starterCode": "function getReversedCopy(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, 2]",
-      "columns": ["method", "returns", "original"],
+      "columns": [
+        "method",
+        "returns",
+        "original"
+      ],
       "rows": [
-        { "method": "toReversed", "returns": "[2, 1]", "original": "[1, 2]" }
+        {
+          "method": "toReversed",
+          "returns": "[2, 1]",
+          "original": "[1, 2]"
+        }
       ]
     },
     "skeletonHint": "function getReversedCopy(arr) {\n  return arr.____();\n}",
     "solution": "function getReversedCopy(arr) {\n  return arr.toReversed();\n}",
     "tests": [
-      { "input": [[1, 2, 3]], "expected": [3, 2, 1], "label": "numbers" },
-      { "input": [["a"]], "expected": ["a"], "label": "single" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          1
+        ],
+        "label": "numbers"
+      },
+      {
+        "input": [
+          [
+            "a"
+          ]
+        ],
+        "expected": [
+          "a"
+        ],
+        "label": "single"
+      }
     ],
     "patternTag": "Immutability",
     "patternExplanation": ".toReversed() returns a reversed copy of the array without mutating the original reference.",
@@ -105,16 +203,52 @@
     "starterCode": "function replaceAt(arr, index, val) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr=[1,2], idx=0, val=9",
-      "columns": ["operation", "result"],
+      "columns": [
+        "operation",
+        "result"
+      ],
       "rows": [
-        { "operation": "arr.with(0, 9)", "result": "[9, 2]" }
+        {
+          "operation": "arr.with(0, 9)",
+          "result": "[9, 2]"
+        }
       ]
     },
     "skeletonHint": "function replaceAt(arr, index, val) {\n  return arr.____(index, val);\n}",
     "solution": "function replaceAt(arr, index, val) {\n  return arr.with(index, val);\n}",
     "tests": [
-      { "input": [[1, 2, 3], 1, 99], "expected": [1, 99, 3], "label": "middle replace" },
-      { "input": [["a", "b"], 0, "Z"], "expected": ["Z", "b"], "label": "start replace" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          99
+        ],
+        "expected": [
+          1,
+          99,
+          3
+        ],
+        "label": "middle replace"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          0,
+          "Z"
+        ],
+        "expected": [
+          "Z",
+          "b"
+        ],
+        "label": "start replace"
+      }
     ],
     "patternTag": "Immutability",
     "patternExplanation": ".with(index, value) is a convenient way to get a copy of an array with one element changed, which is a very common pattern in React state updates.",
@@ -136,17 +270,50 @@
     "starterCode": "function findLastNegative(nums) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "nums = [-1, 2, -3, 4]",
-      "columns": ["num", "isNeg?", "found?"],
+      "columns": [
+        "num",
+        "isNeg?",
+        "found?"
+      ],
       "rows": [
-        { "num": 4, "isNeg?": "false", "found?": "no" },
-        { "num": -3, "isNeg?": "true", "found?": "YES (-3)" }
+        {
+          "num": 4,
+          "isNeg?": "false",
+          "found?": "no"
+        },
+        {
+          "num": -3,
+          "isNeg?": "true",
+          "found?": "YES (-3)"
+        }
       ]
     },
     "skeletonHint": "function findLastNegative(nums) {\n  return nums.findLast(n => ____ < 0);\n}",
     "solution": "function findLastNegative(nums) {\n  return nums.findLast(n => n < 0);\n}",
     "tests": [
-      { "input": [[-1, 5, -2, 10]], "expected": -2, "label": "two negatives" },
-      { "input": [[1, 2, 3]], "expected": null, "label": "no negatives" }
+      {
+        "input": [
+          [
+            -1,
+            5,
+            -2,
+            10
+          ]
+        ],
+        "expected": -2,
+        "label": "two negatives"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": null,
+        "label": "no negatives"
+      }
     ],
     "patternTag": "Modern Searching",
     "patternExplanation": ".findLast() starts searching from the end of the array towards the beginning, returning the first value that matches the condition.",
@@ -167,16 +334,54 @@
     "starterCode": "function getSplicedCopy(arr, start, count) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr=[1,2,3,4], start=1, count=2",
-      "columns": ["operation", "returns", "original"],
+      "columns": [
+        "operation",
+        "returns",
+        "original"
+      ],
       "rows": [
-        { "operation": "toSpliced(1, 2)", "returns": "[1, 4]", "original": "[1, 2, 3, 4]" }
+        {
+          "operation": "toSpliced(1, 2)",
+          "returns": "[1, 4]",
+          "original": "[1, 2, 3, 4]"
+        }
       ]
     },
     "skeletonHint": "function getSplicedCopy(arr, start, count) {\n  return arr.____(start, count);\n}",
     "solution": "function getSplicedCopy(arr, start, count) {\n  return arr.toSpliced(start, count);\n}",
     "tests": [
-      { "input": [[1, 2, 3, 4, 5], 1, 3], "expected": [1, 5], "label": "remove 3" },
-      { "input": [["a", "b"], 0, 1], "expected": ["b"], "label": "remove first" }
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1,
+          3
+        ],
+        "expected": [
+          1,
+          5
+        ],
+        "label": "remove 3"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          0,
+          1
+        ],
+        "expected": [
+          "b"
+        ],
+        "label": "remove first"
+      }
     ],
     "patternTag": "Immutability",
     "patternExplanation": ".toSpliced() provides the powerful insertion/deletion capabilities of .splice() but returns a new array instead of mutating the source.",
@@ -198,20 +403,66 @@
     "starterCode": "function flattenDeep(arr) {\n  // your code here\n}",
     "traceTable": {
       "inputLabel": "arr = [1, [2, [3]]]",
-      "columns": ["depth", "result"],
+      "columns": [
+        "depth",
+        "result"
+      ],
       "rows": [
-        { "depth": 2, "result": "[1, 2, 3]" }
+        {
+          "depth": 2,
+          "result": "[1, 2, 3]"
+        }
       ]
     },
     "skeletonHint": "function flattenDeep(arr) {\n  return arr.flat(____);\n}",
     "solution": "function flattenDeep(arr) {\n  return arr.flat(2);\n}",
     "tests": [
-      { "input": [[1, [2, [3, 4]], 5]], "expected": [1, 2, 3, 4, 5], "label": "depth 2 nested" },
-      { "input": [[1, [2]]], "expected": [1, 2], "label": "shallow nested" }
+      {
+        "input": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                4
+              ]
+            ],
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "label": "depth 2 nested"
+      },
+      {
+        "input": [
+          [
+            1,
+            [
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "label": "shallow nested"
+      }
     ],
     "patternTag": "Modern Utility",
     "patternExplanation": ".flat(depth) is the modern way to flatten nested arrays. The depth defaults to 1 if not provided.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "google"
+    ]
   }
 ]

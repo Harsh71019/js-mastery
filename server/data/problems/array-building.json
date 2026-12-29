@@ -325,7 +325,10 @@
     ],
     "patternTag": "Array Building (Indexed Mapping)",
     "patternExplanation": "Read values at index nums[i] and map them sequentially into the target buffer in O(n) time.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "companies": [
+      "google"
+    ]
   },
   {
     "id": "array-building-4",
@@ -429,7 +432,10 @@
     ],
     "patternTag": "Array Building (Duplicate Offset)",
     "patternExplanation": "Writing to i and i + n in a single loop builds the doubled array with zero duplicate iteration overhead.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "companies": [
+      "google"
+    ]
   },
   {
     "id": "array-building-5",
@@ -551,7 +557,14 @@
     ],
     "patternTag": "Array Building (Nested Row Construction)",
     "patternExplanation": "Build 2D triangular structure row by row, referencing the previous row's adjacent cells to calculate interior elements.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "microsoft"
+    ]
   },
   {
     "id": "array-building-6",

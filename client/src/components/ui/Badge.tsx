@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Difficulty, ProblemType } from '@/types/problem'
+import { getCompanyMeta } from '@/data/companies'
 
 const DIFFICULTY_STYLES: Record<Difficulty, { badge: string; dot: string }> = {
   Beginner: { badge: 'text-accent border-accent/30 bg-accent/10 shadow-[0_0_8px_-2px_var(--color-accent-glow)]', dot: 'bg-accent shadow-[0_0_6px_var(--color-accent)]' },
@@ -55,6 +56,46 @@ export const TypeBadge = ({ type, className = '' }: TypeBadgeProps): React.JSX.E
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-purple/30 bg-accent-purple/10 text-accent-purple ${className}`}>
       <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-purple shadow-[0_0_6px_var(--color-accent-purple)]" />
       MCQ
+    </span>
+  )
+}
+
+interface CompanyBadgeProps {
+  readonly slug: string
+  readonly className?: string
+  readonly onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
+}
+
+export const CompanyBadge = ({ slug, className = '', onClick }: CompanyBadgeProps): React.JSX.Element => {
+  const company = getCompanyMeta(slug)
+  const baseClass = `inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider font-geist transition-colors ${
+    onClick ? 'cursor-pointer hover:brightness-125' : ''
+  } ${className}`
+  const style = {
+    borderColor: `${company.accentColor}38`,
+    backgroundColor: `${company.accentColor}12`,
+    color: company.accentColor,
+  }
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={baseClass} style={style}>
+        <span
+          className="w-1 h-1 rounded-full mr-1 shrink-0"
+          style={{ backgroundColor: company.accentColor }}
+        />
+        {company.name}
+      </button>
+    )
+  }
+
+  return (
+    <span className={baseClass} style={style}>
+      <span
+        className="w-1 h-1 rounded-full mr-1 shrink-0"
+        style={{ backgroundColor: company.accentColor }}
+      />
+      {company.name}
     </span>
   )
 }

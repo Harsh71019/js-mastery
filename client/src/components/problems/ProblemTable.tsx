@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { CheckCircle2, Circle, X } from 'lucide-react'
 import { format } from 'date-fns'
 import type { ProblemSummary } from '@/types/problem'
-import { DifficultyBadge, CategoryBadge, TypeBadge } from '@/components/ui/Badge'
+import { DifficultyBadge, CategoryBadge, TypeBadge, CompanyBadge } from '@/components/ui/Badge'
 import { BookmarkListButton } from '@/components/problems/BookmarkListButton'
 import { CATEGORIES } from '@/data/categories'
 
@@ -59,12 +59,14 @@ const ProblemCard = memo(({
   displayIndex,
   isSolved,
   solvedAt,
+  navigate,
   onRemoveFromList,
 }: {
   problem: ProblemSummary
   displayIndex: number
   isSolved: boolean
   solvedAt?: string
+  navigate: ReturnType<typeof useNavigate>
   onRemoveFromList?: (problemId: string) => void
 }) => (
   <Link
@@ -135,6 +137,26 @@ const ProblemCard = memo(({
         {problem.estimatedMinutes}M
       </span>
     </div>
+    {problem.companies && problem.companies.length > 0 && (
+      <div className="flex items-center gap-1.5 flex-wrap pl-6">
+        {problem.companies.slice(0, 4).map((slug) => (
+          <CompanyBadge
+            key={slug}
+            slug={slug}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              navigate(`/problems?company=${encodeURIComponent(slug)}`)
+            }}
+          />
+        ))}
+        {problem.companies.length > 4 && (
+          <span className="text-[9px] font-bold font-geist text-foreground-muted px-1.5">
+            +{problem.companies.length - 4}
+          </span>
+        )}
+      </div>
+    )}
   </Link>
 ))
 
@@ -160,14 +182,38 @@ const ProblemRow = memo(({
     <td className="px-6 py-3.5 text-text-tertiary text-xs font-geist">{displayIndex}</td>
 
     <td className="px-3 py-3.5 text-sm">
-      <span className="flex items-center gap-2.5">
-        <Link to={`/problem/${problem.id}`} onClick={event => event.stopPropagation()} className={`font-semibold tracking-tight ${isSolved ? 'text-accent-green' : 'text-text-primary group-hover:text-accent-blue'} transition-colors duration-200`}>
-          {problem.title}
-        </Link>
-        {problem.type && problem.type !== 'coding' && (
-          <TypeBadge type={problem.type} />
+      <div className="flex flex-col gap-1.5">
+        <span className="flex items-center gap-2.5">
+          <Link to={`/problem/${problem.id}`} onClick={event => event.stopPropagation()} className={`font-semibold tracking-tight ${isSolved ? 'text-accent-green' : 'text-text-primary group-hover:text-accent-blue'} transition-colors duration-200`}>
+            {problem.title}
+          </Link>
+          {problem.type && problem.type !== 'coding' && (
+            <TypeBadge type={problem.type} />
+          )}
+        </span>
+        {problem.companies && problem.companies.length > 0 && (
+          <div className="flex items-center gap-1 flex-wrap">
+            {problem.companies.slice(0, 3).map((slug) => (
+              <CompanyBadge
+                key={slug}
+                slug={slug}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  navigate(`/problems?company=${encodeURIComponent(slug)}`)
+                }}
+              />
+            ))}
+            {problem.companies.length > 3 && (
+              <span
+                title={problem.companies.slice(3).join(', ')}
+                className="text-[9px] font-bold font-geist text-foreground-muted/80 px-1.5 py-0.5 rounded-full border border-line bg-surface-muted/60"
+              >
+                +{problem.companies.length - 3}
+              </span>
+            )}
+          </div>
         )}
-      </span>
+      </div>
     </td>
 
     <td className="px-3 py-3.5">
@@ -309,6 +355,7 @@ export const ProblemTable = memo(function ProblemTable({
               displayIndex={startIndex + index + 1}
               isSolved={isSolved}
               solvedAt={solvedEntry?.solvedAt}
+              navigate={navigate}
               onRemoveFromList={onRemoveFromList}
             />
           )

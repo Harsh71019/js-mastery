@@ -816,7 +816,11 @@
     "patternTag": "Uniqueness Pattern",
     "patternExplanation": "Comparing the current index to the indexOf() the element is a classic clever way to filter duplicates in a single chain without extra data structures.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "meta"
+    ]
   },
   {
     "id": "array-methods-format-full-names",
@@ -1119,6 +1123,10 @@
         },
         "label": "single element"
       }
+    ],
+    "companies": [
+      "amazon",
+      "meta"
     ]
   },
   {
@@ -1235,6 +1243,10 @@
         },
         "label": "same category"
       }
+    ],
+    "companies": [
+      "airbnb",
+      "uber"
     ]
   },
   {

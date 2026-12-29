@@ -102,7 +102,12 @@
     ],
     "patternTag": "Fixed Sliding Window",
     "patternExplanation": "Instead of recomputing each window sum from scratch (O(n·k)), reuse the previous sum by adding the incoming element and subtracting the outgoing one — O(n) total.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft"
+    ]
   },
   {
     "id": "sliding-window-2",
@@ -244,7 +249,12 @@
     ],
     "patternTag": "Variable Sliding Window",
     "patternExplanation": "Expand with the right pointer and shrink with the left — the window size flexes to maintain a constraint, avoiding the need to restart from every possible left boundary.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "sliding-window-3",
@@ -343,7 +353,16 @@
     ],
     "patternTag": "Sliding Window (Dynamic With Map)",
     "patternExplanation": "Expand right to consume characters; jump left forward past any duplicate index to keep window elements unique in O(n) time.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "sliding-window-4",
@@ -437,7 +456,14 @@
     ],
     "patternTag": "Sliding Window (Fixed Frequency Matching)",
     "patternExplanation": "Keep a fixed window of size |p| and maintain rolling character counts, comparing them against target counts in O(26) per step.",
-    "estimatedMinutes": 18
+    "estimatedMinutes": 18,
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   },
   {
     "id": "sliding-window-5",
@@ -532,7 +558,12 @@
     ],
     "patternTag": "Sliding Window (Fixed Window State)",
     "patternExplanation": "Slide a fixed-size window across the string in O(n) time, adjusting only the delta of the newly entered and evicted characters.",
-    "estimatedMinutes": 10
+    "estimatedMinutes": 10,
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft"
+    ]
   },
   {
     "id": "sliding-window-6",
@@ -661,7 +692,14 @@
     ],
     "patternTag": "Sliding Window (Variable Dynamic)",
     "patternExplanation": "Expand right to consume numbers while shrinking left whenever the window constraint (zeros <= k) is violated in amortized O(n) time.",
-    "estimatedMinutes": 12
+    "estimatedMinutes": 12,
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "sliding-window-7",
@@ -780,7 +818,13 @@
     ],
     "patternTag": "Sliding Window (Counting Subarrays)",
     "patternExplanation": "Every time right expands, exactly (right - left + 1) contiguous subarrays ending at right are valid and counted in O(n) total operations.",
-    "estimatedMinutes": 15
+    "estimatedMinutes": 15,
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta"
+    ]
   },
   {
     "id": "sliding-window-min-window-substring",
@@ -880,7 +924,17 @@
     "patternTag": "Variable Size Sliding Window (Expansion & Contraction)",
     "patternExplanation": "Expand right pointer until condition is met, then contract left pointer while preserving valid condition to find minimum window in O(m + n).",
     "estimatedMinutes": 25,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "airbnb",
+      "amazon",
+      "apple",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft",
+      "uber"
+    ]
   },
   {
     "id": "sliding-window-longest-k-distinct",
@@ -983,7 +1037,14 @@
     "patternTag": "Variable Size Sliding Window",
     "patternExplanation": "A sliding window with a frequency hash map tracks distinct keys in O(n) time, shrinking when distinct count exceeds k.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "uber"
+    ]
   },
   {
     "id": "sliding-window-permutation-in-string",
@@ -1082,6 +1143,13 @@
     "patternTag": "Fixed Size Sliding Window",
     "patternExplanation": "A fixed-size window of size s1.length moves across s2, updating character frequencies in O(1) per step.",
     "estimatedMinutes": 15,
-    "status": "published"
+    "status": "published",
+    "companies": [
+      "amazon",
+      "bloomberg",
+      "google",
+      "meta",
+      "microsoft"
+    ]
   }
 ]

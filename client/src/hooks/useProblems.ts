@@ -9,6 +9,7 @@ export interface ProblemFilters {
   readonly status?: 'all' | 'solved' | 'unsolved'
   readonly patternTag?: string
   readonly collectionId?: string
+  readonly company?: string
   readonly studyListId?: string
 }
 
@@ -30,6 +31,7 @@ const buildQuery = (filters: ProblemFilters, page: number): string => {
   if (filters.status && filters.status !== 'all') params.set('status', filters.status)
   if (filters.patternTag)                     params.set('patternTag', filters.patternTag)
   if (filters.collectionId)                   params.set('collectionId', filters.collectionId)
+  if (filters.company)                        params.set('company', filters.company)
   if (filters.studyListId)                    params.set('studyListId', filters.studyListId)
   return params.toString()
 }
