@@ -73,5 +73,17 @@ ProblemSchema.index({ status: 1, collectionId: 1 })
 ProblemSchema.index({ status: 1, companies: 1 })
 ProblemSchema.index({ status: 1, patternTag: 1 })
 ProblemSchema.index({ status: 1, type: 1 })
+ProblemSchema.index(
+  { title: 'text', patternTag: 'text', companies: 'text', description: 'text' },
+  {
+    name: 'problem_search_text_idx',
+    weights: {
+      title: 10,
+      patternTag: 6,
+      companies: 4,
+      description: 1,
+    },
+  },
+)
 
 export const Problem = model('Problem', ProblemSchema)

@@ -27,38 +27,65 @@ const toPlainObject = (entry: unknown): Record<string, unknown> => {
   return { ...(entry as Record<string, unknown>) }
 }
 
+const INTERNAL_FIELDS = new Set(['_id', '__v', 'userId', 'problemId', 'createdAt', 'updatedAt'])
+
 const normalizeSolvedEntry = (entry: unknown): unknown => {
   if (!entry || typeof entry !== 'object') return entry
   const plain = toPlainObject(entry)
-  const runTimings = plain.runTimings
-  if (!Array.isArray(runTimings) || runTimings.length === 0) return plain
-  return { ...plain, runTimings: normalizeRunTimings(runTimings) }
+  const cleaned: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(plain)) {
+    if (!INTERNAL_FIELDS.has(key) && value !== undefined) {
+      cleaned[key] = value
+    }
+  }
+  const runTimings = cleaned.runTimings
+  if (!Array.isArray(runTimings) || runTimings.length === 0) return cleaned
+  return { ...cleaned, runTimings: normalizeRunTimings(runTimings) }
 }
 
 interface ProgressFields {
-  solvedProblems:           Map<string, unknown> | Record<string, unknown>
-  lastActiveDate?:          string
-  currentStreak?:           number
-  longestStreak?:           number
+  solvedProblems?:           Map<string, unknown> | Record<string, unknown>
+  lastActiveDate?:           string
+  currentStreak?:            number
+  longestStreak?:            number
   dismissedBackupMilestone?: number
-  dailyStreak?:             number
-  longestDailyStreak?:      number
-  completedDailies?:        string[]
-  readArticles?:            string[]
-  bookmarkedArticles?:      string[]
-  readingStreak?:           number
-  longestReadingStreak?:    number
-  lastArticleReadAt?:       string | null
-  readingHistory?:          { articleId?: string | null; date?: string | null }[]
-  articleNotes?:            Map<string, string> | Record<string, string>
-  articleQuizScores?:       Map<string, unknown> | Record<string, unknown>
+  dailyStreak?:              number
+  longestDailyStreak?:       number
+  completedDailies?:         string[]
+  readArticles?:             string[]
+  bookmarkedArticles?:       string[]
+  readingStreak?:            number
+  longestReadingStreak?:     number
+  lastArticleReadAt?:        string | null
+  readingHistory?:           { articleId?: string | null; date?: string | null }[]
+  articleNotes?:             Map<string, string> | Record<string, string>
+  articleQuizScores?:        Map<string, unknown> | Record<string, unknown>
 }
 
-export const serializeProgress = (doc: ProgressFields): object => {
-  const entries: [string, unknown][] =
-    doc.solvedProblems instanceof Map
-      ? [...doc.solvedProblems.entries()]
-      : Object.entries(doc.solvedProblems ?? {})
+export type ProblemProgressInput =
+  | Map<string, unknown>
+  | Record<string, unknown>
+  | ReadonlyArray<{ problemId: string }>
+  | ReadonlyArray<{ problemId: string; [key: string]: unknown }>
+
+const toProblemEntries = (source: ProblemProgressInput | undefined): [string, unknown][] => {
+  if (!source) return []
+  if (Array.isArray(source)) {
+    return source.map((item) => [item.problemId, item])
+  }
+  if (source instanceof Map) {
+    return [...source.entries()]
+  }
+  return Object.entries(source)
+}
+
+export const serializeProgress = (
+  doc: ProgressFields,
+  problemProgress?: ProblemProgressInput,
+): object => {
+  const entries = problemProgress !== undefined
+    ? toProblemEntries(problemProgress)
+    : toProblemEntries(doc.solvedProblems)
 
   const notes =
     doc.articleNotes instanceof Map

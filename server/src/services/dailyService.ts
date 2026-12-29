@@ -65,9 +65,12 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
   const date = practiceDate()
   const id = await getDailyProblemId(date)
   if (!id) throw new NotFoundError('No daily challenge available')
-  const doc = await progressRepo.findOrCreate()
+  const [doc, problemProgress] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findProblemProgress(id),
+  ])
   if (!doc.completedDailies.includes(date)) {
-    const solvedAt = doc.solvedProblems.get(id)?.solvedAt
+    const solvedAt = problemProgress?.solvedAt
     const solveTime = solvedAt ? new Date(solvedAt) : null
     if (!solveTime || !Number.isFinite(solveTime.getTime()) || practiceDate(solveTime) !== date) {
       throw new ConflictError('Solve today’s problem to complete the daily challenge')
@@ -75,24 +78,9 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
     markDailyComplete(doc, date)
     await doc.save()
   }
-  return serializeProgress(doc)
+  const problems = await progressRepo.findAllProblemProgress()
+  return serializeProgress(doc, problems)
 })
-
-interface LeanSolvedEntry {
-  solvedAt?: string
-  attempts?: number
-  title?: string
-  category?: string
-  difficulty?: string
-  type?: 'coding' | 'mcq' | 'trick'
-  reviewInterval?: number
-  lastReviewedAt?: string
-  nextReviewDue?: string
-  executionTimeMs?: number
-  recallCount?: number
-  recallSkipped?: number
-  lastRecalledAt?: string
-}
 
 const isSolvedOnDate = (iso: string | undefined, targetDate: string): boolean => {
   if (!iso) return false
@@ -103,18 +91,9 @@ const isSolvedOnDate = (iso: string | undefined, targetDate: string): boolean =>
 export const getDailyRetentionSummary = async () => {
   const now = new Date()
   const today = practiceDate(now)
-  const progress = await progressRepo.findOneLean()
+  const problemProgressList = await progressRepo.findAllProblemProgress()
 
-  const rawSolved = progress?.solvedProblems as
-    | Map<string, LeanSolvedEntry>
-    | Record<string, LeanSolvedEntry>
-    | undefined
-
-  const solvedPairs: [string, LeanSolvedEntry][] = rawSolved instanceof Map
-    ? [...rawSolved.entries()]
-    : Object.entries(rawSolved ?? {})
-
-  const validSolved = solvedPairs.filter(([, entry]) => Boolean(entry?.solvedAt))
+  const validSolved = problemProgressList.filter((entry) => Boolean(entry.solvedAt))
   if (validSolved.length === 0) {
     return {
       date: today,
@@ -132,7 +111,7 @@ export const getDailyRetentionSummary = async () => {
     }
   }
 
-  const solvedIds = validSolved.map(([id]) => id)
+  const solvedIds = validSolved.map((entry) => entry.problemId)
   const [problems, telemetryRows] = await Promise.all([
     problemRepo.findPublishedByIds(solvedIds),
     submissionRepo.summarizeSolvedTelemetry(solvedIds),
@@ -141,7 +120,8 @@ export const getDailyRetentionSummary = async () => {
   const problemMap = new Map(problems.map((p) => [p.id, p]))
   const telemetryMap = new Map(telemetryRows.map((row) => [row.problemId, row]))
 
-  const evaluated: EvaluatedRetentionItem[] = validSolved.map(([id, entry]) => {
+  const evaluated: EvaluatedRetentionItem[] = validSolved.map((entry) => {
+    const id = entry.problemId
     const problem = problemMap.get(id)
     const telemetry = telemetryMap.get(id)
     const candidate: RetentionCandidateInput = {
@@ -152,7 +132,7 @@ export const getDailyRetentionSummary = async () => {
       patternTag: problem?.patternTag,
       type: (problem?.type ?? entry.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
       estimatedMinutes: problem?.estimatedMinutes ?? 15,
-      solvedAt: entry.solvedAt!,
+      solvedAt: entry.solvedAt,
       lastReviewedAt: entry.lastReviewedAt,
       lastRecalledAt: entry.lastRecalledAt,
       nextReviewDue: entry.nextReviewDue,

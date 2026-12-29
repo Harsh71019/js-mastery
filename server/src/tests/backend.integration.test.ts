@@ -7,6 +7,7 @@ import mongoose from 'mongoose'
 import { Owner, setOwner } from '../models/Owner'
 import { Problem } from '../models/Problem'
 import { Progress } from '../models/Progress'
+import { UserProblemProgress } from '../models/UserProblemProgress'
 import { Submission } from '../models/Submission'
 
 const mongoUri = process.env.JSM_TEST_MONGO_URI
@@ -38,7 +39,7 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     await mongoose.disconnect()
   })
 
-  await Promise.all([Problem.init(), Progress.init(), Submission.init()])
+  await Promise.all([Problem.init(), Progress.init(), UserProblemProgress.init(), Submission.init()])
   const server = app.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => server.close())
@@ -172,6 +173,7 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     assert.equal(state.solvedProblems[dailyId]?.memoryUsageMb, 51)
     assert.equal(state.solvedProblems[dailyId]?.recallSkipped, 1)
     assert.equal(state.solvedProblems[dailyId]?.runTimings.filter(timing => timing.accepted).length, 1)
+    assert.equal('acceptedCode' in (state.solvedProblems[dailyId] ?? {}), false)
     assert.equal(state.dailyStreak, 1)
     const solved = await (await owner('/problems?status=solved')).json() as ProblemList
     assert.deepEqual(solved.data.map(problem => problem.id), [dailyId])

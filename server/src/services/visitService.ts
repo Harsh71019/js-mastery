@@ -19,12 +19,12 @@ export const getVisitStats = async () => {
     visitedIds.push(pid)
   }
 
-  const [problems, progress] = await Promise.all([
+  const [problems, solvedProblemIds] = await Promise.all([
     Problem.find(
       { id: { $in: visitedIds }, status: 'published' },
       { id: 1, title: 1, category: 1, _id: 0 },
     ).lean(),
-    progressRepo.findOneLean(),
+    progressRepo.findSolvedProblemIds(),
   ])
 
   const problemMeta: Record<string, { title: string; category: string }> = {}
@@ -32,19 +32,7 @@ export const getVisitStats = async () => {
     problemMeta[p.id as string] = { title: p.title as string, category: p.category as string }
   }
 
-  const solvedIds = new Set<string>()
-  if (progress?.solvedProblems) {
-    const entries =
-      progress.solvedProblems instanceof Map
-        ? Array.from(progress.solvedProblems.entries())
-        : Object.entries(progress.solvedProblems as Record<string, { solvedAt?: string }>)
-
-    for (const [id, entry] of entries) {
-      if (entry && typeof entry === 'object' && 'solvedAt' in entry && (entry as { solvedAt?: string }).solvedAt) {
-        solvedIds.add(id)
-      }
-    }
-  }
+  const solvedIds = new Set<string>(solvedProblemIds)
 
   const byProblem: Record<string, { title: string; category: string; visitCount: number; isSolved: boolean }> = {}
   for (const problemId of visitedIds) {

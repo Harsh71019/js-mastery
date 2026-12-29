@@ -6,7 +6,13 @@ import * as noteRepo from '../repositories/noteRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { invalidateDailyProblemCache } from './dailyService'
+import { getOrLoadCatalogCache, invalidateCatalogCache } from '../utils/catalogCache'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
+import {
+  shouldUseTextSearch,
+  buildTextSearchFilter,
+  buildRegexSearchFilter,
+} from '../utils/problemSearch'
 import { parsePagination } from '../utils/pagination'
 import { resolveProblemIdFilter } from '../utils/studyList'
 import type { CreateProblemInput, PatchProblemInput } from '../types/schemas/problemSchemas'
@@ -39,16 +45,15 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   const { query, category, difficulty, search, type, patternTag, collectionId, company, studyListId, status } = opts
   const pagination = parsePagination(query)
 
-  const filter: Record<string, unknown> = {}
-  if (category)     filter.category     = category
-  if (difficulty)   filter.difficulty   = difficulty
-  if (search)       filter.title        = { $regex: escapeRegex(search), $options: 'i' }
-  if (patternTag)   filter.patternTag   = patternTag
-  if (collectionId) filter.collectionId = collectionId
-  if (company)      filter.companies    = company
-  if (type === 'coding')    filter.type = { $in: ['coding', null] }
-  else if (type === 'quiz') filter.type = { $in: ['mcq', 'trick'] }
-  else if (type)            filter.type = type
+  const baseFilter: Record<string, unknown> = {}
+  if (category)     baseFilter.category     = category
+  if (difficulty)   baseFilter.difficulty   = difficulty
+  if (patternTag)   baseFilter.patternTag   = patternTag
+  if (collectionId) baseFilter.collectionId = collectionId
+  if (company)      baseFilter.companies    = company
+  if (type === 'coding')    baseFilter.type = { $in: ['coding', null] }
+  else if (type === 'quiz') baseFilter.type = { $in: ['mcq', 'trick'] }
+  else if (type)            baseFilter.type = type
 
   let listProblemIds: string[] | null = null
   if (studyListId) {
@@ -59,20 +64,44 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
     listProblemIds = list ? list.problemIds : []
   }
 
-  const solvedIds: string[] = []
-  if (status === 'solved' || status === 'unsolved') {
-    const progress = await progressRepo.findOne()
-    for (const [id, entry] of progress?.solvedProblems ?? []) {
-      if (entry?.solvedAt) solvedIds.push(id)
-    }
-  }
+  const solvedIds =
+    status === 'solved' || status === 'unsolved'
+      ? await progressRepo.findSolvedProblemIds()
+      : []
 
   const idFilter = resolveProblemIdFilter(listProblemIds, status, solvedIds)
   if (idFilter) {
-    filter.id = idFilter
+    baseFilter.id = idFilter
   }
 
-  const [problems, total] = await problemRepo.findPublished(filter, pagination)
+  const trimmedSearch = search?.trim() ?? ''
+  let problems: unknown[]
+  let total: number
+
+  if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
+    const [textProblems, textTotal] = await problemRepo.findPublished(
+      { ...baseFilter, ...buildTextSearchFilter(trimmedSearch) },
+      pagination,
+      { sortByTextScore: true },
+    )
+    if (textTotal > 0) {
+      problems = textProblems
+      total = textTotal
+    } else {
+      ;[problems, total] = await problemRepo.findPublished(
+        { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+        pagination,
+      )
+    }
+  } else if (trimmedSearch) {
+    ;[problems, total] = await problemRepo.findPublished(
+      { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+      pagination,
+    )
+  } else {
+    ;[problems, total] = await problemRepo.findPublished(baseFilter, pagination)
+  }
+
   return {
     problems,
     pagination: {
@@ -84,18 +113,22 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   }
 }
 
-export const getPatterns = () => problemRepo.aggregatePatterns()
+export const getPatterns = () =>
+  getOrLoadCatalogCache('patterns', () => problemRepo.aggregatePatterns())
 
-export const getCategoryCounts = () => problemRepo.aggregateCategoryCounts()
+export const getCategoryCounts = () =>
+  getOrLoadCatalogCache('categoryCounts', () => problemRepo.aggregateCategoryCounts())
 
-export const getCollectionCounts = () => problemRepo.aggregateCollectionCounts()
+export const getCollectionCounts = () =>
+  getOrLoadCatalogCache('collectionCounts', () => problemRepo.aggregateCollectionCounts())
 
-export const getCompanyCounts = () => problemRepo.aggregateCompanyCounts()
+export const getCompanyCounts = () =>
+  getOrLoadCatalogCache('companyCounts', () => problemRepo.aggregateCompanyCounts())
 
 export const getQuizStats = async () => {
-  const [quizzes, progress] = await Promise.all([
+  const [quizzes, solvedSummaries] = await Promise.all([
     problemRepo.findQuizProblems(),
-    progressRepo.findOneLean(),
+    progressRepo.findSolvedProblemSummaries(),
   ])
 
   const totalQuizzes = quizzes.length
@@ -131,16 +164,9 @@ export const getQuizStats = async () => {
   }
 
   const solvedMap = new Map<string, { solvedAt?: string; attempts?: number }>()
-  if (progress?.solvedProblems) {
-    const entries =
-      progress.solvedProblems instanceof Map
-        ? Array.from(progress.solvedProblems.entries())
-        : Object.entries(progress.solvedProblems as Record<string, { solvedAt?: string; attempts?: number }>)
-
-    for (const [id, entry] of entries) {
-      if (entry && typeof entry === 'object' && (entry as { solvedAt?: string }).solvedAt) {
-        solvedMap.set(id, entry as { solvedAt?: string; attempts?: number })
-      }
+  for (const entry of solvedSummaries) {
+    if (entry.solvedAt) {
+      solvedMap.set(entry.problemId, { solvedAt: entry.solvedAt, attempts: entry.attempts })
     }
   }
 
@@ -255,13 +281,19 @@ export const getSubmitTests = async (id: string) => {
 
 export const createProblem = async (doc: Record<string, unknown>) => {
   const result = await problemRepo.upsertOne(doc.id as string, doc)
-  if (result.upsertedCount > 0) invalidateDailyProblemCache()
+  if (result.upsertedCount > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return { id: doc.id, created: result.upsertedCount > 0 }
 }
 
 export const bulkCreateProblems = async (problems: Record<string, unknown>[]) => {
   const result = await problemRepo.bulkUpsertOnInsert(problems)
-  if (result.inserted > 0) invalidateDailyProblemCache()
+  if (result.inserted > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return result
 }
 
@@ -279,13 +311,39 @@ export const adminListProblems = async (opts: AdminListOptions) => {
   const { query, status, category, difficulty, search } = opts
   const pagination = parsePagination(query)
 
-  const filter: Record<string, unknown> = {}
-  if (status)     filter.status     = status
-  if (category)   filter.category   = category
-  if (difficulty) filter.difficulty = difficulty
-  if (search)     filter.title      = { $regex: escapeRegex(search), $options: 'i' }
+  const baseFilter: Record<string, unknown> = {}
+  if (status)     baseFilter.status     = status
+  if (category)   baseFilter.category   = category
+  if (difficulty) baseFilter.difficulty = difficulty
 
-  const [problems, total] = await problemRepo.findAdmin(filter, pagination)
+  const trimmedSearch = search?.trim() ?? ''
+  let problems: unknown[]
+  let total: number
+
+  if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
+    const [textProblems, textTotal] = await problemRepo.findAdmin(
+      { ...baseFilter, ...buildTextSearchFilter(trimmedSearch) },
+      pagination,
+      { sortByTextScore: true },
+    )
+    if (textTotal > 0) {
+      problems = textProblems
+      total = textTotal
+    } else {
+      ;[problems, total] = await problemRepo.findAdmin(
+        { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+        pagination,
+      )
+    }
+  } else if (trimmedSearch) {
+    ;[problems, total] = await problemRepo.findAdmin(
+      { ...baseFilter, ...buildRegexSearchFilter(trimmedSearch) },
+      pagination,
+    )
+  } else {
+    ;[problems, total] = await problemRepo.findAdmin(baseFilter, pagination)
+  }
+
   return {
     problems,
     pagination: {
@@ -312,6 +370,7 @@ export const adminCreateProblem = async (doc: CreateProblemInput) => {
 
   const problem = await problemRepo.createOne(doc as Record<string, unknown>)
   invalidateDailyProblemCache()
+  invalidateCatalogCache()
   return { id: problem.id }
 }
 
@@ -374,6 +433,7 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
   if (toInsert.length > 0) {
     await problemRepo.createMany(toInsert)
     invalidateDailyProblemCache()
+    invalidateCatalogCache()
   }
 
   return {
@@ -386,17 +446,29 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
 
 export const adminGetProblemById = (id: string) => problemRepo.findAdminById(id)
 
-export const adminPatchProblem = (id: string, updates: PatchProblemInput) =>
-  problemRepo.patchOne(id, updates as Record<string, unknown>)
+export const adminPatchProblem = async (id: string, updates: PatchProblemInput) => {
+  const updated = await problemRepo.patchOne(id, updates as Record<string, unknown>)
+  if (updated) {
+    invalidateCatalogCache()
+    if (updates.status !== undefined) invalidateDailyProblemCache()
+  }
+  return updated
+}
 
 export const adminDeleteProblem = async (id: string) => {
   const result = await problemRepo.deleteOne(id)
-  if (result.deletedCount > 0) invalidateDailyProblemCache()
+  if (result.deletedCount > 0) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return result
 }
 
 export const adminSetStatus = async (id: string, status: 'published' | 'draft') => {
   const updated = await problemRepo.setStatus(id, status)
-  if (updated) invalidateDailyProblemCache()
+  if (updated) {
+    invalidateDailyProblemCache()
+    invalidateCatalogCache()
+  }
   return updated
 }

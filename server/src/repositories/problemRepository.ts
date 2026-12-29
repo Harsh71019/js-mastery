@@ -2,16 +2,53 @@ import { type ClientSession, type FilterQuery, type Types } from 'mongoose'
 import { Problem } from '../models/Problem'
 import { type PaginationParams } from '../utils/pagination'
 
-export const findPublished = (filter: FilterQuery<unknown>, pagination: PaginationParams) =>
-  Promise.all([
-    Problem.find({ ...filter, status: 'published' })
+export interface FindProblemsOptions {
+  sortByTextScore?: boolean
+}
+
+export const findPublished = async (
+  filter: FilterQuery<unknown>,
+  pagination: PaginationParams,
+  options: FindProblemsOptions = {},
+) => {
+  const queryFilter = { ...filter, status: 'published' }
+  if (options.sortByTextScore) {
+    const [docs, total] = await Promise.all([
+      Problem.find(queryFilter, {
+        id: 1,
+        title: 1,
+        category: 1,
+        difficulty: 1,
+        patternTag: 1,
+        estimatedMinutes: 1,
+        type: 1,
+        companies: 1,
+        _id: 0,
+        score: { $meta: 'textScore' },
+      })
+        .sort({ score: { $meta: 'textScore' }, _id: 1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      Problem.countDocuments(queryFilter),
+    ])
+    const problems = docs.map((doc) => {
+      const { score: _score, ...rest } = doc as Record<string, unknown>
+      return rest
+    })
+    return [problems, total] as const
+  }
+
+  return Promise.all([
+    Problem.find(queryFilter)
       .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
       .sort({ _id: 1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
       .lean(),
-    Problem.countDocuments({ ...filter, status: 'published' }),
+    Problem.countDocuments(queryFilter),
   ])
+}
 
 export const findPublishedByIds = (ids: readonly string[]) =>
   Problem.find({ id: { $in: [...ids] }, status: 'published' })
@@ -132,8 +169,39 @@ export const bulkUpsertOnInsert = async (docs: Record<string, unknown>[]) => {
 }
 
 // Admin
-export const findAdmin = (filter: FilterQuery<unknown>, pagination: PaginationParams) =>
-  Promise.all([
+export const findAdmin = async (
+  filter: FilterQuery<unknown>,
+  pagination: PaginationParams,
+  options: FindProblemsOptions = {},
+) => {
+  if (options.sortByTextScore) {
+    const [docs, total] = await Promise.all([
+      Problem.find(filter, {
+        id: 1,
+        title: 1,
+        category: 1,
+        difficulty: 1,
+        status: 1,
+        patternTag: 1,
+        estimatedMinutes: 1,
+        createdAt: 1,
+        _id: 0,
+        score: { $meta: 'textScore' },
+      })
+        .sort({ score: { $meta: 'textScore' }, createdAt: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      Problem.countDocuments(filter),
+    ])
+    const problems = docs.map((doc) => {
+      const { score: _score, ...rest } = doc as Record<string, unknown>
+      return rest
+    })
+    return [problems, total] as const
+  }
+
+  return Promise.all([
     Problem.find(filter)
       .select('id title category difficulty status patternTag estimatedMinutes createdAt -_id')
       .skip(pagination.skip)
@@ -142,6 +210,7 @@ export const findAdmin = (filter: FilterQuery<unknown>, pagination: PaginationPa
       .lean(),
     Problem.countDocuments(filter),
   ])
+}
 
 export const aggregateAdminStats = () =>
   Promise.all([
