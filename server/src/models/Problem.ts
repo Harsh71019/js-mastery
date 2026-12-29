@@ -27,6 +27,19 @@ const TraceTableSchema = new Schema(
   { _id: false, minimize: false },
 )
 
+const FollowUpSchema = new Schema(
+  {
+    prompt: { type: String, required: true },
+    constraintHint: { type: String, required: true },
+    tests: { type: [TestCaseSchema], required: true },
+    optimalComplexity: { type: String, required: true },
+    functionName: { type: String },
+    testRunnerWrapper: { type: String },
+    solution: { type: String },
+  },
+  { _id: false, minimize: false },
+)
+
 const ProblemSchema = new Schema(
   {
     id: { type: String, required: true, unique: true },
@@ -55,6 +68,7 @@ const ProblemSchema = new Schema(
     skeletonHint: { type: String },
     testRunnerWrapper: { type: String },
     tests: { type: [TestCaseSchema] },
+    followUps: { type: [FollowUpSchema], default: undefined },
     optimalTimeComplexity: { type: String },
     optimalSpaceComplexity: { type: String },
     complexityExplanation: { type: String },

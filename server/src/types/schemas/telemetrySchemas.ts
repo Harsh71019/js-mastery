@@ -64,6 +64,11 @@ export const UpsertCodingSessionSchema = z.object({
   timeComplexityCorrect: z.boolean().optional(),
   spaceComplexityCorrect: z.boolean().optional(),
   complexityCorrect: z.boolean().optional(),
+
+  followUpUnlocked: z.boolean().default(false),
+  followUpAttempts: nonNegInt.default(0),
+  followUpPassedCount: nonNegInt.default(0),
+  followUpSolved: z.boolean().default(false),
 })
 
 export type UpsertCodingSessionInput = z.infer<typeof UpsertCodingSessionSchema>

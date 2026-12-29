@@ -22,6 +22,16 @@ const TraceTableSchema = z.object({
   rows:       z.array(z.unknown()),
 })
 
+export const FollowUpSchema = z.object({
+  prompt:            z.string().trim().min(1).max(2000),
+  constraintHint:    z.string().trim().min(1).max(1000),
+  tests:             z.array(TestCaseSchema).min(1),
+  optimalComplexity: z.string().trim().min(1).max(256),
+  functionName:      z.string().trim().min(1).optional(),
+  testRunnerWrapper: z.string().optional(),
+  solution:          z.string().optional(),
+})
+
 const BaseProblemSchema = z.object({
   id:                 z.string().min(1),
   title:              z.string().min(1),
@@ -46,6 +56,7 @@ export const CreateProblemSchema = BaseProblemSchema.extend({
   skeletonHint:       z.string().optional(),
   testRunnerWrapper:  z.string().optional(),
   tests:              z.array(TestCaseSchema).optional(),
+  followUps:          z.array(FollowUpSchema).optional(),
   optimalTimeComplexity:  z.string().trim().min(1).max(64).optional(),
   optimalSpaceComplexity: z.string().trim().min(1).max(64).optional(),
   complexityExplanation:  z.string().trim().min(1).max(1000).optional(),
@@ -67,6 +78,7 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
   skeletonHint:       z.string().optional(),
   testRunnerWrapper:  z.string().optional(),
   tests:              z.array(TestCaseSchema).optional(),
+  followUps:          z.array(FollowUpSchema).optional(),
   optimalTimeComplexity:  z.string().trim().min(1).max(64).optional(),
   optimalSpaceComplexity: z.string().trim().min(1).max(64).optional(),
   complexityExplanation:  z.string().trim().min(1).max(1000).optional(),

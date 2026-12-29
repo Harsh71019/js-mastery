@@ -1,9 +1,11 @@
 import { useLocalText } from '@/hooks/useLocalText'
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import confetti from 'canvas-confetti'
 import {
   ChevronLeft,
+  ChevronDown,
+  ChevronUp,
   Zap,
   FileText,
   Lightbulb,
@@ -21,6 +23,9 @@ import {
   Sparkles,
   Clock,
   RefreshCw,
+  Lock,
+  Layers,
+  ArrowRight,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -76,9 +81,16 @@ const formatInlineCode = (text: string): React.ReactNode => {
   })
 }
 
+interface FollowUpSubmitSuite {
+  readonly tests: readonly TestCase[]
+  readonly functionName?: string
+  readonly testRunnerWrapper?: string
+}
+
 interface SubmitTestsPayload {
   readonly tests: readonly TestCase[]
   readonly testRunnerWrapper?: string
+  readonly followUpTests?: readonly FollowUpSubmitSuite[]
 }
 
 const fetchFullTests = async (problemId: string): Promise<SubmitTestsPayload> => {
@@ -86,9 +98,17 @@ const fetchFullTests = async (problemId: string): Promise<SubmitTestsPayload> =>
   if (!response.ok) throw new Error(`Failed to fetch submit tests: ${response.status}`)
   const { data } = (await response.json()) as {
     success: boolean
-    data: { tests: TestCase[]; testRunnerWrapper?: string }
+    data: {
+      tests: TestCase[]
+      testRunnerWrapper?: string
+      followUpTests?: FollowUpSubmitSuite[]
+    }
   }
-  return { tests: data.tests, testRunnerWrapper: data.testRunnerWrapper }
+  return {
+    tests: data.tests,
+    testRunnerWrapper: data.testRunnerWrapper,
+    followUpTests: data.followUpTests,
+  }
 }
 
 const formatTimer = (totalSeconds: number): string => {
@@ -216,6 +236,41 @@ export const CodingProblemView = ({
   const isSolved = Boolean(progress?.solvedAt)
   const runTimings = progress?.runTimings ?? []
   const savedCode = progress?.acceptedCode
+  const followUps = useMemo(
+    () => (!isRecallMode && problem.followUps ? problem.followUps : []),
+    [isRecallMode, problem.followUps],
+  )
+  const completedFollowUpSet = useMemo(
+    () => new Set(progress?.completedFollowUps ?? []),
+    [progress?.completedFollowUps],
+  )
+  const [activeStage, setActiveStage] = useState(0)
+  const [unlockedStage, setUnlockedStage] = useState(() =>
+    isSolved && followUps.length > 0 ? Math.min(followUps.length, completedFollowUpSet.size + 1) : 0,
+  )
+  const [showFollowUpHint, setShowFollowUpHint] = useState(false)
+  const [showFollowUpSolution, setShowFollowUpSolution] = useState(false)
+  const activeFollowUp = activeStage > 0 ? (followUps[activeStage - 1] ?? null) : null
+
+  useEffect(() => {
+    setActiveStage(0)
+    setShowFollowUpHint(false)
+    setShowFollowUpSolution(false)
+    setTestcases(problem.tests.filter((t) => !t.hidden))
+    setActiveCaseIndex(0)
+    setUnlockedStage(
+      isSolved && followUps.length > 0 ? Math.min(followUps.length, completedFollowUpSet.size + 1) : 0,
+    )
+    // Only reset stage when navigating to a different problem
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [problem.id])
+
+  useEffect(() => {
+    if (isSolved && followUps.length > 0) {
+      const targetUnlocked = Math.min(followUps.length, completedFollowUpSet.size + 1)
+      setUnlockedStage((prev) => Math.max(prev, targetUnlocked))
+    }
+  }, [isSolved, followUps.length, completedFollowUpSet.size])
   const { leftRatio, containerRef, handleMouseDown, handleMouseMove, handleMouseUp } =
     usePanelResize()
 
@@ -299,10 +354,39 @@ export const CodingProblemView = ({
     setActiveCaseIndex((prev) => Math.max(0, prev - 1))
   }, [setActiveCaseIndex])
 
+  const handleSelectStage = useCallback(
+    (stage: number) => {
+      if (stage < 0 || stage > unlockedStage || stage > followUps.length) return
+      setActiveStage(stage)
+      setShowFollowUpHint(false)
+      setShowFollowUpSolution(false)
+      setResults(null)
+      setVerdict(null)
+      setExecutionError(null)
+      setSyncError(null)
+      setLastAction(null)
+      setBeatsRuntime(undefined)
+      setBeatsMemory(undefined)
+      const stageTests =
+        stage === 0
+          ? problem.tests.filter((t) => !t.hidden)
+          : (followUps[stage - 1]?.tests ?? []).filter((t) => !t.hidden)
+      setTestcases(stageTests)
+      setActiveCaseIndex(0)
+      setActiveBottomTab('testcase')
+      setActiveLeftTab('description')
+    },
+    [unlockedStage, followUps, problem.tests],
+  )
+
   const handleResetTestcases = useCallback(() => {
-    setTestcases(problem.tests.filter((t) => !t.hidden))
+    const stageTests =
+      activeStage === 0
+        ? problem.tests.filter((t) => !t.hidden)
+        : (followUps[activeStage - 1]?.tests ?? []).filter((t) => !t.hidden)
+    setTestcases(stageTests)
     setActiveCaseIndex(0)
-  }, [problem.tests, setActiveCaseIndex])
+  }, [activeStage, followUps, problem.tests, setActiveCaseIndex])
 
   const handleRun = useCallback(async (): Promise<void> => {
     if (isRunning || isSubmitting) return
@@ -318,7 +402,9 @@ export const CodingProblemView = ({
 
     try {
       const start = Date.now()
-      const execution = await runTests(code, problem.functionName, testcases, problem.testRunnerWrapper)
+      const targetFn = activeFollowUp?.functionName ?? problem.functionName
+      const targetWrapper = activeFollowUp?.testRunnerWrapper ?? problem.testRunnerWrapper
+      const execution = await runTests(code, targetFn, testcases, targetWrapper)
       const elapsed = Date.now() - start
       if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
 
@@ -330,19 +416,21 @@ export const CodingProblemView = ({
       setBeatsMemory(undefined)
 
       telemetry.recordExecution('run', execution, code)
-      incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes, {
-        title: problem.title,
-        category: problem.category,
-        difficulty: problem.difficulty,
-        type: problem.type ?? 'coding',
-      })
+      if (activeStage === 0) {
+        incrementAttempts(problem.id, execution.executionTimeMs, execution.memoryUsageMb, execution.memoryBytes, {
+          title: problem.title,
+          category: problem.category,
+          difficulty: problem.difficulty,
+          type: problem.type ?? 'coding',
+        })
+      }
     } catch {
       setResults(null)
       setExecutionError('Could not run the tests. Try running them again.')
     } finally {
       setIsRunning(false)
     }
-  }, [problem, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
+  }, [problem, activeFollowUp, activeStage, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
 
   const handleSaveReflection = useCallback(
     async (updates: {
@@ -455,6 +543,62 @@ export const CodingProblemView = ({
       setMobileTab('results')
     }
 
+    // Follow-up stage (Part 2+) submission: runs the full follow-up test suite without wiping editor code
+    if (activeStage > 0 && activeFollowUp) {
+      const followUpIndex = activeStage - 1
+      try {
+        setVerdict(null)
+        const submitPayload =
+          fullTestsCacheRef.current?.problemId === problem.id
+            ? fullTestsCacheRef.current.payload
+            : await fetchFullTests(problem.id)
+        fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
+
+        const suite = submitPayload.followUpTests?.[followUpIndex]
+        const targetTests = suite?.tests ?? activeFollowUp.tests
+        const targetFn = suite?.functionName ?? activeFollowUp.functionName ?? problem.functionName
+        const targetWrapper =
+          suite?.testRunnerWrapper ?? activeFollowUp.testRunnerWrapper ?? problem.testRunnerWrapper
+
+        const start = Date.now()
+        const execution = await runTests(code, targetFn, targetTests, targetWrapper)
+        const elapsed = Date.now() - start
+        if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+
+        const passed = execution.verdict === 'Accepted'
+        setResults(execution.results)
+        setVerdict(execution.verdict)
+        setExecutionTimeMs(execution.executionTimeMs)
+        setMemoryUsageMb(execution.memoryUsageMb)
+        setBeatsRuntime(undefined)
+        setBeatsMemory(undefined)
+
+        telemetry.recordFollowUpExecution(passed)
+        await useProgressStore
+          .getState()
+          .recordFollowUp(
+            problem.id,
+            followUpIndex,
+            passed,
+            execution.executionTimeMs,
+            execution.memoryUsageMb,
+          )
+
+        if (passed) {
+          if (activeStage < followUps.length) {
+            setUnlockedStage((prev) => Math.max(prev, activeStage + 1))
+          }
+          confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } })
+        }
+      } catch {
+        setResults(null)
+        setExecutionError('Could not run the follow-up test suite. Try submitting again.')
+      } finally {
+        setIsSubmitting(false)
+      }
+      return
+    }
+
     let submission = pendingSubmission.current
     try {
       if (!submission || submission.problemId !== problem.id || submission.code !== code || submission.recall !== isRecallMode) {
@@ -565,6 +709,10 @@ export const CodingProblemView = ({
         if (isRecallMode) {
           setIsRecallSuccess(true)
         } else {
+          if (followUps.length > 0) {
+            setUnlockedStage((prev) => Math.max(prev, 1))
+            telemetry.recordFollowUpUnlocked()
+          }
           setComplexityGrade(null)
           setIsComplexityModalOpen(true)
         }
@@ -584,7 +732,7 @@ export const CodingProblemView = ({
     } finally {
       setIsSubmitting(false)
     }
-  }, [problem, code, isRunning, isSubmitting, isMobile, isRecallMode, telemetry, setActiveBottomTab, setMobileTab])
+  }, [problem, activeStage, activeFollowUp, followUps.length, code, isRunning, isSubmitting, isMobile, isRecallMode, telemetry, setActiveBottomTab, setMobileTab])
 
   useKeyboardShortcut('Enter', handleSubmit)
   useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })
@@ -735,6 +883,142 @@ export const CodingProblemView = ({
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-6">
               {activeLeftTab === 'description' && (
                 <div className="flex flex-col gap-6">
+                  {followUps.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 p-2 rounded-2xl border border-line bg-surface-muted/60">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectStage(0)}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold font-geist uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer border ${
+                          activeStage === 0
+                            ? 'bg-accent/15 border-accent/40 text-accent shadow-glow-sm'
+                            : 'bg-transparent border-transparent text-foreground-muted hover:text-foreground hover:bg-surface-elevated/50'
+                        }`}
+                      >
+                        {isSolved ? <CheckCircle2 size={12} className="text-accent-green" /> : <Layers size={12} />}
+                        <span>Part 1 · Core</span>
+                      </button>
+                      {followUps.map((_, idx) => {
+                        const stageNum = idx + 1
+                        const isStageUnlocked = stageNum <= unlockedStage
+                        const isStagePassed = completedFollowUpSet.has(idx)
+                        const isCurrent = activeStage === stageNum
+                        return (
+                          <button
+                            key={stageNum}
+                            type="button"
+                            disabled={!isStageUnlocked}
+                            onClick={() => handleSelectStage(stageNum)}
+                            title={
+                              isStageUnlocked
+                                ? `Switch to Part ${stageNum + 1} Follow-Up (keeps your editor code)`
+                                : 'Pass the previous part to unlock this interviewer follow-up'
+                            }
+                            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold font-geist uppercase tracking-wider flex items-center gap-1.5 transition-all border ${
+                              !isStageUnlocked
+                                ? 'opacity-50 cursor-not-allowed border-transparent text-foreground-muted'
+                                : isCurrent
+                                  ? 'bg-accent-amber/15 border-accent-amber/45 text-accent-amber shadow-[0_0_12px_rgba(245,158,11,0.2)] cursor-pointer'
+                                  : 'bg-transparent border-transparent text-foreground-muted hover:text-foreground hover:bg-surface-elevated/50 cursor-pointer'
+                            }`}
+                          >
+                            {isStagePassed ? (
+                              <CheckCircle2 size={12} className="text-accent-green" />
+                            ) : isStageUnlocked ? (
+                              <Sparkles size={12} className="text-accent-amber" />
+                            ) : (
+                              <Lock size={11} />
+                            )}
+                            <span>Part {stageNum + 1} · Follow-Up</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {activeFollowUp && (
+                    <div className="rounded-2xl border border-accent-amber/35 bg-accent-amber/[0.05] p-5 flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] font-geist bg-accent-amber/15 text-accent-amber border border-accent-amber/35">
+                            <Sparkles size={11} />
+                            Part {activeStage + 1} · Interviewer Escalation
+                          </span>
+                          {completedFollowUpSet.has(activeStage - 1) && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider font-geist bg-accent-green/15 text-accent-green border border-accent-green/30">
+                              <CheckCircle2 size={11} />
+                              Cleared
+                            </span>
+                          )}
+                        </div>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-surface-elevated/80 border border-line text-foreground-muted">
+                          Target: {activeFollowUp.optimalComplexity}
+                        </span>
+                      </div>
+
+                      <div className="text-sm text-foreground leading-relaxed">
+                        {formatInlineCode(activeFollowUp.prompt)}
+                      </div>
+
+                      <p className="text-[11px] text-foreground-muted font-geist bg-surface-muted/70 border border-line rounded-xl px-3 py-2">
+                        Your Part 1 code is preserved in the editor — extend it in place to pass the follow-up test suite.
+                      </p>
+
+                      {activeFollowUp.tests[0] && (
+                        <div className="rounded-xl bg-surface-elevated/70 border border-line p-3.5 font-geist text-xs text-foreground-muted flex flex-col gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
+                            Follow-Up Example Case
+                          </span>
+                          <div className="[overflow-wrap:anywhere]">
+                            <span className="text-text-tertiary uppercase text-[9px] font-bold mr-2">Input:</span>
+                            <span className="bg-white/[0.04] px-2 py-0.5 rounded border border-white/10 text-text-primary">
+                              {JSON.stringify(activeFollowUp.tests[0].input)}
+                            </span>
+                          </div>
+                          <div className="[overflow-wrap:anywhere]">
+                            <span className="text-text-tertiary uppercase text-[9px] font-bold mr-2">Output:</span>
+                            <span className="bg-white/[0.04] px-2 py-0.5 rounded border border-white/10 text-accent-green font-bold">
+                              {JSON.stringify(activeFollowUp.tests[0].expected)}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowFollowUpHint((v) => !v)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold font-geist uppercase tracking-wider border border-accent-amber/30 bg-accent-amber/10 text-accent-amber hover:bg-accent-amber/20 transition-colors cursor-pointer"
+                        >
+                          <Lightbulb size={12} />
+                          <span>{showFollowUpHint ? 'Hide Hint' : 'Constraint Hint'}</span>
+                          {showFollowUpHint ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                        </button>
+                        {activeFollowUp.solution && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFollowUpSolution((v) => !v)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold font-geist uppercase tracking-wider border border-line bg-surface-elevated/60 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer"
+                          >
+                            <Code2 size={12} />
+                            <span>{showFollowUpSolution ? 'Hide Reference' : 'Reference Solution'}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {showFollowUpHint && (
+                        <div className="rounded-xl border border-accent-amber/25 bg-black/30 p-3.5 text-xs text-foreground-muted leading-relaxed">
+                          {formatInlineCode(activeFollowUp.constraintHint)}
+                        </div>
+                      )}
+
+                      {showFollowUpSolution && activeFollowUp.solution && (
+                        <pre className="rounded-xl border border-line bg-[#08090d] p-3.5 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+                          <code>{activeFollowUp.solution}</code>
+                        </pre>
+                      )}
+                    </div>
+                  )}
+
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-3">
                       <DifficultyBadge difficulty={problem.difficulty} />
@@ -974,6 +1258,12 @@ export const CodingProblemView = ({
               {isRecallMode && (
                 <span className="text-accent-amber text-[9px] font-bold uppercase tracking-wider bg-accent-amber/10 px-2.5 py-0.5 rounded-full border border-accent-amber/25 animate-pulse font-geist shadow-glow-sm">Recall Mode</span>
               )}
+              {activeStage > 0 && (
+                <span className="text-accent-amber text-[9px] font-bold uppercase tracking-wider bg-accent-amber/15 px-2.5 py-0.5 rounded-full border border-accent-amber/35 font-geist flex items-center gap-1">
+                  <Sparkles size={10} />
+                  Part {activeStage + 1} · Follow-Up
+                </span>
+              )}
             </div>
             <div className="ml-auto flex min-w-0 flex-wrap justify-end items-center gap-1 max-lg:[&>button]:min-h-10 max-lg:[&>button]:min-w-10 max-lg:[&>button]:px-2">
               {isMobile && (
@@ -1188,9 +1478,33 @@ export const CodingProblemView = ({
                 <div className="absolute top-0 left-0 w-full h-full bg-accent-green/5 animate-pulse pointer-events-none" />
                 <div className="flex flex-wrap items-center gap-3 relative z-10">
                   <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist">
-                    Accepted — All passed
+                    {activeStage > 0
+                      ? `Part ${activeStage + 1} Follow-Up Cleared!`
+                      : 'Accepted — All passed'}
                   </span>
-                  {complexityGrade ? (
+                  {activeStage === 0 && followUps.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStage(1)}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-accent-amber/45 bg-accent-amber/15 text-accent-amber text-[10px] font-geist font-bold uppercase tracking-wider cursor-pointer hover:bg-accent-amber/25 transition-all"
+                    >
+                      <Sparkles size={10} />
+                      <span>Part 2 Follow-Up</span>
+                      <ArrowRight size={10} />
+                    </button>
+                  )}
+                  {activeStage > 0 && activeStage < followUps.length && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStage(activeStage + 1)}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-accent-amber/45 bg-accent-amber/15 text-accent-amber text-[10px] font-geist font-bold uppercase tracking-wider cursor-pointer hover:bg-accent-amber/25 transition-all"
+                    >
+                      <Sparkles size={10} />
+                      <span>Part {activeStage + 2} Follow-Up</span>
+                      <ArrowRight size={10} />
+                    </button>
+                  )}
+                  {activeStage === 0 && (complexityGrade ? (
                     <button
                       type="button"
                       onClick={() => setIsComplexityModalOpen(true)}
@@ -1211,7 +1525,7 @@ export const CodingProblemView = ({
                     >
                       Check Big-O
                     </button>
-                  ) : null}
+                  ) : null)}
                   {lastSubmissionId && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-geist">
                       <span className="text-text-tertiary uppercase tracking-wider">Confidence:</span>
@@ -1334,8 +1648,10 @@ export const CodingProblemView = ({
         grade={complexityGrade}
         isSubmitting={isGradingComplexity}
         nextId={nextId}
+        hasFollowUp={followUps.length > 0}
         onSubmit={handleGradeComplexity}
         onClose={() => setIsComplexityModalOpen(false)}
+        onStartFollowUp={followUps.length > 0 ? () => handleSelectStage(1) : undefined}
         onNextProblem={nextId ? () => navigate(`/problem/${nextId}`) : undefined}
       />
 

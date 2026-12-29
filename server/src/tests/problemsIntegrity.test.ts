@@ -21,6 +21,16 @@ interface RawTestCase {
   spreadInput?: boolean
 }
 
+interface RawFollowUp {
+  prompt: string
+  constraintHint: string
+  tests: RawTestCase[]
+  optimalComplexity: string
+  functionName?: string
+  testRunnerWrapper?: string
+  solution?: string
+}
+
 interface RawProblem {
   id: string
   title: string
@@ -30,6 +40,7 @@ interface RawProblem {
   solution?: string
   testRunnerWrapper?: string
   tests?: RawTestCase[]
+  followUps?: RawFollowUp[]
   options?: string[]
   correctIndex?: number
   optimalTimeComplexity?: string
@@ -389,6 +400,39 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
       const submitFailures = await executeProblemTests(persisted, persistedFullTests)
       if (submitFailures.length > 0) {
         failures.push(`[${file}] ${problem.id} (SUBMIT): ${submitFailures.join(' | ')}`)
+      }
+
+      if (Array.isArray(persisted.followUps) && persisted.followUps.length > 0) {
+        for (let fi = 0; fi < persisted.followUps.length; fi++) {
+          const fu = persisted.followUps[fi]!
+          if (!fu.prompt?.trim() || !fu.constraintHint?.trim() || !fu.optimalComplexity?.trim()) {
+            failures.push(`[${file}] ${problem.id} followUp[${fi}]: missing required metadata`)
+            continue
+          }
+          if (!Array.isArray(fu.tests) || fu.tests.length === 0) {
+            failures.push(`[${file}] ${problem.id} followUp[${fi}]: has no tests`)
+            continue
+          }
+          const fuProblem: RawProblem = {
+            ...persisted,
+            functionName: fu.functionName ?? persisted.functionName,
+            testRunnerWrapper: fu.testRunnerWrapper ?? persisted.testRunnerWrapper,
+            solution: fu.solution ?? persisted.solution,
+          }
+          const fuFailures = await executeProblemTests(fuProblem, fu.tests)
+          if (fuFailures.length > 0) {
+            failures.push(`[${file}] ${problem.id} (FOLLOW-UP ${fi + 1}): ${fuFailures.join(' | ')}`)
+          }
+          // Verify follow-up solution remains backward-compatible with Part 1 tests
+          if (fu.solution && !fu.functionName) {
+            const compatFailures = await executeProblemTests(fuProblem, persistedFullTests)
+            if (compatFailures.length > 0) {
+              failures.push(
+                `[${file}] ${problem.id} (FOLLOW-UP ${fi + 1} PART-1 COMPAT): ${compatFailures.join(' | ')}`,
+              )
+            }
+          }
+        }
       }
     }
 

@@ -96,7 +96,74 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A single pass with a Hash Map checks each complement in O(1) average time, storing up to n visited elements."
+    "complexityExplanation": "A single pass with a Hash Map checks each complement in O(1) average time, storing up to n visited elements.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Google Duplicate Keys): Now assume the array can contain MANY duplicate values and multiple valid pairs. Add an optional 3rd parameter `countOnly = false`. When `true`, return the total number of distinct index pairs `(i, j)` (`i < j`) where `nums[i] + nums[j] === target` in a SINGLE `O(n)` pass.",
+        "constraintHint": "Instead of storing only the latest index, store a frequency count `freq.get(val)` in your Map. For each `num`, add `freq.get(target - num) || 0` to `totalPairs` BEFORE incrementing `freq.set(num, ...)`.",
+        "optimalComplexity": "Time: O(n), Space: O(n)",
+        "solution": "function twoSum(nums, target, countOnly = false) {\n  if (!countOnly) {\n    const map = new Map();\n    for (let i = 0; i < nums.length; i++) {\n      const comp = target - nums[i];\n      if (map.has(comp)) return [map.get(comp), i];\n      map.set(nums[i], i);\n    }\n    return [];\n  }\n  const freq = new Map();\n  let count = 0;\n  for (const num of nums) {\n    const comp = target - num;\n    if (freq.has(comp)) count += freq.get(comp);\n    freq.set(num, (freq.get(num) || 0) + 1);\n  }\n  return count;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                5,
+                7,
+                -1,
+                5
+              ],
+              6,
+              true
+            ],
+            "expected": 3,
+            "label": "duplicate 5 creates 3 pairs"
+          },
+          {
+            "input": [
+              [
+                2,
+                2,
+                2,
+                2
+              ],
+              4,
+              true
+            ],
+            "expected": 6,
+            "label": "4 choose 2 = 6 pairs"
+          },
+          {
+            "input": [
+              [
+                -3,
+                3,
+                -3,
+                3
+              ],
+              0,
+              true
+            ],
+            "expected": 4,
+            "label": "negative and positive duplicates"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                3
+              ],
+              10,
+              true
+            ],
+            "expected": 0,
+            "label": "zero pairs",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "contains-duplicate",
@@ -198,7 +265,70 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Inserting elements into a Hash Set checks duplicates in O(1) per element, requiring up to O(n) space."
+    "complexityExplanation": "Inserting elements into a Hash Set checks duplicates in O(1) per element, requiring up to O(n) space.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Streaming / Windowed LC 219): What if the input is a live stream and we only care about duplicates within a sliding distance `k`? Accept an optional 2nd parameter `k`. When `k !== undefined`, return `true` iff there exist `i !== j` with `nums[i] === nums[j]` and `Math.abs(i - j) <= k`, using at most `O(min(n, k))` memory.",
+        "constraintHint": "Maintain a rolling `Set` of size at most `k`. Before inserting `nums[i]`, check `seen.has(nums[i])`. Once `seen.size > k`, evict `nums[i - k]`.",
+        "optimalComplexity": "Time: O(n), Space: O(min(n, k))",
+        "solution": "function containsDuplicate(nums, k) {\n  const seen = new Set();\n  for (let i = 0; i < nums.length; i++) {\n    if (seen.has(nums[i])) return true;\n    seen.add(nums[i]);\n    if (k !== undefined && seen.size > k) {\n      seen.delete(nums[i - k]);\n    }\n  }\n  return false;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                2,
+                3,
+                1
+              ],
+              3
+            ],
+            "expected": true,
+            "label": "duplicate within distance 3"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                3,
+                1,
+                2,
+                3
+              ],
+              2
+            ],
+            "expected": false,
+            "label": "duplicates at distance 3 exceed k=2"
+          },
+          {
+            "input": [
+              [
+                1,
+                0,
+                1,
+                1
+              ],
+              1
+            ],
+            "expected": true,
+            "label": "adjacent duplicate with k=1"
+          },
+          {
+            "input": [
+              [
+                99,
+                99
+              ],
+              0
+            ],
+            "expected": false,
+            "label": "k=0 means no distinct indices qualify",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "container-with-most-water",
@@ -1183,7 +1313,73 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A Hash Set lets us start counting only at sequence beginnings, visiting each number at most twice in O(n) time and O(n) space."
+    "complexityExplanation": "A Hash Set lets us start counting only at sequence beginnings, visiting each number at most twice in O(n) time and O(n) space.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Google Arithmetic Step): Generalize to an optional 2nd parameter `step = 1`. Return the length of the longest sequence `[x, x + step, x + 2*step, ...]` present in `nums` in `O(n)` time.",
+        "constraintHint": "In your Hash Set, a number `num` is the start of a chain only when `!set.has(num - step)`. Then advance by `curr += step` while `set.has(curr)`.",
+        "optimalComplexity": "Time: O(n), Space: O(n)",
+        "solution": "function longestConsecutive(nums, step = 1) {\n  if (nums.length === 0) return 0;\n  const set = new Set(nums);\n  let best = 0;\n  for (const num of set) {\n    if (!set.has(num - step)) {\n      let curr = num;\n      let len = 1;\n      while (set.has(curr + step)) {\n        curr += step;\n        len++;\n      }\n      if (len > best) best = len;\n    }\n  }\n  return best;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                10,
+                4,
+                2,
+                8,
+                6,
+                15
+              ],
+              2
+            ],
+            "expected": 5,
+            "label": "2,4,6,8,10 with step=2"
+          },
+          {
+            "input": [
+              [
+                3,
+                9,
+                6,
+                12,
+                1,
+                2
+              ],
+              3
+            ],
+            "expected": 4,
+            "label": "3,6,9,12 with step=3"
+          },
+          {
+            "input": [
+              [
+                -10,
+                -5,
+                0,
+                5,
+                10,
+                2
+              ],
+              5
+            ],
+            "expected": 5,
+            "label": "negative arithmetic progression"
+          },
+          {
+            "input": [
+              [
+                7
+              ],
+              4
+            ],
+            "expected": 1,
+            "label": "single element",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "product-of-array-except-self",

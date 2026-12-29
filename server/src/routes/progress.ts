@@ -1,13 +1,19 @@
 import express, { Router } from 'express'
 import * as progressController from '../controllers/progressController'
 import { validate } from '../middleware/validate'
-import { SolveBodySchema, AttemptBodySchema, ImportBodySchema } from '../types/schemas/progressSchemas'
+import {
+  SolveBodySchema,
+  AttemptBodySchema,
+  FollowUpProgressBodySchema,
+  ImportBodySchema,
+} from '../types/schemas/progressSchemas'
 
 const router = Router()
 
 router.get('/',                          progressController.get)
 router.post('/solve/:problemId',         validate(SolveBodySchema),  progressController.solve)
 router.post('/attempt/:problemId',       validate(AttemptBodySchema), progressController.attempt)
+router.post('/follow-up/:problemId',     validate(FollowUpProgressBodySchema), progressController.recordFollowUp)
 router.post('/recall/:problemId',        progressController.recall)
 router.post('/recall-skip/:problemId',   progressController.skipRecall)
 router.delete('/',                       progressController.reset)

@@ -87,7 +87,7 @@ export const TelemetryPage = (): React.JSX.Element => {
     )
   }
 
-  const { overview, independence, errorDna, patternBreakdown, dailyTrend, hourlyPerformance, reflections, recentSessions, complexity } = data
+  const { overview, independence, errorDna, patternBreakdown, dailyTrend, hourlyPerformance, reflections, recentSessions, complexity, followUps } = data
 
   const totalInd = Math.max(1, independence.totalSolvedSessions)
   const soloPct = Math.round((independence.independent / totalInd) * 100)
@@ -346,6 +346,33 @@ export const TelemetryPage = (): React.JSX.Element => {
                 </div>
               </div>
             )}
+
+            {followUps && (
+              <div className="border-t border-white/10 pt-4 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-text-tertiary font-geist">
+                    Follow-Up Escalation Drills
+                  </span>
+                  <span className="text-[11px] font-mono text-foreground-muted">
+                    {followUps.totalPassed}/{followUps.totalAttempts} passed
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-amber font-bold uppercase font-geist">Pass Rate</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{followUps.passRate}%</div>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-green font-bold uppercase font-geist">Cleared</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{followUps.sessionsPassed}</div>
+                  </div>
+                  <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
+                    <div className="text-[10px] text-accent-blue font-bold uppercase font-geist">Unlock→Pass</div>
+                    <div className="text-base font-bold font-mono text-foreground tnum">{followUps.completionRate}%</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
         </section>
       </div>
@@ -560,6 +587,11 @@ export const TelemetryPage = (): React.JSX.Element => {
                         {s.mode === 'recall' && (
                           <span className="text-[9px] px-2 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber border border-accent-amber/25 uppercase font-geist">
                             Recall
+                          </span>
+                        )}
+                        {s.followUpSolved && (
+                          <span className="text-[9px] px-2 py-0.5 rounded-full bg-accent-green/10 text-accent-green border border-accent-green/25 uppercase font-geist">
+                            Part 2 ✓
                           </span>
                         )}
                       </div>

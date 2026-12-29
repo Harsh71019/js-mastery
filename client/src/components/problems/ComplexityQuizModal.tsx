@@ -26,8 +26,10 @@ interface ComplexityQuizModalProps {
   readonly grade: ComplexityGradeResult | null
   readonly isSubmitting: boolean
   readonly nextId: string | null
+  readonly hasFollowUp?: boolean
   readonly onSubmit: (selectedTime: string, selectedSpace: string) => Promise<void>
   readonly onClose: () => void
+  readonly onStartFollowUp?: () => void
   readonly onNextProblem?: () => void
 }
 
@@ -60,8 +62,10 @@ export const ComplexityQuizModal = ({
   grade,
   isSubmitting,
   nextId,
+  hasFollowUp,
   onSubmit,
   onClose,
+  onStartFollowUp,
   onNextProblem,
 }: ComplexityQuizModalProps): React.JSX.Element | null => {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
@@ -345,20 +349,37 @@ export const ComplexityQuizModal = ({
               >
                 Continue
               </Button>
-              {nextId && onNextProblem && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => {
-                    onClose()
-                    onNextProblem()
-                  }}
-                  className="font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center gap-1.5"
-                >
-                  <span>Next Problem</span>
-                  <ArrowRight size={13} />
-                </Button>
-              )}
+              <div className="flex items-center gap-2">
+                {hasFollowUp && onStartFollowUp && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => {
+                      onClose()
+                      onStartFollowUp()
+                    }}
+                    className="font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center gap-1.5 bg-accent-amber hover:bg-accent-amber/90 text-black border-accent-amber"
+                  >
+                    <Sparkles size={13} />
+                    <span>Part 2 Follow-Up</span>
+                    <ArrowRight size={13} />
+                  </Button>
+                )}
+                {nextId && onNextProblem && (
+                  <Button
+                    variant={hasFollowUp ? 'secondary' : 'primary'}
+                    size="md"
+                    onClick={() => {
+                      onClose()
+                      onNextProblem()
+                    }}
+                    className="font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center gap-1.5"
+                  >
+                    <span>Next Problem</span>
+                    <ArrowRight size={13} />
+                  </Button>
+                )}
+              </div>
             </>
           )}
         </div>

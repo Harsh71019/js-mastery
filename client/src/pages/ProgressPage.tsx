@@ -44,6 +44,21 @@ export const ProgressPage = (): React.JSX.Element => {
     ),
   ).length
 
+  const followUpMetrics = React.useMemo(() => {
+    let attempts = 0
+    let passed = 0
+    let clearedProblems = 0
+    Object.values(solvedProblems).forEach((entry) => {
+      attempts += entry.followUpAttempts ?? 0
+      passed += entry.followUpPassedCount ?? 0
+      if (entry.completedFollowUps && entry.completedFollowUps.length > 0) {
+        clearedProblems++
+      }
+    })
+    const passRate = attempts > 0 ? Math.round((passed / attempts) * 100) : 0
+    return { attempts, passed, clearedProblems, passRate }
+  }, [solvedProblems])
+
   return (
     <PageContainer className="flex flex-col gap-8 relative pb-20">
       <div className="flex flex-col gap-1 px-1 relative z-10">
@@ -66,7 +81,7 @@ export const ProgressPage = (): React.JSX.Element => {
 
       <TrackerPairing />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">
         <StatCard
           label="Nodes Verified"
           value={`${solvedCount}/${total}`}
@@ -77,6 +92,11 @@ export const ProgressPage = (): React.JSX.Element => {
         <StatCard
           label="Sector Coverage"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
+          accentColor="#f59e0b"
+        />
+        <StatCard
+          label="Follow-Up Pass Rate"
+          value={followUpMetrics.attempts > 0 ? `${followUpMetrics.passRate}%` : '—'}
           accentColor="#f59e0b"
         />
       </div>

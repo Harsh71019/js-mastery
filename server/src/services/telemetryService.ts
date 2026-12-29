@@ -58,6 +58,10 @@ export interface TelemetrySessionDoc {
   timeComplexityCorrect?: boolean | null
   spaceComplexityCorrect?: boolean | null
   complexityCorrect?: boolean | null
+  followUpUnlocked?: boolean | null
+  followUpAttempts?: number | null
+  followUpPassedCount?: number | null
+  followUpSolved?: boolean | null
 }
 
 export interface TelemetrySubmissionDoc {
@@ -87,6 +91,10 @@ export interface TelemetrySubmissionDoc {
   timeComplexityCorrect?: boolean | null
   spaceComplexityCorrect?: boolean | null
   complexityCorrect?: boolean | null
+  followUpUnlocked?: boolean | null
+  followUpAttempts?: number | null
+  followUpPassedCount?: number | null
+  followUpSolved?: boolean | null
 }
 
 export const recordSession = (sessionId: string, data: UpsertCodingSessionInput) =>
@@ -389,6 +397,36 @@ export const buildTelemetryDashboard = (
       : 0,
   }
 
+  let followUpUnlockedSessions = 0
+  let followUpAttemptedSessions = 0
+  let followUpTotalAttempts = 0
+  let followUpTotalPassed = 0
+  let followUpSessionsPassed = 0
+
+  for (const s of sessions) {
+    const attempts = s.followUpAttempts ?? 0
+    const passed = s.followUpPassedCount ?? 0
+    if (s.followUpUnlocked || attempts > 0 || s.followUpSolved) followUpUnlockedSessions++
+    if (attempts > 0) followUpAttemptedSessions++
+    followUpTotalAttempts += attempts
+    followUpTotalPassed += passed
+    if (s.followUpSolved) followUpSessionsPassed++
+  }
+
+  const followUpStats = {
+    totalUnlocked: followUpUnlockedSessions,
+    totalAttemptedSessions: followUpAttemptedSessions,
+    totalAttempts: followUpTotalAttempts,
+    totalPassed: followUpTotalPassed,
+    sessionsPassed: followUpSessionsPassed,
+    passRate: followUpTotalAttempts > 0
+      ? Math.round((followUpTotalPassed / followUpTotalAttempts) * 1000) / 10
+      : 0,
+    completionRate: followUpUnlockedSessions > 0
+      ? Math.round((followUpSessionsPassed / followUpUnlockedSessions) * 1000) / 10
+      : 0,
+  }
+
   return {
     overview: {
       totalSessions,
@@ -416,8 +454,10 @@ export const buildTelemetryDashboard = (
       totalCustomCases,
       totalMentorOpens,
       complexityAccuracyRate: complexityStats.accuracyRate,
+      followUpPassRate: followUpStats.passRate,
     },
     complexity: complexityStats,
+    followUps: followUpStats,
     independence: {
       totalSolvedSessions: solvedSessions.length,
       independent: independentSolves,
@@ -450,6 +490,8 @@ export const buildTelemetryDashboard = (
       solvedIndependently: s.solvedIndependently,
       bestRuntimeMs: s.bestRuntimeMs ?? null,
       confidence: s.confidence ?? null,
+      followUpAttempts: s.followUpAttempts ?? 0,
+      followUpSolved: Boolean(s.followUpSolved),
     })),
   }
 }

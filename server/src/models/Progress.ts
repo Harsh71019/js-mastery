@@ -26,6 +26,10 @@ const SolvedEntrySchema = new Schema(
     lastSpaceComplexity: { type: String },
     lastComplexityCorrect: { type: Boolean },
     lastComplexityCheckedAt: { type: String },
+    followUpAttempts: { type: Number, default: 0 },
+    followUpPassedCount: { type: Number, default: 0 },
+    completedFollowUps: { type: [Number], default: [] },
+    lastFollowUpAt: { type: String },
   },
   { _id: false },
 )

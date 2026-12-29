@@ -27,6 +27,7 @@ export interface TelemetryDashboardData {
     readonly totalCustomCases: number
     readonly totalMentorOpens: number
     readonly complexityAccuracyRate?: number
+    readonly followUpPassRate?: number
   }
   readonly complexity?: {
     readonly totalGraded: number
@@ -36,6 +37,15 @@ export interface TelemetryDashboardData {
     readonly accuracyRate: number
     readonly timeAccuracyRate: number
     readonly spaceAccuracyRate: number
+  }
+  readonly followUps?: {
+    readonly totalUnlocked: number
+    readonly totalAttemptedSessions: number
+    readonly totalAttempts: number
+    readonly totalPassed: number
+    readonly sessionsPassed: number
+    readonly passRate: number
+    readonly completionRate: number
   }
   readonly independence: {
     readonly totalSolvedSessions: number
@@ -100,6 +110,8 @@ export interface TelemetryDashboardData {
     readonly solvedIndependently: boolean
     readonly bestRuntimeMs: number | null
     readonly confidence: string | null
+    readonly followUpAttempts?: number
+    readonly followUpSolved?: boolean
   }[]
 }
 
