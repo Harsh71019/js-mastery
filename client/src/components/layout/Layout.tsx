@@ -15,7 +15,9 @@ export const Layout = (): React.JSX.Element => {
   const location = useLocation()
   const navigationType = useNavigationType()
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false)
-  const isProblemRoute = location.pathname.startsWith('/problem/')
+  const isProblemRoute =
+    location.pathname.startsWith('/problem/') ||
+    location.pathname.startsWith('/mock-interview/')
 
   const auroraPreset = useAppearanceStore((s) => s.auroraPreset)
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)

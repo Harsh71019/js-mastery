@@ -74,3 +74,8 @@ export const findSessionsByProblem = (problemId: string, limit = 50) =>
     .sort({ startedAt: -1 })
     .limit(limit)
     .lean()
+
+export const findSessionsByIds = (sessionIds: readonly string[]) =>
+  sessionIds.length === 0
+    ? Promise.resolve([])
+    : CodingSession.find({ userId: USER_ID, sessionId: { $in: [...sessionIds] } }, { _id: 0, __v: 0 }).lean()

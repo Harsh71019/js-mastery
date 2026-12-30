@@ -58,6 +58,12 @@ export const UpsertCodingSessionSchema = z.object({
   confidence: z.enum(['shaky', 'solid', 'mastered']).optional(),
   perceivedDifficulty: z.enum(['easy', 'fair', 'hard']).optional(),
   approach: z.enum(['optimal', 'brute-force', 'needed-hint']).optional(),
+
+  selectedTimeComplexity: z.string().trim().min(1).max(64).optional(),
+  selectedSpaceComplexity: z.string().trim().min(1).max(64).optional(),
+  timeComplexityCorrect: z.boolean().optional(),
+  spaceComplexityCorrect: z.boolean().optional(),
+  complexityCorrect: z.boolean().optional(),
 })
 
 export type UpsertCodingSessionInput = z.infer<typeof UpsertCodingSessionSchema>

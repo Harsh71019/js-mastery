@@ -77,7 +77,10 @@
     ],
     "patternTag": "Object.values Iteration",
     "patternExplanation": "Object.values() converts an object's values into a plain array — you can then use any array loop pattern on them without needing for...in.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-2",
@@ -174,7 +177,10 @@
     "companies": [
       "airbnb",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-3",
@@ -288,7 +294,10 @@
       "bloomberg",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-4",
@@ -382,7 +391,10 @@
     "companies": [
       "airbnb",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-5",
@@ -480,7 +492,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-6",
@@ -572,7 +587,10 @@
     "companies": [
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-7",
@@ -668,7 +686,10 @@
         },
         "label": "scale by zero"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-8",
@@ -761,7 +782,10 @@
         "expected": {},
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-9",
@@ -859,7 +883,10 @@
         },
         "label": "falsy primitive types"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-10",
@@ -955,7 +982,10 @@
     "companies": [
       "airbnb",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "object-loops-11",
@@ -1055,7 +1085,10 @@
     "companies": [
       "bloomberg",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-has-own-property",
@@ -1129,7 +1162,10 @@
         "expected": true,
         "label": "property exists with null value"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-key-in-operator",
@@ -1201,7 +1237,10 @@
         "expected": true,
         "label": "null property exists"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-keys-count",
@@ -1272,7 +1311,10 @@
         "expected": 2,
         "label": "falsy values count"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-has-nested-key",
@@ -1348,7 +1390,10 @@
         "expected": false,
         "label": "false is falsy"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-is-empty-object",
@@ -1420,7 +1465,10 @@
     ],
     "companies": [
       "amazon"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-from-entries-pairs",
@@ -1513,7 +1561,10 @@
         },
         "label": "single pair"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-filter-entries-threshold",
@@ -1611,7 +1662,10 @@
         "expected": {},
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-map-keys-uppercase",
@@ -1698,7 +1752,10 @@
         },
         "label": "already uppercase"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-map-values-double",
@@ -1790,7 +1847,10 @@
         },
         "label": "zero and negative"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-invert-key-value",
@@ -1878,7 +1938,10 @@
     "companies": [
       "airbnb",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-assign-shallow-copy",
@@ -1956,7 +2019,10 @@
         },
         "label": "null property"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-assign-merge-defaults",
@@ -2044,7 +2110,10 @@
     "companies": [
       "airbnb",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-merge-three-objects",
@@ -2142,7 +2211,10 @@
         "expected": {},
         "label": "all empty"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-omit-keys",
@@ -2251,7 +2323,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-pick-keys",
@@ -2357,7 +2432,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-freeze-immutable",
@@ -2435,7 +2513,10 @@
         },
         "label": "freeze string"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-is-same-value",
@@ -2507,7 +2588,10 @@
     "companies": [
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-seal-object",
@@ -2583,7 +2667,10 @@
         },
         "label": "seal boolean"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-property-names",
@@ -2663,7 +2750,10 @@
         ],
         "label": "single property"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "objects-prevent-extensions",
@@ -2739,7 +2829,10 @@
         },
         "label": "string prop"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-prefix-keys",
@@ -2828,7 +2921,10 @@
         },
         "label": "empty prefix"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-dynamic-accumulator",
@@ -2936,7 +3032,10 @@
         "expected": {},
         "label": "empty words array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-extract-values-by-keys",
@@ -3040,7 +3139,10 @@
         "expected": [],
         "label": "empty keysList"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-rename-single-key",
@@ -3133,7 +3235,10 @@
         },
         "label": "rename to same key"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-swap-two-properties",
@@ -3223,7 +3328,10 @@
         "expected": {},
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-sum-numeric-values",
@@ -3310,7 +3418,10 @@
         "expected": 0,
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-average-numeric-values",
@@ -3386,7 +3497,10 @@
         "expected": 0,
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-find-max-property-key",
@@ -3476,7 +3590,10 @@
         "expected": null,
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-pluck-values-array",
@@ -3576,7 +3693,10 @@
         "expected": [],
         "label": "empty items"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "objects-count-truthy-values",
@@ -3666,6 +3786,9 @@
         "expected": 0,
         "label": "empty object"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

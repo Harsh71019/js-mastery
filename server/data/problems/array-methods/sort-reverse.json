@@ -73,7 +73,10 @@
     "patternTag": "Numeric Sorting",
     "patternExplanation": "By default, .sort() converts elements to strings. A comparator (a, b) => a - b is required for numeric order.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-sort-numeric-desc",
@@ -140,7 +143,10 @@
     "patternTag": "Numeric Sorting",
     "patternExplanation": "Flipping the comparator logic to (b - a) results in a descending sort.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-sort-objects-by-age",
@@ -231,7 +237,10 @@
     "patternTag": "Object Sorting",
     "patternExplanation": "When sorting objects, the comparator must access the specific property you want to sort by.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-sort-strings-case-insensitive",
@@ -300,7 +309,10 @@
     "patternTag": "String Normalization",
     "patternExplanation": "Normalizing strings to lowercase before comparing ensures consistent alphabetical order without ASCII value bias.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-sort-multi-criteria",
@@ -399,7 +411,10 @@
     "companies": [
       "bloomberg",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-reverse-basic",
@@ -472,7 +487,10 @@
     "patternTag": "Reversal",
     "patternExplanation": ".reverse() mutates the original array and reverses it. It is very fast and efficient.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-sort-strings-length",
@@ -539,6 +557,9 @@
     "patternTag": "Length Sorting",
     "patternExplanation": "Sorting by a derived value (like length) follows the same pattern as sorting by a property.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

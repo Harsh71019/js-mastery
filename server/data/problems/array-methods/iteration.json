@@ -71,7 +71,10 @@
     "patternTag": "Data Transformation",
     "patternExplanation": ".map() is the standard tool for transforming Every item in an array into something else while keeping the array length the same.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-filter-active-users",
@@ -152,7 +155,10 @@
     "patternTag": "Predicate Filtering",
     "patternExplanation": ".filter() creates a subset of the original array based on a boolean condition.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-find-by-id",
@@ -231,7 +237,10 @@
     "patternTag": "Searching",
     "patternExplanation": ".find() is more efficient than .filter() when you only need a single item, as it stops iterating as soon as a match is found.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-every-is-even",
@@ -309,7 +318,10 @@
     "patternTag": "Validation",
     "patternExplanation": ".every() returns true if the callback returns true for ALL elements. If it finds one false, it stops and returns false immediately.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-some-has-admin",
@@ -383,7 +395,10 @@
     "patternTag": "Existential Check",
     "patternExplanation": ".some() returns true if at least ONE element satisfies the condition. It stops iterating as soon as it finds a match.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-findindex-first-vowel",
@@ -467,7 +482,10 @@
     "patternTag": "Position Searching",
     "patternExplanation": ".findIndex() is similar to .find(), but it returns the numeric index of the first match instead of the value itself.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-foreach-sum-positives",
@@ -556,7 +574,10 @@
     "patternTag": "Manual Accumulation",
     "patternExplanation": ".forEach() is used for side effects. While .reduce() is usually better for summing, forEach is a clear way to perform logic on every item without creating a new array.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-chained-top-performers",
@@ -637,7 +658,10 @@
     "patternTag": "Method Chaining",
     "patternExplanation": "One of the biggest strengths of functional array methods is that they can be chained together to perform complex data pipelines in a readable way.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-map-with-index",
@@ -710,7 +734,10 @@
     "patternTag": "Index Utilization",
     "patternExplanation": "All iteration methods (map, filter, forEach, etc.) provide the index as a second argument to the callback.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-filter-unique",
@@ -820,7 +847,10 @@
     "companies": [
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-format-full-names",
@@ -916,7 +946,10 @@
         ],
         "label": "pioneers"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-filter-even-indices",
@@ -1023,7 +1056,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-tally-occurrences",
@@ -1127,7 +1163,10 @@
     "companies": [
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "array-methods-group-by-category",
@@ -1247,7 +1286,10 @@
     "companies": [
       "airbnb",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-check-thresholds",
@@ -1343,6 +1385,9 @@
         },
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

@@ -108,7 +108,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-2",
@@ -215,7 +218,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-3",
@@ -314,7 +320,10 @@
       "bloomberg",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-4",
@@ -435,7 +444,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-5",
@@ -566,7 +578,10 @@
       "bloomberg",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-6",
@@ -703,7 +718,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "two-pointer-7",
@@ -824,7 +842,10 @@
       "apple",
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-trapping-rain-water",
@@ -965,7 +986,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-sort-colors",
@@ -1127,7 +1151,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-3sum-closest",
@@ -1246,7 +1273,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "two-pointer-backspace-string-compare",
@@ -1342,6 +1372,9 @@
       "amazon",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   }
 ]

@@ -14,6 +14,7 @@ import {
   Bookmark,
   ListChecks,
   Activity,
+  Timer,
   Repeat2,
   PanelLeftClose,
   Search,
@@ -30,7 +31,6 @@ interface SidebarProps {
   readonly hasTopBar?: boolean
   readonly onCollapse: () => void
 }
-
 const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
   {
     id: 'overview',
@@ -47,6 +47,7 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
     accent: '#2dd4a0',
     items: [
       { to: '/problems', label: 'Problems', icon: <Code2 size={15} /> },
+      { to: '/mock-interview', label: 'Mock / OA', icon: <Timer size={15} /> },
       { to: '/study-plans', label: 'Study Plans', icon: <ListChecks size={15} /> },
       { to: '/lists', label: 'Lists', icon: <Bookmark size={15} /> },
       { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={15} /> },
@@ -193,7 +194,6 @@ export const Sidebar = ({ hasTopBar = false, onCollapse }: SidebarProps): React.
           activePath={location.pathname}
         />
       </div>
-
       {/* Compact Utility Footer (hidden when top bar already shows telemetry on /problem/:id) */}
       {!hasTopBar && (
         <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-line pt-3">

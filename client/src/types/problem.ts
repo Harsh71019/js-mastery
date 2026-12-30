@@ -95,6 +95,9 @@ export interface Problem {
   readonly testRunnerWrapper?: string
   readonly solution: string
   readonly tests: readonly TestCase[]
+  readonly optimalTimeComplexity?: string
+  readonly optimalSpaceComplexity?: string
+  readonly complexityExplanation?: string
   readonly patternTag: string
   readonly patternExplanation: string
   readonly estimatedMinutes: number

@@ -62,6 +62,12 @@ const CodingSessionSchema = new Schema(
     confidence: { type: String, enum: ['shaky', 'solid', 'mastered'] },
     perceivedDifficulty: { type: String, enum: ['easy', 'fair', 'hard'] },
     approach: { type: String, enum: ['optimal', 'brute-force', 'needed-hint'] },
+    // Post-solve complexity quiz
+    selectedTimeComplexity: { type: String },
+    selectedSpaceComplexity: { type: String },
+    timeComplexityCorrect: { type: Boolean },
+    spaceComplexityCorrect: { type: Boolean },
+    complexityCorrect: { type: Boolean },
   },
   { timestamps: true },
 )

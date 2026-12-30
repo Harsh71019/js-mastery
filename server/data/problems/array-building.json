@@ -117,7 +117,10 @@
     ],
     "patternTag": "Conditional Accumulator",
     "patternExplanation": "Build a new array by pushing only elements that satisfy a condition — the foundational pattern behind Array.prototype.filter.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-2",
@@ -214,7 +217,10 @@
     ],
     "patternTag": "Transform (Map)",
     "patternExplanation": "Apply a transformation to every element and collect the results — the foundational pattern behind Array.prototype.map.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-3",
@@ -328,7 +334,10 @@
     "estimatedMinutes": 5,
     "companies": [
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n!)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-4",
@@ -435,7 +444,10 @@
     "estimatedMinutes": 5,
     "companies": [
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-5",
@@ -564,7 +576,10 @@
       "bloomberg",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-6",
@@ -662,7 +677,10 @@
     ],
     "patternTag": "Array Building (Row-Major 2D Grid)",
     "patternExplanation": "Nested loops cleanly populate multi-dimensional matrices in row-major order with sequential indexing.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
   },
   {
     "id": "array-building-7",
@@ -772,7 +790,10 @@
         ],
         "label": "unit step"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-8",
@@ -885,7 +906,10 @@
         ],
         "label": "negative number"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-9",
@@ -1012,7 +1036,10 @@
         ],
         "label": "second array empty"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-10",
@@ -1125,7 +1152,10 @@
         "expected": [],
         "label": "empty array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-building-11",
@@ -1222,6 +1252,9 @@
         "expected": [],
         "label": "empty source array"
       }
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

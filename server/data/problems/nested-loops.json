@@ -139,7 +139,10 @@
     "companies": [
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "nested-loops-2",
@@ -272,7 +275,10 @@
     ],
     "patternTag": "2D Array Construction",
     "patternExplanation": "Nested loops where the outer index selects the row and the inner index selects the column — the standard pattern for building or traversing 2D grids.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "nested-loops-3",
@@ -370,7 +376,10 @@
     ],
     "patternTag": "Variable Inner Loop",
     "patternExplanation": "The key insight: the inner loop bound is the outer loop variable itself (i). This makes the inner loop run more iterations each row, producing the triangle shape.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "nested-loops-4",
@@ -509,7 +518,10 @@
       "amazon",
       "bloomberg",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "nested-loops-5",
@@ -623,7 +635,10 @@
     "companies": [
       "amazon",
       "apple"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "nested-loops-6",
@@ -752,7 +767,10 @@
       "amazon",
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
   },
   {
     "id": "nested-loops-7",
@@ -870,7 +888,10 @@
       "amazon",
       "google",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "nested-loops-8",
@@ -969,6 +990,9 @@
     ],
     "patternTag": "Nested Loops (2D Product Grid)",
     "patternExplanation": "Nested loops cleanly compute outer-product tables in quadratic O(n²) time.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
   }
 ]

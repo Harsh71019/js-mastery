@@ -50,7 +50,10 @@
     "patternTag": "Block Scope",
     "patternExplanation": "Variables declared with `let` and `const` are only available within the curly braces `{}` they were defined in.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f2-hoisting",
@@ -103,7 +106,10 @@
       "bloomberg",
       "microsoft",
       "netflix"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f3-loop-to-n",
@@ -180,7 +186,10 @@
     "patternTag": "For Loop",
     "patternExplanation": "Standard forward iteration using a counter variable.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f4-reverse-loop",
@@ -262,7 +271,10 @@
     "patternTag": "Reverse Iteration",
     "patternExplanation": "Iterating backwards by initializing the counter to the end and decrementing.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f5-sum-to-n",
@@ -334,7 +346,10 @@
     "patternTag": "Accumulator",
     "patternExplanation": "A pattern where a variable is updated in each iteration to collect a final result.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-f6-labeled-break",
@@ -430,7 +445,10 @@
     "patternTag": "Loop Labels",
     "patternExplanation": "Labels provide a way to name a loop and refer to it when using `break` or `continue`.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-f7-continue-odd",
@@ -514,7 +532,10 @@
     "patternTag": "Continue Statement",
     "patternExplanation": "Use `continue` to skip specific iterations without exiting the loop entirely.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f8-switch-grades",
@@ -583,7 +604,10 @@
     "patternTag": "Switch Statement",
     "patternExplanation": "A cleaner way to handle multiple conditional matches against a single value.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f9-coercion-plus",
@@ -648,7 +672,10 @@
     "companies": [
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f10-equality",
@@ -714,7 +741,10 @@
       "apple",
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f11-short-circuit",
@@ -775,7 +805,10 @@
     "patternTag": "Short-circuiting",
     "patternExplanation": "Logical operators return the actual value of one of the operands, not necessarily a boolean.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f12-nullish-coalescing",
@@ -836,7 +869,10 @@
     "patternTag": "Nullish Coalescing",
     "patternExplanation": "Use `??` when you want to provide a fallback only for truly missing values (null/undefined).",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f13-optional-chaining",
@@ -914,7 +950,10 @@
     "patternTag": "Optional Chaining",
     "patternExplanation": "Prevents 'Cannot read property of undefined' errors by safely navigating objects.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f14-do-while",
@@ -973,7 +1012,10 @@
     "patternTag": "Do-While Loop",
     "patternExplanation": "Guarantees at least one execution of the loop body.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f15-for-in",
@@ -1037,7 +1079,10 @@
     "patternTag": "For...in Loop",
     "patternExplanation": "The standard way to iterate over the keys of an object.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f16-for-of",
@@ -1112,7 +1157,10 @@
     "patternTag": "For...of Loop",
     "patternExplanation": "Easier way to access elements directly without managing an index counter.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-f17-nested-loops",
@@ -1219,7 +1267,10 @@
     "patternTag": "Nested Loops",
     "patternExplanation": "Processing elements in a grid or multi-dimensional structure.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-f18-ternary-chain",
@@ -1282,7 +1333,10 @@
     "patternTag": "Chained Ternary",
     "patternExplanation": "A compact way to write simple if-else-if-else blocks.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f19-global-local",
@@ -1330,7 +1384,10 @@
     "patternTag": "Function Scope",
     "patternExplanation": "Local variables take precedence over global variables with the same name.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f20-shadowing",
@@ -1381,7 +1438,10 @@
     "status": "published",
     "companies": [
       "apple"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f21-const-mutation",
@@ -1433,7 +1493,10 @@
     "patternTag": "Object Mutability",
     "patternExplanation": "const only prevents re-assignment of the variable, not mutation of the object it references.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f22-destructuring-basics",
@@ -1497,7 +1560,10 @@
     "patternTag": "Destructuring",
     "patternExplanation": "Destructuring provides a concise way to extract multiple properties from an object or array.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f23-template-literals",
@@ -1554,7 +1620,10 @@
     "patternTag": "Template Literals",
     "patternExplanation": "Template literals offer a more readable way to build strings with dynamic content.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f24-bitwise-basics",
@@ -1618,7 +1687,10 @@
     "patternTag": "Bitwise Operators",
     "patternExplanation": "Bitwise operations perform calculations on the binary representation of numbers.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f25-number-methods",
@@ -1680,7 +1752,10 @@
     "patternTag": "Number Formatting",
     "patternExplanation": "Methods like toFixed and toPrecision help control the visual representation of numbers.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f26-math-rounding",
@@ -1753,7 +1828,10 @@
     "patternTag": "Math Rounding",
     "patternExplanation": "Understanding the different rounding directions is crucial for numeric processing.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f27-random-range",
@@ -1808,7 +1886,10 @@
     "patternTag": "Random Numbers",
     "patternExplanation": "Math.random() is the foundation for randomness in JS, but usually needs scaling.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f28-try-catch-finally",
@@ -1871,7 +1952,10 @@
     "companies": [
       "bloomberg",
       "netflix"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f29-throw-error",
@@ -1913,7 +1997,10 @@
     "patternTag": "Custom Errors",
     "patternExplanation": "Throwing errors allows you to communicate invalid states to the caller of your function.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-f30-object-reference",
@@ -1969,6 +2056,9 @@
     "companies": [
       "amazon",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   }
 ]

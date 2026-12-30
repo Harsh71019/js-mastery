@@ -75,7 +75,10 @@
     "patternTag": "Array Slicing",
     "patternExplanation": ".slice(start, end) extracts a section of an array without modifying the original.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-clone",
@@ -134,7 +137,10 @@
     "patternTag": "Array Cloning",
     "patternExplanation": "Calling .slice() with no arguments is a classic way to create a shallow copy of an array.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-last-n",
@@ -213,7 +219,10 @@
     "patternTag": "Negative Indexing",
     "patternExplanation": "A negative start index in .slice() counts from the end of the array, making it perfect for 'take' operations.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-everything-but-last",
@@ -280,7 +289,10 @@
     "patternTag": "Negative Indexing",
     "patternExplanation": "Just like the start index, the end index can be negative to indicate a position relative to the end of the array.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-pagination",
@@ -378,7 +390,10 @@
     "companies": [
       "airbnb",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-filename-ext",
@@ -438,7 +453,10 @@
     "patternTag": "Searching + Extraction",
     "patternExplanation": "Combining search methods like lastIndexOf with extraction methods like slice is a fundamental string/array processing pattern.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-first-n",
@@ -515,7 +533,10 @@
     "patternTag": "Data Extraction",
     "patternExplanation": "Slice(0, n) is the idiomatic way to 'take' the beginning of a collection.",
     "estimatedMinutes": 2,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-rotate",
@@ -607,7 +628,10 @@
     "companies": [
       "amazon",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-middle-only",
@@ -688,7 +712,10 @@
     "patternTag": "Selection Logic",
     "patternExplanation": "Slice's start and end logic must be carefully calculated when dealing with center-based extractions.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "array-methods-slice-remove-index-immutable",
@@ -771,6 +798,9 @@
     "patternTag": "Immutable Patterns",
     "patternExplanation": "Combining slice(0, i) and slice(i + 1) is the standard immutable pattern for deleting an item from an array.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

@@ -68,7 +68,10 @@
     "patternTag": "Dynamic Property Access",
     "patternExplanation": "Bracket notation `obj[key]` is essential when the property name is not a literal identifier, allowing for dynamic property access at runtime.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o2-dynamic-keys",
@@ -138,7 +141,10 @@
     "patternTag": "Computed Property Names",
     "patternExplanation": "Computed property names `{[variable]: value}` eliminate the need to create an object first and then assign properties using bracket notation separately.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o3-check-key",
@@ -207,7 +213,10 @@
     "patternTag": "Property Existence",
     "patternExplanation": "Using `key in obj` is often safer than `obj[key] !== undefined` because the property might exist but explicitly hold the value `undefined`.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o4-object-keys",
@@ -275,7 +284,10 @@
     "patternTag": "Object Reflection",
     "patternExplanation": "Object static methods like `keys()`, `values()`, and `entries()` are the modern way to bridge the gap between objects and array iteration methods.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o5-object-values-sum",
@@ -343,7 +355,10 @@
     "patternTag": "Object Value Processing",
     "patternExplanation": "By extracting values into an array, we can leverage powerful array methods like `reduce` to aggregate object data efficiently.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o6-object-entries",
@@ -420,7 +435,10 @@
     "patternTag": "Object Transformation",
     "patternExplanation": "Transforming objects into entries is a common pattern when you need to sort an object by its values or perform complex filtering that isn't easy with `for...in`.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o7-destructuring-defaults",
@@ -488,7 +506,10 @@
     "patternTag": "Object Destructuring",
     "patternExplanation": "Destructuring with defaults is a clean way to handle optional configuration objects or API responses that might have missing fields.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o8-deep-merge",
@@ -596,7 +617,10 @@
       "airbnb",
       "meta",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "js-o9-shallow-vs-deep-clone",
@@ -689,7 +713,10 @@
       "amazon",
       "meta",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "js-o10-assign-vs-spread",
@@ -772,7 +799,10 @@
     "patternTag": "Object Merging",
     "patternExplanation": "The spread operator is generally preferred for merging as it is more concise and always returns a new object, encouraging immutability.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o11-object-freeze",
@@ -828,7 +858,10 @@
     "patternTag": "Immutability",
     "patternExplanation": "Freezing objects is a core technique for ensuring that shared configuration or state remains constant throughout an application's lifecycle.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o12-object-seal",
@@ -885,7 +918,10 @@
     "patternTag": "Object Integrity",
     "patternExplanation": "Sealing is useful when you want to fix the 'shape' of an object (its keys) but still allow its values to be updated.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o13-object-create",
@@ -945,7 +981,10 @@
     "companies": [
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o14-class-constructor",
@@ -1001,7 +1040,10 @@
     "patternTag": "Class Encapsulation",
     "patternExplanation": "Classes provide a clean syntax for grouping data and the behavior that operates on that data together.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o15-class-inheritance",
@@ -1059,7 +1101,10 @@
     "patternTag": "Class Inheritance",
     "patternExplanation": "Inheritance promotes code reuse by allowing specialized classes to build upon the functionality of more general base classes.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o16-private-fields",
@@ -1111,7 +1156,10 @@
     "patternTag": "Encapsulation",
     "patternExplanation": "Private fields (#) prevent external code from accidentally modifying internal state, ensuring that the class maintains control over its own data.",
     "estimatedMinutes": 7,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o17-getters-setters",
@@ -1167,7 +1215,10 @@
     "patternTag": "Accessor Properties",
     "patternExplanation": "Getters and setters provide a way to intercept property access and assignment, allowing for computed properties and data validation.",
     "estimatedMinutes": 8,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o18-static-methods",
@@ -1219,7 +1270,10 @@
     "patternTag": "Static Members",
     "patternExplanation": "Static methods are useful for organizing logic that belongs to a class's domain but doesn't require state from a specific instance.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o19-this-in-constructor",
@@ -1279,7 +1333,10 @@
     "companies": [
       "apple",
       "netflix"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o20-method-overriding",
@@ -1324,7 +1381,10 @@
     "patternTag": "Polymorphism",
     "patternExplanation": "Method overriding allows child classes to provide specific implementations of behaviors defined in their parent classes.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o21-prototype-traversal",
@@ -1390,7 +1450,10 @@
       "apple",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o22-instanceof-simulation",
@@ -1462,7 +1525,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-o23-constructor-prototype",
@@ -1516,7 +1582,10 @@
     "companies": [
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o24-factory-vs-class",
@@ -1577,7 +1646,10 @@
     "patternTag": "Factory Pattern",
     "patternExplanation": "Factory functions leverage closures to provide encapsulation without the complexity of classes or the `this` keyword.",
     "estimatedMinutes": 10,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "js-o25-property-descriptors",
@@ -1655,7 +1727,10 @@
     "companies": [
       "apple",
       "bloomberg"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o26-object-to-query-string",
@@ -1728,7 +1803,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o27-query-string-to-object",
@@ -1803,7 +1881,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-o28-json-stringify-replacer",
@@ -1892,7 +1973,10 @@
       "airbnb",
       "bloomberg",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-o29-circular-reference-check",
@@ -1964,7 +2048,10 @@
       "google",
       "meta",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "js-o30-prototype-pollution-check",
@@ -2033,7 +2120,10 @@
       "google",
       "microsoft",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "ds16",
@@ -2095,7 +2185,10 @@
     "patternTag": "Unique Identifiers",
     "patternExplanation": "Symbols provide a way to add 'hidden' or non-colliding properties to objects, which is useful for internal library state or metadata.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "practical-flatten-object",
@@ -2216,7 +2309,10 @@
       "google",
       "meta",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(h)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses recursion stack space proportional to tree height h (O(h) space)."
   },
   {
     "id": "practical-unflatten-object",
@@ -2325,6 +2421,9 @@
       "bloomberg",
       "google",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

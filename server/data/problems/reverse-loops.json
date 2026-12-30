@@ -90,7 +90,10 @@
     ],
     "patternTag": "Reverse Iteration",
     "patternExplanation": "Start the loop counter at the last index and decrement it each step — the simplest way to walk a collection from right to left.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "reverse-loops-2",
@@ -174,7 +177,10 @@
       "amazon",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "reverse-loops-3",
@@ -249,7 +255,10 @@
     ],
     "patternTag": "Reverse Iteration",
     "patternExplanation": "Walking the string backwards and concatenating each character builds the reversed string in a single pass — same pattern as reversing an array.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "reverse-loops-4",
@@ -344,7 +353,10 @@
     ],
     "patternTag": "Reverse Iteration",
     "patternExplanation": "Setting the start value to n and using i-- with a condition i >= 0 is the classic countdown loop — the loop variable itself becomes the data.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "reverse-loops-5",
@@ -438,7 +450,10 @@
     ],
     "patternTag": "Reverse Search",
     "patternExplanation": "Iterating from the right means the first match you find is the last occurrence — no need to scan the whole array or track candidates.",
-    "estimatedMinutes": 8
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "reverse-loops-6",
@@ -521,7 +536,10 @@
     ],
     "patternTag": "Reverse Loops (Early Exit Backwards Scan)",
     "patternExplanation": "Searching from the end allows finding the last occurrence on the very first match in best-case O(1) time.",
-    "estimatedMinutes": 5
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "reverse-loops-7",
@@ -600,7 +618,10 @@
       "apple",
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "reverse-loops-8",
@@ -691,6 +712,9 @@
     ],
     "patternTag": "Reverse Loops (Decrementing Range Construction)",
     "patternExplanation": "A classic decrementing loop (i--) generates descending numeric ranges cleanly.",
-    "estimatedMinutes": 4
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   }
 ]

@@ -88,7 +88,10 @@
     "patternTag": "Stack Operations",
     "patternExplanation": "Push and Pop are O(1) operations that manage the end of the array.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-a2-unshift-shift",
@@ -179,7 +182,10 @@
     "patternTag": "Queue Operations",
     "patternExplanation": "Shift and Unshift are O(n) operations because they modify the indices of all existing elements.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a3-slice-basics",
@@ -264,7 +270,10 @@
     "patternTag": "Array Slicing",
     "patternExplanation": "Slice is a non-mutating way to extract data from an array.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a4-splice-remove",
@@ -342,7 +351,10 @@
     "patternTag": "Array Mutation",
     "patternExplanation": "Splice is the primary tool for in-place array modification.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a5-splice-insert",
@@ -423,7 +435,10 @@
     "patternTag": "Array Insertion",
     "patternExplanation": "Splice allows flexible insertion at any point in the array.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a6-indexof-findindex",
@@ -509,7 +524,10 @@
     "patternTag": "Searching Arrays",
     "patternExplanation": "indexOf is for exact matches; findIndex is for predicate-based searches.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a7-includes-objects",
@@ -584,7 +602,10 @@
     "patternTag": "Referential Equality",
     "patternExplanation": "includes() fails for 'equal' objects that have different references.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a8-reverse-inplace",
@@ -654,7 +675,10 @@
     "patternTag": "In-place Mutation",
     "patternExplanation": "Reversing an array in-place is O(n) and saves memory compared to creating a copy.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a9-sort-numeric",
@@ -740,7 +764,10 @@
     "patternTag": "Custom Sorting",
     "patternExplanation": "The compare function defines the sort order based on return value (negative, zero, or positive).",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a10-concat-spread",
@@ -839,7 +866,10 @@
     "patternTag": "Array Combination",
     "patternExplanation": "Merging arrays creates a new array while preserving the original inputs.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a11-join-delimiter",
@@ -910,7 +940,10 @@
     "patternTag": "String Conversion",
     "patternExplanation": "Join is the standard way to convert an array into a single formatted string.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a12-foreach-basic",
@@ -987,7 +1020,10 @@
     "patternTag": "Array Iteration",
     "patternExplanation": "forEach provides a clean, declarative way to iterate over all elements.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a13-map-transformation",
@@ -1070,7 +1106,10 @@
     "patternTag": "Functional Transformation",
     "patternExplanation": "Map is the foundation of functional programming in JS, allowing for immutable transformations.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a14-filter-evens",
@@ -1165,7 +1204,10 @@
     "patternTag": "Array Filtering",
     "patternExplanation": "Filter allows you to selectively extract data based on specific criteria.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a15-reduce-sum",
@@ -1242,7 +1284,10 @@
     "patternTag": "Array Reduction",
     "patternExplanation": "Reduce is a powerful tool for aggregating array data into a single output.",
     "estimatedMinutes": 6,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a16-reduce-to-object",
@@ -1321,7 +1366,10 @@
     "companies": [
       "airbnb",
       "stripe"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a17-every-validation",
@@ -1396,7 +1444,10 @@
     "patternTag": "Array Validation",
     "patternExplanation": "Every is used for universal quantification (checking if a rule applies to everything).",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a18-some-check",
@@ -1472,7 +1523,10 @@
     "patternTag": "Array Searching",
     "patternExplanation": "Some is used for existential quantification (checking if at least one item exists).",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a19-find-match",
@@ -1545,7 +1599,10 @@
     "patternTag": "Element Retrieval",
     "patternExplanation": "Find is perfect for retrieving a specific record from a collection based on a unique property.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a20-fill-value",
@@ -1614,7 +1671,10 @@
     "patternTag": "Array Initialization",
     "patternExplanation": "Fill is a fast way to pre-allocate and initialize an array with a constant value.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-a21-from-set",
@@ -1691,7 +1751,10 @@
     "patternTag": "Uniqueness Pattern",
     "patternExplanation": "Combining Set and Array.from is the most concise way to get unique elements in JS.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a22-flat-level-1",
@@ -1786,7 +1849,10 @@
     "patternTag": "Array Flattening",
     "patternExplanation": "Flat simplifies nested array structures into a more linear form.",
     "estimatedMinutes": 4,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a23-flatmap-usage",
@@ -1857,7 +1923,10 @@
     "patternTag": "Mapping & Flattening",
     "patternExplanation": "flatMap is efficient for operations that produce an array for each element and need a combined result.",
     "estimatedMinutes": 5,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a24-keys-iteration",
@@ -1930,7 +1999,10 @@
     "patternTag": "Array Metadata",
     "patternExplanation": "Keys provides access to the structural indices of the array independently of its values.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a25-entries-iteration",
@@ -2008,7 +2080,10 @@
     "patternTag": "Array Metadata",
     "patternExplanation": "Entries allows for simultaneous access to both index and value during iteration.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a26-multi-access",
@@ -2100,7 +2175,10 @@
     "patternTag": "Multidimensional Arrays",
     "patternExplanation": "2D arrays are simply arrays where each element is itself an array. Row-major order is standard in JS.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   },
   {
     "id": "js-a27-diagonal-sum",
@@ -2194,7 +2272,10 @@
       "amazon",
       "bloomberg",
       "google"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a28-transpose",
@@ -2318,7 +2399,10 @@
       "amazon",
       "apple",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(m * n)",
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
   },
   {
     "id": "js-a29-remove-duplicates",
@@ -2411,7 +2495,10 @@
       "amazon",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a30-intersection",
@@ -2516,7 +2603,10 @@
       "amazon",
       "apple",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a31-difference",
@@ -2615,7 +2705,10 @@
     "companies": [
       "airbnb",
       "amazon"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a32-chunk",
@@ -2731,7 +2824,10 @@
       "amazon",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a33-shuffle",
@@ -2802,7 +2898,10 @@
       "meta",
       "netflix",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a34-rotate",
@@ -2889,7 +2988,10 @@
       "apple",
       "bloomberg",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a35-flatten-recursive",
@@ -2996,7 +3098,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
   },
   {
     "id": "js-a36-second-largest",
@@ -3073,7 +3178,10 @@
     "companies": [
       "amazon",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a37-move-zeros",
@@ -3165,7 +3273,10 @@
       "apple",
       "bloomberg",
       "meta"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a38-sort-objects",
@@ -3254,7 +3365,10 @@
     "companies": [
       "bloomberg",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
   },
   {
     "id": "js-a39-group-by",
@@ -3348,7 +3462,10 @@
       "amazon",
       "stripe",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
   },
   {
     "id": "js-a40-last-index-of",
@@ -3423,6 +3540,9 @@
     "patternTag": "Searching Arrays",
     "patternExplanation": "Searching from the end is useful when you need the most recent occurrence of an item.",
     "estimatedMinutes": 3,
-    "status": "published"
+    "status": "published",
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
   }
 ]

@@ -117,7 +117,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Fast and slow pointers separated by n nodes locate the target in a single pass with O(1) extra space."
   },
   {
     "id": "merge-two-sorted-lists",
@@ -234,7 +237,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Iteratively splicing nodes from both sorted lists visits every node once in O(n + m) time and O(1) space."
   },
   {
     "id": "merge-k-sorted-lists",
@@ -359,7 +365,10 @@
       "microsoft",
       "netflix",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n log k)",
+    "optimalSpaceComplexity": "O(log k)",
+    "complexityExplanation": "Divide-and-conquer pairwise merging (or a size-k min-heap) processes all n total nodes across log k levels."
   },
   {
     "id": "reverse-linked-list",
@@ -473,7 +482,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Iterative pointer reversal visits each node once using three constant-space pointers (prev, curr, next)."
   },
   {
     "id": "linked-list-cycle",
@@ -584,7 +596,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Floyd's tortoise-and-hare fast/slow pointers detect cycles in O(n) time without a visited Hash Set."
   },
   {
     "id": "reorder-list",
@@ -724,6 +739,9 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Finding the midpoint, reversing the second half in-place, and interleaving both halves runs in O(n) time and O(1) space."
   }
 ]

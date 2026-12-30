@@ -4,6 +4,7 @@ import { Repeat2, Flame, CheckCircle2, Search, Menu, PanelLeftClose, PanelLeftOp
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
 import { AppearancePopover } from '@/components/ui/AppearancePopover'
+import { TechnicalBreadcrumbs } from '@/components/ui/TechnicalBreadcrumbs'
 import { NavbarProblemSection } from './NavbarProblemSection'
 
 interface NavbarProps {
@@ -18,7 +19,9 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   const navigate = useNavigate()
 
   const problemMatch = useMatch('/problem/:id')
+  const mockSessionMatch = useMatch('/mock-interview/:sessionId')
   const problemId = problemMatch?.params.id
+  const showDesktopTopBar = Boolean(problemId || mockSessionMatch)
 
   const openSearch = (): void => {
     window.dispatchEvent(new CustomEvent('open-command-palette'))
@@ -27,7 +30,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   return (
     <header
       className={`${
-        problemId ? '' : 'lg:hidden '
+        showDesktopTopBar ? '' : 'lg:hidden '
       }pointer-events-none fixed inset-x-0 top-0 z-50 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
     >
       <div className="pointer-events-auto glass-card mx-auto flex h-13 w-full items-center gap-2 sm:gap-3.5 rounded-full px-2.5 sm:px-3.5 shadow-2xl">
@@ -44,7 +47,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
             </button>
           )}
 
-          {problemId && (
+          {showDesktopTopBar && (
             <button
               type="button"
               className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
@@ -72,11 +75,21 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           </button>
         </div>
 
-        {problemId && <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />}
+        {showDesktopTopBar && <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />}
 
-        {/* Center Section: Problem Breadcrumbs & Controls */}
+        {/* Center Section: Problem Controls or Mock Session Breadcrumbs */}
         <div className="flex-1 min-w-0 flex items-center justify-start overflow-hidden">
-          {problemId !== undefined && <NavbarProblemSection id={problemId} />}
+          {problemId !== undefined ? (
+            <NavbarProblemSection id={problemId} />
+          ) : mockSessionMatch?.params.sessionId ? (
+            <TechnicalBreadcrumbs
+              items={[
+                { label: 'Mock / OA', path: '/mock-interview' },
+                { label: 'Timed Session', active: true },
+              ]}
+              className="hidden lg:flex"
+            />
+          ) : null}
         </div>
 
         {/* Right Section: Search, Appearance, & Telemetry */}

@@ -93,7 +93,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A single pass with a Hash Map checks each complement in O(1) average time, storing up to n visited elements."
   },
   {
     "id": "contains-duplicate",
@@ -192,7 +195,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Inserting elements into a Hash Set checks duplicates in O(1) per element, requiring up to O(n) space."
   },
   {
     "id": "container-with-most-water",
@@ -301,7 +307,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Two inward-moving pointers visit each element at most once using only constant scalar variables."
   },
   {
     "id": "three-sum",
@@ -420,7 +429,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Sorting takes O(n log n) and fixing each element with a two-pointer scan takes O(n^2) time; excluding the output array, auxiliary space is O(1) (or O(log n) for sort stack)."
   },
   {
     "id": "search-in-rotated-sorted-array",
@@ -517,7 +529,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Modified binary search halves the search space on each iteration using constant pointer space."
   },
   {
     "id": "combination-sum",
@@ -646,7 +661,10 @@
       "google",
       "meta",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(2^n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Backtracking explores exponential combinations of candidates up to the target depth, using O(n) recursion stack space."
   },
   {
     "id": "maximum-subarray",
@@ -748,7 +766,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Kadane's algorithm scans the array once, tracking only the current and global maximum subarray sums in O(1) space."
   },
   {
     "id": "jump-game",
@@ -833,7 +854,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Greedy tracking of the farthest reachable index requires a single linear pass and constant extra space."
   },
   {
     "id": "maximum-product-subarray",
@@ -938,7 +962,10 @@
       "bloomberg",
       "google",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Tracking running max and min products in one pass handles negative sign flips in O(n) time and O(1) space."
   },
   {
     "id": "find-minimum-in-rotated-sorted-array",
@@ -1048,7 +1075,10 @@
       "google",
       "meta",
       "microsoft"
-    ]
+    ],
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Binary search discards half of the rotated array each step with constant pointer variables."
   },
   {
     "id": "longest-consecutive-sequence",
@@ -1150,7 +1180,10 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "A Hash Set lets us start counting only at sequence beginnings, visiting each number at most twice in O(n) time and O(n) space."
   },
   {
     "id": "product-of-array-except-self",
@@ -1263,6 +1296,9 @@
       "meta",
       "microsoft",
       "uber"
-    ]
+    ],
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Two passes accumulate prefix and suffix products directly into the output array, using O(1) extra space beyond the result."
   }
 ]
