@@ -23,7 +23,7 @@ export const ReviewPage = (): React.JSX.Element => {
   if (error) {
     return (
       <PageContainer className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] relative">
-        <div className="glass-card border-accent-red/25 rounded-2xl px-10 py-8 text-center">
+        <div className="glass-card border-accent-red/25 rounded-2xl px-5 sm:px-10 py-6 sm:py-8 text-center">
           <p className="text-accent-red font-bold font-geist uppercase tracking-widest text-xs mb-2">
             Sync Error
           </p>
@@ -70,7 +70,7 @@ export const ReviewPage = (): React.JSX.Element => {
                 <BlurText text="Active Review Queue" />
               </h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.2em] font-geist bg-surface-muted/60 px-3 py-1 rounded-full border border-line tnum">
                 <CountUp value={items.length} /> LOGS_DUE
               </span>

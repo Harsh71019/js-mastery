@@ -78,12 +78,12 @@ export const ProblemsPage = (): React.JSX.Element => {
 
   return (
     <PageContainer className="flex flex-col gap-7 relative pb-20">
-      <div className="flex items-center justify-between px-1 relative z-10">
+      <div className="flex flex-wrap items-center justify-between gap-y-2 px-1 relative z-10">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
           <BlurText text="Problems" />
         </h1>
-        <div className="h-px bg-line flex-1 mx-6" />
-        <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist whitespace-nowrap tnum">
+        <div className="h-px bg-line flex-1 mx-3 sm:mx-6 min-w-4" />
+        <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist whitespace-nowrap tnum shrink-0">
           <CountUp value={pagination.total} /> total
         </span>
       </div>

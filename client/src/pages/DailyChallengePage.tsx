@@ -22,7 +22,7 @@ export const DailyChallengePage = (): React.JSX.Element => {
   if (isInitialLoading) {
     return (
       <PageContainer className="flex flex-col justify-center min-h-[calc(100vh-8rem)] relative">
-        <div className="glass-card w-full aspect-video rounded-3xl animate-pulse flex flex-col items-center justify-center gap-4">
+        <div className="glass-card w-full min-h-[240px] sm:aspect-video rounded-3xl animate-pulse flex flex-col items-center justify-center gap-4 p-6">
           <div className="w-12 h-12 rounded-full border border-dashed border-line-strong" />
           <div className="h-4 w-48 border border-dashed border-line rounded-full" />
           <div className="h-3 w-32 border border-dashed border-line rounded-full opacity-50" />
@@ -34,7 +34,7 @@ export const DailyChallengePage = (): React.JSX.Element => {
   if (dailyError && retentionError) {
     return (
       <PageContainer className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] relative">
-        <div className="glass-card border-accent-red/25 rounded-2xl px-10 py-8 text-center">
+        <div className="glass-card border-accent-red/25 rounded-2xl px-5 sm:px-10 py-6 sm:py-8 text-center">
           <p className="text-accent-red font-bold font-geist uppercase tracking-widest text-xs mb-2">
             Protocol Error
           </p>

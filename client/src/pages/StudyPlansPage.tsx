@@ -81,7 +81,7 @@ export const StudyPlansPage = () => {
       {catalog.status === 'error' && (
         <Card className="flex flex-wrap items-center gap-4 p-4 text-sm">
           <p role="alert" className="text-text-secondary">Couldn’t load the study plans.</p>
-          <button type="button" className="rounded-full border border-line bg-surface-muted/70 px-4 py-2 text-xs font-semibold text-accent hover:border-line-strong transition-colors cursor-pointer" onClick={() => {
+          <button type="button" className="min-h-11 rounded-full border border-line bg-surface-muted/70 px-4 py-2 text-xs font-semibold text-accent hover:border-line-strong transition-colors cursor-pointer" onClick={() => {
             setCatalog({ status: 'loading' })
             setRetry((request) => request + 1)
           }}>
@@ -93,8 +93,8 @@ export const StudyPlansPage = () => {
         <p className="text-sm text-text-secondary">No study plans are available.</p>
       )}
       {selected && progressLoaded && (
-        <div className="grid gap-6 md:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
-          <nav aria-label="Choose a study plan" className="grid content-start gap-2 sm:grid-cols-2 md:grid-cols-1">
+        <div className="grid gap-6 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
+          <nav aria-label="Choose a study plan" className="flex overflow-x-auto gap-2 pb-2 lg:flex-col lg:overflow-visible lg:pb-0 no-scrollbar">
             {plans.map((plan) => {
               const problems = plan.stages.flatMap((stage) => stage.problems)
               const completed = problems.filter((problem) => isSolved(problem.id)).length
@@ -105,9 +105,9 @@ export const StudyPlansPage = () => {
                   to={`?plan=${plan.id}`}
                   preventScrollReset
                   aria-current={active ? 'page' : undefined}
-                  className={`glass-card rounded-3xl p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/50 shadow-glow' : 'hover:border-line-strong'}`}
+                  className={`glass-card shrink-0 min-w-[190px] lg:min-w-0 rounded-2xl lg:rounded-3xl p-3.5 lg:p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/50 shadow-glow' : 'hover:border-line-strong'}`}
                 >
-                  <span className="block text-sm font-semibold text-text-primary">{plan.title}</span>
+                  <span className="block text-sm font-semibold text-text-primary whitespace-nowrap lg:whitespace-normal">{plan.title}</span>
                   <span className="mt-1 block text-xs text-text-secondary">{completed} / {problems.length} solved</span>
                 </Link>
               )
@@ -136,7 +136,7 @@ export const StudyPlansPage = () => {
                   to={problemPath(next.id)}
                   className="active-press mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground border border-white/15 shadow-glow hover:bg-accent-strong hover:shadow-glow-strong transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  <span>{solvedCount ? 'Continue' : 'Start'} · {next.title}</span>
+                  <span className="truncate">{solvedCount ? 'Continue' : 'Start'} · {next.title}</span>
                   <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
                 </Link>
               ) : (
@@ -155,7 +155,7 @@ export const StudyPlansPage = () => {
                 <li key={stage.id}>
                   <Card className={stageComplete ? 'border-accent-green/30' : 'border-white/10'}>
                     <div className="border-b border-white/10 px-4 py-4 sm:px-5 flex items-start justify-between gap-4">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-widest font-geist text-foreground-muted/70">
                             Stage {stageIndex + 1}

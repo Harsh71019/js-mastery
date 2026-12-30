@@ -102,9 +102,9 @@ export const ComplexityQuizModal = ({
     >
       <div className="w-full max-w-xl rounded-2xl border border-line-strong bg-[#0d0e14] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.9),0_0_40px_-15px_rgba(79,141,255,0.2)] overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-line bg-surface-muted/80 flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-line bg-surface-muted/80 flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.16em] font-geist bg-accent-green/10 text-accent-green border border-accent-green/30">
                 <CheckCircle2 size={11} />
                 Accepted
@@ -126,7 +126,7 @@ export const ComplexityQuizModal = ({
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto flex flex-col gap-6">
+        <div className="p-4 sm:p-6 overflow-y-auto flex flex-col gap-5 sm:gap-6">
           {!isGraded ? (
             <>
               {/* Time Complexity Selector */}
@@ -151,7 +151,7 @@ export const ComplexityQuizModal = ({
                         type="button"
                         onClick={() => setSelectedTime(opt)}
                         aria-pressed={isSelected}
-                        className={`px-3 py-2.5 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`min-h-11 px-3 py-2.5 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-accent-blue/15 border-accent-blue text-accent-blue shadow-[0_0_14px_-3px_rgba(79,141,255,0.45)]'
                             : 'bg-surface-elevated/60 border-line text-foreground-muted hover:text-foreground hover:border-line-strong hover:bg-surface-elevated'
@@ -186,7 +186,7 @@ export const ComplexityQuizModal = ({
                         type="button"
                         onClick={() => setSelectedSpace(opt)}
                         aria-pressed={isSelected}
-                        className={`px-3 py-2.5 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`min-h-11 px-3 py-2.5 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-accent-purple/15 border-accent-purple text-accent-purple shadow-[0_0_14px_-3px_rgba(155,123,255,0.45)]'
                             : 'bg-surface-elevated/60 border-line text-foreground-muted hover:text-foreground hover:border-line-strong hover:bg-surface-elevated'
@@ -322,7 +322,7 @@ export const ComplexityQuizModal = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-line bg-surface-muted/80 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 border-t border-line bg-surface-muted/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           {!isGraded ? (
             <>
               <span className="text-[11px] text-foreground-muted font-geist">
@@ -334,7 +334,7 @@ export const ComplexityQuizModal = ({
                 onClick={() => void handleConfirm()}
                 disabled={!canSubmit}
                 isLoading={isSubmitting}
-                className="font-geist text-xs font-bold uppercase tracking-wider px-5"
+                className="w-full sm:w-auto min-h-11 sm:min-h-0 font-geist text-xs font-bold uppercase tracking-wider px-5 justify-center"
               >
                 Grade Complexity
               </Button>
@@ -345,11 +345,11 @@ export const ComplexityQuizModal = ({
                 variant="secondary"
                 size="md"
                 onClick={onClose}
-                className="font-geist text-xs font-bold uppercase tracking-wider px-4"
+                className="w-full sm:w-auto min-h-11 sm:min-h-0 font-geist text-xs font-bold uppercase tracking-wider px-4 justify-center"
               >
                 Continue
               </Button>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 {hasFollowUp && onStartFollowUp && (
                   <Button
                     variant="primary"
@@ -358,7 +358,7 @@ export const ComplexityQuizModal = ({
                       onClose()
                       onStartFollowUp()
                     }}
-                    className="font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center gap-1.5 bg-accent-amber hover:bg-accent-amber/90 text-black border-accent-amber"
+                    className="w-full sm:w-auto min-h-11 sm:min-h-0 font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center justify-center gap-1.5 bg-accent-amber hover:bg-accent-amber/90 text-black border-accent-amber"
                   >
                     <Sparkles size={13} />
                     <span>Part 2 Follow-Up</span>
@@ -373,7 +373,7 @@ export const ComplexityQuizModal = ({
                       onClose()
                       onNextProblem()
                     }}
-                    className="font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center gap-1.5"
+                    className="w-full sm:w-auto min-h-11 sm:min-h-0 font-geist text-xs font-bold uppercase tracking-wider px-4 flex items-center justify-center gap-1.5"
                   >
                     <span>Next Problem</span>
                     <ArrowRight size={13} />

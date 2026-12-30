@@ -128,10 +128,10 @@ export const McqProblemView = ({
     <PageContainer className="max-w-3xl">
       <div className="flex flex-col gap-6">
         {/* Navigation Bar */}
-        <div className="flex items-center justify-between py-2 border-b border-white/5">
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-white/5">
           <Link
             to="/quiz"
-            className="flex items-center gap-2 text-text-tertiary hover:text-text-primary text-xs font-geist uppercase tracking-widest transition-colors duration-200"
+            className="flex min-h-11 sm:min-h-0 items-center gap-2 text-text-tertiary hover:text-text-primary text-xs font-geist uppercase tracking-widest transition-colors duration-200 pr-2"
           >
             <ArrowLeft size={14} />
             <span>Quiz Hub</span>
@@ -143,7 +143,7 @@ export const McqProblemView = ({
               size="sm"
               onClick={() => prevId && navigate(`/problem/${prevId}`)}
               disabled={!prevId}
-              className="text-[11px] font-geist uppercase tracking-widest px-2.5 py-1 text-text-tertiary hover:text-text-primary disabled:opacity-30"
+              className="min-h-11 sm:min-h-0 text-[11px] font-geist uppercase tracking-widest px-3 sm:px-2.5 py-2 sm:py-1 text-text-tertiary hover:text-text-primary disabled:opacity-30"
               title="Previous Question (Alt+Left)"
             >
               <ChevronLeft size={14} className="mr-1" />
@@ -154,7 +154,7 @@ export const McqProblemView = ({
               size="sm"
               onClick={() => nextId && navigate(`/problem/${nextId}`)}
               disabled={!nextId}
-              className="text-[11px] font-geist uppercase tracking-widest px-2.5 py-1 text-text-tertiary hover:text-text-primary disabled:opacity-30"
+              className="min-h-11 sm:min-h-0 text-[11px] font-geist uppercase tracking-widest px-3 sm:px-2.5 py-2 sm:py-1 text-text-tertiary hover:text-text-primary disabled:opacity-30"
               title="Next Question (Alt+Right or Enter)"
             >
               Next
@@ -178,7 +178,7 @@ export const McqProblemView = ({
           </div>
 
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-text-primary text-2xl font-bold flex items-center gap-3">
+            <h1 className="text-text-primary text-xl sm:text-2xl font-bold flex flex-wrap items-center gap-2 sm:gap-3">
               {problem.title}
               {isAlreadySolved && (
                 <span className="text-accent-green bg-accent-green/10 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-accent-green/25">
@@ -201,7 +201,7 @@ export const McqProblemView = ({
               <button
                 type="button"
                 onClick={handleRevealAnswer}
-                className="flex items-center gap-1.5 text-accent-blue hover:underline text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                className="flex min-h-11 sm:min-h-0 items-center gap-1.5 px-2 text-accent-blue hover:underline text-[10px] font-bold uppercase tracking-wider cursor-pointer"
               >
                 <Eye size={12} />
                 View Answer
@@ -233,13 +233,13 @@ export const McqProblemView = ({
         {/* Explanation Card */}
         {isSubmitted && (
           <Card
-            className={`p-6 border-l-4 ${
+            className={`p-4 sm:p-6 border-l-4 ${
               isCorrect
                 ? 'border-l-accent-green bg-accent-green/5'
                 : 'border-l-accent-red bg-accent-red/5'
             }`}
           >
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-2 mb-3">
               <p
                 className={`text-base font-bold ${
                   isCorrect ? 'text-accent-green' : 'text-accent-red'
@@ -250,7 +250,7 @@ export const McqProblemView = ({
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex items-center gap-1 text-text-tertiary hover:text-text-primary text-[10px] font-bold uppercase tracking-wider font-geist cursor-pointer"
+                className="flex min-h-11 sm:min-h-0 items-center gap-1 px-2 text-text-tertiary hover:text-text-primary text-[10px] font-bold uppercase tracking-wider font-geist cursor-pointer"
               >
                 <RotateCcw size={12} />
                 Retry
@@ -281,13 +281,13 @@ export const McqProblemView = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               {prevId && (
                 <Button
                   variant="secondary"
                   size="lg"
                   onClick={() => navigate(`/problem/${prevId}`)}
-                  className="flex-1 font-geist text-xs uppercase tracking-widest"
+                  className="flex-1 min-h-11 px-4 py-3 font-geist text-xs uppercase tracking-widest"
                 >
                   ← Previous
                 </Button>
@@ -297,7 +297,7 @@ export const McqProblemView = ({
                   variant="primary"
                   size="lg"
                   onClick={() => navigate(`/problem/${nextId}`)}
-                  className="flex-1 font-geist text-xs uppercase tracking-widest"
+                  className="flex-1 min-h-11 px-4 py-3 font-geist text-xs uppercase tracking-widest"
                 >
                   Next Problem →
                 </Button>
@@ -306,7 +306,7 @@ export const McqProblemView = ({
                   variant="secondary"
                   size="lg"
                   onClick={() => navigate('/quiz')}
-                  className="flex-1 font-geist text-xs uppercase tracking-widest"
+                  className="flex-1 min-h-11 px-4 py-3 font-geist text-xs uppercase tracking-widest"
                 >
                   Return to Quiz Hub
                 </Button>

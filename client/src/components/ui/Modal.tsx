@@ -36,7 +36,7 @@ export const Modal = ({
             variant="secondary"
             size="sm"
             onClick={onCancel}
-            className="uppercase tracking-wider px-4"
+            className="uppercase tracking-wider px-4 max-sm:min-h-11 max-sm:px-4"
           >
             {cancelLabel}
           </Button>
@@ -44,7 +44,7 @@ export const Modal = ({
             variant="danger"
             size="sm"
             onClick={onConfirm}
-            className="uppercase tracking-wider px-5"
+            className="uppercase tracking-wider px-5 max-sm:min-h-11 max-sm:px-4"
           >
             {confirmLabel}
           </Button>

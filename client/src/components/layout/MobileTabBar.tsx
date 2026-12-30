@@ -13,14 +13,14 @@ const PRIMARY_TABS = [
   { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={17} /> },
 ] as const
 
-const SECONDARY_ROUTES = ['/study-plans', '/lists', '/review', '/patterns', '/insights', '/progress', '/stats', '/telemetry']
+const SECONDARY_ROUTES = ['/mock-interview', '/study-plans', '/lists', '/review', '/patterns', '/insights', '/progress', '/stats', '/telemetry']
 
 export const MobileTabBar = ({ onOpenDrawer }: MobileTabBarProps): React.JSX.Element => {
   const location = useLocation()
   const isMoreActive = SECONDARY_ROUTES.some((route) => location.pathname.startsWith(route))
 
   return (
-    <div className="lg:hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="lg:hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <nav
         aria-label="Mobile Bottom Navigation"
         className="glass-card pointer-events-auto mx-auto flex h-15 max-w-md items-center justify-around rounded-full px-2 shadow-2xl"

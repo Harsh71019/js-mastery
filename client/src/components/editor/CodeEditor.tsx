@@ -1,4 +1,4 @@
-import React, { useRef, Suspense, lazy, useImperativeHandle, forwardRef } from 'react'
+import React, { useRef, Suspense, lazy, useImperativeHandle, forwardRef, useState, useEffect } from 'react'
 import type { OnMount } from '@monaco-editor/react'
 import type { editor } from 'monaco-editor'
 
@@ -26,6 +26,30 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
   ({ value, onChange }, ref): React.JSX.Element => {
     const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
     const decorationsRef = useRef<string[]>([])
+    const [isSmallScreen, setIsSmallScreen] = useState(() =>
+      typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false,
+    )
+    const [isTouchDevice, setIsTouchDevice] = useState(() =>
+      typeof window !== 'undefined'
+        ? window.matchMedia('(hover: none) and (pointer: coarse)').matches
+        : false,
+    )
+
+    useEffect(() => {
+      const smallMq = window.matchMedia('(max-width: 767px)')
+      const touchMq = window.matchMedia('(hover: none) and (pointer: coarse)')
+      const handleChange = () => {
+        setIsSmallScreen(smallMq.matches)
+        setIsTouchDevice(touchMq.matches)
+      }
+      handleChange()
+      smallMq.addEventListener('change', handleChange)
+      touchMq.addEventListener('change', handleChange)
+      return () => {
+        smallMq.removeEventListener('change', handleChange)
+        touchMq.removeEventListener('change', handleChange)
+      }
+    }, [])
 
     useImperativeHandle(ref, () => ({
       highlightPattern: (pattern: string) => {
@@ -98,10 +122,10 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           onMount={handleMount}
           options={{
             minimap: { enabled: false },
-            fontSize: typeof window !== 'undefined' && window.innerWidth < 768 ? 13 : 14,
+            fontSize: isSmallScreen ? 16 : 14,
             fontFamily: 'Geist Mono, JetBrains Mono, monospace',
             lineNumbers: 'on',
-            lineNumbersMinChars: 3,
+            lineNumbersMinChars: isSmallScreen ? 2 : 3,
             wordWrap: 'on',
             wrappingIndent: 'indent',
             scrollBeyondLastLine: false,
@@ -114,7 +138,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             quickSuggestions: false,
             suggestOnTriggerCharacters: false,
             parameterHints: { enabled: false },
-            hover: { enabled: true },
+            hover: { enabled: !isTouchDevice },
             wordBasedSuggestions: 'off',
             inlineSuggest: { enabled: false },
             suggest: { showWords: false },

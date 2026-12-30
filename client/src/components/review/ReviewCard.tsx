@@ -57,13 +57,13 @@ export const ReviewCard = ({ item }: ReviewCardProps): React.JSX.Element | null 
               </span>
             )}
           </div>
-          <p className="text-text-primary text-sm sm:text-base font-bold font-geist tracking-tight truncate uppercase transition-colors duration-300 group-hover:text-accent-blue">
+          <p className="text-text-primary text-sm sm:text-base font-bold font-geist tracking-tight line-clamp-2 uppercase transition-colors duration-300 group-hover:text-accent-blue">
             {item.title}
           </p>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-white/5 sm:border-none shrink-0">
-          <div className="flex items-center sm:flex-col sm:items-end gap-2 sm:gap-1.5">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-6 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-white/5 sm:border-none shrink-0">
+          <div className="flex flex-wrap items-center sm:flex-col sm:items-end gap-2 sm:gap-1.5">
             <span className={`text-[9px] font-bold tracking-[0.15em] sm:tracking-[0.2em] border px-2 py-0.5 sm:py-1 rounded-lg font-geist ${overdueColor(item.daysOverdue)} ${overdueBg(item.daysOverdue)} shadow-glow-sm`}>
               {overdueLabel(item.daysOverdue)}
             </span>

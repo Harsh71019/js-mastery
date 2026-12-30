@@ -115,11 +115,11 @@ export const Layout = (): React.JSX.Element => {
         )}
 
         <main
-          className={`min-w-0 flex-1 ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] ${
-            collapsed && !isProblemRoute ? 'lg:pl-11' : ''
+          className={`min-w-0 flex-1 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${
+            collapsed && !isProblemRoute ? 'lg:pl-11' : 'lg:pl-0'
           } ${
             isProblemRoute
-              ? 'pb-0'
+              ? 'pb-[env(safe-area-inset-bottom)] lg:pb-0'
               : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-6'
           }`}
         >

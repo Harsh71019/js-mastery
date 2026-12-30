@@ -47,7 +47,7 @@ export const PatternsPage = (): React.JSX.Element => {
           <button
             type="button"
             onClick={() => handleLaunchDrill()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-accent-amber/40 bg-accent-amber/12 px-3 py-1 text-[10px] font-bold uppercase tracking-wider font-geist text-accent-amber hover:bg-accent-amber/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent-amber/40 bg-accent-amber/12 min-h-11 px-4 sm:min-h-0 sm:px-3 sm:py-1 text-[10px] font-bold uppercase tracking-wider font-geist text-accent-amber hover:bg-accent-amber/20 transition-colors cursor-pointer"
           >
             <Zap size={12} />
             60s Spot the Pattern
@@ -65,7 +65,7 @@ export const PatternsPage = (): React.JSX.Element => {
           </div>
 
           {/* Segmented View Switcher */}
-          <div className="inline-flex items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1 self-start md:self-auto">
+          <div className="flex overflow-x-auto max-w-full no-scrollbar items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1 self-start md:self-auto">
             {(
               [
                 { id: 'roadmap', label: 'DAG Roadmap', icon: <Layers size={14} /> },
@@ -78,7 +78,7 @@ export const PatternsPage = (): React.JSX.Element => {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={[
-                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                  'inline-flex items-center gap-1.5 rounded-xl min-h-11 sm:min-h-0 px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0',
                   activeTab === tab.id
                     ? 'bg-accent text-accent-foreground shadow-glow-sm'
                     : 'text-foreground-muted hover:text-foreground',
@@ -95,43 +95,43 @@ export const PatternsPage = (): React.JSX.Element => {
       {/* Top KPI Summary Strip */}
       {roadmap && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 relative z-10">
-          <div className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted">
+          <div className="glass-card rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
+            <div className="min-w-0 w-full sm:w-auto">
+              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
                 Roadmap Mastery
               </div>
               <div className="font-geist text-2xl font-bold text-foreground tnum mt-1">
                 <CountUp value={roadmap.summary.overallMasteryPct} />%
               </div>
-              <div className="text-[11px] text-foreground-muted font-geist tnum">
+              <div className="text-[11px] text-foreground-muted font-geist tnum truncate">
                 {roadmap.summary.solvedProblems}/{roadmap.summary.totalProblems} solved
               </div>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-accent/12 border border-accent/30 flex items-center justify-center text-accent shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accent/12 border border-accent/30 flex items-center justify-center text-accent shrink-0">
               <Layers size={18} />
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted">
+          <div className="glass-card rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
+            <div className="min-w-0 w-full sm:w-auto">
+              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
                 Nodes Unlocked
               </div>
               <div className="font-geist text-2xl font-bold text-accent-green tnum mt-1">
                 {roadmap.summary.unlockedNodes}/{roadmap.summary.totalNodes}
               </div>
-              <div className="text-[11px] text-foreground-muted font-geist tnum">
+              <div className="text-[11px] text-foreground-muted font-geist tnum truncate">
                 {roadmap.summary.masteredNodes} mastered
               </div>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-accent-green/12 border border-accent-green/30 flex items-center justify-center text-accent-green shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accent-green/12 border border-accent-green/30 flex items-center justify-center text-accent-green shrink-0">
               <Unlock size={18} />
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted">
+          <div className="glass-card rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
+            <div className="min-w-0 w-full sm:w-auto">
+              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
                 FSRS Recall Health
               </div>
               <div className="font-geist text-2xl font-bold text-accent-purple tnum mt-1">
@@ -139,11 +139,11 @@ export const PatternsPage = (): React.JSX.Element => {
                   ? `${roadmap.summary.averageRetrievability}%`
                   : '—'}
               </div>
-              <div className="text-[11px] text-foreground-muted font-geist">
+              <div className="text-[11px] text-foreground-muted font-geist truncate">
                 Power-law retention
               </div>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-accent-purple/12 border border-accent-purple/30 flex items-center justify-center text-accent-purple shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accent-purple/12 border border-accent-purple/30 flex items-center justify-center text-accent-purple shrink-0">
               <Brain size={18} />
             </div>
           </div>
@@ -151,22 +151,22 @@ export const PatternsPage = (): React.JSX.Element => {
           <button
             type="button"
             onClick={() => setActiveTab('drill')}
-            className="glass-card glass-card-hover rounded-2xl p-4 flex items-center justify-between gap-3 text-left cursor-pointer"
+            className="glass-card glass-card-hover rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0 text-left cursor-pointer"
           >
-            <div>
-              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted">
+            <div className="min-w-0 w-full sm:w-auto">
+              <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
                 Drill Recognition
               </div>
               <div className="font-geist text-2xl font-bold text-accent-amber tnum mt-1">
                 {recognitionAccuracyPct !== null ? `${recognitionAccuracyPct}%` : 'Start'}
               </div>
-              <div className="text-[11px] text-foreground-muted font-geist tnum">
+              <div className="text-[11px] text-foreground-muted font-geist tnum truncate">
                 {drillStats.totalAttempts > 0
                   ? `${drillStats.totalAttempts} cards · streak ${drillStats.bestStreak}`
                   : '60s flash trainer'}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-accent-amber/12 border border-accent-amber/30 flex items-center justify-center text-accent-amber shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accent-amber/12 border border-accent-amber/30 flex items-center justify-center text-accent-amber shrink-0">
               <Target size={18} />
             </div>
           </button>
@@ -220,7 +220,7 @@ export const PatternsPage = (): React.JSX.Element => {
                 value={tagSearch}
                 onChange={(e) => setTagSearch(e.target.value)}
                 placeholder="Filter pattern tags..."
-                className="w-full rounded-2xl border border-line bg-surface-muted/80 pl-10 pr-4 py-2.5 text-xs text-foreground placeholder:text-foreground-muted/70 focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl border border-line bg-surface-muted/80 pl-10 pr-4 py-2.5 min-h-11 sm:min-h-0 text-base sm:text-xs text-foreground placeholder:text-foreground-muted/70 focus:outline-none focus:border-accent"
               />
             </div>
 

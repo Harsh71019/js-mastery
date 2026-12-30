@@ -245,10 +245,28 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
 
               {/* Expanded Details and Code View */}
               {isExpanded && (
-                <div className="border-t border-white/[0.08] p-4 bg-black/40 flex flex-col gap-3.5">
+                <div className="border-t border-white/[0.08] p-3.5 sm:p-4 bg-black/40 flex flex-col gap-3.5">
+                  {/* Mobile Runtime & Memory Row */}
+                  {(typeof item.executionTimeMs === 'number' || typeof item.memoryUsageMb === 'number') && (
+                    <div className="flex sm:hidden flex-wrap items-center gap-3 text-xs font-mono">
+                      {typeof item.executionTimeMs === 'number' && (
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-blue/10 border border-accent-blue/20 text-accent-blue">
+                          <Cpu size={12} />
+                          <span>{item.executionTimeMs.toFixed(1)} ms</span>
+                        </div>
+                      )}
+                      {typeof item.memoryUsageMb === 'number' && (
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400">
+                          <HardDrive size={12} />
+                          <span>{item.memoryUsageMb.toFixed(1)} MB</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Telemetry row */}
                   <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-geist">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                       {typeof item.beatsRuntime === 'number' && (
                         <div className="flex items-center gap-1.5 text-accent-green">
                           <Activity size={12} />
@@ -272,7 +290,7 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
                         variant="secondary"
                         size="sm"
                         onClick={() => onLoadCode(code)}
-                        className="text-xs font-geist font-bold flex items-center gap-1.5 py-1 px-3"
+                        className="w-full sm:w-auto min-h-11 sm:min-h-0 text-xs font-geist font-bold flex items-center justify-center gap-1.5 py-2 sm:py-1 px-4 sm:px-3"
                       >
                         <RotateCcw size={12} className="text-accent-blue" />
                         <span>Restore into Editor</span>

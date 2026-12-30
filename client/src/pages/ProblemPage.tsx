@@ -22,12 +22,12 @@ export const ProblemPage = (): React.JSX.Element => {
   if (isLoading) {
     return (
       <div className="flex h-[calc(100dvh-var(--app-header-height))] overflow-hidden">
-        <div className="w-2/5 border-r border-border-default p-5 flex flex-col gap-4">
+        <div className="w-full lg:w-2/5 lg:border-r border-border-default p-4 sm:p-5 flex flex-col gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-6 bg-bg-tertiary rounded animate-pulse" />
           ))}
         </div>
-        <div className="flex-1 bg-bg-primary" />
+        <div className="hidden lg:block flex-1 bg-bg-primary" />
       </div>
     )
   }

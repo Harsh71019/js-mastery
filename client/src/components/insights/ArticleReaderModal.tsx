@@ -63,6 +63,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const [quizSubmitted, setQuizSubmitted] = useState(false)
   const [quizResult, setQuizResult] = useState<Awaited<ReturnType<typeof submitArticleQuiz>> | null>(null)
   const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false)
+  const [quizValidationError, setQuizValidationError] = useState<string | null>(null)
+  const [notesCopied, setNotesCopied] = useState(false)
 
   // Personal Notes State
   const [noteDraft, setNoteContent] = useState<string | null>(null)
@@ -114,6 +116,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
   const handleSelectOption = (questionIdx: number, optionIdx: number) => {
     if (quizSubmitted) return
+    setQuizValidationError(null)
     setSelectedAnswers(prev => ({ ...prev, [questionIdx]: optionIdx }))
   }
 
@@ -121,9 +124,10 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     if (!articleId || !article?.knowledgeCheck) return
     const answers = article.knowledgeCheck.map((_, idx) => selectedAnswers[idx] ?? -1)
     if (answers.some(a => a === -1)) {
-      alert('Please answer all knowledge check questions before submitting.')
+      setQuizValidationError('Please answer all knowledge check questions before submitting.')
       return
     }
+    setQuizValidationError(null)
 
     setIsSubmittingQuiz(true)
     try {
@@ -150,8 +154,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const domainLabel = DOMAIN_LABELS[domainKey] || 'Engineering Architecture'
 
   return (
-    <OverlayDialog label={article?.title ?? "Article reader"} onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md">
-      <div className="glass-card relative w-full max-w-5xl h-[92dvh] max-h-[900px] flex flex-col border-line-strong rounded-3xl shadow-2xl overflow-hidden text-foreground">
+    <OverlayDialog label={article?.title ?? "Article reader"} onDismiss={onClose} dismissOnBackdrop className="flex items-center justify-center p-0 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md">
+      <div className="glass-card relative w-full max-w-5xl h-[100dvh] sm:h-[92dvh] sm:max-h-[900px] flex flex-col border-line-strong rounded-none sm:rounded-3xl shadow-2xl overflow-hidden text-foreground">
         
         {/* Reading Progress Bar */}
         <div className="w-full bg-white/5 h-1">
@@ -175,11 +179,11 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => articleId && toggleBookmarkArticle(articleId)}
-              className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer active-press ${
+              className={`grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-full border transition-colors cursor-pointer active-press ${
                 isBookmarked
                   ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/35'
                   : 'text-foreground-muted border-line bg-surface-muted/60 hover:text-foreground hover:border-line-strong'
@@ -193,13 +197,13 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               <button
                 type="button"
                 onClick={() => articleId && completeArticle(articleId)}
-                className="active-press flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-geist font-bold uppercase tracking-wider bg-accent-green/12 text-accent-green border border-accent-green/25 hover:bg-accent-green/20 transition-all cursor-pointer"
+                className="active-press flex items-center justify-center gap-1.5 px-3.5 h-11 sm:h-9 rounded-full text-xs font-geist font-bold uppercase tracking-wider bg-accent-green/12 text-accent-green border border-accent-green/25 hover:bg-accent-green/20 transition-all cursor-pointer"
               >
                 <CheckCircle2 size={14} />
                 <span className="hidden sm:inline">Mark Read</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-geist font-bold text-accent-green bg-accent-green/12 border border-accent-green/25">
+              <div className="flex items-center justify-center gap-1.5 px-3 h-11 sm:h-9 rounded-full text-xs font-geist font-bold text-accent-green bg-accent-green/12 border border-accent-green/25">
                 <CheckCircle2 size={14} />
                 <span className="hidden sm:inline">Read</span>
               </div>
@@ -210,7 +214,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 href={article.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground border border-line bg-surface-muted/60 hover:border-line-strong transition-colors"
+                className="grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground border border-line bg-surface-muted/60 hover:border-line-strong transition-colors"
                 title="Open Original External Blog"
               >
                 <ExternalLink size={14} />
@@ -220,7 +224,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer ml-1"
+              className="grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer ml-1"
               title="Close Reader (Esc)"
             >
               <X size={16} />
@@ -229,11 +233,11 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-line bg-surface-muted/40 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1.5 px-4 py-2 border-b border-line bg-surface-muted/40 overflow-x-auto no-scrollbar shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('deep-dive')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
+            className={`flex items-center gap-2 min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
               activeTab === 'deep-dive'
                 ? 'bg-accent-purple/20 text-foreground font-bold border-accent-purple/35 shadow-sm'
                 : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
@@ -247,7 +251,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('code')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
+              className={`flex items-center gap-2 min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'code'
                   ? 'bg-accent/20 text-foreground font-bold border-accent/35 shadow-sm'
                   : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
@@ -262,7 +266,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('interview')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
+              className={`flex items-center gap-2 min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'interview'
                   ? 'bg-accent-amber/20 text-foreground font-bold border-accent-amber/35 shadow-sm'
                   : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
@@ -277,7 +281,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('quiz')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
+              className={`flex items-center gap-2 min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap border ${
                 activeTab === 'quiz'
                   ? 'bg-accent-green/20 text-foreground font-bold border-accent-green/35 shadow-sm'
                   : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
@@ -296,7 +300,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('notes')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ml-auto border ${
+            className={`flex items-center gap-2 min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all cursor-pointer whitespace-nowrap ml-auto border ${
               activeTab === 'notes'
                 ? 'bg-accent-purple/20 text-foreground font-bold border-accent-purple/35 shadow-sm'
                 : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
@@ -464,8 +468,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
                     {codeSnippets.length > 0 && (
                       <button
+                        type="button"
                         onClick={() => setActiveTab('code')}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-geist font-bold bg-accent-blue/10 text-accent-blue border border-accent-blue/20 hover:bg-accent-blue/20 transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 min-h-11 sm:min-h-0 px-4 py-2 rounded-xl text-xs font-geist font-bold bg-accent-blue/10 text-accent-blue border border-accent-blue/20 hover:bg-accent-blue/20 transition-all cursor-pointer"
                       >
                         <Code2 size={14} />
                         <span>Inspect Code Patterns ({codeSnippets.length})</span>
@@ -473,8 +478,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                     )}
                     {knowledgeQuestions.length > 0 && (
                       <button
+                        type="button"
                         onClick={() => setActiveTab('quiz')}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-geist font-bold bg-accent-green/10 text-accent-green border border-accent-green/20 hover:bg-accent-green/20 transition-all cursor-pointer ml-auto"
+                        className="flex items-center justify-center gap-2 min-h-11 sm:min-h-0 px-4 py-2 rounded-xl text-xs font-geist font-bold bg-accent-green/10 text-accent-green border border-accent-green/20 hover:bg-accent-green/20 transition-all cursor-pointer ml-auto"
                       >
                         <Sparkles size={14} />
                         <span>Take Knowledge Check Quiz</span>
@@ -509,8 +515,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                           </span>
                         </div>
                         <button
+                          type="button"
                           onClick={() => handleCopyCode(snippet.code, idx)}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-geist text-text-tertiary hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                          className="flex items-center justify-center gap-1.5 min-h-10 sm:min-h-0 px-3 sm:px-2.5 py-1 rounded-lg text-[11px] font-geist text-text-tertiary hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                         >
                           {copiedSnippetIdx === idx ? (
                             <>
@@ -694,11 +701,18 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   </div>
 
                   {!quizSubmitted && !quizResult && (
-                    <div className="pt-4 flex justify-end">
+                    <div className="pt-4 flex flex-col items-end gap-2.5">
+                      {quizValidationError && (
+                        <div className="w-full rounded-xl border border-accent-amber/35 bg-accent-amber/10 px-3.5 py-2.5 text-xs text-accent-amber font-geist flex items-center gap-2">
+                          <AlertTriangle size={14} className="shrink-0" />
+                          <span>{quizValidationError}</span>
+                        </div>
+                      )}
                       <button
+                        type="button"
                         onClick={handleQuizSubmit}
                         disabled={isSubmittingQuiz}
-                        className="px-6 py-2.5 rounded-xl text-xs font-geist font-bold uppercase tracking-wider bg-accent-green hover:bg-accent-green/90 text-black transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                        className="min-h-11 sm:min-h-0 px-6 py-2.5 rounded-xl text-xs font-geist font-bold uppercase tracking-wider bg-accent-green hover:bg-accent-green/90 text-black transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                       >
                         {isSubmittingQuiz ? 'Evaluating...' : 'Submit Answers & Record Score'}
                       </button>
@@ -753,14 +767,23 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   <div className="flex items-center justify-between text-xs text-text-tertiary font-geist pt-2">
                     <span>{noteContent.length} characters</span>
                     <button
+                      type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(noteContent)
-                        alert('Notes copied to clipboard!')
+                        setNotesCopied(true)
+                        setTimeout(() => setNotesCopied(false), 2000)
                       }}
                       disabled={!noteContent.trim()}
-                      className="text-text-secondary hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                      className="min-h-10 sm:min-h-0 px-2 inline-flex items-center gap-1.5 text-text-secondary hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                     >
-                      Copy Notes to Clipboard
+                      {notesCopied ? (
+                        <>
+                          <Check size={12} className="text-accent-green" />
+                          <span className="text-accent-green">Notes copied!</span>
+                        </>
+                      ) : (
+                        <span>Copy Notes to Clipboard</span>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -770,11 +793,11 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 border-t border-white/[0.08] bg-[#121217] flex items-center justify-between text-xs text-text-tertiary font-geist shrink-0">
+        <div className="px-5 py-3 pb-safe border-t border-white/[0.08] bg-[#121217] flex items-center justify-between text-xs text-text-tertiary font-geist shrink-0">
           <div className="flex items-center gap-2">
             <span>Reading Mode</span>
-            <span className="opacity-40">•</span>
-            <span>Esc to exit</span>
+            <span className="hidden sm:inline opacity-40">•</span>
+            <span className="hidden sm:inline">Esc to exit</span>
           </div>
 
           <div className="flex items-center gap-3">

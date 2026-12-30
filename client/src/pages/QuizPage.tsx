@@ -91,7 +91,7 @@ export const QuizPage = (): React.JSX.Element => {
   return (
     <PageContainer className="flex flex-col gap-8 relative pb-20">
       <div className="flex flex-col gap-1 px-1 relative z-10">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <ShinyText
             text="INTELLIGENCE ASSESSMENT HUB"
             className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
@@ -130,18 +130,18 @@ export const QuizPage = (): React.JSX.Element => {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 glass-card px-5 py-3 rounded-full text-[11px] font-geist text-foreground-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 glass-card px-4 sm:px-5 py-3 rounded-2xl sm:rounded-full text-[11px] font-geist text-foreground-muted">
             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-wider">Difficulty Breakdown:</span>
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
               <span>Easy: <strong className="text-text-primary">{stats.byDifficulty.Easy.solved}</strong>/{stats.byDifficulty.Easy.total}</span>
             </div>
-            <span className="text-white/10">•</span>
+            <span className="hidden sm:inline text-white/10">•</span>
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent-amber" />
               <span>Medium: <strong className="text-text-primary">{stats.byDifficulty.Medium.solved}</strong>/{stats.byDifficulty.Medium.total}</span>
             </div>
-            <span className="text-white/10">•</span>
+            <span className="hidden sm:inline text-white/10">•</span>
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent-red" />
               <span>Hard: <strong className="text-text-primary">{stats.byDifficulty.Hard.solved}</strong>/{stats.byDifficulty.Hard.total}</span>
@@ -151,12 +151,14 @@ export const QuizPage = (): React.JSX.Element => {
       )}
       
       <div className="flex flex-col gap-8 relative z-10">
-        <Tabs
-          options={QUIZ_TABS}
-          activeValue={quizType}
-          onChange={(v) => handleQuizTypeChange(v as QuizType)}
-          className="bg-white/[0.02] border-white/5"
-        />
+        <div className="overflow-x-auto -mx-1 px-1 pb-1 no-scrollbar">
+          <Tabs
+            options={QUIZ_TABS}
+            activeValue={quizType}
+            onChange={(v) => handleQuizTypeChange(v as QuizType)}
+            className="bg-white/[0.02] border-white/5 [&_button]:min-h-11 sm:[&_button]:min-h-9 [&_button]:px-4"
+          />
+        </div>
         
         <div className="flex flex-col">
           <div className="glass-card rounded-t-3xl border-b-0 relative z-20">

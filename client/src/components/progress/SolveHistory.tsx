@@ -70,8 +70,8 @@ export const SolveHistory = ({ solvedProblems = {} }: SolveHistoryProps): React.
               className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 py-3 px-3.5 sm:px-4 rounded-xl glass-panel hover:bg-white/[0.04] hover:border-white/20 transition-all duration-200 cursor-pointer mb-2 group select-none"
             >
               <span className="text-text-primary text-sm font-semibold truncate group-hover:text-accent-blue transition-colors">{entry.title}</span>
-              <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <CategoryBadge
                     label={getCategoryTitle(entry.category)}
                     color={getCategoryColor(entry.category)}

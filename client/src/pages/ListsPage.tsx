@@ -154,7 +154,7 @@ export const ListsPage = (): React.JSX.Element => {
         <button
           type="button"
           onClick={() => setModalMode('create')}
-          className="active-press inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase tracking-wider hover:bg-accent-strong transition-all cursor-pointer font-geist shadow-glow hover:shadow-glow-strong"
+          className="active-press inline-flex min-h-11 sm:min-h-0 items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase tracking-wider hover:bg-accent-strong transition-all cursor-pointer font-geist shadow-glow hover:shadow-glow-strong"
         >
           <Plus size={14} />
           <span>New List</span>
@@ -163,8 +163,8 @@ export const ListsPage = (): React.JSX.Element => {
 
       {/* Main Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10 items-start">
-        {/* Left Sidebar: Study List Cards */}
-        <div className="lg:col-span-4 flex flex-col gap-2.5">
+        {/* Left Sidebar: Study List Cards (horizontal pill strip on < lg) */}
+        <div className="lg:col-span-4 flex overflow-x-auto gap-2 pb-2 lg:flex-col lg:overflow-visible lg:pb-0 lg:gap-2.5 no-scrollbar">
           {lists.map((list) => {
             const isSelected = list.id === activeListId
             const colorMeta = getStudyListColorMeta(list.color)
@@ -180,7 +180,7 @@ export const ListsPage = (): React.JSX.Element => {
                   setSelectedId(list.id)
                   setConfirmDeleteId(null)
                 }}
-                className={`w-full text-left rounded-3xl p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
+                className={`shrink-0 min-w-[200px] lg:min-w-0 lg:w-full text-left rounded-2xl lg:rounded-3xl p-3.5 lg:p-4 border transition-all duration-200 cursor-pointer flex flex-col gap-2 lg:gap-2.5 ${
                   isSelected
                     ? 'glass-card border-accent/45 shadow-glow'
                     : 'glass-card hover:border-line-strong'
@@ -259,7 +259,7 @@ export const ListsPage = (): React.JSX.Element => {
                     <button
                       type="button"
                       onClick={() => navigate(`/problem/${nextUnsolvedProblem.id}`)}
-                      className="active-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent-green/15 text-accent-green border border-accent-green/30 hover:bg-accent-green/25 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-geist"
+                      className="active-press inline-flex min-h-11 sm:min-h-0 items-center gap-1.5 px-4 sm:px-3.5 py-2 sm:py-1.5 rounded-full bg-accent-green/15 text-accent-green border border-accent-green/30 hover:bg-accent-green/25 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-geist"
                     >
                       <Play size={12} className="fill-current" />
                       <span>Practice Next</span>
@@ -271,18 +271,18 @@ export const ListsPage = (): React.JSX.Element => {
                     onClick={() => setModalMode('edit')}
                     aria-label="Edit list"
                     title="Edit list"
-                    className="grid h-8 w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer active-press"
+                    className="grid min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 sm:w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer active-press"
                   >
                     <Pencil size={13} />
                   </button>
 
                   {!activeList.isDefault &&
                     (confirmDeleteId === activeList.id ? (
-                      <div className="flex items-center gap-1.5 bg-accent-red/10 border border-accent-red/30 rounded-full px-3 py-1">
+                      <div className="flex items-center gap-1.5 bg-accent-red/10 border border-accent-red/30 rounded-full pl-3.5 pr-1 py-0.5 min-h-11 sm:min-h-0">
                         <button
                           type="button"
                           onClick={() => handleDeleteConfirm(activeList.id)}
-                          className="text-[10px] font-bold uppercase tracking-wider text-accent-red hover:underline cursor-pointer font-geist"
+                          className="min-h-11 sm:min-h-0 px-1 text-[10px] font-bold uppercase tracking-wider text-accent-red hover:underline cursor-pointer font-geist"
                         >
                           Confirm Delete
                         </button>
@@ -290,7 +290,7 @@ export const ListsPage = (): React.JSX.Element => {
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           aria-label="Cancel delete"
-                          className="text-foreground-muted hover:text-foreground cursor-pointer"
+                          className="grid min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-7 sm:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground cursor-pointer"
                         >
                           <X size={12} />
                         </button>
@@ -301,7 +301,7 @@ export const ListsPage = (): React.JSX.Element => {
                         onClick={() => setConfirmDeleteId(activeList.id)}
                         aria-label="Delete list"
                         title="Delete list"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-accent-red hover:border-accent-red/35 transition-colors cursor-pointer active-press"
+                        className="grid min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 sm:w-8 place-items-center rounded-full bg-surface-muted/70 border border-line text-foreground-muted hover:text-accent-red hover:border-accent-red/35 transition-colors cursor-pointer active-press"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -339,7 +339,7 @@ export const ListsPage = (): React.JSX.Element => {
               <button
                 type="button"
                 onClick={() => navigate('/problems')}
-                className="active-press mt-2 px-4 py-2 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-xs font-bold uppercase tracking-wider text-foreground transition-colors cursor-pointer font-geist"
+                className="active-press mt-2 min-h-11 sm:min-h-0 px-5 sm:px-4 py-2 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-xs font-bold uppercase tracking-wider text-foreground transition-colors cursor-pointer font-geist"
               >
                 Browse Problems
               </button>

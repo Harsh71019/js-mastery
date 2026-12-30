@@ -239,7 +239,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           <button
             type="button"
             onClick={() => onTabChange('testcase')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer border ${
+            className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer border ${
               activeBottomTab === 'testcase'
                 ? 'bg-surface-elevated text-foreground border-accent/35 shadow-glow-sm'
                 : 'text-foreground-muted hover:text-foreground border-transparent hover:bg-surface-elevated/50'
@@ -252,7 +252,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           <button
             type="button"
             onClick={() => onTabChange('result')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer relative border ${
+            className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-xs font-semibold font-geist tracking-wide flex items-center gap-1.5 transition-all cursor-pointer relative border ${
               activeBottomTab === 'result'
                 ? 'bg-surface-elevated text-foreground border-accent/35 shadow-glow-sm'
                 : 'text-foreground-muted hover:text-foreground border-transparent hover:bg-surface-elevated/50'
@@ -298,7 +298,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => onSelectCase(idx)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       activeCaseIndex === idx
                         ? 'bg-surface-elevated text-foreground border border-line-strong shadow-sm'
                         : 'bg-surface-muted/60 text-foreground-muted hover:text-foreground border border-line'
@@ -317,7 +317,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                   <button
                     type="button"
                     onClick={onAddCustomCase}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium font-geist text-foreground-muted hover:text-foreground bg-surface-muted/40 hover:bg-surface-elevated border border-dashed border-line hover:border-line-strong flex items-center gap-1 transition-all cursor-pointer"
+                    className="px-3 py-1.5 max-lg:min-h-11 rounded-full text-xs font-medium font-geist text-foreground-muted hover:text-foreground bg-surface-muted/40 hover:bg-surface-elevated border border-dashed border-line hover:border-line-strong flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap"
                     title="Add custom test case"
                   >
                     <Plus size={13} />
@@ -330,7 +330,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                 <button
                   type="button"
                   onClick={onResetTestcases}
-                  className="text-[11px] font-geist text-text-tertiary hover:text-text-secondary flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-[11px] font-geist text-text-tertiary hover:text-text-secondary flex items-center gap-1.5 max-lg:min-h-11 max-lg:px-2.5 transition-colors cursor-pointer"
                   title="Reset to problem default test cases"
                 >
                   <RotateCcw size={11} />
@@ -342,8 +342,8 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             {/* Selected Test Case Details */}
             {currentTest ? (
               <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-muted/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold font-geist text-text-primary uppercase tracking-wider">
                       Input Configuration (Case {activeCaseIndex + 1})
                     </span>
@@ -359,7 +359,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteCase(activeCaseIndex)}
-                        className="text-text-tertiary hover:text-accent-red transition-colors flex items-center gap-1 text-[11px] font-geist cursor-pointer"
+                        className="text-text-tertiary hover:text-accent-red transition-colors flex items-center gap-1 text-[11px] font-geist max-lg:min-h-11 max-lg:px-2.5 cursor-pointer"
                         title="Delete this custom test case"
                       >
                         <Trash2 size={12} />
@@ -381,29 +381,34 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     />
                     {inputError && <span className="text-[11px] text-accent-red font-geist">{inputError}</span>}
                     <div className="flex items-center gap-2 justify-end">
-                      <Button variant="ghost" size="sm" onClick={handleCancelEditing}>
+                      <Button variant="ghost" size="sm" onClick={handleCancelEditing} className="max-lg:min-h-11">
                         Cancel
                       </Button>
-                      <Button variant="primary" size="sm" onClick={handleApplyInput}>
+                      <Button variant="primary" size="sm" onClick={handleApplyInput} className="max-lg:min-h-11">
                         Save Input
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <div className="relative group">
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
+                          Input
+                        </span>
+                        {onUpdateCaseInput && (
+                          <button
+                            type="button"
+                            onClick={handleStartEditing}
+                            className="px-3 py-1 max-lg:min-h-11 rounded-full bg-surface-elevated border border-line hover:border-line-strong text-[11px] font-geist text-foreground-muted hover:text-foreground transition-all cursor-pointer"
+                          >
+                            Edit Input
+                          </button>
+                        )}
+                      </div>
                       <pre className="p-3 rounded-lg bg-[#050505] border border-white/5 font-mono text-xs text-text-secondary leading-relaxed overflow-x-auto">
                         <code>{stringifyPretty(currentTest.input)}</code>
                       </pre>
-                      {onUpdateCaseInput && (
-                        <button
-                          type="button"
-                          onClick={handleStartEditing}
-                          className="absolute top-2 right-2 px-3 py-1 rounded-full bg-surface-elevated border border-line hover:border-line-strong text-[10px] font-geist text-foreground-muted hover:text-foreground transition-all cursor-pointer opacity-80 group-hover:opacity-100"
-                        >
-                          Edit Input
-                        </button>
-                      )}
                     </div>
 
                     {currentTest.expected !== undefined && (
@@ -421,15 +426,15 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
                 {/* Quick Run Action */}
                 {onRun && (
-                  <div className="mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
+                  <div className="mt-2 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
                     <span className="text-[11px] text-text-tertiary font-geist">
-                      Run your code with these input arguments to inspect outputs & logs.
+                      Run your code with these input arguments to inspect outputs &amp; logs.
                     </span>
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={onRun}
-                      className="text-xs font-geist font-bold flex items-center gap-1.5"
+                      className="text-xs font-geist font-bold flex items-center gap-1.5 max-lg:min-h-11"
                     >
                       <Play size={12} className="text-accent-blue" />
                       <span>Run Code</span>
@@ -505,8 +510,8 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
                 {/* LeetCode Benchmark Banner */}
                 {(beatsRuntime !== undefined || beatsMemory !== undefined) && (
-                  <div className="px-4 sm:px-6 py-2 bg-black/40 border-b border-white/[0.06] flex items-center justify-between gap-4 flex-wrap text-xs">
-                    <div className="flex items-center gap-6">
+                  <div className="px-4 sm:px-6 py-2 bg-black/40 border-b border-white/[0.06] flex items-center justify-between gap-3 flex-wrap text-xs">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
                       {beatsRuntime !== undefined && (
                         <div className="flex items-center gap-2">
                           <Activity size={13} className="text-accent-green" />
@@ -542,7 +547,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => onSelectCase(idx)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-geist flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-xs font-semibold font-geist flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                         activeCaseIndex === idx
                           ? 'bg-surface-elevated text-foreground border border-line-strong'
                           : 'bg-surface-muted/50 text-foreground-muted hover:text-foreground border border-line'

@@ -45,16 +45,17 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
       ]
 
   return (
-    <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0 flex-1">
+    <div className="flex items-center justify-between gap-1.5 sm:gap-4 min-w-0 flex-1">
       {/* Mobile Back Button & Title */}
-      <div className="flex lg:hidden items-center gap-2 min-w-0 flex-1">
+      <div className="flex lg:hidden items-center gap-1.5 min-w-0 flex-1">
         <button
           type="button"
           onClick={() => navigate(backPath)}
-          className="grid place-items-center h-9 w-9 rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors shrink-0 cursor-pointer active-press"
+          aria-label="Back to problems"
+          className="grid place-items-center h-11 w-11 rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors shrink-0 cursor-pointer active-press"
           title={`Back to ${isQuiz ? 'Quiz Hub' : 'Problems'}`}
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={15} />
         </button>
         <span className="text-xs font-semibold text-foreground font-geist truncate">
           {problem.title}
@@ -76,29 +77,29 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <BookmarkListButton problemId={problem.id} showListMenu />
           <div className="flex items-center bg-surface-muted/70 rounded-full border border-line p-0.5">
             <button
               type="button"
               onClick={() => prevId && navigate(`/problem/${prevId}`)}
               disabled={prevId === null}
-              className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated disabled:opacity-25 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
+              className="grid h-10 w-10 lg:h-7 lg:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated disabled:opacity-25 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
               aria-label="Previous problem"
               title="Previous problem"
             >
-              <ChevronLeft size={13} />
+              <ChevronLeft size={14} />
             </button>
             <div className="w-px h-3 bg-line mx-0.5" />
             <button
               type="button"
               onClick={() => nextId && navigate(`/problem/${nextId}`)}
               disabled={nextId === null}
-              className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated disabled:opacity-25 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
+              className="grid h-10 w-10 lg:h-7 lg:w-7 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated disabled:opacity-25 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer"
               aria-label="Next problem"
               title="Next problem"
             >
-              <ChevronRight size={13} />
+              <ChevronRight size={14} />
             </button>
           </div>
           <span className="hidden sm:inline-flex items-center rounded-full border border-line bg-surface-muted/60 px-2.5 py-1 text-[10px] font-semibold text-foreground-muted font-geist uppercase tracking-wider tabular-nums">

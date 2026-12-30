@@ -99,18 +99,18 @@ export const MockScorecardView = ({
   ]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 pb-safe space-y-6">
       {/* Top Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBackToLobby}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-0 px-2 -ml-2 text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} />
           Back to Mock Lobby
         </button>
-        <Button variant="primary" size="sm" onClick={onStartAnother}>
+        <Button variant="primary" size="sm" onClick={onStartAnother} className="min-h-11 sm:min-h-0">
           <RotateCcw size={13} />
           New Timed Session
         </Button>
@@ -118,7 +118,7 @@ export const MockScorecardView = ({
 
       {/* Hero Scorecard Banner */}
       <div
-        className={`rounded-3xl border border-line bg-surface-muted/50 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${style.glow}`}
+        className={`rounded-3xl border border-line bg-surface-muted/50 p-4 sm:p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${style.glow}`}
       >
         <div className="space-y-3">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -282,8 +282,8 @@ export const MockScorecardView = ({
       </div>
 
       {/* Per-Problem Breakdown */}
-      <div className="rounded-2xl border border-line bg-surface-muted/35 p-5 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl border border-line bg-surface-muted/35 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted font-geist">
             Per-Problem Telemetry Breakdown
           </h2>
@@ -300,7 +300,7 @@ export const MockScorecardView = ({
                 key={p.problemId}
                 className="rounded-2xl border border-line bg-bg-secondary/70 p-4 space-y-3"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[11px] font-geist font-bold text-foreground-muted">
@@ -352,13 +352,13 @@ export const MockScorecardView = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-line text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
                   <span className="text-foreground-muted font-geist text-[11px]">
                     Checklist: {p.checklistCompleted}/{p.checklistTotal} · Edge Cases: {p.edgeCaseCoveragePct}%
                   </span>
                   <Link
                     to={`/problem/${encodeURIComponent(p.problemId)}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent-blue hover:underline"
+                    className="inline-flex items-center gap-1 min-h-11 sm:min-h-0 text-xs font-semibold text-accent-blue hover:underline"
                   >
                     Review Solution
                     <ExternalLink size={12} />

@@ -161,7 +161,7 @@ export const StatsPage = (): React.JSX.Element => {
                   title="Neural Coverage"
                   accent="purple"
                 />
-                <Card spotlightColor="#9b7bff" className="p-6 flex-1 flex items-center justify-center relative overflow-hidden">
+                <Card spotlightColor="#9b7bff" className="p-4 sm:p-6 flex-1 flex items-center justify-center relative overflow-visible">
                   <MasteryRadar scores={coverage} size={260} />
                 </Card>
               </section>
@@ -242,32 +242,32 @@ export const StatsPage = (): React.JSX.Element => {
                 title="Recall Mastery"
                 accent="amber"
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
                   <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Total Recalls</span>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.totalRecalls}</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.totalRecalls}</span>
                     <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">Generations</span>
                   </div>
                 </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
+                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
                   <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Unique Problems Recalled</span>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.uniqueRecalled}</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.uniqueRecalled}</span>
                     <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest">Active Logs</span>
                   </div>
                 </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
+                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
                   <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Recall Success Rate</span>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.successRate}%</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.successRate}%</span>
                     <span className="text-[10px] font-bold text-accent-green uppercase tracking-widest">Accuracy</span>
                   </div>
                 </Card>
-                <Card className="p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2 relative overflow-hidden">
+                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-accent-amber/5 blur-3xl rounded-full -mr-16 -mt-16" />
                   <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Highest Stability</span>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1 min-w-0">
                     <span className="text-sm font-bold text-text-primary truncate uppercase tracking-tight">{recallStats.mostRecalledTitle}</span>
                     <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">{recallStats.mostRecalledCount} Recalls</span>
                   </div>

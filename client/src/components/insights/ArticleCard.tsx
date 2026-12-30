@@ -57,7 +57,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
   return (
     <Card
       onClick={handleCardClick}
-      className="p-5 flex flex-col h-full border-white/[0.08] hover:border-accent-purple/40 hover:bg-white/[0.02] transition-all duration-300 relative group/art cursor-pointer"
+      className="p-4 sm:p-5 flex flex-col h-full border-white/[0.08] hover:border-accent-purple/40 hover:bg-white/[0.02] transition-all duration-300 relative group/art cursor-pointer"
     >
       <div className="flex justify-between items-start mb-3 gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -122,7 +122,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-auto pt-3 border-t border-white/5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-auto pt-3 border-t border-white/5">
         <div className="flex items-center gap-3 text-[11px] font-geist text-text-tertiary">
           <div className="flex items-center gap-1">
             <Clock size={12} className="opacity-70" />
@@ -138,7 +138,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
           <button
             type="button"
             onClick={handleToggleBookmark}
-            className={`active-press grid h-9 w-9 place-items-center rounded-full border transition-all cursor-pointer ${
+            className={`active-press grid min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-9 sm:w-9 place-items-center rounded-full border transition-all cursor-pointer ${
               isBookmarked
                 ? 'text-accent-purple bg-accent-purple/15 border-accent-purple/35 shadow-sm'
                 : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated'
@@ -152,7 +152,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             <button
               type="button"
               onClick={handleComplete}
-              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:bg-accent-green/20 cursor-pointer h-9 px-3.5 rounded-full bg-accent-green/10 border border-accent-green/25 transition-colors"
+              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-green hover:bg-accent-green/20 cursor-pointer min-h-11 sm:min-h-0 sm:h-9 px-3.5 rounded-full bg-accent-green/10 border border-accent-green/25 transition-colors"
             >
               Mark Read
             </button>
@@ -160,7 +160,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             <button
               type="button"
               onClick={() => onOpenReader && onOpenReader(article)}
-              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:bg-accent-purple/20 cursor-pointer h-9 px-3.5 rounded-full bg-accent-purple/10 border border-accent-purple/25 transition-colors flex items-center gap-1.5"
+              className="active-press text-[10px] font-bold uppercase tracking-wider font-geist text-accent-purple hover:bg-accent-purple/20 cursor-pointer min-h-11 sm:min-h-0 sm:h-9 px-3.5 rounded-full bg-accent-purple/10 border border-accent-purple/25 transition-colors flex items-center gap-1.5"
             >
               <BookOpen size={11} />
               <span>Read</span>
@@ -172,7 +172,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, onOpenReader 
             target="_blank"
             rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
-            className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+            className="grid min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-9 sm:w-9 place-items-center rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
             title="Open external original blog"
           >
             <ArrowUpRight size={15} />

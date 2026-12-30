@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { ActivityDay } from '@/hooks/useActivityGraph'
 
 interface ActivityGraphProps {
@@ -56,6 +56,15 @@ const buildGridData = (days: readonly ActivityDay[]): GridData => {
 
 export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps): React.JSX.Element => {
   const { grid, monthLabels } = useMemo(() => buildGridData(days), [days])
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [selectedDay, setSelectedDay] = useState<ActivityDay | null>(null)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el) {
+      el.scrollLeft = el.scrollWidth
+    }
+  }, [grid.length])
 
   if (grid.length === 0) {
     return (
@@ -68,8 +77,13 @@ export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps)
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="overflow-x-auto scrollbar-none">
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <div className="flex sm:hidden items-center justify-between text-[10px] font-bold uppercase tracking-wider text-text-tertiary font-geist">
+        <span>← Scroll history</span>
+        <span>Tap a day to inspect</span>
+      </div>
+
+      <div ref={scrollRef} className="overflow-x-auto scrollbar-none">
         <div className="inline-flex flex-col gap-2">
           <div className="relative h-4" style={{ marginLeft: 36 }}>
             {monthLabels.map(({ label, colIndex }) => (
@@ -109,26 +123,40 @@ export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps)
               }}
             >
               {grid.flatMap((week, wi) =>
-                week.map((day, di) => (
-                  <div
-                    key={`${wi}-${di}`}
-                    className="rounded-[2px] transition-all duration-300 hover:scale-125 hover:z-10 cursor-crosshair"
-                    style={{ 
-                      backgroundColor: day ? getCellColor(day.count) : 'transparent',
-                      boxShadow: day && day.count > 4 ? `0 0 8px ${getCellColor(day.count)}44` : 'none'
-                    }}
-                    title={
-                      day
-                        ? `${day.count} nodes verified on ${day.date}`
-                        : undefined
-                    }
-                  />
-                )),
+                week.map((day, di) => {
+                  const isSelected = Boolean(day && selectedDay?.date === day.date)
+                  return (
+                    <button
+                      key={`${wi}-${di}`}
+                      type="button"
+                      disabled={!day}
+                      onClick={() => day && setSelectedDay((prev) => (prev?.date === day.date ? null : day))}
+                      className={`rounded-[2px] transition-all duration-300 hover:scale-125 hover:z-10 ${
+                        day ? 'cursor-pointer' : 'pointer-events-none'
+                      } ${isSelected ? 'ring-1 ring-white scale-125 z-10' : ''}`}
+                      style={{
+                        backgroundColor: day ? getCellColor(day.count) : 'transparent',
+                        boxShadow: day && day.count > 4 ? `0 0 8px ${getCellColor(day.count)}44` : 'none',
+                      }}
+                      title={day ? `${day.count} nodes verified on ${day.date}` : undefined}
+                      aria-label={day ? `${day.date}: ${day.count} solved` : undefined}
+                    />
+                  )
+                }),
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {selectedDay && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-geist">
+          <span className="font-bold text-text-primary">{selectedDay.date}</span>
+          <span className="text-accent-green font-semibold tnum">
+            {selectedDay.count} node{selectedDay.count === 1 ? '' : 's'} verified
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-white/5 pt-4 sm:ml-9">
         <span className="text-[10px] font-bold text-text-tertiary font-geist uppercase tracking-widest">
