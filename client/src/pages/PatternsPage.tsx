@@ -6,7 +6,7 @@ import { PatternCard } from '@/components/patterns/PatternCard'
 import { PatternRoadmapDag } from '@/components/patterns/PatternRoadmapDag'
 import { PatternFlashDrill } from '@/components/patterns/PatternFlashDrill'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { AnimatedListItem, BlurText, CountUp, ShinyText } from '@/components/bits'
+import { AnimatedListItem, CountUp } from '@/components/bits'
 import type { PatternNodeId } from '@/types/patternRoadmap'
 
 type PatternsTab = 'roadmap' | 'drill' | 'tags'
@@ -36,60 +36,43 @@ export const PatternsPage = (): React.JSX.Element => {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-7 relative pb-20">
-      {/* Header + Mode Switcher */}
-      <div className="flex flex-col gap-4 px-1 relative z-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ShinyText
-            text="FAANG PATTERN ROADMAP & RECOGNITION LAB"
-            className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
-          />
-          <button
-            type="button"
-            onClick={() => handleLaunchDrill()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-accent-amber/40 bg-accent-amber/12 min-h-11 px-4 sm:min-h-0 sm:px-3 sm:py-1 text-[10px] font-bold uppercase tracking-wider font-geist text-accent-amber hover:bg-accent-amber/20 transition-colors cursor-pointer"
-          >
-            <Zap size={12} />
-            60s Spot the Pattern
-          </button>
+    <PageContainer className="flex flex-col gap-5 relative pb-20">
+      {/* Compact Mode Switcher Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
+        {/* Segmented View Switcher */}
+        <div className="flex overflow-x-auto max-w-full no-scrollbar items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1">
+          {(
+            [
+              { id: 'roadmap', label: 'DAG Roadmap', icon: <Layers size={14} /> },
+              { id: 'drill', label: '60s Flash Drill', icon: <Zap size={14} /> },
+              { id: 'tags', label: `All Tags (${patterns.length})`, icon: <Tag size={14} /> },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={[
+                'inline-flex items-center gap-1.5 rounded-xl min-h-11 sm:min-h-0 px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0',
+                activeTab === tab.id
+                  ? 'bg-accent text-accent-foreground shadow-glow-sm'
+                  : 'text-foreground-muted hover:text-foreground',
+              ].join(' ')}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              <BlurText text="Pattern Roadmap" />
-            </h1>
-            <p className="text-xs sm:text-sm text-foreground-muted mt-1">
-              Master algorithmic dependencies, monitor FSRS memory decay per pattern, and drill 60-second recognition.
-            </p>
-          </div>
-
-          {/* Segmented View Switcher */}
-          <div className="flex overflow-x-auto max-w-full no-scrollbar items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1 self-start md:self-auto">
-            {(
-              [
-                { id: 'roadmap', label: 'DAG Roadmap', icon: <Layers size={14} /> },
-                { id: 'drill', label: '60s Flash Drill', icon: <Zap size={14} /> },
-                { id: 'tags', label: `All Tags (${patterns.length})`, icon: <Tag size={14} /> },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={[
-                  'inline-flex items-center gap-1.5 rounded-xl min-h-11 sm:min-h-0 px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0',
-                  activeTab === tab.id
-                    ? 'bg-accent text-accent-foreground shadow-glow-sm'
-                    : 'text-foreground-muted hover:text-foreground',
-                ].join(' ')}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => handleLaunchDrill()}
+          className="inline-flex items-center gap-1.5 rounded-full border border-accent-amber/40 bg-accent-amber/12 min-h-11 px-4 sm:min-h-0 sm:px-3 sm:py-1.5 text-[10px] font-bold uppercase tracking-wider font-geist text-accent-amber hover:bg-accent-amber/20 transition-colors cursor-pointer"
+        >
+          <Zap size={12} />
+          60s Spot the Pattern
+        </button>
       </div>
 
       {/* Top KPI Summary Strip */}

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import {
-  Clock,
   ShieldAlert,
   Play,
   SlidersHorizontal,
@@ -158,23 +157,7 @@ export const MockSetupLobby = ({
   const pastSessions = sessions.filter((s) => s.status !== 'active')
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent-blue/25 bg-accent-blue/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-accent-blue font-geist mb-2">
-            <Clock size={12} />
-            FAANG Timed Simulation
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Mock Interview &amp; Online Assessment
-          </h1>
-          <p className="text-sm text-foreground-muted mt-1 max-w-2xl">
-            Train under strict FAANG interview pressure. Hints, skeleton hints, solution tabs, and JS Mentor stay locked while the clock is running.
-          </p>
-        </div>
-      </div>
-
+    <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-4 space-y-5">
       {/* Active Session Resume Banner */}
       {activeSession && (
         <div className="rounded-2xl border border-accent-amber/35 bg-accent-amber/[0.08] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

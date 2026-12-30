@@ -7,7 +7,6 @@ import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Tabs } from '@/components/ui/Tabs'
 import { StatCard } from '@/components/progress/StatCard'
-import { BlurText, ShinyText } from '@/components/bits'
 
 interface QuizStatsData {
   totalQuizzes: number
@@ -89,22 +88,7 @@ export const QuizPage = (): React.JSX.Element => {
 
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-20">
-      <div className="flex flex-col gap-1 px-1 relative z-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <ShinyText
-            text="INTELLIGENCE ASSESSMENT HUB"
-            className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
-          />
-          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist whitespace-nowrap">
-            Session: Quiz_Mode
-          </span>
-        </div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          <BlurText text="Quiz Hub" />
-        </h1>
-      </div>
-
+    <PageContainer className="flex flex-col gap-5 relative pb-20">
       {stats && (
         <div className="flex flex-col gap-4 relative z-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

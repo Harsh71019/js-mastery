@@ -4,7 +4,6 @@ import { ArrowRight, Check, Circle } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { BlurText, ShinyText } from '@/components/bits'
 import { useProgress } from '@/hooks/useProgress'
 import { useProgressStore } from '@/store/useProgressStore'
 import type { ProblemSummary } from '@/types/problem'
@@ -61,20 +60,7 @@ export const StudyPlansPage = () => {
   const next = exercises.find((problem) => !isSolved(problem.id))
 
   return (
-    <PageContainer className="flex flex-col gap-6 pb-12">
-      <header className="flex flex-col gap-1.5">
-        <ShinyText
-          text="STRUCTURED TRACKS"
-          className="font-geist text-[10px] font-bold uppercase tracking-[0.22em]"
-        />
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          <BlurText text="Study Plans" />
-        </h1>
-        <p className="mt-1 text-sm text-foreground-muted">
-          Follow an ordered set of exercises. Problems you’ve already solved count toward each plan.
-        </p>
-      </header>
-
+    <PageContainer className="flex flex-col gap-5 pb-12">
       {(catalog.status === 'loading' || (catalog.status === 'ready' && !progressLoaded)) && (
         <p role="status" className="text-sm text-text-secondary">Loading study plans…</p>
       )}

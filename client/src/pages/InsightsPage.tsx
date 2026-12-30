@@ -20,7 +20,7 @@ import { RADIO_PLAYBOOKS, RADIO_STAGE_META } from '@/data/radioPlaybooks'
 import { useProgressStore } from '@/store/useProgressStore'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Select } from '@/components/ui/Select'
-import { BlurText, RubberSegment, ShinyText } from '@/components/bits'
+import { RubberSegment } from '@/components/bits'
 import type { Article, ArticleDomain } from '@/types/article'
 import type { RadioPlaybook } from '@/types/systemDesign'
 
@@ -189,7 +189,7 @@ export const InsightsPage: React.FC = () => {
   )
 
   return (
-    <PageContainer className="flex flex-col gap-10 relative pb-24">
+    <PageContainer className="flex flex-col gap-5 relative pb-24">
       {/* Reader Modal */}
       {activeArticleId && (
         <ArticleReaderModal
@@ -210,68 +210,51 @@ export const InsightsPage: React.FC = () => {
         />
       )}
 
-      {/* Header Telemetry */}
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between relative z-10">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <ShinyText
-              text="KNOWLEDGE REPOSITORY & INTERACTIVE READER"
-              className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
-            />
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-2.5 sm:gap-3 relative z-10">
+        <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-accent-purple/10 flex items-center justify-center text-accent-purple shrink-0">
+            <Flame size={17} className="fill-accent-purple/30 animate-pulse" />
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            <BlurText text="Engineering Insights & System Architecture" />
-          </h1>
-          <p className="text-text-tertiary text-sm max-w-xl leading-relaxed font-medium">
-            Curated architectural postmortems, performance breakdowns, JavaScript internals, and system design patterns from world-class engineering teams. Read in-depth, inspect production code, take notes, and verify retention with knowledge quizzes.
-          </p>
+          <div>
+            <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Streak</div>
+            <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readingStreak}D</div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-2.5 sm:gap-3 w-full xl:w-auto shrink-0">
-          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
-            <div className="w-8 h-8 rounded-full bg-accent-purple/10 flex items-center justify-center text-accent-purple shrink-0">
-              <Flame size={17} className="fill-accent-purple/30 animate-pulse" />
-            </div>
-            <div>
-              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Streak</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readingStreak}D</div>
-            </div>
+        <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-accent-amber/10 flex items-center justify-center text-accent-amber shrink-0">
+            <Trophy size={17} />
           </div>
-
-          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
-            <div className="w-8 h-8 rounded-full bg-accent-amber/10 flex items-center justify-center text-accent-amber shrink-0">
-              <Trophy size={17} />
-            </div>
-            <div>
-              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Read</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readArticlesCount}</div>
-            </div>
+          <div>
+            <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Read</div>
+            <div className="text-base sm:text-lg font-bold font-geist text-foreground">{readArticlesCount}</div>
           </div>
+        </div>
 
-          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
-            <div className="w-8 h-8 rounded-full bg-accent-green/10 flex items-center justify-center text-accent-green shrink-0">
-              <Sparkles size={17} />
-            </div>
-            <div>
-              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Mastered</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{quizzesPassedCount}</div>
-            </div>
+        <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-accent-green/10 flex items-center justify-center text-accent-green shrink-0">
+            <Sparkles size={17} />
           </div>
+          <div>
+            <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Mastered</div>
+            <div className="text-base sm:text-lg font-bold font-geist text-foreground">{quizzesPassedCount}</div>
+          </div>
+        </div>
 
-          <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
-            <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
-              <Edit3 size={17} />
-            </div>
-            <div>
-              <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Notes</div>
-              <div className="text-base sm:text-lg font-bold font-geist text-foreground">{notesCount}</div>
-            </div>
+        <div className="glass-card rounded-2xl p-3 px-3.5 sm:px-4 flex items-center gap-2.5 sm:gap-3 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
+            <Edit3 size={17} />
+          </div>
+          <div>
+            <div className="text-[9px] text-foreground-muted uppercase font-bold tracking-widest font-geist">Notes</div>
+            <div className="text-base sm:text-lg font-bold font-geist text-foreground">{notesCount}</div>
           </div>
         </div>
       </div>
 
       {/* Track Mode Switcher: Engineering Articles vs Frontend System Design (RADIO) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 -mt-3 relative z-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
         <RubberSegment
           options={[
             { value: 'articles', label: `Engineering Articles (${articles.length})` },
