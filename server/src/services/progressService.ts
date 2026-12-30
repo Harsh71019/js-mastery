@@ -28,6 +28,7 @@ export type SolveBody = {
   memoryBytes?: number
   memoryUsageMb?: number
   acceptedCode?: string
+  solveDurationMs?: number
 }
 
 export type AttemptMeta = {
@@ -40,6 +41,11 @@ export type AttemptMeta = {
 const normalizeExecutionMs = (ms?: number): number | undefined =>
   typeof ms === 'number' && Number.isFinite(ms) && ms > 0
     ? +ms.toFixed(2)
+    : undefined
+
+const normalizeSolveDurationMs = (ms?: number): number | undefined =>
+  typeof ms === 'number' && Number.isFinite(ms) && ms > 0
+    ? Math.round(ms)
     : undefined
 
 export const getProgress = async () => {
@@ -56,9 +62,10 @@ export const solveProgress = (problemId: string, body: SolveBody, session?: Clie
 }
 
 const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSession) => {
-  const { title, category, difficulty, executionTimeMs, memoryBytes, memoryUsageMb, acceptedCode } = body
+  const { title, category, difficulty, executionTimeMs, memoryBytes, memoryUsageMb, acceptedCode, solveDurationMs } = body
 
   const validExecutionTimeMs = normalizeExecutionMs(executionTimeMs)
+  const validSolveDurationMs = normalizeSolveDurationMs(solveDurationMs)
 
   const now = new Date()
   const today = practiceDate(now)
@@ -102,10 +109,21 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
   if (memoryBytes !== undefined) setFields.memoryBytes = memoryBytes
   if (memoryUsageMb !== undefined) setFields.memoryUsageMb = memoryUsageMb
   if (acceptedCode !== undefined) setFields.acceptedCode = acceptedCode
+  if (validSolveDurationMs !== undefined) {
+    setFields.lastSolveDurationMs = validSolveDurationMs
+    if (existing?.firstSolveDurationMs === undefined) {
+      setFields.firstSolveDurationMs = validSolveDurationMs
+    }
+    const prevBest = existing?.bestSolveDurationMs
+    setFields.bestSolveDurationMs =
+      typeof prevBest === 'number' && prevBest > 0
+        ? Math.min(prevBest, validSolveDurationMs)
+        : validSolveDurationMs
+  }
 
   const update: Record<string, unknown> = {
     $set: setFields,
-    $inc: { attempts: 1, runCount: 1 },
+    $inc: { attempts: 1, runCount: 1, acceptedSolveCount: 1 },
     $setOnInsert: {
       userId: USER_ID,
       problemId,
@@ -167,6 +185,49 @@ export const attemptProgress = async (
     }
   }
 
+  await progressRepo.upsertProblemProgress(problemId, update, session)
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(session),
+    progressRepo.findAllProblemProgress({ session }),
+  ])
+  return serializeProgress(doc, problems)
+}
+
+export const recordAcceptedSolveTiming = async (
+  problemId: string,
+  solveDurationMs?: number,
+  session?: ClientSession,
+) => {
+  const validSolveDurationMs = normalizeSolveDurationMs(solveDurationMs)
+  const existing = await progressRepo.findProblemProgress(problemId, { session })
+  const setFields: Record<string, unknown> = {}
+  if (validSolveDurationMs !== undefined) {
+    setFields.lastSolveDurationMs = validSolveDurationMs
+    if (existing?.firstSolveDurationMs === undefined) {
+      setFields.firstSolveDurationMs = validSolveDurationMs
+    }
+    const prevBest = existing?.bestSolveDurationMs
+    setFields.bestSolveDurationMs =
+      typeof prevBest === 'number' && prevBest > 0
+        ? Math.min(prevBest, validSolveDurationMs)
+        : validSolveDurationMs
+  }
+
+  const update: Record<string, unknown> = {
+    $inc: { acceptedSolveCount: 1 },
+    ...(Object.keys(setFields).length > 0 ? { $set: setFields } : {}),
+    $setOnInsert: {
+      userId: USER_ID,
+      problemId,
+      solvedAt: '',
+      attempts: 0,
+      runCount: 0,
+      reviewInterval: 1,
+      recallCount: 0,
+      recallSkipped: 0,
+      type: 'coding',
+    },
+  }
   await progressRepo.upsertProblemProgress(problemId, update, session)
   const [doc, problems] = await Promise.all([
     progressRepo.findOrCreate(session),

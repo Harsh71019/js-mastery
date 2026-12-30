@@ -28,6 +28,7 @@ const SubmissionSchema = new Schema(
     diffLines: { type: Number },
     solveDurationMs: { type: Number },
     timeToDiagnoseMs: { type: Number },
+    isRecall: { type: Boolean },
     usedHint: { type: Boolean },
     viewedSolution: { type: Boolean },
     usedMentor: { type: Boolean },

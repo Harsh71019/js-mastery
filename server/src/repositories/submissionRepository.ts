@@ -105,6 +105,7 @@ export interface SubmissionData {
   diffLines?: number
   solveDurationMs?: number
   timeToDiagnoseMs?: number
+  isRecall?: boolean
   usedHint?: boolean
   viewedSolution?: boolean
   usedMentor?: boolean
@@ -192,6 +193,25 @@ export const findAcceptedByProblem = (problemId: string) =>
   )
     .sort({ submittedAt: -1 })
     .limit(500)
+    .lean()
+
+export const findUserAcceptedTimings = (problemId: string, session?: ClientSession) =>
+  Submission.find(
+    { userId: USER_ID, problemId, verdict: Verdict.Accepted },
+    {
+      _id: 0,
+      submissionId: 1,
+      submittedAt: 1,
+      solveDurationMs: 1,
+      isRecall: 1,
+      usedHint: 1,
+      viewedSolution: 1,
+      executionTimeMs: 1,
+    },
+    { session },
+  )
+    .sort({ submittedAt: 1, _id: 1 })
+    .limit(200)
     .lean()
 
 export const countAccepted = (problemId: string, session?: ClientSession) =>

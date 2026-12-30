@@ -27,6 +27,10 @@ export interface SolvedEntry {
   readonly recallCount?:     number
   readonly recallSkipped?:   number
   readonly lastRecalledAt?:  string
+  readonly firstSolveDurationMs?: number
+  readonly bestSolveDurationMs?:  number
+  readonly lastSolveDurationMs?:  number
+  readonly acceptedSolveCount?:   number
   readonly complexityAttempts?:      number
   readonly complexityCorrectCount?:  number
   readonly lastTimeComplexity?:      string

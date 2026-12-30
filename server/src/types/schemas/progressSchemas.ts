@@ -9,6 +9,7 @@ export const SolveBodySchema = z.object({
   memoryBytes: z.number().min(0).optional(),
   memoryUsageMb: z.number().min(0).optional(),
   acceptedCode: z.string().optional(),
+  solveDurationMs: z.number().min(0).optional(),
 })
 
 export const AttemptBodySchema = z.object({
@@ -49,6 +50,10 @@ const solvedEntry = SolveBodySchema.extend({
   recallCount: count.optional(),
   recallSkipped: count.optional(),
   lastRecalledAt: instant.optional(),
+  firstSolveDurationMs: duration.optional(),
+  bestSolveDurationMs: duration.optional(),
+  lastSolveDurationMs: duration.optional(),
+  acceptedSolveCount: count.optional(),
   complexityAttempts: count.optional(),
   complexityCorrectCount: count.optional(),
   lastTimeComplexity: z.string().max(64).optional(),

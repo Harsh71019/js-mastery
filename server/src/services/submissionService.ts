@@ -2,12 +2,13 @@ import { createHash, randomUUID } from 'node:crypto'
 import mongoose, { type ClientSession } from 'mongoose'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
-import { attemptProgress, solveProgress } from './progressService'
+import { attemptProgress, recordAcceptedSolveTiming, solveProgress } from './progressService'
 import { ConflictError, NotFoundError } from '../middleware/AppError'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { USER_ID, Verdict } from '../constants'
 import { gradeComplexity } from '../utils/complexity'
 import { serializeProgress } from '../utils/serializeProgress'
+import { buildSolveRetentionSummary, type SolveRetentionSummary } from '../utils/solveTiming'
 
 export interface CreateSubmissionInput {
   archive?: boolean
@@ -79,8 +80,15 @@ type SavedSubmission = NonNullable<Awaited<ReturnType<typeof submissionRepo.find
 const summarize = (
   submission: Pick<SavedSubmission,
     'submissionId' | 'submittedAt' | 'verdict' | 'executionTimeMs' | 'memoryUsageMb' | 'beatsRuntime' | 'beatsMemory'
-  > & { passedTests?: number | null; totalTests?: number | null; errorType?: string | null },
+  > & {
+    passedTests?: number | null
+    totalTests?: number | null
+    errorType?: string | null
+    solveDurationMs?: number | null
+    isRecall?: boolean | null
+  },
   progress?: object,
+  retentionComparison?: SolveRetentionSummary,
 ) => ({
   submissionId: submission.submissionId,
   submittedAt: submission.submittedAt,
@@ -89,9 +97,12 @@ const summarize = (
   memoryUsageMb: submission.memoryUsageMb,
   beatsRuntime: submission.beatsRuntime,
   beatsMemory: submission.beatsMemory,
+  ...(typeof submission.solveDurationMs === 'number' ? { solveDurationMs: submission.solveDurationMs } : {}),
+  ...(submission.isRecall ? { isRecall: true } : {}),
   ...(typeof submission.passedTests === 'number' ? { passedTests: submission.passedTests } : {}),
   ...(typeof submission.totalTests === 'number' ? { totalTests: submission.totalTests } : {}),
   ...(submission.errorType ? { errorType: submission.errorType } : {}),
+  ...(retentionComparison ? { retentionComparison } : {}),
   ...(progress ? { progress } : {}),
 })
 
@@ -177,6 +188,7 @@ const saveSubmission = async (
     diffLines: typeof diffLines === 'number' && Number.isFinite(diffLines) ? Math.max(0, Math.round(diffLines)) : undefined,
     solveDurationMs: typeof solveDurationMs === 'number' && Number.isFinite(solveDurationMs) ? Math.round(solveDurationMs) : undefined,
     timeToDiagnoseMs: typeof timeToDiagnoseMs === 'number' && Number.isFinite(timeToDiagnoseMs) ? Math.round(timeToDiagnoseMs) : undefined,
+    isRecall: input.recall === true,
     usedHint,
     viewedSolution,
     usedMentor,
@@ -187,7 +199,12 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   const { submissionId, archive, ...payload } = input
   if (!submissionId) {
     if (!await problemRepo.findMongoIdByProblemId(input.problemId)) throw new NotFoundError('Problem not found')
-    return summarize(await saveSubmission(input, randomUUID()))
+    const created = await saveSubmission(input, randomUUID())
+    const retentionComparison =
+      created.verdict === Verdict.Accepted
+        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId))
+        : undefined
+    return summarize(created, undefined, retentionComparison)
   }
 
   // The pairing cookie can change between retries. Only the original write sets archive.
@@ -234,7 +251,14 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
           memoryBytes: input.memoryBytes,
           memoryUsageMb: input.memoryUsageMb,
           acceptedCode: input.code,
+          solveDurationMs: input.solveDurationMs,
         }, session)
+      } else {
+        updatedProgress = await recordAcceptedSolveTiming(
+          input.problemId,
+          input.solveDurationMs,
+          session,
+        )
       }
     } catch (progressError) {
       // Without a replica-set transaction, roll back the submission so retries don't skip progress updates.
@@ -243,7 +267,11 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
       }
       throw progressError
     }
-    return summarize(submission, updatedProgress)
+    const retentionComparison =
+      input.verdict === Verdict.Accepted
+        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId, session))
+        : undefined
+    return summarize(submission, updatedProgress, retentionComparison)
   }
 
   try {
@@ -343,8 +371,16 @@ export const gradeAndSaveComplexity = async (
   }
 }
 
-export const listSubmissions = (problemId: string) =>
-  submissionRepo.findByProblem(problemId).then((submissions) => ({ submissions }))
+export const listSubmissions = async (problemId: string) => {
+  const [submissions, acceptedTimings] = await Promise.all([
+    submissionRepo.findByProblem(problemId),
+    submissionRepo.findUserAcceptedTimings(problemId),
+  ])
+  return {
+    submissions,
+    retentionComparison: buildSolveRetentionSummary(acceptedTimings),
+  }
+}
 
 export const getSubmission = (problemId: string, submissionId: string) =>
   submissionRepo.findOne(problemId, submissionId)

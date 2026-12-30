@@ -38,11 +38,13 @@ export const extractErrorType = (execution: ExecutionResult): string | undefined
 export interface CodingTelemetryState {
   readonly sessionId: string
   readonly activeSeconds: number
+  readonly attemptSeconds: number
   readonly recordCodeChange: (prevCode: string, nextCode: string) => void
   readonly recordTabChange: (tab: string) => void
   readonly recordSkeletonHint: () => void
   readonly recordMentorOpen: () => void
   readonly recordReset: () => void
+  readonly resetAttemptTimer: () => void
   readonly recordFormat: () => void
   readonly recordCopy: () => void
   readonly recordCustomCaseAdded: () => void
@@ -81,7 +83,11 @@ export const useCodingTelemetry = (
   const startedAtIsoRef = useRef<string>(new Date(startedAtMsRef.current).toISOString())
   const lastActivityMsRef = useRef<number>(Date.now())
   const activeDurationMsRef = useRef<number>(0)
+  const attemptStartedAtMsRef = useRef<number>(Date.now())
+  const attemptActiveMsRef = useRef<number>(0)
+  const attemptPausedAfterAcceptRef = useRef<boolean>(false)
   const [activeSeconds, setActiveSeconds] = useState(0)
+  const [attemptSeconds, setAttemptSeconds] = useState(0)
 
   const currentTabRef = useRef<string>('description')
   const tabEnteredAtRef = useRef<number>(Date.now())
@@ -277,6 +283,10 @@ export const useCodingTelemetry = (
       if (!document.hidden && now - lastActivityMsRef.current < IDLE_THRESHOLD_MS) {
         activeDurationMsRef.current += 1000
         setActiveSeconds(Math.floor(activeDurationMsRef.current / 1000))
+        if (!attemptPausedAfterAcceptRef.current) {
+          attemptActiveMsRef.current += 1000
+          setAttemptSeconds(Math.floor(attemptActiveMsRef.current / 1000))
+        }
         dirtyRef.current = true
       }
     }, 1000)
@@ -301,8 +311,21 @@ export const useCodingTelemetry = (
     }
   }, [flush])
 
+  const resetAttemptTimer = useCallback(() => {
+    attemptActiveMsRef.current = 0
+    attemptStartedAtMsRef.current = Date.now()
+    attemptPausedAfterAcceptRef.current = false
+    setAttemptSeconds(0)
+  }, [])
+
   const recordCodeChange = useCallback((prevCode: string, nextCode: string) => {
     lastActivityMsRef.current = Date.now()
+    if (attemptPausedAfterAcceptRef.current && nextCode !== prevCode) {
+      attemptActiveMsRef.current = 0
+      attemptStartedAtMsRef.current = Date.now()
+      attemptPausedAfterAcceptRef.current = false
+      setAttemptSeconds(0)
+    }
     const m = metricsRef.current
     const delta = nextCode.length - prevCode.length
 
@@ -413,6 +436,7 @@ export const useCodingTelemetry = (
           m.bestMemoryMb = execution.memoryUsageMb
         }
         if (action === 'submit') {
+          attemptPausedAfterAcceptRef.current = true
           if (m.timeToFirstPassMs === null) m.timeToFirstPassMs = elapsed
           if (!m.solved) {
             m.solved = true
@@ -487,9 +511,13 @@ export const useCodingTelemetry = (
 
   const getSnapshotForSubmission = useCallback(() => {
     const m = metricsRef.current
+    const attemptElapsed =
+      attemptActiveMsRef.current > 0
+        ? attemptActiveMsRef.current
+        : Math.max(0, Date.now() - attemptStartedAtMsRef.current)
     return {
       sessionId: sessionIdRef.current,
-      solveDurationMs: activeDurationMsRef.current || Math.max(0, Date.now() - startedAtMsRef.current),
+      solveDurationMs: attemptElapsed,
       usedHint: m.openedSkeletonHint || m.viewedThinking,
       viewedSolution: m.viewedSolutionBeforeSolve || m.viewedSolution,
       usedMentor: m.openedMentorCount > 0,
@@ -499,11 +527,13 @@ export const useCodingTelemetry = (
   return {
     sessionId: sessionIdRef.current,
     activeSeconds,
+    attemptSeconds,
     recordCodeChange,
     recordTabChange,
     recordSkeletonHint,
     recordMentorOpen,
     recordReset,
+    resetAttemptTimer,
     recordFormat,
     recordCopy,
     recordCustomCaseAdded,
