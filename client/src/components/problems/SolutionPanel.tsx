@@ -45,6 +45,16 @@ export const SolutionPanel = ({
   const [isRevealed, setIsRevealed] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const hasApproaches = Boolean(approaches && approaches.length > 0)
 
@@ -71,7 +81,7 @@ export const SolutionPanel = ({
           variant="ghost"
           size="sm"
           onClick={() => setIsRevealed(true)}
-          className="text-accent-blue font-geist text-[10px] font-bold uppercase tracking-widest self-start border border-accent-blue/20 hover:bg-accent-blue/10"
+          className="min-h-11 sm:min-h-0 px-4 sm:px-3 text-accent-blue font-geist text-[10px] font-bold uppercase tracking-widest self-start border border-accent-blue/20 hover:bg-accent-blue/10"
         >
           <Eye size={12} className="mr-2" /> Reveal solution
         </Button>
@@ -126,7 +136,7 @@ export const SolutionPanel = ({
                         setActiveIndex(idx)
                         setCopied(false)
                       }}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold font-geist transition-all cursor-pointer border flex items-center gap-1.5 ${
+                      className={`min-h-11 sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] font-semibold font-geist transition-all cursor-pointer border flex items-center gap-1.5 ${
                         isActive
                           ? isOptimal
                             ? 'bg-accent-green/15 text-accent-green border-accent-green/40 shadow-glow-sm'
@@ -141,7 +151,7 @@ export const SolutionPanel = ({
                       {isOptimal && <Sparkles size={11} className="shrink-0" />}
                     </button>
                     {idx < approaches.length - 1 && (
-                      <ArrowRight size={12} className="text-text-tertiary opacity-40 shrink-0" />
+                      <ArrowRight size={12} className="hidden sm:inline text-text-tertiary opacity-40 shrink-0" />
                     )}
                   </React.Fragment>
                 )
@@ -151,64 +161,111 @@ export const SolutionPanel = ({
 
           {/* Side-by-Side Complexity Comparison */}
           {approaches.length > 1 && (
-            <Card className="bg-surface-elevated/50 border-line p-3.5 overflow-x-auto">
-              <div className="flex items-center justify-between mb-2.5 px-1">
+            <Card className="bg-surface-elevated/50 border-line p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
                 <span className="text-text-tertiary text-[10px] font-bold tracking-widest uppercase font-geist">
                   Complexity Trade-Offs
                 </span>
                 <span className="text-[10px] text-foreground-muted font-geist">
-                  Click a row to inspect
+                  Tap an approach to inspect
                 </span>
               </div>
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-line/70 text-[10px] uppercase tracking-wider text-text-tertiary font-geist">
-                    <th className="py-1.5 px-2 font-bold">Approach</th>
-                    <th className="py-1.5 px-2 font-bold">Time</th>
-                    <th className="py-1.5 px-2 font-bold">Space</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {approaches.map((approach, idx) => {
-                    const isActive = idx === safeIndex
-                    const isOptimal = idx === approaches.length - 1
-                    return (
-                      <tr
-                        key={approach.name}
-                        onClick={() => {
-                          setActiveIndex(idx)
-                          setCopied(false)
-                        }}
-                        className={`border-b border-line/40 last:border-b-0 cursor-pointer transition-colors ${
-                          isActive
-                            ? 'bg-accent-blue/[0.08] text-foreground'
-                            : 'text-text-secondary hover:bg-white/[0.02]'
-                        }`}
-                      >
-                        <td className="py-2 px-2 font-medium">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-[10px] text-text-tertiary">
-                              {idx + 1}.
-                            </span>
-                            <span>{approach.name}</span>
-                            {isOptimal && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-green/10 text-accent-green border border-accent-green/25 font-geist">
-                                Optimal
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2 px-2 font-mono text-[11px] text-accent-blue whitespace-nowrap">
+
+              {/* Mobile Card List */}
+              <div className="flex flex-col gap-2 sm:hidden">
+                {approaches.map((approach, idx) => {
+                  const isActive = idx === safeIndex
+                  const isOptimal = idx === approaches.length - 1
+                  return (
+                    <button
+                      key={approach.name}
+                      type="button"
+                      onClick={() => {
+                        setActiveIndex(idx)
+                        setCopied(false)
+                      }}
+                      className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer flex flex-col gap-1.5 ${
+                        isActive
+                          ? 'bg-accent-blue/[0.08] border-accent-blue/35 text-foreground'
+                          : 'bg-surface-muted/30 border-line/60 text-text-secondary hover:bg-white/[0.02]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                        <span className="font-mono text-[10px] text-text-tertiary">{idx + 1}.</span>
+                        <span>{approach.name}</span>
+                        {isOptimal && (
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-green/10 text-accent-green border border-accent-green/25 font-geist">
+                            Optimal
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+                        <span className="text-accent-blue">
+                          <span className="text-text-tertiary font-geist text-[10px] uppercase mr-1">Time:</span>
                           {formatComplexityDisplay(approach.timeComplexity)}
-                        </td>
-                        <td className="py-2 px-2 font-mono text-[11px] text-accent-purple whitespace-nowrap">
+                        </span>
+                        <span className="text-accent-purple">
+                          <span className="text-text-tertiary font-geist text-[10px] uppercase mr-1">Space:</span>
                           {formatComplexityDisplay(approach.spaceComplexity)}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-line/70 text-[10px] uppercase tracking-wider text-text-tertiary font-geist">
+                      <th className="py-1.5 px-2 font-bold">Approach</th>
+                      <th className="py-1.5 px-2 font-bold">Time</th>
+                      <th className="py-1.5 px-2 font-bold">Space</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {approaches.map((approach, idx) => {
+                      const isActive = idx === safeIndex
+                      const isOptimal = idx === approaches.length - 1
+                      return (
+                        <tr
+                          key={approach.name}
+                          onClick={() => {
+                            setActiveIndex(idx)
+                            setCopied(false)
+                          }}
+                          className={`border-b border-line/40 last:border-b-0 cursor-pointer transition-colors ${
+                            isActive
+                              ? 'bg-accent-blue/[0.08] text-foreground'
+                              : 'text-text-secondary hover:bg-white/[0.02]'
+                          }`}
+                        >
+                          <td className="py-2 px-2 font-medium">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-[10px] text-text-tertiary">
+                                {idx + 1}.
+                              </span>
+                              <span>{approach.name}</span>
+                              {isOptimal && (
+                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-green/10 text-accent-green border border-accent-green/25 font-geist">
+                                  Optimal
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 font-mono text-[11px] text-accent-blue whitespace-nowrap">
+                            {formatComplexityDisplay(approach.timeComplexity)}
+                          </td>
+                          <td className="py-2 px-2 font-mono text-[11px] text-accent-purple whitespace-nowrap">
+                            {formatComplexityDisplay(approach.spaceComplexity)}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           )}
 
@@ -265,14 +322,14 @@ export const SolutionPanel = ({
 
       {/* Code Viewer */}
       <div className="rounded-xl overflow-hidden border border-white/5 shadow-inner flex flex-col">
-        <div className="flex items-center justify-between px-3.5 py-2 bg-[#0d0d0d] border-b border-white/5">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist">
+        <div className="flex items-center justify-between gap-2 px-3.5 py-1.5 sm:py-2 bg-[#0d0d0d] border-b border-white/5">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist truncate">
             {activeApproach ? activeApproach.name : 'Reference Implementation'}
           </span>
           <button
             type="button"
             onClick={handleCopyCode}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-geist text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
+            className="inline-flex min-h-11 sm:min-h-0 items-center gap-1.5 px-3 sm:px-2 py-1 sm:py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-geist text-foreground-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
           >
             {copied ? (
               <>
@@ -301,7 +358,7 @@ export const SolutionPanel = ({
                 fontFamily: 'Geist Mono, monospace',
                 lineNumbers: 'on',
                 scrollBeyondLastLine: false,
-                wordWrap: 'off',
+                wordWrap: isMobile ? 'on' : 'off',
                 scrollbar: {
                   vertical: 'auto',
                   horizontal: 'auto',

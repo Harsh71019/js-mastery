@@ -1,5 +1,5 @@
 import { useLocalText } from '@/hooks/useLocalText'
-import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
+import React, { useState, useCallback, useEffect, useRef, useMemo, Suspense, lazy } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import confetti from 'canvas-confetti'
 import {
@@ -36,9 +36,14 @@ import { usePanelResize } from '@/hooks/usePanelResize'
 import { useVerticalResize } from '@/hooks/useVerticalResize'
 import { usePatternArticles } from '@/hooks/usePatternArticles'
 import { useCodingTelemetry, extractErrorType } from '@/hooks/useCodingTelemetry'
+import { useMobileViewport } from '@/hooks/useMobileViewport'
 import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
+import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
+import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
+
+const MobileCodeEditor = lazy(() => import('@/components/editor/MobileCodeEditor'))
 import { ResultsPanel } from '@/components/editor/ResultsPanel'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
@@ -161,6 +166,7 @@ export const CodingProblemView = ({
   const isRecallMode = searchParams.get('mode') === 'recall'
   const isDebugMode = problem.type === 'debug'
   const editorRef = useRef<CodeEditorHandle>(null)
+  const mobileEditorRef = useRef<MobileCodeEditorHandle>(null)
   const pendingSubmission = useRef<PendingSubmission | null>(null)
   const fullTestsCacheRef = useRef<{ problemId: string; payload: SubmitTestsPayload } | null>(null)
   const { value: draft, save: saveDraft, saveFailed } = useLocalText(
@@ -202,32 +208,27 @@ export const CodingProblemView = ({
   const [diagnosedMetrics, setDiagnosedMetrics] = useState<{ seconds: number; diffLines: number } | null>(null)
   const confettiFired = useRef(false)
 
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(min-width: 64rem)').matches : false)
+  const { isMobile, keyboardOpen, viewportHeight } = useMobileViewport()
   const [richEditor, setRichEditor] = useState(false)
   const isFocusMode = !isMobile && focusRequested
-  const plainEditor = isMobile && !richEditor
+  const useMobileCodeMirror = isMobile && !richEditor
   const workspace = useRef<HTMLDivElement>(null)
   const [mobileTab, setMobileTab] = useState<'problem' | 'code' | 'results'>('problem')
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 64rem)')
-    const viewport = window.visualViewport
-    const handleResize = () => {
-      setIsMobile(!desktop.matches)
-      if (!desktop.matches && viewport?.scale === 1) {
-        workspace.current?.style.setProperty('--workspace-height', `${viewport.height}px`)
-      } else {
-        workspace.current?.style.removeProperty('--workspace-height')
-      }
+    const scale = window.visualViewport?.scale ?? 1
+    if (isMobile && scale === 1) {
+      workspace.current?.style.setProperty('--workspace-height', `${viewportHeight}px`)
+    } else {
+      workspace.current?.style.removeProperty('--workspace-height')
     }
-    handleResize()
-    desktop.addEventListener('change', handleResize)
-    viewport?.addEventListener('resize', handleResize)
-    return () => {
-      desktop.removeEventListener('change', handleResize)
-      viewport?.removeEventListener('resize', handleResize)
-    }
-  }, [])
+  }, [isMobile, viewportHeight])
+
+  const getActiveEditor = useCallback(
+    (): CodeEditorHandle | null =>
+      useMobileCodeMirror ? mobileEditorRef.current : editorRef.current,
+    [useMobileCodeMirror],
+  )
 
   const isAccepted = !isSubmitting && lastAction === 'submit' && verdict === 'Accepted'
 
@@ -777,10 +778,10 @@ export const CodingProblemView = ({
     const pattern = typeof step === 'object' ? step.pattern : undefined
     if (pattern) {
       setActiveStepIndex(index)
-      editorRef.current?.highlightPattern(pattern)
+      getActiveEditor()?.highlightPattern(pattern)
     } else {
       setActiveStepIndex(null)
-      editorRef.current?.clearHighlights()
+      getActiveEditor()?.clearHighlights()
     }
   }
 
@@ -802,7 +803,7 @@ export const CodingProblemView = ({
           type="button"
           aria-pressed={mobileTab === 'problem'}
           onClick={() => setMobileTab('problem')}
-          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'problem'
               ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
               : 'text-foreground-muted hover:text-foreground border border-transparent'
@@ -815,7 +816,7 @@ export const CodingProblemView = ({
           type="button"
           aria-pressed={mobileTab === 'code'}
           onClick={() => setMobileTab('code')}
-          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             mobileTab === 'code'
               ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
               : 'text-foreground-muted hover:text-foreground border border-transparent'
@@ -828,7 +829,7 @@ export const CodingProblemView = ({
           type="button"
           aria-pressed={mobileTab === 'results'}
           onClick={() => setMobileTab('results')}
-          className={`flex-1 min-h-9 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
             mobileTab === 'results'
               ? 'bg-accent/15 text-accent border border-accent/35 shadow-glow-sm'
               : 'text-foreground-muted hover:text-foreground border border-transparent'
@@ -865,7 +866,7 @@ export const CodingProblemView = ({
               {isMobile && (
                 <select
                   aria-label="Problem section"
-                  className="h-10 w-full rounded-full border border-line bg-surface-elevated/80 px-3 text-sm text-foreground"
+                  className="min-h-11 w-full rounded-full border border-line bg-surface-elevated/80 px-3 text-sm text-foreground"
                   value={activeLeftTab}
                   onChange={event => handleLeftTabChange(event.target.value as typeof activeLeftTab)}
                 >
@@ -1161,7 +1162,7 @@ export const CodingProblemView = ({
                   </div>
                   <TraceTable 
                     traceTable={problem.traceTable} 
-                    onRowClick={() => editorRef.current?.highlightPattern('for \\(|while \\(|if \\(')}
+                    onRowClick={() => getActiveEditor()?.highlightPattern('for \\(|while \\(|if \\(')}
                   />
                 </div>
               )}
@@ -1211,12 +1212,12 @@ export const CodingProblemView = ({
               )}
 
               {isMobile && (
-                <div className="sticky bottom-0 left-0 right-0 p-3 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent pt-6 z-10">
+                <div className="sticky bottom-0 left-0 right-0 p-3 pb-safe -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent pt-6 z-10">
                   <Button
                     variant="primary"
                     size="md"
                     onClick={() => setMobileTab('code')}
-                    className="w-full py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-2 shadow-lg"
+                    className="w-full min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-2 shadow-lg"
                   >
                     <Code2 size={15} />
                     <span>Open Code Editor</span>
@@ -1260,8 +1261,8 @@ export const CodingProblemView = ({
           )}
 
           {/* Top Bar for Code */}
-          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} flex-wrap items-center gap-2 px-2.5 @lg:px-3.5 whitespace-nowrap py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 z-10`}>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} items-center gap-2 px-2.5 @lg:px-3.5 whitespace-nowrap ${isMobile && keyboardOpen ? 'py-1' : 'py-2'} border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 z-10 lg:flex-wrap`}>
+            <div className="flex items-center gap-2 shrink-0">
               <span className="text-foreground-muted text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-accent shadow-glow-sm" />
                 <span className="hidden @[800px]:inline">JavaScript (ES2024)</span>
@@ -1287,33 +1288,31 @@ export const CodingProblemView = ({
                 </span>
               )}
             </div>
-            <div className="ml-auto flex min-w-0 flex-wrap justify-end items-center gap-1 max-lg:[&>button]:min-h-10 max-lg:[&>button]:min-w-10 max-lg:[&>button]:px-2">
+            <div className="ml-auto flex min-w-0 items-center gap-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar lg:flex-wrap lg:justify-end max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11 max-lg:[&>button]:px-2.5 max-lg:[&>button]:shrink-0">
               {isMobile && (
                 <Button
                   size="sm"
                   onClick={() => setRichEditor(!richEditor)}
                   variant={richEditor ? 'primary' : 'secondary'}
                   aria-pressed={richEditor}
-                  title="Toggle Monaco syntax highlighting and formatting"
+                  title="Toggle Monaco desktop editor"
                 >
                   Monaco
                 </Button>
               )}
-              {!plainEditor && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    telemetry.recordFormat()
-                    editorRef.current?.format()
-                  }}
-                  className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
-                  title="Format code"
-                >
-                  <AlignLeft size={12} />
-                  <span className="hidden @[740px]:inline">Format</span>
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  telemetry.recordFormat()
+                  getActiveEditor()?.format()
+                }}
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                title="Format code"
+              >
+                <AlignLeft size={12} />
+                <span className="hidden @[740px]:inline">Format</span>
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -1450,39 +1449,39 @@ export const CodingProblemView = ({
             </p>
           )}
 
-          {/* Monaco Editor Container */}
+          {/* Editor Container */}
           <div
             className={`flex-1 overflow-hidden ${
               isMobile && mobileTab === 'results' ? 'hidden' : 'flex flex-col'
             }`}
             style={{ minHeight: 0 }}
           >
-            {plainEditor ? (
-              <textarea
-                aria-label="JavaScript editor"
-                data-code-editor
-                className="flex-1 min-h-0 w-full resize-none bg-[#050505] p-4 font-mono text-base leading-6 text-text-primary caret-accent-blue outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-blue/40"
-                autoCapitalize="off"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                value={code}
-                onChange={event => handleCodeChange(event.currentTarget.value)}
-                onKeyDown={event => {
-                  if (event.key !== 'Tab' || event.shiftKey || event.nativeEvent.isComposing) return
-                  event.preventDefault()
-                  const input = event.currentTarget
-                  input.setRangeText('  ', input.selectionStart, input.selectionEnd, 'end')
-                  handleCodeChange(input.value)
-                }}
-              />
+            {useMobileCodeMirror ? (
+              <>
+                <Suspense
+                  fallback={
+                    <div className="flex-1 w-full h-full bg-[#050505] flex items-center justify-center">
+                      <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
+                        Initializing Mobile Editor…
+                      </span>
+                    </div>
+                  }
+                >
+                  <MobileCodeEditor ref={mobileEditorRef} value={code} onChange={handleCodeChange} />
+                </Suspense>
+                <MobileCodeToolbar
+                  editorRef={mobileEditorRef}
+                  onRun={handleRun}
+                  isRunning={isRunning || isSubmitting}
+                />
+              </>
             ) : (
               <CodeEditor ref={editorRef} value={code} onChange={handleCodeChange} />
             )}
           </div>
 
-          {/* Mobile Bottom Action Bar when editing code */}
-          {isMobile && mobileTab === 'code' && (
+          {/* Mobile Bottom Action Bar when editing code (hidden when virtual keyboard is open) */}
+          {isMobile && mobileTab === 'code' && !keyboardOpen && (
             <div className="flex items-center gap-2 p-2.5 border-t border-white/[0.08] bg-[#0a0a0a] shrink-0 z-10 pb-safe">
               <Button
                 variant="secondary"
@@ -1522,7 +1521,7 @@ export const CodingProblemView = ({
           {/* Results Panel Container */}
           <div
             className={`border-t border-white/5 flex-col min-h-0 shrink-0 z-10 ${
-              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden pb-[env(safe-area-inset-bottom)]' : 'hidden') : 'flex max-h-[65%]'
+              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden' : 'hidden') : 'flex max-h-[65%]'
             }`}
             style={isMobile ? undefined : { height: `${terminalHeight}px` }}
           >
@@ -1608,14 +1607,14 @@ export const CodingProblemView = ({
                     </button>
                   ) : null)}
                   {lastSubmissionId && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-geist">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-geist">
                       <span className="text-text-tertiary uppercase tracking-wider">Confidence:</span>
                       {(['shaky', 'solid', 'mastered'] as const).map((level) => (
                         <button
                           key={level}
                           type="button"
                           onClick={() => void handleSaveReflection({ confidence: level })}
-                          className={`px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                          className={`min-h-9 px-3 py-1 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
                             reflectionConfidence === level
                               ? 'bg-accent-green/20 border-accent-green/50 text-accent-green'
                               : 'bg-surface-muted/60 border-line text-foreground-muted hover:text-foreground'
@@ -1624,7 +1623,7 @@ export const CodingProblemView = ({
                           {level}
                         </button>
                       ))}
-                      <span className="text-foreground-muted uppercase tracking-wider ml-1.5">Approach:</span>
+                      <span className="text-foreground-muted uppercase tracking-wider ml-1">Approach:</span>
                       {([
                         { id: 'optimal', label: 'Optimal' },
                         { id: 'brute-force', label: 'Brute' },
@@ -1634,7 +1633,7 @@ export const CodingProblemView = ({
                           key={item.id}
                           type="button"
                           onClick={() => void handleSaveReflection({ approach: item.id })}
-                          className={`px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
+                          className={`min-h-9 px-3 py-1 rounded-full border uppercase tracking-wider font-bold transition-all cursor-pointer ${
                             reflectionApproach === item.id
                               ? 'bg-accent/20 border-accent/50 text-accent'
                               : 'bg-surface-muted/60 border-line text-foreground-muted hover:text-foreground'

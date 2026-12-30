@@ -61,10 +61,10 @@ export const StudyListModal = ({
       className="flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
     >
       <div
-        className="glass-card w-full max-w-md rounded-3xl border-line-strong shadow-2xl overflow-hidden"
+        className="glass-card w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border-line-strong shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-muted/40">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40">
           <h2 className="text-sm font-bold tracking-tight text-foreground font-display">
             {isEditing ? 'Edit Study List' : 'New Study List'}
           </h2>
@@ -72,13 +72,13 @@ export const StudyListModal = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
+            className="grid h-11 w-11 sm:h-8 sm:w-8 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
           >
-            <X size={15} />
+            <X size={16} className="sm:w-[15px] sm:h-[15px]" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="study-list-name"
@@ -94,7 +94,7 @@ export const StudyListModal = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Interview Warmup, Weak Spots..."
-              className="w-full bg-surface-muted/70 border border-line rounded-full px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 font-geist transition-all"
+              className="w-full min-h-11 bg-surface-muted/70 border border-line rounded-full px-4 py-2.5 text-base sm:text-sm text-foreground placeholder:text-foreground-muted/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 font-geist transition-all"
             />
           </div>
 
@@ -112,7 +112,7 @@ export const StudyListModal = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What are you focusing on with this list?"
-              className="w-full bg-surface-muted/70 border border-line rounded-2xl px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 resize-none font-geist transition-all"
+              className="w-full bg-surface-muted/70 border border-line rounded-2xl px-4 py-2.5 text-base sm:text-sm text-foreground placeholder:text-foreground-muted/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 resize-none font-geist transition-all"
             />
           </div>
 
@@ -120,7 +120,7 @@ export const StudyListModal = ({
             <span className="text-[10px] font-bold uppercase tracking-widest text-foreground-muted font-geist">
               Accent Color
             </span>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               {STUDY_LIST_COLORS.map((option) => {
                 const selected = color === option.value
                 return (
@@ -130,13 +130,13 @@ export const StudyListModal = ({
                     onClick={() => setColor(option.value)}
                     aria-label={option.label}
                     aria-pressed={selected}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                    className={`w-10 h-10 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                       selected
                         ? 'border-white scale-110 bg-surface-elevated shadow-sm'
                         : 'border-line bg-surface-muted/60 hover:border-line-strong'
                     }`}
                   >
-                    <span className={`w-3.5 h-3.5 rounded-full ${option.dotClass}`} />
+                    <span className={`w-4 h-4 sm:w-3.5 sm:h-3.5 rounded-full ${option.dotClass}`} />
                   </button>
                 )
               })}
@@ -150,10 +150,10 @@ export const StudyListModal = ({
           )}
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
-            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            <Button type="button" variant="ghost" size="sm" onClick={onClose} className="min-h-11 sm:min-h-0 px-4 sm:px-3">
               Cancel
             </Button>
-            <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting} disabled={!name.trim()}>
+            <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting} disabled={!name.trim()} className="min-h-11 sm:min-h-0 px-5 sm:px-4">
               {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create List'}
             </Button>
           </div>

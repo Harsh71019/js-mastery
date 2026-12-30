@@ -25,26 +25,26 @@ export const MemoryHealthStrip = ({
   return (
     <div className="glass-card rounded-2xl border border-line p-4 sm:p-5 flex flex-col gap-4">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5 flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
-            <Brain size={11} className="text-accent" /> Avg Retention
+        <div className="rounded-xl border border-line bg-surface-muted/40 px-3 sm:px-3.5 py-2.5 flex flex-col gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider sm:tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
+            <Brain size={11} className="text-accent shrink-0" /> Avg Retention
           </span>
           <span className="text-lg sm:text-xl font-bold font-display text-foreground tnum">
             <CountUp value={averageRetrievability} />%
           </span>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5 flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
-            <CheckCircle2 size={11} className="text-accent-green" /> Solved Today
+        <div className="rounded-xl border border-line bg-surface-muted/40 px-3 sm:px-3.5 py-2.5 flex flex-col gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider sm:tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
+            <CheckCircle2 size={11} className="text-accent-green shrink-0" /> Solved Today
           </span>
           <span className="text-lg sm:text-xl font-bold font-display text-foreground tnum">
             <CountUp value={solvedTodayCount} />
           </span>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5 flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground-muted font-geist">
+        <div className="rounded-xl border border-line bg-surface-muted/40 px-3 sm:px-3.5 py-2.5 flex flex-col gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider sm:tracking-[0.16em] text-foreground-muted font-geist">
             Total Solved
           </span>
           <span className="text-lg sm:text-xl font-bold font-display text-foreground tnum">
@@ -52,9 +52,9 @@ export const MemoryHealthStrip = ({
           </span>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5 flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
-            <Flame size={11} className="text-accent-amber" /> Daily Streak
+        <div className="rounded-xl border border-line bg-surface-muted/40 px-3 sm:px-3.5 py-2.5 flex flex-col gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider sm:tracking-[0.16em] text-foreground-muted font-geist flex items-center gap-1.5">
+            <Flame size={11} className="text-accent-amber shrink-0" /> Daily Streak
           </span>
           <span className="text-lg sm:text-xl font-bold font-display text-accent-amber tnum">
             <CountUp value={dailyStreak} />D
@@ -76,7 +76,7 @@ export const MemoryHealthStrip = ({
               ) : null,
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] font-geist uppercase tracking-wider text-foreground-muted">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[10px] font-geist uppercase tracking-wider text-foreground-muted">
             {segments.map((seg) => (
               <span key={seg.key} className="flex items-center gap-1.5 tnum">
                 <span className={`inline-block w-2 h-2 rounded-full ${seg.color}`} />

@@ -31,16 +31,20 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
     <header
       className={`${
         showDesktopTopBar ? '' : 'lg:hidden '
-      }pointer-events-none fixed inset-x-0 top-0 z-50 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
+      }pointer-events-none fixed inset-x-0 top-0 z-50 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
     >
-      <div className="pointer-events-auto glass-card mx-auto flex h-13 w-full items-center gap-2 sm:gap-3.5 rounded-full px-2.5 sm:px-3.5 shadow-2xl">
+      <div
+        className={`pointer-events-auto glass-card mx-auto flex h-13 w-full items-center ${
+          problemId ? 'gap-1.5 sm:gap-3.5 px-1.5 sm:px-3.5' : 'gap-2 sm:gap-3.5 px-1.5 sm:px-3.5'
+        } rounded-full shadow-2xl`}
+      >
         {/* Left: Menu / Sidebar Toggle & Brand */}
         <div className="flex items-center gap-2 shrink-0">
           {onOpenDrawer && (
             <button
               type="button"
               onClick={onOpenDrawer}
-              className="lg:hidden grid h-9 w-9 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
+              className="lg:hidden grid h-11 w-11 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
               aria-label="Open navigation menu"
             >
               <Menu size={16} />
@@ -94,11 +98,13 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
 
         {/* Right Section: Search, Appearance, & Telemetry */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Mobile Search Button */}
+          {/* Mobile Search Button (hidden on /problem/:id to keep title readable; search remains in drawer) */}
           <button
             type="button"
             onClick={openSearch}
-            className="grid h-9 w-9 place-items-center sm:hidden rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
+            className={`${
+              problemId ? 'hidden' : 'grid sm:hidden'
+            } h-11 w-11 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press`}
             title="Search"
             aria-label="Search"
           >

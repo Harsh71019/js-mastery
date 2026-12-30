@@ -1,7 +1,7 @@
 import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen } from 'lucide-react'
+import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen, X } from 'lucide-react'
 import { useProblems } from '@/hooks/useProblems'
 
 interface CommandItem {
@@ -90,7 +90,7 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
   return (
     <OverlayDialog label="Search" onDismiss={onClose} dismissOnBackdrop className="flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[12dvh] px-3 sm:px-4 bg-black/70 backdrop-blur-md">
       <div
-        className="w-full max-w-xl glass-card rounded-3xl shadow-2xl overflow-hidden flex flex-col border-line-strong max-h-[85dvh] sm:max-h-[70dvh]"
+        className="w-full max-w-xl glass-card rounded-3xl shadow-2xl overflow-hidden flex flex-col border-line-strong max-h-[80dvh] sm:max-h-[70dvh] pb-[env(safe-area-inset-bottom)]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40">
@@ -108,9 +108,10 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex items-center justify-center h-8 px-2.5 rounded-full bg-surface-muted/70 border border-line ml-2 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 sm:px-2.5 rounded-full bg-surface-muted/70 border border-line ml-2 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer"
           >
-            <kbd className="text-[10px] font-bold font-geist uppercase">ESC</kbd>
+            <X size={16} className="sm:hidden" aria-hidden="true" />
+            <kbd className="hidden sm:inline text-[10px] font-bold font-geist uppercase">ESC</kbd>
           </button>
         </div>
 

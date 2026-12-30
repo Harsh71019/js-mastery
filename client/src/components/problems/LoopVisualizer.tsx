@@ -143,22 +143,22 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
   return (
     <Card className="bg-[#0a0a0a] border-white/10 overflow-hidden flex flex-col font-geist">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
-        <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-accent-blue/10 border border-accent-blue/20 text-accent-blue">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-5 py-3 sm:py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-1.5 rounded-lg bg-accent-blue/10 border border-accent-blue/20 text-accent-blue shrink-0">
             <Activity size={15} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
                 Loop Execution Stepper
               </h3>
-              <span className="text-[10px] font-bold text-accent-blue bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20">
+              <span className="text-[10px] font-bold text-accent-blue bg-accent-blue/10 px-2 py-0.5 rounded border border-accent-blue/20 whitespace-nowrap">
                 Step {currentStep + 1} of {totalSteps}
               </span>
             </div>
             {traceTable.inputLabel && (
-              <p className="text-[11px] text-text-tertiary font-mono mt-0.5">
+              <p className="text-[11px] text-text-tertiary font-mono mt-0.5 truncate">
                 {traceTable.inputLabel}
               </p>
             )}
@@ -170,7 +170,7 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
           <button
             type="button"
             onClick={() => setViewMode('visual')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`flex min-h-10 sm:min-h-0 items-center gap-1 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
               viewMode === 'visual'
                 ? 'bg-accent-blue text-white shadow-sm'
                 : 'text-text-tertiary hover:text-text-secondary'
@@ -182,7 +182,7 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
           <button
             type="button"
             onClick={() => setViewMode('table')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`flex min-h-10 sm:min-h-0 items-center gap-1 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
               viewMode === 'table'
                 ? 'bg-accent-blue text-white shadow-sm'
                 : 'text-text-tertiary hover:text-text-secondary'
@@ -195,13 +195,16 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
       </div>
 
       {viewMode === 'visual' ? (
-        <div className="p-5 flex flex-col gap-5">
+        <div className="p-3 sm:p-5 flex flex-col gap-5">
           {/* Array Memory Blocks & Pointers Display */}
           {arrayData && (
-            <div className="flex flex-col gap-2 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-x-auto scrollbar-thin">
-              <div className="flex items-center justify-between text-[10px] text-text-tertiary font-bold uppercase tracking-wider mb-1">
+            <div className="flex flex-col gap-2 p-3 sm:p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-x-auto scrollbar-thin">
+              <div className="flex items-center justify-between gap-2 text-[10px] text-text-tertiary font-bold uppercase tracking-wider mb-1">
                 <span>Array Memory Coordinates</span>
-                <span>Length: {arrayData.length}</span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="sm:hidden text-text-tertiary/70 font-normal normal-case">Scroll →</span>
+                  <span>Length: {arrayData.length}</span>
+                </span>
               </div>
 
               {/* Pointer Markers Row */}
@@ -324,7 +327,7 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
           {/* Stepper Controls & Scrubber */}
           <div className="flex flex-col gap-3 pt-3 border-t border-white/[0.08]">
             {/* Progress Slider */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-1">
               <span className="text-[10px] font-mono text-text-tertiary">1</span>
               <input
                 type="range"
@@ -335,7 +338,7 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
                   setIsPlaying(false)
                   setCurrentStep(Number(e.target.value))
                 }}
-                className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-accent-blue"
+                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-accent-blue [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 sm:[&::-webkit-slider-thumb]:h-4 sm:[&::-webkit-slider-thumb]:w-4"
               />
               <span className="text-[10px] font-mono text-text-tertiary">{totalSteps}</span>
             </div>
@@ -349,9 +352,9 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
                   onClick={handleFirst}
                   disabled={currentStep === 0}
                   title="First Step"
-                  className="h-8 px-2"
+                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 px-2"
                 >
-                  <SkipBack size={13} />
+                  <SkipBack size={14} className="sm:w-[13px] sm:h-[13px]" />
                 </Button>
                 <Button
                   variant="ghost"
@@ -359,17 +362,17 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
                   onClick={handlePrev}
                   disabled={currentStep === 0}
                   title="Previous Step"
-                  className="h-8 px-2"
+                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 px-2"
                 >
-                  <ChevronLeft size={15} />
+                  <ChevronLeft size={16} className="sm:w-[15px] sm:h-[15px]" />
                 </Button>
                 <Button
                   variant="primary"
                   size="sm"
                   onClick={togglePlay}
-                  className="h-8 px-3 gap-1.5 text-xs font-semibold"
+                  className="min-h-11 sm:min-h-0 sm:h-8 px-4 sm:px-3 gap-1.5 text-xs font-semibold"
                 >
-                  {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+                  {isPlaying ? <Pause size={14} className="sm:w-[13px] sm:h-[13px]" /> : <Play size={14} className="sm:w-[13px] sm:h-[13px]" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
                 </Button>
                 <Button
@@ -378,9 +381,9 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
                   onClick={handleNext}
                   disabled={currentStep === totalSteps - 1}
                   title="Next Step"
-                  className="h-8 px-2"
+                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 px-2"
                 >
-                  <ChevronRight size={15} />
+                  <ChevronRight size={16} className="sm:w-[15px] sm:h-[15px]" />
                 </Button>
                 <Button
                   variant="ghost"
@@ -388,21 +391,21 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
                   onClick={handleLast}
                   disabled={currentStep === totalSteps - 1}
                   title="Last Step"
-                  className="h-8 px-2"
+                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-8 px-2"
                 >
-                  <SkipForward size={13} />
+                  <SkipForward size={14} className="sm:w-[13px] sm:h-[13px]" />
                 </Button>
               </div>
 
               {/* Speed Buttons */}
-              <div className="flex items-center gap-1 text-[11px] text-text-tertiary">
+              <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary">
                 <span className="text-[10px] uppercase font-bold mr-1">Speed:</span>
                 {[1, 1.5, 2].map((spd) => (
                   <button
                     key={spd}
                     type="button"
                     onClick={() => setPlaybackSpeed(spd as 1 | 1.5 | 2)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                    className={`min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded text-[11px] sm:text-[10px] font-bold transition-all cursor-pointer ${
                       playbackSpeed === spd
                         ? 'bg-accent-blue text-white'
                         : 'bg-white/5 text-text-tertiary hover:text-white'
@@ -417,7 +420,11 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
         </div>
       ) : (
         /* Full Data Grid View */
-        <div className="overflow-x-auto scrollbar-thin">
+        <div className="flex flex-col">
+          <div className="sm:hidden flex items-center justify-end px-3 py-1.5 text-[10px] text-text-tertiary/70 border-b border-white/[0.04]">
+            Swipe horizontally to view all columns →
+          </div>
+          <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full border-collapse text-[11px]">
             <thead>
               <tr className="bg-white/[0.02] border-b border-white/[0.08]">
@@ -461,6 +468,7 @@ export const LoopVisualizer: React.FC<LoopVisualizerProps> = ({ traceTable, onRo
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </Card>

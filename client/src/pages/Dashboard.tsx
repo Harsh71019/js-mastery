@@ -133,8 +133,8 @@ export const Dashboard = (): React.JSX.Element => {
       </header>
 
       {shouldShowBackupBanner && (
-        <div className="glass-card flex items-center justify-between border-accent-amber/30 rounded-2xl px-5 py-4 relative z-10">
-          <span className="text-foreground-muted text-sm font-geist">
+        <div className="glass-card flex flex-wrap items-center justify-between gap-2 border-accent-amber/30 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 relative z-10">
+          <span className="text-foreground-muted text-sm font-geist flex-1 min-w-0">
             <span className="text-accent-amber font-bold mr-2 uppercase tracking-widest text-xs">
               Security Alert:
             </span>
@@ -150,7 +150,8 @@ export const Dashboard = (): React.JSX.Element => {
           <button
             type="button"
             onClick={() => dismissBackupBanner(nextBackupMilestone)}
-            className="text-foreground-muted hover:text-foreground ml-4 text-xl leading-none cursor-pointer transition-colors"
+            aria-label="Dismiss backup reminder"
+            className="text-foreground-muted hover:text-foreground min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-white/5 text-xl leading-none cursor-pointer transition-colors shrink-0"
           >
             ×
           </button>
@@ -166,12 +167,12 @@ export const Dashboard = (): React.JSX.Element => {
 
       {/* System Clusters */}
       <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
             System Clusters
           </h2>
-          <div className="h-px bg-line flex-1 mx-5" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
             Status: Online
           </span>
         </div>
@@ -204,20 +205,20 @@ export const Dashboard = (): React.JSX.Element => {
                   style={{ backgroundColor: col.color }}
                 />
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <h3 className="text-foreground text-xl font-bold tracking-tight font-display">
                       {col.title}
                     </h3>
-                    <div className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-foreground-muted font-geist">
+                    <div className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-foreground-muted font-geist shrink-0">
                       {col.badge}
                     </div>
                   </div>
-                  <p className="text-foreground-muted text-xs leading-relaxed mb-6 max-w-[85%]">
+                  <p className="text-foreground-muted text-xs leading-relaxed mb-6 sm:max-w-[85%]">
                     {col.description}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="h-1 w-24 bg-white/10 rounded-full overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div className="h-1 w-20 sm:w-24 bg-white/10 rounded-full overflow-hidden shrink-0">
                         <div
                           className="h-full bg-current transition-all duration-1000 ease-out"
                           style={{
@@ -227,12 +228,12 @@ export const Dashboard = (): React.JSX.Element => {
                           }}
                         />
                       </div>
-                      <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase tracking-wider tnum">
+                      <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase tracking-wider tnum whitespace-nowrap">
                         {totalInCol} Problem Nodes
                       </span>
                     </div>
                     <span
-                      className={`${col.text} text-[10px] font-bold font-geist uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-1.5`}
+                      className={`${col.text} text-[10px] font-bold font-geist uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-1.5 shrink-0`}
                     >
                       ACCESS_LIST <span className="text-base leading-none">→</span>
                     </span>
@@ -246,16 +247,16 @@ export const Dashboard = (): React.JSX.Element => {
 
       {/* FAANG & Top Tech Companies */}
       <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
             Asked at FAANG & Top Tech
           </h2>
-          <div className="h-px bg-line flex-1 mx-5" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
             Company Tracks
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {COMPANIES.map((company) => {
             const count = companyCounts[company.slug] ?? 0
             return (
@@ -321,12 +322,12 @@ export const Dashboard = (): React.JSX.Element => {
 
       {/* Intelligence Sectors */}
       <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.26em] font-geist">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
             Intelligence Sectors
           </h2>
-          <div className="h-px bg-line flex-1 mx-5" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist">
+          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
+          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
             Real-time sync
           </span>
         </div>

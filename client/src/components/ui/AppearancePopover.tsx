@@ -53,7 +53,7 @@ export const AppearancePopover = ({
         aria-haspopup="dialog"
         aria-label="Customize appearance"
         title="Appearance (Aurora, Accent, Glass)"
-        className={`grid ${compact ? 'h-8 w-8' : 'h-9 w-9'} place-items-center rounded-full border transition-all duration-200 cursor-pointer active-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`grid ${compact ? 'h-8 w-8' : 'h-11 w-11 lg:h-9 lg:w-9'} place-items-center rounded-full border transition-all duration-200 cursor-pointer active-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open
             ? 'border-accent/60 bg-accent/15 text-accent shadow-glow-sm'
             : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground'
@@ -66,8 +66,8 @@ export const AppearancePopover = ({
         <div
           role="dialog"
           aria-label="Appearance settings"
-          className={`glass-card animate-popover-in absolute z-50 w-72 rounded-2xl p-4 shadow-2xl ${
-            placement === 'top-left' ? 'left-0 bottom-11' : 'right-0 top-11'
+          className={`glass-card animate-popover-in absolute z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl p-4 shadow-2xl ${
+            placement === 'top-left' ? 'left-0 bottom-12 lg:bottom-11' : 'right-0 top-12 lg:top-11'
           }`}
         >
           <div className="mb-3.5 flex items-center justify-between">
@@ -81,7 +81,7 @@ export const AppearancePopover = ({
               type="button"
               onClick={resetAppearance}
               title="Reset to defaults"
-              className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 font-geist text-[10px] font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-11 lg:min-h-0 rounded-full border border-line px-3 py-1.5 lg:px-2 lg:py-0.5 font-geist text-[10px] font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground cursor-pointer"
             >
               <RotateCcw size={10} aria-hidden="true" />
               Reset
@@ -102,7 +102,7 @@ export const AppearancePopover = ({
                     type="button"
                     onClick={() => setAuroraPreset(option.id)}
                     aria-pressed={active}
-                    className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 min-h-11 lg:min-h-0 rounded-xl border px-2.5 py-2 lg:py-1.5 text-left transition-all cursor-pointer ${
                       active
                         ? 'border-accent/60 bg-surface-elevated/90 text-foreground shadow-glow-sm'
                         : 'border-line bg-surface-muted/40 text-foreground-muted hover:border-line-strong hover:text-foreground'
@@ -138,7 +138,7 @@ export const AppearancePopover = ({
                     aria-label={`${option.label} accent`}
                     aria-pressed={active}
                     title={option.label}
-                    className={`grid h-7 w-7 place-items-center rounded-full border transition-transform cursor-pointer ${
+                    className={`grid h-9 w-9 lg:h-7 lg:w-7 place-items-center rounded-full border transition-transform cursor-pointer ${
                       active
                         ? 'scale-110 border-white shadow-sm'
                         : 'border-white/15 opacity-80 hover:scale-105 hover:opacity-100'

@@ -28,7 +28,7 @@ export const OverlayDialog = ({
     <dialog
       ref={ref}
       aria-label={label}
-      className={`fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden text-inherit ${className}`}
+      className={`fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden overscroll-contain pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] text-inherit ${className}`}
       onCancel={event => {
         event.preventDefault()
         onDismiss?.()

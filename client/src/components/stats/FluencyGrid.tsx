@@ -74,7 +74,7 @@ export const FluencyGrid = (): React.JSX.Element => {
              <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Uninitialized Clusters</span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
             {locked.map((f) => <FluencyCard key={f.slug} fluency={f} />)}
           </div>
         </div>

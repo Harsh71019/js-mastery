@@ -312,7 +312,7 @@ export const PatternFlashDrill = ({
                 type="button"
                 onClick={() => setSelectedScope('all')}
                 className={[
-                  'rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer',
+                  'rounded-xl border min-h-11 sm:min-h-0 px-3 py-2 text-xs font-semibold transition-all cursor-pointer',
                   selectedScope === 'all'
                     ? 'border-accent bg-accent/15 text-foreground shadow-glow-sm'
                     : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground',
@@ -326,7 +326,7 @@ export const PatternFlashDrill = ({
                   type="button"
                   onClick={() => setSelectedScope(node.id)}
                   className={[
-                    'rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
+                    'rounded-xl border min-h-11 sm:min-h-0 px-3 py-2 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
                     selectedScope === node.id
                       ? 'border-accent bg-accent/15 text-foreground shadow-glow-sm'
                       : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground',
@@ -354,7 +354,7 @@ export const PatternFlashDrill = ({
                   type="button"
                   onClick={() => setDeckSize(size)}
                   className={[
-                    'rounded-xl border px-4 py-2 text-xs font-geist font-bold transition-all cursor-pointer tnum',
+                    'rounded-xl border min-h-11 sm:min-h-0 px-4 py-2 text-xs font-geist font-bold transition-all cursor-pointer tnum',
                     deckSize === size
                       ? 'border-accent bg-accent/15 text-foreground'
                       : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong',
@@ -433,7 +433,7 @@ export const PatternFlashDrill = ({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line/70 bg-surface-muted/40 p-3 text-[11px] text-foreground-muted leading-relaxed">
+          <div className="hidden sm:block rounded-2xl border border-line/70 bg-surface-muted/40 p-3 text-[11px] text-foreground-muted leading-relaxed">
             <span className="font-semibold text-foreground">Pro tip:</span> Use keys{' '}
             <kbd className="rounded border border-line-strong bg-surface-elevated px-1.5 py-0.5 font-geist text-[10px] text-foreground">
               1-4
@@ -562,7 +562,7 @@ export const PatternFlashDrill = ({
                     </span>
                     <Link
                       to={`/problem/${encodeURIComponent(item.card.problemId)}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent/40 transition-colors"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-line min-h-11 sm:min-h-0 px-3 sm:px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent/40 transition-colors"
                     >
                       Solve
                       <ExternalLink size={11} />
@@ -617,7 +617,7 @@ export const PatternFlashDrill = ({
           <button
             type="button"
             onClick={() => setPhase('lobby')}
-            className="text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-11 sm:min-h-0 px-2.5 text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
           >
             Exit
           </button>
@@ -690,7 +690,7 @@ export const PatternFlashDrill = ({
                 <Layers size={13} className="text-accent" />
                 1. Pick Algorithmic Pattern
               </span>
-              <span className="text-[10px] font-geist text-foreground-muted/70">Keys 1–4</span>
+              <span className="hidden sm:inline text-[10px] font-geist text-foreground-muted/70">Keys 1–4</span>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {currentCard.patternOptions.map((opt, idx) => {
@@ -718,13 +718,13 @@ export const PatternFlashDrill = ({
                     type="button"
                     disabled={phase === 'revealed'}
                     onClick={() => setChosenPatternId(opt.id)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${optionClass}`}
+                    className={`rounded-xl border min-h-11 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${optionClass}`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-5 h-5 rounded-md border border-current/25 bg-surface/60 flex items-center justify-center font-geist text-[10px] font-bold shrink-0">
+                      <span className="hidden sm:flex w-5 h-5 rounded-md border border-current/25 bg-surface/60 items-center justify-center font-geist text-[10px] font-bold shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="truncate">{opt.label}</span>
+                      <span className="whitespace-normal text-left leading-snug">{opt.label}</span>
                     </span>
                     {phase === 'revealed' && isCorrect && (
                       <CheckCircle2 size={15} className="text-accent-green shrink-0" />
@@ -745,7 +745,7 @@ export const PatternFlashDrill = ({
                 <Cpu size={13} className="text-accent-purple" />
                 2. Pick Core Data Structure
               </span>
-              <span className="text-[10px] font-geist text-foreground-muted/70">Keys A–D</span>
+              <span className="hidden sm:inline text-[10px] font-geist text-foreground-muted/70">Keys A–D</span>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {currentCard.dataStructureOptions.map((ds, idx) => {
@@ -774,13 +774,13 @@ export const PatternFlashDrill = ({
                     type="button"
                     disabled={phase === 'revealed'}
                     onClick={() => setChosenDs(ds)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${optionClass}`}
+                    className={`rounded-xl border min-h-11 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${optionClass}`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-5 h-5 rounded-md border border-current/25 bg-surface/60 flex items-center justify-center font-geist text-[10px] font-bold shrink-0">
+                      <span className="hidden sm:flex w-5 h-5 rounded-md border border-current/25 bg-surface/60 items-center justify-center font-geist text-[10px] font-bold shrink-0">
                         {DS_HOTKEYS[idx]}
                       </span>
-                      <span className="truncate">{ds}</span>
+                      <span className="whitespace-normal text-left leading-snug">{ds}</span>
                     </span>
                     {phase === 'revealed' && isCorrect && (
                       <CheckCircle2 size={15} className="text-accent-green shrink-0" />
@@ -888,7 +888,7 @@ export const PatternFlashDrill = ({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <Link
                   to={`/problem/${encodeURIComponent(currentCard.problemId)}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-0 px-1 text-xs font-semibold text-accent hover:underline"
                 >
                   Solve Full Problem
                   <ExternalLink size={12} />
@@ -896,7 +896,7 @@ export const PatternFlashDrill = ({
                 <button
                   type="button"
                   onClick={advanceToNext}
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-bold text-accent-foreground hover:bg-accent-strong transition-colors cursor-pointer active-press"
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent min-h-11 sm:min-h-0 px-5 py-2.5 text-xs font-bold text-accent-foreground hover:bg-accent-strong transition-colors cursor-pointer active-press"
                 >
                   {currentIndex + 1 >= cards.length ? 'View Scorecard' : 'Next Card'}
                   <ArrowRight size={14} />

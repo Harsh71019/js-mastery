@@ -196,12 +196,13 @@ export const MockSetupLobby = ({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Button
               variant="danger"
               size="sm"
               isLoading={abandoning}
               onClick={() => void handleAbandon(activeSession.session.sessionId)}
+              className="max-lg:min-h-11"
             >
               <Trash2 size={13} />
               End &amp; Grade
@@ -210,6 +211,7 @@ export const MockSetupLobby = ({
               variant="primary"
               size="sm"
               onClick={() => onResumeActive(activeSession)}
+              className="max-lg:min-h-11"
             >
               Resume Session
               <ArrowRight size={13} />
@@ -299,7 +301,7 @@ export const MockSetupLobby = ({
             <select
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
+              className="min-h-11 sm:min-h-0 rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
             >
               <option value="">Any Company</option>
               {companies.map((c) => (
@@ -318,7 +320,7 @@ export const MockSetupLobby = ({
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
+              className="min-h-11 sm:min-h-0 rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
             >
               <option value="">Any Difficulty</option>
               {DIFFICULTIES.map((d) => (
@@ -337,7 +339,7 @@ export const MockSetupLobby = ({
             <select
               value={patternTag}
               onChange={(e) => setPatternTag(e.target.value)}
-              className="rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
+              className="min-h-11 sm:min-h-0 rounded-xl border border-line bg-bg-secondary px-3 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
             >
               <option value="">Any Pattern</option>
               {patterns.map((p) => (
@@ -355,7 +357,7 @@ export const MockSetupLobby = ({
               <select
                 value={problemCount}
                 onChange={(e) => setProblemCount(Number(e.target.value))}
-                className="rounded-xl border border-line bg-bg-secondary px-2.5 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
+                className="min-h-11 sm:min-h-0 rounded-xl border border-line bg-bg-secondary px-2.5 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
               >
                 <option value={1}>1 Problem</option>
                 <option value={2}>2 Problems</option>
@@ -368,7 +370,7 @@ export const MockSetupLobby = ({
               <select
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="rounded-xl border border-line bg-bg-secondary px-2.5 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
+                className="min-h-11 sm:min-h-0 rounded-xl border border-line bg-bg-secondary px-2.5 py-2 text-xs text-foreground outline-none focus:border-accent-blue"
               >
                 <option value={30}>30 min</option>
                 <option value={45}>45 min</option>
@@ -399,6 +401,7 @@ export const MockSetupLobby = ({
             size="lg"
             isLoading={starting}
             onClick={() => void handleStart()}
+            className="w-full sm:w-auto min-h-11"
           >
             <Play size={15} />
             Start {mode === 'oa' ? '60-Min OA' : 'Mock Interview'}
@@ -471,7 +474,7 @@ export const MockSetupLobby = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
                     {sc && (
                       <>
                         <span className="text-xs font-geist text-foreground-muted tnum">

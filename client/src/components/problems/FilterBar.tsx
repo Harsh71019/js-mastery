@@ -128,7 +128,7 @@ export const FilterBar = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-6 py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md sticky top-0 z-10 rounded-t-3xl">
+    <div className="flex flex-col gap-3 px-4 sm:px-6 py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md md:sticky md:top-0 z-10 rounded-t-3xl">
       {/* Top Search & Mobile Action Row */}
       <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
         {/* Search Input with Clear Button */}
@@ -141,16 +141,16 @@ export const FilterBar = ({
             placeholder="Search problems..."
             value={filters.search}
             onChange={(event) => update({ search: event.target.value })}
-            className="w-full bg-surface-muted/70 border border-line text-foreground text-xs font-geist rounded-full pl-9 pr-8 py-2 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all placeholder:text-foreground-muted/60"
+            className="w-full min-h-11 sm:min-h-0 bg-surface-muted/70 border border-line text-foreground text-base sm:text-xs font-geist rounded-full pl-9 pr-11 sm:pr-8 py-2 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all placeholder:text-foreground-muted/60"
           />
           {filters.search && (
             <button
               type="button"
               onClick={() => update({ search: '' })}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground p-1 rounded-full cursor-pointer"
+              className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-6 sm:w-6 flex items-center justify-center text-foreground-muted hover:text-foreground rounded-full cursor-pointer"
             >
-              <X size={12} />
+              <X size={14} className="sm:w-3 sm:h-3" />
             </button>
           )}
         </div>
@@ -159,7 +159,7 @@ export const FilterBar = ({
         <button
           type="button"
           onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
-          className={`md:hidden flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-geist transition-all cursor-pointer active-press ${
+          className={`md:hidden flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-geist transition-all cursor-pointer active-press ${
             activeFilterCount > 0 || isMobileFiltersOpen
               ? 'bg-accent/15 text-accent border-accent/35 shadow-glow-sm'
               : 'bg-surface-muted/70 text-foreground-muted border-line hover:text-foreground'
@@ -183,7 +183,7 @@ export const FilterBar = ({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated text-xs font-geist transition-colors border border-line hover:border-line-strong cursor-pointer active-press"
+            className="inline-flex min-h-11 sm:min-h-0 items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated text-xs font-geist transition-colors border border-line hover:border-line-strong cursor-pointer active-press"
             title="Reset all filters"
           >
             <RotateCcw size={12} />
@@ -202,72 +202,80 @@ export const FilterBar = ({
       {/* Filter Controls (Collapsible on mobile, always visible on md+) */}
       <div
         className={`${
-          isMobileFiltersOpen ? 'flex' : 'hidden'
-        } md:flex flex-wrap items-center gap-2.5 pt-1 md:pt-0`}
+          isMobileFiltersOpen ? 'flex flex-col max-h-[65dvh] overflow-y-auto' : 'hidden'
+        } md:flex md:flex-row md:flex-wrap md:max-h-none md:overflow-visible items-stretch md:items-center gap-2.5 pt-1 md:pt-0`}
       >
-        {/* Difficulty Select */}
-        <Select
-          value={filters.difficulty}
-          onChange={(event) => update({ difficulty: event.target.value as Difficulty | 'all' })}
-          options={DIFFICULTIES}
-          className="text-xs font-geist flex-1 sm:flex-initial"
-        />
-
-        {/* Collection Select */}
-        <Select
-          value={filters.collectionId}
-          onChange={(event) => update({ collectionId: event.target.value })}
-          options={COLLECTIONS}
-          className="text-xs font-geist flex-1 sm:flex-initial"
-        />
-
-        {/* Company Select */}
-        <Select
-          value={activeCompany}
-          onChange={(event) => update({ company: event.target.value })}
-          options={COMPANY_OPTIONS}
-          aria-label="Filter by company"
-          className="text-xs font-geist flex-1 sm:flex-initial"
-        />
-
-        {/* Study List Select */}
-        {studyLists.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          {/* Difficulty Select */}
           <Select
-            value={activeStudyListId}
-            onChange={(event) => update({ studyListId: event.target.value })}
-            options={studyListOptions}
-            className="text-xs font-geist flex-1 sm:flex-initial"
+            value={filters.difficulty}
+            onChange={(event) => update({ difficulty: event.target.value as Difficulty | 'all' })}
+            options={DIFFICULTIES}
+            className="text-xs font-geist w-full lg:w-auto"
           />
-        )}
 
-        {/* Category Select */}
-        {!hideCategoryFilter && (
+          {/* Collection Select */}
           <Select
-            value={filters.category}
-            onChange={(event) => update({ category: event.target.value as CategorySlug | 'all' })}
-            options={CATEGORY_OPTIONS}
-            className="text-xs font-geist flex-1 sm:flex-initial"
+            value={filters.collectionId}
+            onChange={(event) => update({ collectionId: event.target.value })}
+            options={COLLECTIONS}
+            className="text-xs font-geist w-full lg:w-auto"
           />
-        )}
+
+          {/* Company Select */}
+          <Select
+            value={activeCompany}
+            onChange={(event) => update({ company: event.target.value })}
+            options={COMPANY_OPTIONS}
+            aria-label="Filter by company"
+            className="text-xs font-geist w-full lg:w-auto"
+          />
+
+          {/* Study List Select */}
+          {studyLists.length > 0 && (
+            <Select
+              value={activeStudyListId}
+              onChange={(event) => update({ studyListId: event.target.value })}
+              options={studyListOptions}
+              className="text-xs font-geist w-full lg:w-auto"
+            />
+          )}
+
+          {/* Category Select */}
+          {!hideCategoryFilter && (
+            <Select
+              value={filters.category}
+              onChange={(event) => update({ category: event.target.value as CategorySlug | 'all' })}
+              options={CATEGORY_OPTIONS}
+              className="text-xs font-geist w-full lg:w-auto"
+            />
+          )}
+        </div>
 
         {/* Status Filter (React Bits RubberSegment) */}
-        <RubberSegment
-          options={STATUS_OPTIONS}
-          value={filters.status}
-          onChange={(status) => update({ status })}
-          ariaLabel="Filter by status"
-          size="sm"
-        />
+        <div className="overflow-x-auto max-w-full no-scrollbar">
+          <RubberSegment
+            options={STATUS_OPTIONS}
+            value={filters.status}
+            onChange={(status) => update({ status })}
+            ariaLabel="Filter by status"
+            size="sm"
+            className="[&_button]:min-h-10 sm:[&_button]:min-h-8"
+          />
+        </div>
 
         {/* Type Filter (React Bits RubberSegment) */}
         {!hideTypeFilter && (
-          <RubberSegment
-            options={TYPE_OPTIONS}
-            value={filters.type}
-            onChange={(type) => update({ type })}
-            ariaLabel="Filter by problem type"
-            size="sm"
-          />
+          <div className="overflow-x-auto max-w-full no-scrollbar">
+            <RubberSegment
+              options={TYPE_OPTIONS}
+              value={filters.type}
+              onChange={(type) => update({ type })}
+              ariaLabel="Filter by problem type"
+              size="sm"
+              className="[&_button]:min-h-10 sm:[&_button]:min-h-8"
+            />
+          </div>
         )}
       </div>
     </div>

@@ -63,7 +63,7 @@ export const PatternTemplatePanel = ({ patternTag }: PatternTemplatePanelProps):
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider font-geist border border-line bg-surface-elevated/70 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider font-geist border border-line bg-surface-elevated/70 text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer"
         >
           <span>{isExpanded ? 'Hide Template' : 'Show Templates'}</span>
           {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
@@ -87,7 +87,7 @@ export const PatternTemplatePanel = ({ patternTag }: PatternTemplatePanelProps):
                     setSelectedId(tpl.id)
                     setCopied(false)
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold font-geist transition-all cursor-pointer border flex items-center gap-1.5 ${
+                  className={`min-h-11 sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold font-geist transition-all cursor-pointer border flex items-center gap-1.5 ${
                     isActive
                       ? 'bg-accent-blue/15 text-accent-blue border-accent-blue/40 shadow-glow-sm'
                       : 'bg-surface-muted/40 text-foreground-muted border-line hover:text-foreground hover:bg-surface-elevated/60'
@@ -151,14 +151,14 @@ export const PatternTemplatePanel = ({ patternTag }: PatternTemplatePanelProps):
             </div>
 
             <div className="lg:col-span-7 flex flex-col rounded-xl border border-line bg-[#0a0a0a] overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-muted font-geist">
+              <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
+                <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-muted font-geist">
                   JavaScript Template — {activeTemplate.name}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider font-geist border border-white/10 bg-white/[0.03] text-foreground-muted hover:text-foreground hover:border-white/20 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 px-3 sm:px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider font-geist border border-white/10 bg-white/[0.03] text-foreground-muted hover:text-foreground hover:border-white/20 transition-colors cursor-pointer shrink-0"
                 >
                   {copied ? (
                     <>

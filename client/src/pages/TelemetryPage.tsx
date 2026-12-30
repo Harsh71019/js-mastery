@@ -57,6 +57,8 @@ const struggleColor = (score: number): string => {
 export const TelemetryPage = (): React.JSX.Element => {
   const navigate = useNavigate()
   const { data, isLoading, error, refetch } = useTelemetryDashboard()
+  const [selectedDay, setSelectedDay] = React.useState<string | null>(null)
+  const [selectedHour, setSelectedHour] = React.useState<number | null>(null)
 
   if (isLoading) {
     return (
@@ -201,14 +203,14 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="amber"
             meta="Ranked by Struggle Score"
           />
-          <Card className="p-5 flex flex-col gap-3">
+          <Card className="p-3 sm:p-5 flex flex-col gap-3">
             {patternBreakdown.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
                 Complete coding sessions to rank your weakest patterns automatically.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-text-tertiary font-geist">
                       <th className="py-2 pr-3">Pattern</th>
@@ -242,7 +244,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                           <button
                             type="button"
                             onClick={() => navigate(`/patterns/${encodeURIComponent(row.patternTag)}`)}
-                            className="rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent hover:bg-accent/20 transition-colors cursor-pointer font-geist"
+                            className="inline-flex items-center justify-center rounded-full border border-accent/25 bg-accent/10 min-h-10 sm:min-h-0 px-3 sm:px-2.5 sm:py-1 text-[10px] font-bold uppercase tracking-wider text-accent hover:bg-accent/20 transition-colors cursor-pointer font-geist whitespace-nowrap"
                           >
                             Drill →
                           </button>
@@ -262,7 +264,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             title="Independence & Confidence"
             accent="green"
           />
-          <Card className="p-5 flex flex-col gap-5 flex-1">
+          <Card className="p-3 sm:p-5 flex flex-col gap-5 flex-1">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-[11px] font-geist">
                 <span className="text-foreground-muted uppercase tracking-wider font-bold">Solve Independence</span>
@@ -273,7 +275,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                 <div className="bg-accent-amber h-full transition-all" style={{ width: `${hintPct}%` }} title={`Hint-Assisted: ${hintPct}%`} />
                 <div className="bg-accent-red h-full transition-all" style={{ width: `${peekPct}%` }} title={`Solution Peeked: ${peekPct}%`} />
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 pt-1 text-[11px]">
                 <div className="rounded-2xl bg-accent-green/5 border border-accent-green/20 p-2.5">
                   <div className="text-[9px] uppercase font-bold text-accent-green font-geist">Solo</div>
                   <div className="text-base font-bold font-mono text-foreground tnum">{independence.independent}</div>
@@ -293,7 +295,7 @@ export const TelemetryPage = (): React.JSX.Element => {
               <span className="text-[10px] uppercase tracking-wider font-bold text-foreground-muted font-geist">
                 Post-Solve Self-Confidence
               </span>
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-center">
                 <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
                   <div className="text-[10px] text-accent-red font-bold uppercase font-geist">Shaky</div>
                   <div className="text-lg font-bold font-mono text-foreground tnum">{reflections.confidence.shaky}</div>
@@ -313,7 +315,7 @@ export const TelemetryPage = (): React.JSX.Element => {
               <span className="text-[10px] uppercase tracking-wider font-bold text-text-tertiary font-geist">
                 Approach Breakdown
               </span>
-              <div className="flex items-center justify-between text-xs font-mono text-text-secondary">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-text-secondary">
                 <span>Optimal: <strong className="text-accent-green">{reflections.approach.optimal}</strong></span>
                 <span>Brute: <strong className="text-accent-amber">{reflections.approach['brute-force']}</strong></span>
                 <span>Hint: <strong className="text-purple-400">{reflections.approach['needed-hint']}</strong></span>
@@ -330,7 +332,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                     {complexity.totalGraded} graded
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-center">
                   <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
                     <div className="text-[10px] text-accent-green font-bold uppercase font-geist">Both</div>
                     <div className="text-base font-bold font-mono text-foreground tnum">{complexity.accuracyRate}%</div>
@@ -357,7 +359,7 @@ export const TelemetryPage = (): React.JSX.Element => {
                     {followUps.totalPassed}/{followUps.totalAttempts} passed
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-center">
                   <div className="p-2.5 rounded-2xl bg-surface-muted/60 border border-line">
                     <div className="text-[10px] text-accent-amber font-bold uppercase font-geist">Pass Rate</div>
                     <div className="text-base font-bold font-mono text-foreground tnum">{followUps.passRate}%</div>
@@ -482,31 +484,61 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="green"
             meta="Last 14 active days"
           />
-          <Card className="p-5">
+          <Card className="p-4 sm:p-5">
             {dailyTrend.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
                 Daily coding velocity appears once sessions are logged.
               </div>
             ) : (
-              <div className="flex items-end gap-2 h-40 pt-4">
-                {dailyTrend.map((day) => {
-                  const heightPct = Math.max(8, Math.round((day.activeMinutes / maxDailyMins) * 100))
+              <div className="flex flex-col gap-3">
+                <div className="overflow-x-auto no-scrollbar pb-1">
+                  <div className="flex items-end gap-2 h-40 pt-4 min-w-[520px]">
+                    {dailyTrend.map((day) => {
+                      const heightPct = Math.max(8, Math.round((day.activeMinutes / maxDailyMins) * 100))
+                      const isSelected = selectedDay === day.date
+                      return (
+                        <button
+                          key={day.date}
+                          type="button"
+                          onClick={() => setSelectedDay((prev) => (prev === day.date ? null : day.date))}
+                          className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer focus:outline-none"
+                          title={`${day.date}: ${day.activeMinutes} min active, ${day.solved} solved (${day.independent} solo)`}
+                        >
+                          <span
+                            className={`text-[9px] font-mono transition-opacity tnum ${
+                              isSelected
+                                ? 'opacity-100 text-accent-green font-bold'
+                                : 'text-text-tertiary opacity-0 group-hover:opacity-100'
+                            }`}
+                          >
+                            {day.activeMinutes}m
+                          </span>
+                          <div
+                            className={`w-full max-w-[28px] rounded-t-md bg-gradient-to-t from-accent-blue/40 to-accent-green/80 border transition-all group-hover:brightness-125 ${
+                              isSelected ? 'border-accent-green brightness-125 ring-1 ring-accent-green/50' : 'border-accent-green/30'
+                            }`}
+                            style={{ height: `${heightPct}%` }}
+                          />
+                          <span className={`text-[9px] font-mono w-full text-center ${isSelected ? 'text-foreground font-bold' : 'text-text-tertiary'}`}>
+                            {day.date.slice(5)}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                {(() => {
+                  const activeDay = selectedDay ? dailyTrend.find((d) => d.date === selectedDay) : null
+                  if (!activeDay) return null
                   return (
-                    <div key={day.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                      <span className="text-[9px] font-mono text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity tnum">
-                        {day.activeMinutes}m
-                      </span>
-                      <div
-                        className="w-full max-w-[28px] rounded-t-md bg-gradient-to-t from-accent-blue/40 to-accent-green/80 border border-accent-green/30 transition-all group-hover:brightness-125"
-                        style={{ height: `${heightPct}%` }}
-                        title={`${day.date}: ${day.activeMinutes} min active, ${day.solved} solved (${day.independent} solo)`}
-                      />
-                      <span className="text-[9px] font-mono text-text-tertiary truncate w-full text-center">
-                        {day.date.slice(5)}
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/60 px-3 py-2 text-[11px] font-geist">
+                      <span className="font-bold text-foreground">{activeDay.date}</span>
+                      <span className="text-foreground-muted font-mono tnum">
+                        <strong className="text-accent-green">{activeDay.activeMinutes}m</strong> active · {activeDay.solved} solved ({activeDay.independent} solo)
                       </span>
                     </div>
                   )
-                })}
+                })()}
               </div>
             )}
           </Card>
@@ -519,31 +551,53 @@ export const TelemetryPage = (): React.JSX.Element => {
             accent="amber"
             meta={peakHour ? `Peak: ${String(peakHour.hour).padStart(2, '0')}:00 (${peakHour.acceptanceRate}% AC)` : 'Hourly distribution'}
           />
-          <Card className="p-5">
+          <Card className="p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex items-end gap-1 h-40 pt-4">
               {hourlyPerformance.map((h) => {
                 const activity = h.sessions + h.submissions
                 const heightPct = activity > 0 ? Math.max(10, Math.round((activity / maxHourActivity) * 100)) : 4
+                const isSelected = selectedHour === h.hour
                 return (
-                  <div key={h.hour} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                  <button
+                    key={h.hour}
+                    type="button"
+                    onClick={() => setSelectedHour((prev) => (prev === h.hour ? null : h.hour))}
+                    className="flex-1 flex flex-col items-center gap-1 h-full justify-end cursor-pointer focus:outline-none"
+                    title={`${String(h.hour).padStart(2, '0')}:00 — ${h.sessions} sessions, ${h.submissions} submissions (${h.acceptanceRate}% AC)`}
+                  >
                     <div
                       className={`w-full rounded-t transition-all ${
-                        activity > 0
-                          ? 'bg-accent-amber/70 border border-accent-amber/40'
-                          : 'bg-white/[0.04]'
+                        isSelected
+                          ? 'bg-accent-amber border border-white/60 brightness-125'
+                          : activity > 0
+                            ? 'bg-accent-amber/70 border border-accent-amber/40'
+                            : 'bg-white/[0.04]'
                       }`}
                       style={{ height: `${heightPct}%` }}
-                      title={`${String(h.hour).padStart(2, '0')}:00 — ${h.sessions} sessions, ${h.submissions} submissions (${h.acceptanceRate}% AC)`}
                     />
                     {h.hour % 4 === 0 ? (
-                      <span className="text-[9px] font-mono text-text-tertiary">{String(h.hour).padStart(2, '0')}</span>
+                      <span className={`text-[9px] font-mono ${isSelected ? 'text-accent-amber font-bold' : 'text-text-tertiary'}`}>
+                        {String(h.hour).padStart(2, '0')}
+                      </span>
                     ) : (
                       <span className="text-[9px] text-transparent">.</span>
                     )}
-                  </div>
+                  </button>
                 )
               })}
             </div>
+            {(() => {
+              const activeHour = selectedHour !== null ? hourlyPerformance.find((h) => h.hour === selectedHour) : null
+              if (!activeHour) return null
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/60 px-3 py-2 text-[11px] font-geist">
+                  <span className="font-bold text-accent-amber font-mono">{String(activeHour.hour).padStart(2, '0')}:00</span>
+                  <span className="text-foreground-muted font-mono tnum">
+                    {activeHour.sessions} sessions · {activeHour.submissions} submissions ({activeHour.acceptanceRate}% AC)
+                  </span>
+                </div>
+              )
+            })()}
           </Card>
         </section>
       </div>
@@ -556,13 +610,13 @@ export const TelemetryPage = (): React.JSX.Element => {
           accent="blue"
           meta={`${recentSessions.length} latest sessions`}
         />
-        <Card className="p-5 overflow-x-auto">
+        <Card className="p-3 sm:p-5 overflow-x-auto">
           {recentSessions.length === 0 ? (
             <div className="py-10 text-center text-xs text-text-tertiary font-geist">
               No coding sessions recorded yet.
             </div>
           ) : (
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[560px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-text-tertiary font-geist">
                   <th className="py-2 pr-3">Problem</th>

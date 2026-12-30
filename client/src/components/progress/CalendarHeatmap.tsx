@@ -10,7 +10,7 @@ import {
   isFuture,
   startOfDay,
 } from 'date-fns'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 interface DayData {
   readonly date: string
@@ -22,19 +22,13 @@ interface CalendarHeatmapProps {
   readonly dayData: ReadonlyMap<string, DayData>
 }
 
-interface TooltipState {
-  readonly x: number
-  readonly y: number
-  readonly date: string
+interface SelectedDayState {
+  readonly dateKey: string
+  readonly formattedDate: string
   readonly count: number
   readonly titles: readonly string[]
 }
 
-const CELL = 12
-const GAP = 3
-const STEP = CELL + GAP
-const DAY_LABEL_W = 24
-const HEADER_H = 14
 const COL_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 const getCellColor = (count: number): string => {
@@ -54,64 +48,44 @@ const getAvailableMonths = (): Date[] => {
 export const CalendarHeatmap = ({ dayData }: CalendarHeatmapProps): React.JSX.Element => {
   const availableMonths = getAvailableMonths()
   const [selectedMonth, setSelectedMonth] = useState<Date>(availableMonths[availableMonths.length - 1])
-  const [tooltip, setTooltip] = useState<TooltipState | null>(null)
+  const [selectedDay, setSelectedDay] = useState<SelectedDayState | null>(null)
 
   const canGoPrev = selectedMonth > availableMonths[0]
   const canGoNext = !isFuture(startOfDay(addMonths(selectedMonth, 1)))
 
   const days = eachDayOfInterval({ start: startOfMonth(selectedMonth), end: endOfMonth(selectedMonth) })
   const firstOffset = getDay(days[0])
-  const totalRows = Math.ceil((firstOffset + days.length) / 7)
-
-  const svgW = DAY_LABEL_W + 7 * STEP - GAP
-  const svgH = HEADER_H + totalRows * STEP - GAP
 
   const monthSolveCount = days.reduce((sum, day) => {
     return sum + (dayData?.get(format(day, 'yyyy-MM-dd'))?.count ?? 0)
   }, 0)
 
-  return (
-    <div className="relative">
-      {tooltip && (
-        <div
-          className="fixed z-50 bg-[#111111]/95 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl p-3 text-xs text-white"
-          style={{ left: Math.min(window.innerWidth - 240, Math.max(16, tooltip.x + 12)), top: Math.max(16, tooltip.y - 8) }}
-          onClick={() => setTooltip(null)}
-        >
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="font-bold font-geist text-white">{tooltip.date}</p>
-            <span className="text-[9px] text-text-tertiary">tap to close</span>
-          </div>
-          <p className="text-text-secondary text-[11px] font-medium">
-            {tooltip.count === 0 ? 'No problems solved' : `${tooltip.count} problem${tooltip.count > 1 ? 's' : ''} verified`}
-          </p>
-          {tooltip.titles.slice(0, 3).map((title, i) => (
-            <p key={i} className="text-accent-green truncate max-w-[220px] mt-1 font-geist text-[10px]">• {title}</p>
-          ))}
-          {tooltip.titles.length > 3 && (
-            <p className="text-text-tertiary mt-1 font-geist text-[10px]">+{tooltip.titles.length - 3} more</p>
-          )}
-        </div>
-      )}
+  const handleMonthChange = (nextMonth: Date) => {
+    setSelectedMonth(nextMonth)
+    setSelectedDay(null)
+  }
 
-      <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-        <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/10 rounded-lg px-2 py-1">
+  return (
+    <div className="relative flex flex-col gap-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-1 bg-white/[0.03] border border-white/10 rounded-xl px-1 py-0.5">
           <button
             type="button"
-            onClick={() => canGoPrev && setSelectedMonth(startOfMonth(subMonths(selectedMonth, 1)))}
+            onClick={() => canGoPrev && handleMonthChange(startOfMonth(subMonths(selectedMonth, 1)))}
             disabled={!canGoPrev}
-            className="p-1 text-text-tertiary hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="grid h-11 w-11 sm:h-8 sm:w-8 place-items-center rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
             title="Previous Month"
+            aria-label="Previous Month"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={16} />
           </button>
           <select
             value={format(selectedMonth, 'yyyy-MM')}
             onChange={(e) => {
               const found = availableMonths.find((m) => format(m, 'yyyy-MM') === e.target.value)
-              if (found) setSelectedMonth(found)
+              if (found) handleMonthChange(found)
             }}
-            className="bg-transparent text-white text-xs font-bold font-geist focus:outline-none cursor-pointer pr-1"
+            className="bg-transparent text-white text-xs font-bold font-geist focus:outline-none cursor-pointer px-1 min-h-11 sm:min-h-0"
           >
             {availableMonths.map((m) => (
               <option key={format(m, 'yyyy-MM')} value={format(m, 'yyyy-MM')} className="bg-[#111111] text-white">
@@ -121,12 +95,13 @@ export const CalendarHeatmap = ({ dayData }: CalendarHeatmapProps): React.JSX.El
           </select>
           <button
             type="button"
-            onClick={() => canGoNext && setSelectedMonth(startOfMonth(addMonths(selectedMonth, 1)))}
+            onClick={() => canGoNext && handleMonthChange(startOfMonth(addMonths(selectedMonth, 1)))}
             disabled={!canGoNext}
-            className="p-1 text-text-tertiary hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="grid h-11 w-11 sm:h-8 sm:w-8 place-items-center rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
             title="Next Month"
+            aria-label="Next Month"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={16} />
           </button>
         </div>
         <span className="text-[11px] font-bold font-geist px-2.5 py-1 rounded-md bg-accent-green/10 text-accent-green border border-accent-green/20">
@@ -134,55 +109,100 @@ export const CalendarHeatmap = ({ dayData }: CalendarHeatmapProps): React.JSX.El
         </span>
       </div>
 
-      <div className="overflow-x-auto no-scrollbar py-1">
-        <svg width={svgW} height={svgH} className="block">
-          {COL_HEADERS.map((label, col) => (
-            <text
-              key={col}
-              x={DAY_LABEL_W + col * STEP + CELL / 2}
-              y={10}
-              textAnchor="middle"
-              style={{ fill: '#52525b', fontSize: 9 }}
+      {/* Responsive 7-Column Tappable Calendar Grid */}
+      <div className="w-full max-w-[360px]">
+        <div className="grid grid-cols-7 gap-1.5 mb-1.5">
+          {COL_HEADERS.map((label, idx) => (
+            <div
+              key={idx}
+              className="text-center text-[10px] font-bold font-geist text-text-tertiary uppercase"
             >
               {label}
-            </text>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5">
+          {Array.from({ length: firstOffset }).map((_, idx) => (
+            <div key={`pad-${idx}`} className="aspect-square" aria-hidden="true" />
           ))}
 
           {days.map((day) => {
             const dateStr = format(day, 'yyyy-MM-dd')
-            const col = getDay(day)
-            const row = Math.floor((firstOffset + day.getDate() - 1) / 7)
             const data = dayData?.get(dateStr)
             const count = data?.count ?? 0
             const titles = data?.titles ?? []
+            const isSelected = selectedDay?.dateKey === dateStr
 
             return (
-              <rect
+              <button
                 key={dateStr}
-                x={DAY_LABEL_W + col * STEP}
-                y={HEADER_H + row * STEP}
-                width={CELL}
-                height={CELL}
-                rx={2}
-                fill={getCellColor(count)}
-                className="cursor-pointer"
-                onClick={(e) =>
-                  setTooltip({ x: e.clientX, y: e.clientY, date: format(day, 'MMM d, yyyy'), count, titles })
+                type="button"
+                onClick={() =>
+                  setSelectedDay((prev) =>
+                    prev?.dateKey === dateStr
+                      ? null
+                      : { dateKey: dateStr, formattedDate: format(day, 'MMM d, yyyy'), count, titles },
+                  )
                 }
-                onMouseEnter={(e) =>
-                  setTooltip({ x: e.clientX, y: e.clientY, date: format(day, 'MMM d, yyyy'), count, titles })
-                }
-                onMouseMove={(e) =>
-                  setTooltip((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null)
-                }
-                onMouseLeave={() => setTooltip(null)}
-              />
+                style={{ backgroundColor: getCellColor(count) }}
+                className={`aspect-square min-h-9 w-full rounded-lg border text-[11px] font-geist font-semibold flex items-center justify-center transition-all cursor-pointer tnum ${
+                  isSelected
+                    ? 'border-white/80 ring-2 ring-accent-green/60 text-white scale-[1.03]'
+                    : count > 0
+                      ? 'border-accent-green/30 text-white hover:border-white/50'
+                      : 'border-white/[0.06] text-text-tertiary hover:border-white/25'
+                }`}
+                title={`${format(day, 'MMM d, yyyy')}: ${count} solved`}
+                aria-label={`${format(day, 'MMMM d, yyyy')}: ${count} problem${count === 1 ? '' : 's'} solved`}
+                aria-pressed={isSelected}
+              >
+                {day.getDate()}
+              </button>
             )
           })}
-        </svg>
+        </div>
       </div>
 
-      <div className="flex items-center gap-1.5 mt-2">
+      {/* Dedicated Inline Selected Day Detail Bar */}
+      {selectedDay && (
+        <div className="rounded-xl border border-white/10 bg-[#111111]/90 p-3 text-xs text-white flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-bold font-geist text-white">{selectedDay.formattedDate}</span>
+              <span className="text-[11px] font-medium text-text-secondary">
+                {selectedDay.count === 0
+                  ? 'No problems solved'
+                  : `${selectedDay.count} problem${selectedDay.count > 1 ? 's' : ''} verified`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedDay(null)}
+              className="grid h-8 w-8 place-items-center rounded-lg text-text-tertiary hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              aria-label="Dismiss day details"
+            >
+              <X size={14} />
+            </button>
+          </div>
+          {selectedDay.titles.length > 0 && (
+            <div className="flex flex-col gap-0.5 pt-0.5">
+              {selectedDay.titles.slice(0, 3).map((title, i) => (
+                <p key={i} className="text-accent-green truncate font-geist text-[11px]">
+                  • {title}
+                </p>
+              ))}
+              {selectedDay.titles.length > 3 && (
+                <p className="text-text-tertiary font-geist text-[10px]">
+                  +{selectedDay.titles.length - 3} more
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="flex items-center gap-1.5">
         <span className="text-text-tertiary text-xs">Less</span>
         {['#1a1a1a', '#14532d', '#15803d', '#22c55e'].map((color) => (
           <span key={color} className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: color }} />

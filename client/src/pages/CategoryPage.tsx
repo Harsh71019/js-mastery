@@ -64,11 +64,12 @@ export const CategoryPage = (): React.JSX.Element => {
             Intelligence Sector
           </span>
         </div>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground min-w-0">
             <BlurText text={category.title} />
           </h1>
-          <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum self-start sm:self-auto">
+          <div className="hidden sm:block h-px bg-line flex-1 mx-3 sm:mx-6 min-w-4" />
+          <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum whitespace-nowrap shrink-0">
             Active Nodes: <CountUp value={pagination.total} />
           </span>
         </div>

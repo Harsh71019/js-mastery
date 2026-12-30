@@ -57,7 +57,7 @@ export const PatternPage = (): React.JSX.Element => {
           </span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground break-words">
             <BlurText text={tag} />
           </h1>
           <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum self-start sm:self-auto">

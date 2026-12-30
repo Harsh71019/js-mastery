@@ -306,7 +306,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* Mode Switcher */}
           <RubberSegment
             options={[
@@ -326,9 +326,9 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
             onClick={handleCopy}
             disabled={!content}
             title="Copy Note Markdown"
-            className="h-7 px-2 text-text-tertiary hover:text-text-primary"
+            className="min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 sm:h-7 px-2 text-text-tertiary hover:text-text-primary"
           >
-            {copied ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
+            {copied ? <Check size={14} className="text-accent-green sm:w-3 sm:h-3" /> : <Copy size={14} className="sm:w-3 sm:h-3" />}
           </Button>
 
           {/* Manual Save Button */}
@@ -337,28 +337,28 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
               variant="secondary"
               size="sm"
               onClick={() => void saveNow()}
-              className="h-7 px-2.5 text-[11px] gap-1 font-geist text-accent-blue hover:text-white"
+              className="min-h-10 sm:min-h-0 sm:h-7 px-3 sm:px-2.5 text-[11px] gap-1 font-geist text-accent-blue hover:text-white"
             >
-              <Save size={11} />
+              <Save size={12} className="sm:w-[11px] sm:h-[11px]" />
               Save
             </Button>
           )}
 
           {/* Clear Button */}
           {isConfirmingClear ? (
-            <div className="flex items-center gap-1 bg-accent-red/10 border border-accent-red/30 px-2.5 py-1 rounded-full">
+            <div className="flex items-center gap-1 bg-accent-red/10 border border-accent-red/30 px-2.5 py-0.5 rounded-full min-h-10 sm:min-h-0">
               <span className="text-[10px] text-accent-red font-medium">Delete?</span>
               <button
                 type="button"
                 onClick={() => void handleClear()}
-                className="text-[10px] font-bold text-accent-red hover:underline px-1 cursor-pointer"
+                className="min-h-10 sm:min-h-0 text-[10px] font-bold text-accent-red hover:underline px-2 sm:px-1 cursor-pointer"
               >
                 Yes
               </button>
               <button
                 type="button"
                 onClick={() => setIsConfirmingClear(false)}
-                className="text-[10px] text-foreground-muted hover:text-foreground px-1 cursor-pointer"
+                className="min-h-10 sm:min-h-0 text-[10px] text-foreground-muted hover:text-foreground px-2 sm:px-1 cursor-pointer"
               >
                 Cancel
               </button>
@@ -370,9 +370,9 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
               onClick={() => setIsConfirmingClear(true)}
               disabled={!content}
               title="Clear Note"
-              className="h-7 px-2 text-text-tertiary hover:text-accent-red"
+              className="min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 sm:h-7 px-2 text-text-tertiary hover:text-accent-red"
             >
-              <Trash2 size={12} />
+              <Trash2 size={14} className="sm:w-3 sm:h-3" />
             </Button>
           )}
         </div>
@@ -389,7 +389,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
               key={tmpl.id}
               type="button"
               onClick={() => insertSnippet(tmpl.snippet)}
-              className="active-press px-3 py-1 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-[11px] text-foreground-muted hover:text-foreground transition-all font-geist cursor-pointer"
+              className="active-press min-h-10 sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-full bg-surface-muted/70 hover:bg-surface-elevated border border-line hover:border-line-strong text-[11px] text-foreground-muted hover:text-foreground transition-all font-geist cursor-pointer"
             >
               {tmpl.label}
             </button>
@@ -398,15 +398,15 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
       )}
 
       {/* Editor or Preview Pane */}
-      <div className="flex-1 flex flex-col min-h-[300px]">
+      <div className="flex-1 flex flex-col min-h-[180px] sm:min-h-[300px]">
         {mode === 'write' ? (
           <div className="flex-1 flex flex-col relative rounded-2xl border border-line bg-surface-muted/60 overflow-hidden focus-within:border-accent/50 transition-colors">
             <textarea
               value={content}
               onChange={(e) => updateContent(e.target.value)}
               placeholder="Jot down notes, pattern intuition, tricky loop invariants, or edge cases to watch out for... (Markdown supported)"
-              className="w-full flex-1 p-4 bg-transparent text-foreground font-mono text-xs leading-relaxed resize-none focus:outline-none placeholder:text-foreground-muted/50 scrollbar-thin"
-              rows={14}
+              className="w-full flex-1 p-4 bg-transparent text-foreground font-mono text-base sm:text-xs leading-relaxed resize-none focus:outline-none placeholder:text-foreground-muted/50 scrollbar-thin"
+              rows={10}
             />
           </div>
         ) : (
@@ -417,7 +417,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ problemId }) => {
       </div>
 
       {/* Footer Info & Telemetry */}
-      <div className="flex items-center justify-between text-[11px] text-text-tertiary pt-2 border-t border-white/[0.05] font-geist">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-tertiary pt-2 border-t border-white/[0.05] font-geist">
         <span className="flex items-center gap-1 text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-accent-green/60" />
           Auto-saves on keystroke &bull; Persisted to cloud

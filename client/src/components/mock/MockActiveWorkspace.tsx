@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Clock,
   Lock,
@@ -15,8 +15,16 @@ import {
   Sparkles,
   BookOpen,
   Lightbulb,
+  FileText,
+  Code2,
+  Terminal,
 } from 'lucide-react'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
+import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
+import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
+import { useMobileViewport } from '@/hooks/useMobileViewport'
+
+const MobileCodeEditor = lazy(() => import('@/components/editor/MobileCodeEditor'))
 import { Button } from '@/components/ui/Button'
 import { DifficultyBadge } from '@/components/ui/Badge'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
@@ -89,7 +97,22 @@ export const MockActiveWorkspace = ({
   const { session, problems } = data
   const isOA = session.mode === 'oa'
   const editorRef = useRef<CodeEditorHandle>(null)
+  const mobileEditorRef = useRef<MobileCodeEditorHandle>(null)
+  const workspaceRef = useRef<HTMLDivElement>(null)
+  const { isMobile, keyboardOpen, viewportHeight } = useMobileViewport()
+  const [mobileTab, setMobileTab] = useState<'problem' | 'code' | 'output'>('problem')
+  const [richEditor, setRichEditor] = useState(false)
+  const useMobileCodeMirror = isMobile && !richEditor
   const [activeIdx, setActiveIdx] = useState(0)
+
+  useEffect(() => {
+    const scale = window.visualViewport?.scale ?? 1
+    if (isMobile && scale === 1) {
+      workspaceRef.current?.style.setProperty('--workspace-height', `${viewportHeight}px`)
+    } else {
+      workspaceRef.current?.style.removeProperty('--workspace-height')
+    }
+  }, [isMobile, viewportHeight])
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false)
@@ -326,6 +349,9 @@ export const MockActiveWorkspace = ({
   const handleRunTests = async () => {
     if (!activeProblem || !activeState || isRunning) return
     setIsRunning(true)
+    if (isMobile) {
+      setMobileTab('output')
+    }
     try {
       const customParsed: TestCase[] = activeState.customCases.map((c) => ({
         input: JSON.parse(c.inputRaw) as unknown,
@@ -557,10 +583,17 @@ export const MockActiveWorkspace = ({
   const checklistDoneCount = MOCK_PHASES.filter((p) => activeState.checklist[p.key]).length
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-var(--app-header-height))] min-h-[600px] bg-bg-primary">
+    <div
+      ref={workspaceRef}
+      className="flex flex-col h-[calc(var(--workspace-height,100dvh)-var(--app-header-height))] lg:min-h-[600px] overflow-hidden bg-bg-primary"
+    >
       {/* Top Session Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bg-secondary/90 px-4 py-2.5 shrink-0">
-        <div className="flex items-center gap-2.5 flex-wrap">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-line bg-bg-secondary/90 px-3 sm:px-4 ${
+          isMobile && keyboardOpen ? 'py-1.5' : 'py-2.5'
+        } shrink-0`}
+      >
+        <div className="flex items-center gap-2 flex-wrap">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest font-geist ${
               isOA
@@ -583,7 +616,7 @@ export const MockActiveWorkspace = ({
                   key={p.id}
                   type="button"
                   onClick={() => handleSwitchProblem(idx)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold font-geist transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 max-lg:min-h-11 max-lg:px-3 text-xs font-semibold font-geist transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-accent-blue/60 bg-accent-blue/15 text-foreground'
                       : 'border-line bg-surface-muted/40 text-foreground-muted hover:text-foreground'
@@ -602,10 +635,10 @@ export const MockActiveWorkspace = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Live Countdown */}
           <div
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1 font-geist text-sm font-bold tnum ${timerUrgency}`}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1 max-lg:min-h-11 font-geist text-sm font-bold tnum ${timerUrgency}`}
           >
             <Clock size={14} />
             {formatCountdown(remainingSec)}
@@ -616,6 +649,7 @@ export const MockActiveWorkspace = ({
             size="sm"
             isLoading={isSubmitting}
             onClick={() => setConfirmSubmitOpen(true)}
+            className="max-lg:min-h-11"
           >
             <Send size={13} />
             Finish &amp; Grade
@@ -623,50 +657,106 @@ export const MockActiveWorkspace = ({
         </div>
       </div>
 
-      {/* 6-Phase Interview Checklist Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-line bg-bg-secondary/60 px-4 py-2 shrink-0 no-scrollbar">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-foreground-muted font-geist shrink-0 mr-1">
-          Phases ({checklistDoneCount}/{MOCK_PHASES.length}):
-        </span>
-        {MOCK_PHASES.map((phase, idx) => {
-          const checked = activeState.checklist[phase.key]
-          return (
-            <React.Fragment key={phase.key}>
-              <button
-                type="button"
-                title={phase.hint}
-                onClick={() => togglePhase(phase.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold font-geist transition-all shrink-0 cursor-pointer ${
-                  checked
-                    ? 'border-accent-green/40 bg-accent-green/15 text-accent-green'
-                    : 'border-line bg-white/[0.02] text-foreground-muted hover:border-line-strong hover:text-foreground'
-                }`}
-              >
-                <CheckCircle2
-                  size={12}
-                  className={checked ? 'text-accent-green' : 'text-foreground-muted/40'}
-                />
-                {phase.label}
-              </button>
-              {idx < MOCK_PHASES.length - 1 && (
-                <span className="text-foreground-muted/40 text-xs shrink-0">→</span>
-              )}
-            </React.Fragment>
-          )
-        })}
+      {/* 6-Phase Interview Checklist Bar (hidden on mobile while keyboard is open) */}
+      {!(isMobile && keyboardOpen) && (
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-line bg-bg-secondary/60 px-3 sm:px-4 py-2 shrink-0 no-scrollbar">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-foreground-muted font-geist shrink-0 mr-1">
+            Phases ({checklistDoneCount}/{MOCK_PHASES.length}):
+          </span>
+          {MOCK_PHASES.map((phase, idx) => {
+            const checked = activeState.checklist[phase.key]
+            return (
+              <React.Fragment key={phase.key}>
+                <button
+                  type="button"
+                  title={phase.hint}
+                  onClick={() => togglePhase(phase.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 max-lg:min-h-11 max-lg:px-3 text-[11px] font-semibold font-geist transition-all shrink-0 cursor-pointer ${
+                    checked
+                      ? 'border-accent-green/40 bg-accent-green/15 text-accent-green'
+                      : 'border-line bg-white/[0.02] text-foreground-muted hover:border-line-strong hover:text-foreground'
+                  }`}
+                >
+                  <CheckCircle2
+                    size={12}
+                    className={checked ? 'text-accent-green' : 'text-foreground-muted/40'}
+                  />
+                  {phase.label}
+                </button>
+                {idx < MOCK_PHASES.length - 1 && (
+                  <span className="text-foreground-muted/40 text-xs shrink-0">→</span>
+                )}
+              </React.Fragment>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Mobile Tab Switcher */}
+      <div className="flex lg:hidden items-center border-b border-line bg-bg-secondary/80 backdrop-blur-md shrink-0 px-2.5 py-1.5 gap-1.5 z-20">
+        <button
+          type="button"
+          aria-pressed={mobileTab === 'problem'}
+          onClick={() => setMobileTab('problem')}
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            mobileTab === 'problem'
+              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/35'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
+          }`}
+        >
+          <FileText size={13} />
+          <span>Problem</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={mobileTab === 'code'}
+          onClick={() => setMobileTab('code')}
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            mobileTab === 'code'
+              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/35'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
+          }`}
+        >
+          <Code2 size={13} />
+          <span>Code</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={mobileTab === 'output'}
+          onClick={() => setMobileTab('output')}
+          className={`flex-1 min-h-11 rounded-full text-xs font-semibold font-geist uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
+            mobileTab === 'output'
+              ? 'bg-accent-blue/15 text-accent-blue border border-accent-blue/35'
+              : 'text-foreground-muted hover:text-foreground border border-transparent'
+          }`}
+        >
+          <Terminal size={13} />
+          <span>Output</span>
+          {!isOA && activeState.lastRunVerdict && (
+            <span
+              className={`w-2 h-2 rounded-full ${
+                activeState.lastRunVerdict === 'Accepted' ? 'bg-accent-green' : 'bg-accent-red'
+              }`}
+            />
+          )}
+        </button>
       </div>
 
       {submitError && (
-        <div className="bg-accent-red/12 border-b border-accent-red/30 px-4 py-2 text-xs text-accent-red flex items-center gap-2">
+        <div className="bg-accent-red/12 border-b border-accent-red/30 px-4 py-2 text-xs text-accent-red flex items-center gap-2 shrink-0">
           <ShieldAlert size={14} />
           {submitError}
         </div>
       )}
 
       {/* Main Split Pane */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-col lg:grid lg:grid-cols-12 flex-1 min-h-0 overflow-hidden">
         {/* Left: Problem Prompt + Locked Guards */}
-        <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-line overflow-y-auto p-5 space-y-5 bg-bg-primary">
+        <div
+          className={`${
+            mobileTab === 'problem' ? 'flex flex-col flex-1' : 'hidden'
+          } lg:block lg:col-span-5 lg:border-r border-line overflow-y-auto p-4 sm:p-5 pb-safe space-y-5 bg-bg-primary`}
+        >
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-geist font-bold text-foreground-muted">
@@ -760,22 +850,45 @@ export const MockActiveWorkspace = ({
         </div>
 
         {/* Right: Code Editor + Output / Custom Cases */}
-        <div className="lg:col-span-7 flex flex-col min-h-0 bg-bg-primary">
+        <div
+          className={`${
+            mobileTab !== 'problem' ? 'flex flex-1' : 'hidden'
+          } lg:flex lg:col-span-7 flex-col min-h-0 bg-bg-primary`}
+        >
           {/* Editor Toolbar */}
-          <div className="flex items-center justify-between gap-2 border-b border-line bg-bg-secondary/70 px-4 py-2 shrink-0">
-            <div className="flex items-center gap-2 text-xs font-geist text-foreground-muted">
-              <span className="font-semibold text-foreground">{activeProblem.functionName}()</span>
-              <span>· JavaScript</span>
+          <div
+            className={`${
+              isMobile && mobileTab === 'output' ? 'hidden' : 'flex'
+            } flex-wrap items-center justify-between gap-2 border-b border-line bg-bg-secondary/70 px-3 sm:px-4 ${
+              isMobile && keyboardOpen ? 'py-1' : 'py-2'
+            } shrink-0`}
+          >
+            <div className="flex items-center gap-2 text-xs font-geist text-foreground-muted min-w-0">
+              <span className="font-semibold text-foreground truncate">{activeProblem.functionName}()</span>
+              <span className="hidden sm:inline">· JavaScript</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-lg:[&>button]:min-h-11 max-lg:[&>button]:shrink-0">
+              {isMobile && (
+                <Button
+                  size="sm"
+                  onClick={() => setRichEditor(!richEditor)}
+                  variant={richEditor ? 'primary' : 'secondary'}
+                  aria-pressed={richEditor}
+                  title="Toggle Monaco desktop editor"
+                >
+                  Monaco
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => editorRef.current?.format()}
+                onClick={() =>
+                  (useMobileCodeMirror ? mobileEditorRef.current : editorRef.current)?.format()
+                }
                 title="Format code"
               >
                 <AlignLeft size={13} />
-                Format
+                <span className="hidden sm:inline">Format</span>
               </Button>
               <Button
                 variant="ghost"
@@ -784,7 +897,7 @@ export const MockActiveWorkspace = ({
                 title="Reset to starter code"
               >
                 <RotateCcw size={13} />
-                Reset
+                <span className="hidden sm:inline">Reset</span>
               </Button>
               <Button
                 variant="secondary"
@@ -793,22 +906,59 @@ export const MockActiveWorkspace = ({
                 onClick={() => void handleRunTests()}
               >
                 <Play size={13} />
-                {isOA ? 'Execute (Hidden Verdicts)' : 'Run Tests'}
+                {isOA ? (isMobile ? 'Execute' : 'Execute (Hidden Verdicts)') : 'Run Tests'}
               </Button>
             </div>
           </div>
 
-          {/* Monaco Editor */}
-          <div className="flex-1 min-h-[260px]">
-            <CodeEditor
-              ref={editorRef}
-              value={activeState.code}
-              onChange={handleCodeChange}
-            />
+          {/* Code Editor */}
+          <div
+            className={`${
+              isMobile && mobileTab === 'output' ? 'hidden' : 'flex flex-col flex-1'
+            } min-h-0 lg:min-h-[260px] overflow-hidden`}
+          >
+            {useMobileCodeMirror ? (
+              <>
+                <Suspense
+                  fallback={
+                    <div className="flex-1 w-full h-full bg-[#050505] flex items-center justify-center">
+                      <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
+                        Initializing Mobile Editor…
+                      </span>
+                    </div>
+                  }
+                >
+                  <MobileCodeEditor
+                    ref={mobileEditorRef}
+                    value={activeState.code}
+                    onChange={handleCodeChange}
+                  />
+                </Suspense>
+                <MobileCodeToolbar
+                  editorRef={mobileEditorRef}
+                  onRun={() => void handleRunTests()}
+                  isRunning={isRunning}
+                />
+              </>
+            ) : (
+              <CodeEditor
+                ref={editorRef}
+                value={activeState.code}
+                onChange={handleCodeChange}
+              />
+            )}
           </div>
 
           {/* Bottom Output & Custom Edge-Case Tester */}
-          <div className="h-[230px] border-t border-line bg-bg-secondary/80 overflow-y-auto p-4 space-y-3 shrink-0">
+          <div
+            className={`${
+              isMobile
+                ? mobileTab === 'output'
+                  ? 'flex-1 overflow-y-auto'
+                  : 'hidden'
+                : 'h-[230px] overflow-y-auto shrink-0'
+            } border-t border-line bg-bg-secondary/80 p-4 pb-safe space-y-3`}
+          >
             {isOA ? (
               <div className="rounded-xl border border-accent-purple/30 bg-accent-purple/[0.07] p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-accent-purple font-geist uppercase tracking-wider">
@@ -904,16 +1054,16 @@ export const MockActiveWorkspace = ({
                       value={customInputRaw}
                       onChange={(e) => setCustomInputRaw(e.target.value)}
                       placeholder="Input args JSON, e.g. [[], 0]"
-                      className="flex-1 min-w-[160px] rounded-lg border border-line bg-bg-primary px-2.5 py-1 text-xs font-geist text-foreground outline-none focus:border-accent-blue"
+                      className="flex-1 min-w-[160px] max-lg:min-h-11 rounded-lg border border-line bg-bg-primary px-2.5 py-1 text-xs font-geist text-foreground outline-none focus:border-accent-blue"
                     />
                     <input
                       type="text"
                       value={customExpectedRaw}
                       onChange={(e) => setCustomExpectedRaw(e.target.value)}
                       placeholder="Expected JSON, e.g. []"
-                      className="flex-1 min-w-[120px] rounded-lg border border-line bg-bg-primary px-2.5 py-1 text-xs font-geist text-foreground outline-none focus:border-accent-blue"
+                      className="flex-1 min-w-[120px] max-lg:min-h-11 rounded-lg border border-line bg-bg-primary px-2.5 py-1 text-xs font-geist text-foreground outline-none focus:border-accent-blue"
                     />
-                    <Button variant="secondary" size="sm" onClick={handleAddCustomCase}>
+                    <Button variant="secondary" size="sm" onClick={handleAddCustomCase} className="max-lg:min-h-11">
                       <Plus size={12} /> Add
                     </Button>
                   </div>

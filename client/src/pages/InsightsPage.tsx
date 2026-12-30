@@ -353,7 +353,7 @@ export const InsightsPage: React.FC = () => {
               key={opt.value}
               type="button"
               onClick={() => setFilters(prev => ({ ...prev, domain: opt.value }))}
-              className={`active-press px-4 py-1.5 rounded-full text-xs font-geist font-medium transition-all whitespace-nowrap cursor-pointer ${
+              className={`active-press min-h-11 sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-full text-xs font-geist font-medium transition-all whitespace-nowrap cursor-pointer ${
                 isSelected
                   ? 'bg-accent-purple/20 text-foreground font-bold border border-accent-purple/45 shadow-sm'
                   : 'bg-surface-muted/60 text-foreground-muted hover:text-foreground border border-line hover:border-line-strong'
@@ -387,7 +387,7 @@ export const InsightsPage: React.FC = () => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search articles, architecture, topics..."
-              className="w-full pl-9 pr-4 py-2 text-xs font-geist rounded-full bg-surface-muted/70 border border-line text-foreground placeholder:text-foreground-muted/60 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all"
+              className="w-full pl-9 pr-4 py-2 min-h-11 sm:min-h-0 text-base sm:text-sm font-geist rounded-full bg-surface-muted/70 border border-line text-foreground placeholder:text-foreground-muted/60 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all"
             />
           </div>
         </div>
@@ -432,14 +432,14 @@ export const InsightsPage: React.FC = () => {
                 setSearchQuery('')
                 setViewMode('all')
               }}
-              className="active-press mt-5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-geist text-foreground-muted hover:text-foreground hover:bg-surface-elevated border border-line hover:border-line-strong transition-colors cursor-pointer"
+              className="active-press sm:mt-5 inline-flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 px-3.5 py-2 rounded-full text-xs font-geist text-foreground-muted hover:text-foreground hover:bg-surface-elevated border border-line hover:border-line-strong transition-colors cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Reset</span>
             </button>
           )}
 
-          <div className="ml-auto mt-5 rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[11px] font-bold font-geist text-foreground-muted tnum">
+          <div className="ml-auto sm:mt-5 rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[11px] font-bold font-geist text-foreground-muted tnum">
             <span className="text-foreground">{filteredArticles.length}</span> / {articles.length} Showing
           </div>
         </div>

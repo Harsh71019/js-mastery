@@ -23,7 +23,7 @@ export const DailyChallengeCard = ({ problem, date }: DailyChallengeCardProps): 
     <BorderGlow glowColor="var(--color-accent)" className="overflow-hidden">
       <div className="pointer-events-none absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-accent/15 blur-[60px]" />
 
-      <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface-muted/40">
         <div className="flex items-center gap-2">
           <Calendar size={14} className="text-accent" />
           <span className="text-accent text-xs font-bold uppercase tracking-[0.18em] font-geist">
@@ -64,7 +64,7 @@ export const DailyChallengeCard = ({ problem, date }: DailyChallengeCardProps): 
             variant="primary"
             size="md"
             onClick={() => navigate(`/problem/${problem.id}`)}
-            className="w-full sm:w-auto px-6 font-geist uppercase text-xs tracking-wider"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 px-6 font-geist uppercase text-xs tracking-wider justify-center"
           >
             <span>Start Challenge</span>
             <ArrowRight size={14} />

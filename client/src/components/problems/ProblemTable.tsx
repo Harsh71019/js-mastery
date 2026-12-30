@@ -93,7 +93,13 @@ const ProblemCard = memo(({
           </div>
         </div>
       </div>
-      <div className="shrink-0 flex items-center gap-1.5 pt-0.5">
+      <div
+        className="shrink-0 flex items-center gap-2 -mr-1.5 -mt-1"
+        onClick={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+      >
         {onRemoveFromList ? (
           <button
             type="button"
@@ -104,41 +110,45 @@ const ProblemCard = memo(({
             }}
             aria-label={`Remove ${problem.title} from list`}
             title="Remove from list"
-            className="p-1.5 rounded-full text-foreground-muted hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
+            className="min-h-10 min-w-10 flex items-center justify-center rounded-full text-foreground-muted hover:text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         ) : (
-          <BookmarkListButton problemId={problem.id} compact />
+          <div className="[&_button]:min-h-10 [&_button]:min-w-10 [&_button]:flex [&_button]:items-center [&_button]:justify-center">
+            <BookmarkListButton problemId={problem.id} compact />
+          </div>
         )}
         {isSolved ? (
           <span
             title={`Solved ${formatSolveDate(solvedAt!)}`}
-            className="inline-flex items-center justify-center text-accent-green"
+            className="inline-flex items-center justify-center text-accent-green pr-1.5"
           >
             <CheckCircle2 size={16} className="drop-shadow-[0_0_6px_rgba(34,197,94,0.4)]" />
           </span>
         ) : (
-          <Circle size={15} className="text-white/20 group-hover:text-accent-blue transition-colors" />
+          <span className="inline-flex items-center justify-center pr-1.5">
+            <Circle size={15} className="text-white/20 group-hover:text-accent-blue transition-colors" />
+          </span>
         )}
       </div>
     </div>
 
-    <div className="flex items-center gap-2 flex-wrap pl-6 text-xs">
+    <div className="flex items-center gap-2 flex-wrap pl-0 sm:pl-6 text-xs">
       <CategoryBadge
         label={getCategoryTitle(problem.category)}
         color={getCategoryColor(problem.category)}
       />
       <DifficultyBadge difficulty={problem.difficulty} />
-      <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-wider bg-surface-muted/70 border border-line rounded-full px-2.5 py-0.5 font-geist">
+      <span className="text-foreground-muted text-[11px] sm:text-[10px] font-bold uppercase tracking-wider bg-surface-muted/70 border border-line rounded-full px-2.5 py-0.5 font-geist">
         {problem.patternTag}
       </span>
-      <span className="text-text-tertiary text-[10px] font-bold font-geist ml-auto">
+      <span className="text-text-tertiary text-[11px] sm:text-[10px] font-bold font-geist ml-auto">
         {problem.estimatedMinutes}M
       </span>
     </div>
     {problem.companies && problem.companies.length > 0 && (
-      <div className="flex items-center gap-1.5 flex-wrap pl-6">
+      <div className="flex items-center gap-1.5 flex-wrap pl-0 sm:pl-6">
         {problem.companies.slice(0, 4).map((slug) => (
           <CompanyBadge
             key={slug}
@@ -151,7 +161,7 @@ const ProblemCard = memo(({
           />
         ))}
         {problem.companies.length > 4 && (
-          <span className="text-[9px] font-bold font-geist text-foreground-muted px-1.5">
+          <span className="text-[11px] sm:text-[9px] font-bold font-geist text-foreground-muted px-1.5">
             +{problem.companies.length - 4}
           </span>
         )}

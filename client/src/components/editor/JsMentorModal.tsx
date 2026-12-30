@@ -112,7 +112,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+              className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'all'
                   ? 'bg-surface-elevated text-foreground border-line-strong'
                   : 'text-foreground-muted border-transparent hover:text-foreground'
@@ -123,7 +123,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('issues')}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+              className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'issues'
                   ? 'bg-accent-amber/20 text-accent-amber border-accent-amber/35'
                   : 'text-foreground-muted border-transparent hover:text-foreground'
@@ -134,7 +134,7 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
             <button
               type="button"
               onClick={() => setFilter('optimal')}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+              className={`px-3.5 py-1.5 max-lg:min-h-11 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                 filter === 'optimal'
                   ? 'bg-accent-green/20 text-accent-green border-accent-green/35'
                   : 'text-foreground-muted border-transparent hover:text-foreground'
@@ -183,8 +183,8 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
                   key={finding.id}
                   className="p-4 rounded-xl border border-white/[0.08] bg-white/[0.02] flex flex-col gap-3 transition-colors hover:border-white/15"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                       {cfg.icon}
                       <h3 className="text-xs font-bold text-text-primary">
                         {finding.title}
@@ -198,10 +198,10 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
                   </div>
 
                   {finding.codeSnippet && (
-                    <div className="bg-[#050505] p-2.5 rounded-lg border border-white/5 font-mono text-[11px] text-text-secondary flex items-center justify-between">
-                      <code>{finding.codeSnippet}</code>
+                    <div className="bg-[#050505] p-2.5 rounded-lg border border-white/5 font-mono text-[11px] text-text-secondary flex items-center justify-between gap-3 min-w-0">
+                      <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre">{finding.codeSnippet}</code>
                       {finding.line && (
-                        <span className="text-[10px] text-text-tertiary uppercase font-geist">
+                        <span className="text-[10px] text-text-tertiary uppercase font-geist shrink-0">
                           Line {finding.line}
                         </span>
                       )}
@@ -237,12 +237,12 @@ export const JsMentorModal: React.FC<JsMentorModalProps> = ({ isOpen, onClose, c
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between text-xs text-text-tertiary">
+        <div className="px-4 sm:px-6 py-3 border-t border-white/[0.08] bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 text-xs text-text-tertiary">
           <span className="flex items-center gap-1.5 text-[10px]">
-            <Code2 size={12} className="text-accent-blue" />
-            V8 JavaScript Engine & Complexity Rules
+            <Code2 size={12} className="text-accent-blue shrink-0" />
+            V8 JavaScript Engine &amp; Complexity Rules
           </span>
-          <Button variant="secondary" size="sm" onClick={onClose} className="text-xs">
+          <Button variant="secondary" size="sm" onClick={onClose} className="text-xs max-lg:min-h-11 px-4">
             Got It
           </Button>
         </div>

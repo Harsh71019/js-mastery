@@ -62,7 +62,7 @@ export const ProgressPage = (): React.JSX.Element => {
   return (
     <PageContainer className="flex flex-col gap-8 relative pb-20">
       <div className="flex flex-col gap-1 px-1 relative z-10">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="live-dot text-accent-green" aria-hidden="true" />
             <ShinyText
@@ -94,18 +94,20 @@ export const ProgressPage = (): React.JSX.Element => {
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#f59e0b"
         />
-        <StatCard
-          label="Follow-Up Pass Rate"
-          value={followUpMetrics.attempts > 0 ? `${followUpMetrics.passRate}%` : '—'}
-          accentColor="#f59e0b"
-        />
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard
+            label="Follow-Up Pass Rate"
+            value={followUpMetrics.attempts > 0 ? `${followUpMetrics.passRate}%` : '—'}
+            accentColor="#f59e0b"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10">
         <div className="lg:col-span-2 flex flex-col gap-10">
           <div className="flex flex-col gap-4">
             <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Temporal Activity Map</h2>
-            <Card className="p-6">
+            <Card className="p-4 sm:p-6">
               <CalendarHeatmap dayData={heatmapData} />
             </Card>
           </div>
@@ -130,10 +132,10 @@ export const ProgressPage = (): React.JSX.Element => {
                   key={category.slug}
                   type="button"
                   onClick={() => navigate(`/category/${category.slug}`)}
-                  className="glass-panel rounded-xl p-4 text-left hover:bg-white/[0.04] hover:border-white/20 transition-all duration-300 cursor-pointer flex items-center justify-between group"
+                  className="glass-panel rounded-xl p-4 text-left hover:bg-white/[0.04] hover:border-white/20 transition-all duration-300 cursor-pointer flex items-center justify-between gap-2 group"
                 >
-                  <span className="text-text-primary text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent-blue transition-colors">{category.title}</span>
-                  <div className="flex items-center gap-3">
+                  <span className="min-w-0 truncate text-text-primary text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent-blue transition-colors">{category.title}</span>
+                  <div className="flex items-center gap-3 shrink-0">
                     <span className="text-accent-green text-[10px] font-bold font-geist px-2 py-0.5 rounded bg-accent-green/10 border border-accent-green/20">
                       {categorySolved} Verified
                     </span>

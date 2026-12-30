@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Activity,
@@ -86,6 +86,11 @@ export const PatternRoadmapDag = ({
 }: PatternRoadmapDagProps): React.JSX.Element => {
   const [selectedId, setSelectedId] = useState<PatternNodeId>('arrays-hashing')
   const [hoveredId, setHoveredId] = useState<PatternNodeId | null>(null)
+  const inspectorRef = useRef<HTMLElement | null>(null)
+
+  const scrollToInspector = () => {
+    inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const nodeById = useMemo(
     () => new Map(roadmap.nodes.map((n) => [n.id, n])),
@@ -142,6 +147,12 @@ export const PatternRoadmapDag = ({
               Locked
             </span>
           </div>
+        </div>
+
+        {/* Mobile Scroll Hint */}
+        <div className="flex xl:hidden items-center justify-between text-[11px] font-geist text-foreground-muted mb-2 px-1">
+          <span>Tap a node to inspect</span>
+          <span className="text-accent font-semibold">Swipe to explore roadmap →</span>
         </div>
 
         {/* Scrollable Graph Viewport for smaller screens */}
@@ -372,11 +383,35 @@ export const PatternRoadmapDag = ({
             })}
           </div>
         </div>
+        {/* Mobile Sticky Selected-Node Bar */}
+        {activeNode && (
+          <div className="xl:hidden sticky bottom-2 z-20 mt-3 rounded-2xl border border-line-strong bg-surface-elevated/95 backdrop-blur-md px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+            <div className="min-w-0 flex items-center gap-2">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: activeNode.accentColor }}
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-foreground truncate">{activeNode.shortTitle}</div>
+                <div className="text-[10px] font-geist text-foreground-muted tnum">
+                  {activeNode.masteryPct}% mastery · {activeNode.solvedProblems}/{activeNode.totalProblems} solved
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={scrollToInspector}
+              className="inline-flex items-center justify-center rounded-xl bg-accent min-h-11 px-3.5 text-xs font-bold text-accent-foreground hover:bg-accent-strong transition-colors cursor-pointer shrink-0 active-press"
+            >
+              View Details ↓
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Selected Pattern Node Inspector */}
       {activeNode && activeHealthMeta && (
-        <aside className="glass-card rounded-3xl p-5 flex flex-col gap-5 xl:sticky xl:top-[calc(var(--app-header-height)+1rem)]">
+        <aside ref={inspectorRef} className="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-5 xl:sticky xl:top-[calc(var(--app-header-height)+1rem)] scroll-mt-20">
           {/* Header */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
@@ -445,7 +480,7 @@ export const PatternRoadmapDag = ({
                     key={req.id}
                     type="button"
                     onClick={() => setSelectedId(req.id)}
-                    className="flex items-center justify-between text-xs text-foreground hover:text-accent transition-colors cursor-pointer"
+                    className="flex items-center justify-between min-h-11 sm:min-h-0 py-1 text-xs text-foreground hover:text-accent transition-colors cursor-pointer"
                   >
                     <span className="truncate">{req.title}</span>
                     <span className="font-geist text-[11px] text-accent-amber tnum shrink-0">
@@ -471,7 +506,7 @@ export const PatternRoadmapDag = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
               {[
                 { label: 'Fresh', val: activeNode.fsrsHealth.breakdown.fresh, tone: 'text-accent-green' },
                 { label: 'Fading', val: activeNode.fsrsHealth.breakdown.fading, tone: 'text-accent' },
@@ -522,7 +557,7 @@ export const PatternRoadmapDag = ({
               {activeNode.topPatternTags[0] && (
                 <Link
                   to={`/patterns/${encodeURIComponent(activeNode.topPatternTags[0])}`}
-                  className="text-[10px] font-geist font-bold uppercase tracking-wider text-accent hover:underline"
+                  className="inline-flex items-center min-h-11 sm:min-h-0 px-1 text-[10px] font-geist font-bold uppercase tracking-wider text-accent hover:underline"
                 >
                   View Tag →
                 </Link>
@@ -539,7 +574,7 @@ export const PatternRoadmapDag = ({
                   <Link
                     key={problem.id}
                     to={`/problem/${encodeURIComponent(problem.id)}`}
-                    className="group flex items-center justify-between gap-2 rounded-xl border border-line/80 bg-surface-muted/45 px-3 py-2 hover:border-accent/40 hover:bg-surface-elevated/70 transition-all"
+                    className="group flex items-center justify-between gap-2 rounded-xl border border-line/80 bg-surface-muted/45 min-h-11 sm:min-h-0 px-3 py-2 hover:border-accent/40 hover:bg-surface-elevated/70 transition-all"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
