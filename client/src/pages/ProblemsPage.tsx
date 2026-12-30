@@ -24,9 +24,18 @@ export const ProblemsPage = (): React.JSX.Element => {
   const [searchParams, setSearchParams] = useSearchParams()
   const locationState = location.state as { filters?: FilterState } | null
   const companyParam = searchParams.get('company')
+  const typeParam = searchParams.get('type')
+  const validTypeParam =
+    typeParam === 'all' || typeParam === 'coding' || typeParam === 'debug' || typeParam === 'mcq' || typeParam === 'trick'
+      ? typeParam
+      : null
   const initialFilters: FilterState = locationState?.filters
     ? { ...DEFAULT_FILTERS, ...locationState.filters }
-    : { ...DEFAULT_FILTERS, ...(companyParam ? { company: companyParam } : {}) }
+    : {
+        ...DEFAULT_FILTERS,
+        ...(companyParam ? { company: companyParam } : {}),
+        ...(validTypeParam ? { type: validTypeParam } : {}),
+      }
   const [filters, setFilters] = useState<FilterState>(initialFilters)
   const [page, setPage] = useState(1)
   const { solvedProblems } = useProgress()
@@ -85,7 +94,6 @@ export const ProblemsPage = (): React.JSX.Element => {
             filters={filters}
             resultCount={pagination.total}
             onFiltersChange={handleFiltersChange}
-            hideTypeFilter
           />
         </div>
         <ProblemTable

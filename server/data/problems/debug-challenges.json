@@ -1,0 +1,383 @@
+[
+  {
+    "id": "debug-sliding-window-rate-limiter",
+    "title": "Debug: Sliding Window Rate Limiter Off-by-One",
+    "type": "debug",
+    "category": "sliding-window",
+    "difficulty": "Medium",
+    "status": "published",
+    "collectionId": "general",
+    "companies": ["stripe", "amazon", "uber"],
+    "patternTag": "Off-by-One",
+    "patternExplanation": "Sliding-window boundary bugs happen when inclusive vs. exclusive intervals (`<=` vs `<`) or pre-insert capacity checks (`>` vs `>=`) are off by 1, causing either burst leaks or false throttling.",
+    "estimatedMinutes": 12,
+    "functionName": "evaluateRateLimits",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each accepted timestamp is enqueued once and evicted at most once via a monotonic head pointer, giving O(n) time and O(n) space.",
+    "description": "### Incident Report\nOur API gateway's sliding-window rate limiter is leaking extra requests during traffic spikes and occasionally rejecting valid requests right after a window expires.\n\n### Specification\nGiven a sorted array of request `timestamps` (in milliseconds), a `windowMs` duration, and `maxRequests` allowed per window:\n- A previous **accepted** request at time `t` is still active for a new request at `ts` if `ts - t < windowMs` (i.e., `t > ts - windowMs`). Once `ts - t >= windowMs`, it has expired and must be evicted.\n- Rejected requests must **not** count toward future windows.\n- Return an array of booleans indicating whether each request is allowed (`true`) or throttled (`false`).\n\n### Your Task\nDiagnose and fix the off-by-one bugs in `evaluateRateLimits` with the **minimal diff** possible.",
+    "whatShouldHappen": [
+      "Evict all previously accepted timestamps where `ts - accepted[head] >= windowMs` (i.e. `accepted[head] <= ts - windowMs`).",
+      "Check whether the number of currently active accepted requests is `< maxRequests` before allowing the incoming request.",
+      "Only push the timestamp into the active window when the request is allowed.",
+      "Handle edge cases such as `maxRequests <= 0` or `windowMs <= 0` gracefully."
+    ],
+    "starterCode": "function evaluateRateLimits(timestamps, windowMs, maxRequests) {\n  if (!Array.isArray(timestamps) || timestamps.length === 0) {\n    return [];\n  }\n\n  const decisions = [];\n  const activeWindow = [];\n  let head = 0;\n  let allowedCount = 0;\n  let throttledCount = 0;\n\n  const evictExpired = (currentTs) => {\n    const cutoff = currentTs - windowMs;\n    // BUG 1: boundary check keeps timestamps that are exactly windowMs old\n    while (head < activeWindow.length && activeWindow[head] < cutoff) {\n      head++;\n    }\n  };\n\n  const getActiveSize = () => activeWindow.length - head;\n\n  for (let i = 0; i < timestamps.length; i++) {\n    const ts = timestamps[i];\n\n    if (maxRequests <= 0) {\n      decisions.push(false);\n      throttledCount++;\n      continue;\n    }\n\n    evictExpired(ts);\n\n    const currentLoad = getActiveSize();\n    // BUG 2: allows one extra request beyond maxRequests\n    if (currentLoad <= maxRequests) {\n      activeWindow.push(ts);\n      decisions.push(true);\n      allowedCount++;\n    } else {\n      decisions.push(false);\n      throttledCount++;\n    }\n  }\n\n  void allowedCount;\n  void throttledCount;\n  return decisions;\n}",
+    "solution": "function evaluateRateLimits(timestamps, windowMs, maxRequests) {\n  if (!Array.isArray(timestamps) || timestamps.length === 0) {\n    return [];\n  }\n\n  const decisions = [];\n  const activeWindow = [];\n  let head = 0;\n  let allowedCount = 0;\n  let throttledCount = 0;\n\n  const evictExpired = (currentTs) => {\n    const cutoff = currentTs - windowMs;\n    while (head < activeWindow.length && activeWindow[head] <= cutoff) {\n      head++;\n    }\n  };\n\n  const getActiveSize = () => activeWindow.length - head;\n\n  for (let i = 0; i < timestamps.length; i++) {\n    const ts = timestamps[i];\n\n    if (maxRequests <= 0) {\n      decisions.push(false);\n      throttledCount++;\n      continue;\n    }\n\n    evictExpired(ts);\n\n    const currentLoad = getActiveSize();\n    if (currentLoad < maxRequests) {\n      activeWindow.push(ts);\n      decisions.push(true);\n      allowedCount++;\n    } else {\n      decisions.push(false);\n      throttledCount++;\n    }\n  }\n\n  void allowedCount;\n  void throttledCount;\n  return decisions;\n}",
+    "skeletonHint": "Inspect two comparisons: (1) when a timestamp equals `currentTs - windowMs`, is it still inside `[ts - windowMs + 1, ts]` or expired? (2) When `currentLoad === maxRequests`, should another request be admitted?",
+    "traceTable": {
+      "inputLabel": "timestamps = [0, 500, 999, 1000], windowMs = 1000, maxRequests = 2",
+      "columns": ["ts", "cutoff", "activeBefore", "decision", "activeAfter"],
+      "rows": [
+        { "ts": 0, "cutoff": -1000, "activeBefore": "[]", "decision": "true", "activeAfter": "[0]" },
+        { "ts": 500, "cutoff": -500, "activeBefore": "[0]", "decision": "true", "activeAfter": "[0, 500]" },
+        { "ts": 999, "cutoff": -1, "activeBefore": "[0, 500]", "decision": "false", "activeAfter": "[0, 500]" },
+        { "ts": 1000, "cutoff": 0, "activeBefore": "[500]", "decision": "true", "activeAfter": "[500, 1000]" }
+      ]
+    },
+    "tests": [
+      {
+        "label": "Exact window expiry boundary",
+        "input": [[0, 500, 999, 1000], 1000, 2],
+        "expected": [true, true, false, true]
+      },
+      {
+        "label": "Burst exceeding maxRequests",
+        "input": [[100, 100, 100, 100], 1000, 2],
+        "expected": [true, true, false, false]
+      },
+      {
+        "label": "Rejected requests do not block later window",
+        "input": [[0, 100, 200, 1000, 1050], 1000, 2],
+        "expected": [true, true, false, true, false]
+      },
+      {
+        "label": "Zero capacity rejects all",
+        "input": [[0, 10, 20], 100, 0],
+        "expected": [false, false, false],
+        "hidden": true
+      },
+      {
+        "label": "Multiple sequential windows",
+        "input": [[0, 100, 200, 300, 1000, 1100, 1200], 1000, 3],
+        "expected": [true, true, true, false, true, true, true],
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "debug-stale-search-race",
+    "title": "Debug: Stale Async Search Race Condition",
+    "type": "debug",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "status": "published",
+    "collectionId": "general",
+    "companies": ["meta", "stripe", "google"],
+    "patternTag": "Async Race Condition",
+    "patternExplanation": "When multiple async requests are in flight concurrently, slower earlier responses can resolve after faster newer ones and overwrite UI state unless responses are guarded by a monotonic request ID or AbortController.",
+    "estimatedMinutes": 15,
+    "functionName": "runLatestSearchRequests",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Launching n simulated requests and tracking the latest sequence token takes O(n) time and O(n) space.",
+    "description": "### Incident Report\nUsers typing quickly into the autocomplete search box see old results flash and overwrite the results for their latest query whenever an earlier network call takes longer than a newer one.\n\n### Specification\n`runLatestSearchRequests(requests)` receives an array of `{ query, delayMs }` objects dispatched in order (`index = 0, 1, ..., n - 1`).\n- All requests are fired concurrently in order, each resolving after `delayMs` milliseconds with `{ query, results: [query + ':1', query + ':2'] }`.\n- The coordinator maintains `state = { activeQuery, results, appliedCount }`.\n- Whenever a request resolves, it should **only** commit to `state` if it is the **most recent** (or newer than any previously committed) request — specifically, a response from an older request must never overwrite state from a newer request, and by the time all requests settle, `state.activeQuery` and `state.results` must match the **last** request in `requests`.\n- Return `{ activeQuery, results, staleDropped }` where `staleDropped` counts how many out-of-order stale responses were ignored.\n\n### Your Task\nFix the async race condition in `runLatestSearchRequests` so stale responses are dropped instead of overwriting newer state.",
+    "whatShouldHappen": [
+      "Assign each dispatched request a monotonically increasing `requestId` before awaiting its promise.",
+      "Track the highest `requestId` committed (or the latest dispatched `latestRequestId`) so out-of-order earlier responses are detected.",
+      "When a request resolves with a `requestId` older than `latestCommittedId` (or `latestDispatchedId`), increment `staleDropped` and skip mutating `state`.",
+      "Ensure the final returned object reflects the last request in `requests` along with the accurate `staleDropped` count."
+    ],
+    "starterCode": "async function runLatestSearchRequests(requests) {\n  if (!Array.isArray(requests) || requests.length === 0) {\n    return { activeQuery: null, results: [], staleDropped: 0 };\n  }\n\n  const state = {\n    activeQuery: null,\n    results: [],\n    staleDropped: 0,\n  };\n\n  const fetchMockResults = (query, delayMs) =>\n    new Promise((resolve) => {\n      setTimeout(() => {\n        resolve({\n          query,\n          results: [`${query}:1`, `${query}:2`],\n        });\n      }, delayMs);\n    });\n\n  const applyResponse = (payload) => {\n    state.activeQuery = payload.query;\n    state.results = payload.results;\n  };\n\n  // Fire all requests concurrently in dispatch order\n  const inFlight = requests.map((req) => {\n    return fetchMockResults(req.query, req.delayMs).then((payload) => {\n      // BUG: No sequence guard — slow earlier responses overwrite newer results\n      applyResponse(payload);\n    });\n  });\n\n  await Promise.all(inFlight);\n\n  return {\n    activeQuery: state.activeQuery,\n    results: state.results,\n    staleDropped: state.staleDropped,\n  };\n}",
+    "solution": "async function runLatestSearchRequests(requests) {\n  if (!Array.isArray(requests) || requests.length === 0) {\n    return { activeQuery: null, results: [], staleDropped: 0 };\n  }\n\n  const state = {\n    activeQuery: null,\n    results: [],\n    staleDropped: 0,\n  };\n  let latestCommittedId = 0;\n\n  const fetchMockResults = (query, delayMs) =>\n    new Promise((resolve) => {\n      setTimeout(() => {\n        resolve({\n          query,\n          results: [`${query}:1`, `${query}:2`],\n        });\n      }, delayMs);\n    });\n\n  const applyResponse = (payload, requestId) => {\n    if (requestId < latestCommittedId) {\n      state.staleDropped++;\n      return;\n    }\n    latestCommittedId = requestId;\n    state.activeQuery = payload.query;\n    state.results = payload.results;\n  };\n\n  // Fire all requests concurrently in dispatch order\n  const inFlight = requests.map((req, idx) => {\n    const requestId = idx + 1;\n    return fetchMockResults(req.query, req.delayMs).then((payload) => {\n      applyResponse(payload, requestId);\n    });\n  });\n\n  await Promise.all(inFlight);\n\n  return {\n    activeQuery: state.activeQuery,\n    results: state.results,\n    staleDropped: state.staleDropped,\n  };\n}",
+    "skeletonHint": "Tag each request with its dispatch sequence number (`idx + 1`) and track `latestCommittedId`. If a resolving response has `requestId < latestCommittedId`, increment `state.staleDropped` and return early.",
+    "traceTable": {
+      "inputLabel": "requests = [{query: 're', delayMs: 40}, {query: 'react', delayMs: 5}]",
+      "columns": ["t (ms)", "event", "requestId", "latestCommittedId", "activeQuery"],
+      "rows": [
+        { "t (ms)": 5, "event": "resolve('react')", "requestId": 2, "latestCommittedId": 2, "activeQuery": "'react'" },
+        { "t (ms)": 40, "event": "resolve('re')", "requestId": 1, "latestCommittedId": 2, "activeQuery": "'react' (dropped)" }
+      ]
+    },
+    "tests": [
+      {
+        "label": "Slow first request resolves after fast second request",
+        "input": [[{ "query": "re", "delayMs": 35 }, { "query": "react", "delayMs": 5 }]],
+        "expected": { "activeQuery": "react", "results": ["react:1", "react:2"], "staleDropped": 1 }
+      },
+      {
+        "label": "Three requests resolving in reverse order",
+        "input": [[{ "query": "a", "delayMs": 45 }, { "query": "ab", "delayMs": 25 }, { "query": "abc", "delayMs": 5 }]],
+        "expected": { "activeQuery": "abc", "results": ["abc:1", "abc:2"], "staleDropped": 2 }
+      },
+      {
+        "label": "In-order responses drop nothing",
+        "input": [[{ "query": "j", "delayMs": 5 }, { "query": "js", "delayMs": 20 }]],
+        "expected": { "activeQuery": "js", "results": ["js:1", "js:2"], "staleDropped": 0 }
+      },
+      {
+        "label": "Empty request list",
+        "input": [[]],
+        "expected": { "activeQuery": null, "results": [], "staleDropped": 0 },
+        "hidden": true
+      },
+      {
+        "label": "Middle request is slowest and arrives last",
+        "input": [[{ "query": "n", "delayMs": 5 }, { "query": "no", "delayMs": 45 }, { "query": "node", "delayMs": 15 }]],
+        "expected": { "activeQuery": "node", "results": ["node:1", "node:2"], "staleDropped": 1 },
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "debug-event-batch-scheduler",
+    "title": "Debug: Closure & Stale Reference in Job Scheduler",
+    "type": "debug",
+    "category": "functions-and-closures",
+    "difficulty": "Medium",
+    "status": "published",
+    "collectionId": "general",
+    "companies": ["meta", "amazon", "uber"],
+    "patternTag": "Closure & Scope",
+    "patternExplanation": "Using function-scoped `var` inside loops or capturing a single mutated context object across closures causes every deferred callback to read the final iteration's state.",
+    "estimatedMinutes": 10,
+    "functionName": "executeScheduledJobs",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Registering and invoking n independent job closures takes O(n) time and O(n) space.",
+    "description": "### Incident Report\nOur background worker registers retry handlers for a batch of jobs and then executes them. In production, **every** handler logs the last job's ID and priority instead of its own.\n\n### Specification\n`executeScheduledJobs(jobs)` receives an array of `{ id, priority, retries }` objects.\n- For each job, register a handler closure in `handlers`.\n- Then invoke every handler in order and collect its output string formatted as:\n  `\"[slot:<index>] <id> (p:<priority>, retries:<retries>)\"`\n- Return the resulting array of formatted log strings.\n\n### Your Task\nIdentify and fix the closure & stale mutable reference bugs in `executeScheduledJobs` with minimal changes.",
+    "whatShouldHappen": [
+      "Bind each iteration's slot index in block scope (`let`) instead of function-scoped `var`.",
+      "Avoid sharing a single mutated `jobContext` object across all closures; snapshot per-job values inside each iteration.",
+      "Invoke all registered handlers in order and return their formatted strings."
+    ],
+    "starterCode": "function executeScheduledJobs(jobs) {\n  if (!Array.isArray(jobs) || jobs.length === 0) {\n    return [];\n  }\n\n  const handlers = [];\n  const jobContext = {\n    id: '',\n    priority: 'normal',\n    retries: 0,\n  };\n\n  const formatLog = (slot, ctx) => {\n    return `[slot:${slot}] ${ctx.id} (p:${ctx.priority}, retries:${ctx.retries})`;\n  };\n\n  // Register deferred handlers for each job\n  for (var i = 0; i < jobs.length; i++) {\n    const current = jobs[i];\n    jobContext.id = current.id;\n    jobContext.priority = current.priority || 'normal';\n    jobContext.retries = typeof current.retries === 'number' ? current.retries : 1;\n\n    // BUG: Captures function-scoped `i` and shared mutable `jobContext`\n    handlers.push(function runJob() {\n      return formatLog(i, jobContext);\n    });\n  }\n\n  const outputs = [];\n  for (let k = 0; k < handlers.length; k++) {\n    const run = handlers[k];\n    outputs.push(run());\n  }\n\n  return outputs;\n}",
+    "solution": "function executeScheduledJobs(jobs) {\n  if (!Array.isArray(jobs) || jobs.length === 0) {\n    return [];\n  }\n\n  const handlers = [];\n\n  const formatLog = (slot, ctx) => {\n    return `[slot:${slot}] ${ctx.id} (p:${ctx.priority}, retries:${ctx.retries})`;\n  };\n\n  // Register deferred handlers for each job\n  for (let i = 0; i < jobs.length; i++) {\n    const current = jobs[i];\n    const jobContext = {\n      id: current.id,\n      priority: current.priority || 'normal',\n      retries: typeof current.retries === 'number' ? current.retries : 1,\n    };\n\n    handlers.push(function runJob() {\n      return formatLog(i, jobContext);\n    });\n  }\n\n  const outputs = [];\n  for (let k = 0; k < handlers.length; k++) {\n    const run = handlers[k];\n    outputs.push(run());\n  }\n\n  return outputs;\n}",
+    "skeletonHint": "Look at what `runJob` closes over: `var i` is shared across all loop iterations, and `jobContext` is mutated in-place on every iteration.",
+    "traceTable": {
+      "inputLabel": "jobs = [{id: 'email', priority: 'high', retries: 3}, {id: 'sync', retries: 0}]",
+      "columns": ["slot", "captured id", "priority", "retries", "output"],
+      "rows": [
+        { "slot": 0, "captured id": "'email'", "priority": "'high'", "retries": 3, "output": "'[slot:0] email (p:high, retries:3)'" },
+        { "slot": 1, "captured id": "'sync'", "priority": "'normal'", "retries": 0, "output": "'[slot:1] sync (p:normal, retries:0)'" }
+      ]
+    },
+    "tests": [
+      {
+        "label": "Two distinct jobs with custom priorities",
+        "input": [[{ "id": "email", "priority": "high", "retries": 3 }, { "id": "sync", "priority": "low", "retries": 0 }]],
+        "expected": ["[slot:0] email (p:high, retries:3)", "[slot:1] sync (p:low, retries:0)"]
+      },
+      {
+        "label": "Defaults applied when priority or retries omitted",
+        "input": [[{ "id": "billing" }, { "id": "cleanup", "priority": "low" }]],
+        "expected": ["[slot:0] billing (p:normal, retries:1)", "[slot:1] cleanup (p:low, retries:1)"]
+      },
+      {
+        "label": "Empty job batch",
+        "input": [[]],
+        "expected": []
+      },
+      {
+        "label": "Single job preserves slot 0",
+        "input": [[{ "id": "solo", "priority": "critical", "retries": 5 }]],
+        "expected": ["[slot:0] solo (p:critical, retries:5)"],
+        "hidden": true
+      },
+      {
+        "label": "Four jobs keep independent snapshots",
+        "input": [[
+          { "id": "j1", "priority": "high", "retries": 2 },
+          { "id": "j2", "priority": "normal", "retries": 0 },
+          { "id": "j3", "priority": "low", "retries": 4 },
+          { "id": "j4", "priority": "high", "retries": 1 }
+        ]],
+        "expected": [
+          "[slot:0] j1 (p:high, retries:2)",
+          "[slot:1] j2 (p:normal, retries:0)",
+          "[slot:2] j3 (p:low, retries:4)",
+          "[slot:3] j4 (p:high, retries:1)"
+        ],
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "debug-cart-discount-mutation",
+    "title": "Debug: Shared Reference Mutation in Checkout Pricing",
+    "type": "debug",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "status": "published",
+    "collectionId": "general",
+    "companies": ["stripe", "amazon", "airbnb"],
+    "patternTag": "State Mutation",
+    "patternExplanation": "Shallow-copying an array of objects (`[...items]`) only copies object references. Mutating fields on elements inside the copy corrupts both the caller's original data and subsequent calculations.",
+    "estimatedMinutes": 10,
+    "functionName": "simulateDiscountScenarios",
+    "optimalTimeComplexity": "O(n * m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Evaluating m coupons across n cart items without mutating shared objects takes O(n * m) time and O(n + m) space.",
+    "description": "### Incident Report\nOur checkout promo previewer evaluates multiple coupon codes against a user's cart to show the final price for each coupon. Customers are seeing impossibly low totals on the 2nd and 3rd coupons — discounts are accidentally compounding across scenarios!\n\n### Specification\n`simulateDiscountScenarios(cart, coupons)` takes:\n- `cart`: array of `{ sku, category, price, qty }` items\n- `coupons`: array of `{ code, category, percentOff }` rules (if `category === 'all'`, applies to every item; otherwise only items matching `item.category`)\n\nFor each coupon, compute the discounted total (rounded to 2 decimal places) **independently** against the original unmodified cart, and return:\n`{ originalTotal, scenarios: [{ code, total }] }`.\n\n### Your Task\nFix the unintended object mutation so each coupon is evaluated cleanly against the original cart prices.",
+    "whatShouldHappen": [
+      "Compute `originalTotal` without altering any item objects in `cart`.",
+      "Evaluate each coupon against fresh item values (never mutate `item.price` in place on shallow-copied objects).",
+      "Round totals to 2 decimal places with `Math.round(val * 100) / 100`.",
+      "Ensure `originalTotal` and every scenario total remain independent even when multiple coupons target the same category."
+    ],
+    "starterCode": "function simulateDiscountScenarios(cart, coupons) {\n  if (!Array.isArray(cart) || cart.length === 0) {\n    return { originalTotal: 0, scenarios: [] };\n  }\n\n  const roundMoney = (amount) => Math.round(amount * 100) / 100;\n\n  const sumCart = (items) => {\n    let total = 0;\n    for (const item of items) {\n      total += item.price * item.qty;\n    }\n    return roundMoney(total);\n  };\n\n  const applyCoupon = (items, coupon) => {\n    // BUG: Shallow copy shares the exact same item object references\n    const workingCart = [...items];\n    const multiplier = 1 - coupon.percentOff / 100;\n\n    for (let i = 0; i < workingCart.length; i++) {\n      const item = workingCart[i];\n      if (coupon.category === 'all' || item.category === coupon.category) {\n        item.price = item.price * multiplier;\n      }\n    }\n\n    return sumCart(workingCart);\n  };\n\n  const scenarios = [];\n  for (const coupon of coupons) {\n    const total = applyCoupon(cart, coupon);\n    scenarios.push({ code: coupon.code, total });\n  }\n\n  const originalTotal = sumCart(cart);\n  return { originalTotal, scenarios };\n}",
+    "solution": "function simulateDiscountScenarios(cart, coupons) {\n  if (!Array.isArray(cart) || cart.length === 0) {\n    return { originalTotal: 0, scenarios: [] };\n  }\n\n  const roundMoney = (amount) => Math.round(amount * 100) / 100;\n\n  const sumCart = (items) => {\n    let total = 0;\n    for (const item of items) {\n      total += item.price * item.qty;\n    }\n    return roundMoney(total);\n  };\n\n  const applyCoupon = (items, coupon) => {\n    const multiplier = 1 - coupon.percentOff / 100;\n    let total = 0;\n\n    for (let i = 0; i < items.length; i++) {\n      const item = items[i];\n      const unitPrice =\n        coupon.category === 'all' || item.category === coupon.category\n          ? item.price * multiplier\n          : item.price;\n      total += unitPrice * item.qty;\n    }\n\n    return roundMoney(total);\n  };\n\n  const scenarios = [];\n  for (const coupon of coupons) {\n    const total = applyCoupon(cart, coupon);\n    scenarios.push({ code: coupon.code, total });\n  }\n\n  const originalTotal = sumCart(cart);\n  return { originalTotal, scenarios };\n}",
+    "skeletonHint": "`[...items]` only copies the outer array, so `item.price = ...` mutates the objects inside `cart` itself. Compute the discounted price without mutating `item`, or clone each item object.",
+    "traceTable": {
+      "inputLabel": "cart = [{sku:'A', category:'tech', price:100, qty:1}], coupons = [{code:'SAVE10', category:'all', percentOff:10}, {code:'TECH20', category:'tech', percentOff:20}]",
+      "columns": ["coupon", "item.price used", "scenario total", "cart[0].price after"],
+      "rows": [
+        { "coupon": "SAVE10", "item.price used": 100, "scenario total": 90, "cart[0].price after": 100 },
+        { "coupon": "TECH20", "item.price used": 100, "scenario total": 80, "cart[0].price after": 100 }
+      ]
+    },
+    "tests": [
+      {
+        "label": "Multiple overlapping coupons do not compound",
+        "input": [
+          [{ "sku": "LAPTOP", "category": "tech", "price": 100, "qty": 1 }],
+          [
+            { "code": "SAVE10", "category": "all", "percentOff": 10 },
+            { "code": "TECH20", "category": "tech", "percentOff": 20 }
+          ]
+        ],
+        "expected": {
+          "originalTotal": 100,
+          "scenarios": [
+            { "code": "SAVE10", "total": 90 },
+            { "code": "TECH20", "total": 80 }
+          ]
+        }
+      },
+      {
+        "label": "Mixed categories with quantities",
+        "input": [
+          [
+            { "sku": "BOOK1", "category": "books", "price": 20, "qty": 2 },
+            { "sku": "MUG", "category": "home", "price": 15, "qty": 1 }
+          ],
+          [
+            { "code": "READ50", "category": "books", "percentOff": 50 },
+            { "code": "VIP10", "category": "all", "percentOff": 10 }
+          ]
+        ],
+        "expected": {
+          "originalTotal": 55,
+          "scenarios": [
+            { "code": "READ50", "total": 35 },
+            { "code": "VIP10", "total": 49.5 }
+          ]
+        }
+      },
+      {
+        "label": "Empty cart",
+        "input": [[], [{ "code": "ANY", "category": "all", "percentOff": 25 }]],
+        "expected": { "originalTotal": 0, "scenarios": [] }
+      },
+      {
+        "label": "Coupon targeting non-matching category leaves total unchanged",
+        "input": [
+          [{ "sku": "SHIRT", "category": "apparel", "price": 50, "qty": 2 }],
+          [
+            { "code": "TECH30", "category": "tech", "percentOff": 30 },
+            { "code": "APPAREL15", "category": "apparel", "percentOff": 15 }
+          ]
+        ],
+        "expected": {
+          "originalTotal": 100,
+          "scenarios": [
+            { "code": "TECH30", "total": 100 },
+            { "code": "APPAREL15", "total": 85 }
+          ]
+        },
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "debug-config-merge-prototype",
+    "title": "Debug: Prototype Pollution & Falsy Override in Config Merger",
+    "type": "debug",
+    "category": "objects-and-classes",
+    "difficulty": "Hard",
+    "status": "published",
+    "collectionId": "general",
+    "companies": ["google", "meta", "microsoft"],
+    "patternTag": "Prototype Safety",
+    "patternExplanation": "Recursive object merges in JS must reject dangerous prototype keys (`__proto__`, `constructor`, `prototype`), check own properties (`Object.hasOwn`), and distinguish `undefined` from valid falsy values (`false`, `0`, `\"\"`).",
+    "estimatedMinutes": 15,
+    "functionName": "mergeFeatureFlags",
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each key-value pair across defaults and overrides is visited once during recursive cloning/merging, taking O(n) time and O(n) space.",
+    "description": "### Incident Report\nA security review and customer bug report uncovered two critical issues in our tenant feature-flag merger `mergeFeatureFlags(defaults, overrides)`:\n1. **Falsy overrides are ignored**: Setting a flag to `false`, `0`, or `\"\"` in `overrides` falls back to the `defaults` value instead of turning the feature off.\n2. **Prototype pollution & unsafe keys**: Malicious or unexpected keys (`__proto__`, `constructor`, `prototype`) in `overrides` are copied or traversed unsafely instead of being ignored, and nested default objects are mutated in place.\n\n### Specification\n- Recursively merge plain object `overrides` onto `defaults` and return a **new** object (do not mutate `defaults`).\n- Ignore dangerous keys: `'__proto__'`, `'constructor'`, `'prototype'` at any nesting depth.\n- Preserve valid falsy override values (`false`, `0`, `\"\"`, `null`). Only fall back to the default when the override value is `undefined`.\n- Arrays in `overrides` should replace arrays in `defaults` (shallow-cloned).\n\n### Your Task\nFix both bugs in `mergeFeatureFlags` so all edge-case and security tests pass.",
+    "whatShouldHappen": [
+      "Skip dangerous keys (`__proto__`, `constructor`, `prototype`) when iterating keys.",
+      "Use `Object.keys()` (own enumerable keys) and check `overrideVal !== undefined` instead of truthiness (`||`).",
+      "Clone nested plain objects and arrays instead of mutating `defaults` in place.",
+      "Verify `Object.prototype` is never polluted after merging untrusted JSON-parsed override objects."
+    ],
+    "starterCode": "function mergeFeatureFlags(defaults, overrides) {\n  const isPlainObject = (val) => {\n    return val !== null && typeof val === 'object' && !Array.isArray(val);\n  };\n\n  const cloneValue = (val) => {\n    if (Array.isArray(val)) return val.slice();\n    if (isPlainObject(val)) {\n      const copy = {};\n      for (const key in val) {\n        copy[key] = cloneValue(val[key]);\n      }\n      return copy;\n    }\n    return val;\n  };\n\n  const mergeInto = (target, source) => {\n    if (!isPlainObject(source)) return target;\n\n    for (const key in source) {\n      // BUG 1: Does not guard against __proto__ / constructor / prototype\n      const sourceVal = source[key];\n      const targetVal = target[key];\n\n      if (isPlainObject(sourceVal) && isPlainObject(targetVal)) {\n        target[key] = mergeInto(targetVal, sourceVal);\n      } else if (Array.isArray(sourceVal)) {\n        target[key] = sourceVal.slice();\n      } else {\n        // BUG 2: Falsy overrides like false, 0, '' fall back to targetVal\n        target[key] = sourceVal || targetVal;\n      }\n    }\n\n    return target;\n  };\n\n  const base = isPlainObject(defaults) ? cloneValue(defaults) : {};\n  return mergeInto(base, overrides);\n}",
+    "solution": "function mergeFeatureFlags(defaults, overrides) {\n  const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);\n\n  const isPlainObject = (val) => {\n    return val !== null && typeof val === 'object' && !Array.isArray(val);\n  };\n\n  const cloneValue = (val) => {\n    if (Array.isArray(val)) return val.slice();\n    if (isPlainObject(val)) {\n      const copy = {};\n      for (const key of Object.keys(val)) {\n        if (BLOCKED_KEYS.has(key)) continue;\n        copy[key] = cloneValue(val[key]);\n      }\n      return copy;\n    }\n    return val;\n  };\n\n  const mergeInto = (target, source) => {\n    if (!isPlainObject(source)) return target;\n\n    for (const key of Object.keys(source)) {\n      if (BLOCKED_KEYS.has(key)) continue;\n      const sourceVal = source[key];\n      const targetVal = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined;\n\n      if (isPlainObject(sourceVal) && isPlainObject(targetVal)) {\n        target[key] = mergeInto(targetVal, sourceVal);\n      } else if (isPlainObject(sourceVal)) {\n        target[key] = cloneValue(sourceVal);\n      } else if (Array.isArray(sourceVal)) {\n        target[key] = sourceVal.slice();\n      } else if (sourceVal !== undefined) {\n        target[key] = sourceVal;\n      }\n    }\n\n    return target;\n  };\n\n  const base = isPlainObject(defaults) ? cloneValue(defaults) : {};\n  return mergeInto(base, overrides);\n}",
+    "skeletonHint": "Check two places: (1) block `'__proto__'`, `'constructor'`, and `'prototype'` using `Object.keys()` + a `Set`, and (2) replace `sourceVal || targetVal` with an explicit `sourceVal !== undefined` check.",
+    "traceTable": {
+      "inputLabel": "defaults = { darkMode: true, retries: 3 }, overrides = { darkMode: false, retries: 0 }",
+      "columns": ["key", "sourceVal", "sourceVal !== undefined", "merged[key]"],
+      "rows": [
+        { "key": "darkMode", "sourceVal": "false", "sourceVal !== undefined": "true", "merged[key]": "false" },
+        { "key": "retries", "sourceVal": "0", "sourceVal !== undefined": "true", "merged[key]": "0" }
+      ]
+    },
+    "tests": [
+      {
+        "label": "Falsy overrides (false, 0, empty string) win over defaults",
+        "input": [
+          { "darkMode": true, "maxRetries": 5, "bannerText": "Welcome" },
+          { "darkMode": false, "maxRetries": 0, "bannerText": "" }
+        ],
+        "expected": { "darkMode": false, "maxRetries": 0, "bannerText": "" }
+      },
+      {
+        "label": "Nested object merge preserves sibling defaults and falsy leaves",
+        "input": [
+          { "billing": { "enabled": true, "taxRate": 0.1, "currency": "USD" } },
+          { "billing": { "enabled": false, "taxRate": 0 } }
+        ],
+        "expected": { "billing": { "enabled": false, "taxRate": 0, "currency": "USD" } }
+      },
+      {
+        "label": "Blocks __proto__ and constructor keys safely",
+        "input": [
+          "{ darkMode: true }",
+          "JSON.parse('{\"__proto__\":{\"polluted\":true},\"constructor\":{\"bad\":1},\"beta\":true}')"
+        ],
+        "isEval": true,
+        "expected": { "darkMode": true, "beta": true }
+      },
+      {
+        "label": "Arrays replace rather than merge",
+        "input": [
+          { "regions": ["us-east", "eu-west"], "enabled": true },
+          { "regions": ["ap-south"] }
+        ],
+        "expected": { "regions": ["ap-south"], "enabled": true },
+        "hidden": true
+      },
+      {
+        "label": "Null override is preserved while undefined keeps default",
+        "input": [
+          "{ webhookUrl: 'https://a.com', timeoutMs: 3000 }",
+          "{ webhookUrl: null, timeoutMs: undefined }"
+        ],
+        "isEval": true,
+        "expected": { "webhookUrl": null, "timeoutMs": 3000 },
+        "hidden": true
+      }
+    ]
+  }
+]

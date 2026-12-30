@@ -1,7 +1,9 @@
 import test, { describe } from 'node:test'
 import assert from 'node:assert'
 import { validateProblem } from '../utils/problem-validation'
-import { CreateProblemSchema, PatchProblemSchema } from '../types/schemas/problemSchemas'
+import { CreateProblemSchema, PatchProblemSchema, ProblemListQuerySchema } from '../types/schemas/problemSchemas'
+import { SolveBodySchema, AttemptBodySchema } from '../types/schemas/progressSchemas'
+import { CreateSubmissionSchema } from '../types/schemas/submissionSchemas'
 import { Problem } from '../models/Problem'
 
 describe('Problem Validation (validateProblem)', () => {
@@ -236,5 +238,61 @@ describe('Problem Validation (validateProblem)', () => {
     assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].timeComplexity'))
     assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].spaceComplexity'))
     assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].keyInvariant'))
+  })
+
+  test('validates debug problem type across validateProblem, Zod schemas, and Mongoose', () => {
+    const validDebug = {
+      id: 'debug-demo-bug',
+      title: 'Debug Demo Bug',
+      type: 'debug' as const,
+      category: 'sliding-window',
+      difficulty: 'Medium' as const,
+      description: 'Fix the off-by-one bug.',
+      patternTag: 'Off-by-One',
+      patternExplanation: 'Boundary condition check.',
+      estimatedMinutes: 12,
+      functionName: 'fixMe',
+      starterCode: 'function fixMe(n) {\n  return n + 1;\n}',
+      solution: 'function fixMe(n) {\n  return n;\n}',
+      skeletonHint: 'Check the return value.',
+      whatShouldHappen: ['Return n without adding 1'],
+      traceTable: {
+        inputLabel: 'n = 5',
+        columns: ['n', 'result'],
+        rows: [[5, 5]],
+      },
+      tests: [
+        { input: [1], expected: 1 },
+        { input: [2], expected: 2 },
+        { input: [3], expected: 3 },
+        { input: [4], expected: 4 },
+      ],
+    }
+
+    assert.strictEqual(validateProblem(validDebug).length, 0)
+    assert.strictEqual(CreateProblemSchema.safeParse(validDebug).success, true)
+    assert.strictEqual(ProblemListQuerySchema.safeParse({ type: 'debug' }).success, true)
+    assert.strictEqual(SolveBodySchema.safeParse({ type: 'debug' }).success, true)
+    assert.strictEqual(AttemptBodySchema.safeParse({ type: 'debug' }).success, true)
+    assert.strictEqual(
+      CreateSubmissionSchema.safeParse({
+        verdict: 'accepted',
+        code: validDebug.solution,
+        diffLines: 1,
+        timeToDiagnoseMs: 42_000,
+      }).success,
+      true,
+    )
+
+    const doc = new Problem(validDebug)
+    assert.strictEqual(doc.type, 'debug')
+    assert.strictEqual(doc.validateSync(), undefined)
+
+    // Rejects debug problem where starterCode equals solution
+    const identicalErrors = validateProblem({
+      ...validDebug,
+      starterCode: validDebug.solution,
+    })
+    assert.ok(identicalErrors.some((e) => e.field === 'starterCode'))
   })
 })

@@ -1,6 +1,6 @@
 export type Difficulty = 'Beginner' | 'Easy' | 'Medium' | 'Hard'
 
-export type ProblemType = 'coding' | 'mcq' | 'trick'
+export type ProblemType = 'coding' | 'mcq' | 'trick' | 'debug'
 
 export type CompanySlug =
   | 'google'
@@ -102,7 +102,7 @@ export interface SolutionApproach {
 export interface Problem {
   readonly id: string
   readonly title: string
-  readonly type?: 'coding'
+  readonly type?: 'coding' | 'debug'
   readonly category: CategorySlug
   readonly difficulty: Difficulty
   readonly functionName: string
@@ -165,6 +165,7 @@ export type AnyProblem = Problem | McqProblem | TrickProblem
 
 export const isMcqProblem = (p: AnyProblem): p is McqProblem => p.type === 'mcq'
 export const isTrickProblem = (p: AnyProblem): p is TrickProblem => p.type === 'trick'
+export const isDebugProblem = (p: AnyProblem): p is Problem => p.type === 'debug'
 
 export interface Pagination {
   readonly page: number

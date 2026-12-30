@@ -58,7 +58,7 @@ const ProblemSchema = new Schema(
     title: { type: String, required: true, unique: true },
     type: {
       type: String,
-      enum: ['coding', 'mcq', 'trick'],
+      enum: ['coding', 'mcq', 'trick', 'debug'],
       default: 'coding',
     },
     category: { type: String, required: true },

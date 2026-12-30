@@ -102,7 +102,9 @@ export interface SubmissionData {
   errorMessage?: string
   codeLines?: number
   codeChars?: number
+  diffLines?: number
   solveDurationMs?: number
+  timeToDiagnoseMs?: number
   usedHint?: boolean
   viewedSolution?: boolean
   usedMentor?: boolean
