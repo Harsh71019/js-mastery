@@ -32,6 +32,7 @@ import {
   Bug,
   GitCompare,
   Settings,
+  FlaskConical,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -45,6 +46,13 @@ import type { SolveRetentionSummary } from '@/hooks/useSubmissions'
 import { formatSolveDuration, formatDurationDelta } from '@/utils/formatDuration'
 import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
+import { generateFuzzSuite } from '@/runner/fuzzer'
+import {
+  runStressTest,
+  type StressCounterexample,
+  type StressTestReport,
+} from '@/runner/stressRunner'
+import { getActiveMockSessionApi } from '@/hooks/useMockSessions'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
 import { EditorSettingsModal } from '@/components/editor/EditorSettingsModal'
 import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
@@ -52,6 +60,7 @@ import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
 
 const MobileCodeEditor = lazy(() => import('@/components/editor/MobileCodeEditor'))
 import { ResultsPanel } from '@/components/editor/ResultsPanel'
+import { StressTestPanel } from '@/components/editor/StressTestPanel'
 import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
@@ -163,15 +172,19 @@ interface CodingProblemViewProps {
   readonly problem: Problem
   readonly nextId: string | null
   readonly prevId: string | null
+  readonly isMockSession?: boolean
 }
 
 export const CodingProblemView = ({
   problem,
   nextId,
+  isMockSession = false,
 }: CodingProblemViewProps): React.JSX.Element => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const isRecallMode = searchParams.get('mode') === 'recall'
+  const modeParam = searchParams.get('mode')
+  const isRecallMode = modeParam === 'recall'
+  const isTimedMockParam = modeParam === 'mock' || modeParam === 'oa'
   const isDebugMode = problem.type === 'debug'
   const editorRef = useRef<CodeEditorHandle>(null)
   const mobileEditorRef = useRef<MobileCodeEditorHandle>(null)
@@ -183,6 +196,10 @@ export const CodingProblemView = ({
   const [results, setResults] = useState<readonly TestResult[] | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isStressTesting, setIsStressTesting] = useState(false)
+  const [stressReport, setStressReport] = useState<StressTestReport | null>(null)
+  const [hasActiveMockSession, setHasActiveMockSession] = useState(false)
+  const isStressLocked = Boolean(isMockSession || isTimedMockParam || hasActiveMockSession)
   const [syncError, setSyncError] = useState<string | null>(null)
   const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0)
   const [lastSubmissionId, setLastSubmissionId] = useState<string | null>(null)
@@ -275,6 +292,7 @@ export const CodingProblemView = ({
     setShowFollowUpHint(false)
     setShowFollowUpSolution(false)
     setDiagnosedMetrics(null)
+    setStressReport(null)
     setTestcases(problem.tests.filter((t) => !t.hidden))
     setActiveCaseIndex(0)
     setUnlockedStage(
@@ -282,6 +300,22 @@ export const CodingProblemView = ({
     )
     // Only reset stage when navigating to a different problem
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [problem.id])
+
+  useEffect(() => {
+    let cancelled = false
+    getActiveMockSessionApi()
+      .then((active) => {
+        if (!cancelled) {
+          setHasActiveMockSession(active?.session.status === 'active')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setHasActiveMockSession(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [problem.id])
 
   useEffect(() => {
@@ -384,6 +418,7 @@ export const CodingProblemView = ({
       setShowFollowUpHint(false)
       setShowFollowUpSolution(false)
       setResults(null)
+      setStressReport(null)
       setVerdict(null)
       setExecutionError(null)
       setSyncError(null)
@@ -454,6 +489,98 @@ export const CodingProblemView = ({
       setIsRunning(false)
     }
   }, [problem, activeFollowUp, activeStage, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
+
+  const handleStressTest = useCallback(async (): Promise<void> => {
+    if (isRunning || isSubmitting || isStressTesting || isStressLocked) return
+    setIsStressTesting(true)
+    setHasAttempted(true)
+    if (isMobile) {
+      setMobileTab('results')
+    }
+
+    try {
+      const referenceSolution = activeFollowUp?.solution ?? problem.solution
+      const sourceTests = activeFollowUp ? activeFollowUp.tests : problem.tests
+      const targetFn = activeFollowUp?.functionName ?? problem.functionName
+      const targetWrapper = activeFollowUp?.testRunnerWrapper ?? problem.testRunnerWrapper
+
+      const suite = generateFuzzSuite(sourceTests, Boolean(referenceSolution?.trim()))
+      if (!suite.supported) {
+        setStressReport({
+          verdict: 'Unsupported',
+          argSpecs: suite.argSpecs,
+          totalEdgeCases: 0,
+          passedEdgeCases: 0,
+          totalStressCases: 0,
+          passedStressCases: 0,
+          skippedCases: 0,
+          maxUserStressMs: 0,
+          maxRefStressMs: 0,
+          totalDurationMs: 0,
+          smallestCounterexample: null,
+          tleWarning: null,
+          errorMessage: null,
+          unsupportedReason: suite.reason,
+        })
+        return
+      }
+
+      const report = await runStressTest({
+        userCode: code,
+        referenceSolution,
+        functionName: targetFn,
+        cases: [...suite.edgeCases, ...suite.stressCases],
+        argSpecs: suite.argSpecs,
+        problemTestRunnerWrapper: targetWrapper,
+      })
+      setStressReport(report)
+    } catch {
+      setStressReport({
+        verdict: 'Error',
+        argSpecs: [],
+        totalEdgeCases: 0,
+        passedEdgeCases: 0,
+        totalStressCases: 0,
+        passedStressCases: 0,
+        skippedCases: 0,
+        maxUserStressMs: 0,
+        maxRefStressMs: 0,
+        totalDurationMs: 0,
+        smallestCounterexample: null,
+        tleWarning: null,
+        errorMessage: 'Stress & Edge Test failed to execute. Please try again.',
+      })
+    } finally {
+      setIsStressTesting(false)
+    }
+  }, [
+    isRunning,
+    isSubmitting,
+    isStressTesting,
+    isStressLocked,
+    isMobile,
+    activeFollowUp,
+    problem,
+    code,
+  ])
+
+  const handleAddCounterexample = useCallback(
+    (counterexample: StressCounterexample) => {
+      const newCase: TestCase = {
+        input: counterexample.input,
+        expected: counterexample.expected,
+        label: counterexample.label,
+        custom: true,
+      }
+      setTestcases((prev) => {
+        const updated = [...prev, newCase]
+        setActiveCaseIndex(updated.length - 1)
+        return updated
+      })
+      setActiveBottomTab('testcase')
+    },
+    [],
+  )
 
   const handleSaveReflection = useCallback(
     async (updates: {
@@ -1413,10 +1540,31 @@ export const CodingProblemView = ({
                   <Button
                     variant="secondary"
                     size="sm"
+                    title={
+                      isStressLocked
+                        ? 'Stress & Edge Test is locked during an active Timed Mock / OA session'
+                        : 'Auto-generate boundary edge cases and large-N stress inputs (O(N²) TLE check)'
+                    }
+                    onClick={handleStressTest}
+                    isLoading={isStressTesting}
+                    disabled={isRunning || isSubmitting || isStressTesting || isStressLocked}
+                    className={`flex text-xs font-bold uppercase tracking-wider font-geist px-3 items-center gap-1.5 ${
+                      isStressLocked
+                        ? 'opacity-55 cursor-not-allowed text-foreground-muted border-line'
+                        : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30 hover:bg-accent-purple/20 hover:text-white'
+                    }`}
+                  >
+                    {isStressLocked ? <Lock size={11} /> : <FlaskConical size={12} />}
+                    <span className="hidden @[680px]:inline">Stress &amp; Edge Test</span>
+                    <span className="@[680px]:hidden">Stress</span>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     title="Run tests (Ctrl/⌘ + Shift + Enter)"
                     onClick={handleRun}
                     isLoading={isRunning}
-                    disabled={isRunning || isSubmitting}
+                    disabled={isRunning || isSubmitting || isStressTesting}
                     className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
                   >
                     <Play size={12} className="text-accent-blue" />
@@ -1428,7 +1576,7 @@ export const CodingProblemView = ({
                     title="Submit (Ctrl/⌘ + Enter)"
                     onClick={handleSubmit}
                     isLoading={isSubmitting}
-                    disabled={isRunning || isSubmitting}
+                    disabled={isRunning || isSubmitting || isStressTesting}
                     className="flex text-xs font-bold uppercase tracking-wider font-geist px-4 items-center gap-1.5"
                   >
                     <span>Submit</span>
@@ -1536,10 +1684,30 @@ export const CodingProblemView = ({
               <Button
                 variant="secondary"
                 size="md"
+                title={
+                  isStressLocked
+                    ? 'Locked during active Timed Mock / OA session'
+                    : 'Run Stress & Edge Test'
+                }
+                onClick={handleStressTest}
+                isLoading={isStressTesting}
+                disabled={isRunning || isSubmitting || isStressTesting || isStressLocked}
+                className={`min-h-11 px-3 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 ${
+                  isStressLocked
+                    ? 'opacity-55 cursor-not-allowed text-foreground-muted'
+                    : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30'
+                }`}
+              >
+                {isStressLocked ? <Lock size={13} /> : <FlaskConical size={13} />}
+                <span>Stress</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
                 title="Run tests (Ctrl/⌘ + Shift + Enter)"
                 onClick={handleRun}
                 isLoading={isRunning}
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isSubmitting || isStressTesting}
                 className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5"
               >
                 <Play size={13} className="text-accent-blue" />
@@ -1551,7 +1719,7 @@ export const CodingProblemView = ({
                 title="Submit (Ctrl/⌘ + Enter)"
                 onClick={handleSubmit}
                 isLoading={isSubmitting}
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isSubmitting || isStressTesting}
                 className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
               >
                 <span>Submit</span>
@@ -1768,6 +1936,13 @@ export const CodingProblemView = ({
                 )}
               </div>
             )}
+            <StressTestPanel
+              report={stressReport}
+              isRunning={isStressTesting}
+              onRerun={handleStressTest}
+              onClose={() => setStressReport(null)}
+              onAddCounterexample={handleAddCounterexample}
+            />
             <div
               className="flex-1 min-h-0 overflow-hidden"
             >
