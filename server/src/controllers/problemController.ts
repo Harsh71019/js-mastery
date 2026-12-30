@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express'
 import { catchAsync } from '../middleware/catchAsync'
 import { NotFoundError } from '../middleware/AppError'
 import * as problemService from '../services/problemService'
+import * as patternRoadmapService from '../services/patternRoadmapService'
 import { getStudyPlans } from '../services/studyPlanService'
 import { success, paginated } from '../utils/apiResponse'
 import { param } from '../utils/param'
@@ -15,6 +16,21 @@ export const list = catchAsync(async (req: Request, res: Response) => {
 
 export const patterns = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await problemService.getPatterns()))
+})
+
+export const patternRoadmap = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await patternRoadmapService.getPatternRoadmap()))
+})
+
+export const patternFlashDrill = catchAsync(async (req: Request, res: Response) => {
+  const rawCount = typeof req.query.count === 'string' ? Number.parseInt(req.query.count, 10) : undefined
+  const count = rawCount && Number.isFinite(rawCount) ? rawCount : 8
+  const rawPatternId = typeof req.query.patternId === 'string' ? req.query.patternId.trim() : ''
+  const patternId =
+    rawPatternId && patternRoadmapService.isValidPatternNodeId(rawPatternId)
+      ? rawPatternId
+      : undefined
+  res.json(success(await patternRoadmapService.getPatternFlashDrill({ count, patternId })))
 })
 
 export const categoryCounts = catchAsync(async (_req: Request, res: Response) => {

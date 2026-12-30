@@ -12,6 +12,8 @@ router.post('/',                     strictLimiter, adminAuth, validate(CreatePr
 router.post('/bulk',                 strictLimiter, adminAuth, validate(BulkCreateProblemSchema), problemController.bulkCreate)
 router.use(ownerAuth)
 router.get('/',                      problemController.list)
+router.get('/patterns/roadmap',      problemController.patternRoadmap)
+router.get('/patterns/flash-drill',  problemController.patternFlashDrill)
 router.get('/patterns',              problemController.patterns)
 router.get('/categories/counts',     problemController.categoryCounts)
 router.get('/collections/counts',    problemController.collectionCounts)

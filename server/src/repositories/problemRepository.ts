@@ -108,6 +108,18 @@ export const findPublishedCodingCandidates = (filter: FilterQuery<unknown> = {})
     .select('id title type category difficulty patternTag companies estimatedMinutes starterCode -_id')
     .lean()
 
+export const findPublishedCodingForRoadmap = () =>
+  Problem.find({ status: 'published', type: { $in: ['coding', null] } })
+    .select('id title category difficulty patternTag patternExplanation estimatedMinutes -_id')
+    .lean()
+
+export const findPublishedCodingForFlashDrill = () =>
+  Problem.find({ status: 'published', type: { $in: ['coding', null] } })
+    .select(
+      'id title category difficulty patternTag patternExplanation description whatShouldHappen companies optimalTimeComplexity optimalSpaceComplexity tests -_id',
+    )
+    .lean()
+
 export const findPublishedFullByIds = (ids: readonly string[]) =>
   ids.length === 0
     ? Promise.resolve([])
