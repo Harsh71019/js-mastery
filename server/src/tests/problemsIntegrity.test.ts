@@ -31,6 +31,15 @@ interface RawFollowUp {
   solution?: string
 }
 
+interface RawApproach {
+  name: string
+  intuition: string
+  timeComplexity: string
+  spaceComplexity: string
+  code: string
+  keyInvariant: string
+}
+
 interface RawProblem {
   id: string
   title: string
@@ -38,6 +47,7 @@ interface RawProblem {
   functionName?: string
   starterCode?: string
   solution?: string
+  approaches?: RawApproach[]
   testRunnerWrapper?: string
   tests?: RawTestCase[]
   followUps?: RawFollowUp[]
@@ -135,10 +145,11 @@ function TreeNode(
 const executeProblemTests = async (
   problem: RawProblem,
   tests: RawTestCase[],
+  codeOverride?: string,
 ): Promise<string[]> => {
   const failures: string[] = []
   const fnName = problem.functionName!
-  const code = problem.solution!
+  const code = codeOverride ?? problem.solution!
 
   const sandbox: Record<string, unknown> = {
     console: { log() {}, info() {}, warn() {}, error() {} },
@@ -436,6 +447,48 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
       }
     }
 
+    assert.deepEqual(failures, [])
+  })
+
+  it('validates and executes every seeded multi-approach progression against all problem tests', async () => {
+    const failures: string[] = []
+    let multiApproachProblems = 0
+
+    for (const { file, problem } of allProblems) {
+      if (!problem.approaches || problem.approaches.length === 0) continue
+      multiApproachProblems++
+
+      const doc = new Problem(problem)
+      const persisted = doc.toObject() as unknown as RawProblem
+      const approaches = persisted.approaches ?? []
+      if (approaches.length !== problem.approaches.length) {
+        failures.push(`[${file}] ${problem.id}: Mongoose round-trip dropped approaches`)
+        continue
+      }
+
+      const fullTests = persisted.tests ?? []
+      for (const [idx, approach] of approaches.entries()) {
+        if (!approach.name?.trim() || !approach.intuition?.trim() || !approach.keyInvariant?.trim() || !approach.code?.trim()) {
+          failures.push(`[${file}] ${problem.id} approach[${idx}]: missing required text field`)
+          continue
+        }
+        if (!isValidBigOString(approach.timeComplexity)) {
+          failures.push(`[${file}] ${problem.id} approach[${idx}]: invalid timeComplexity "${approach.timeComplexity}"`)
+        }
+        if (!isValidBigOString(approach.spaceComplexity)) {
+          failures.push(`[${file}] ${problem.id} approach[${idx}]: invalid spaceComplexity "${approach.spaceComplexity}"`)
+        }
+
+        const approachFailures = await executeProblemTests(persisted, fullTests, approach.code)
+        if (approachFailures.length > 0) {
+          failures.push(
+            `[${file}] ${problem.id} approach[${idx}] ("${approach.name}"): ${approachFailures.join(' | ')}`,
+          )
+        }
+      }
+    }
+
+    assert.ok(multiApproachProblems >= 15, `Expected at least 15 multi-approach problems, found ${multiApproachProblems}`)
     assert.deepEqual(failures, [])
   })
 })

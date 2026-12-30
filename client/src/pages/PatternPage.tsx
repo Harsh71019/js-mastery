@@ -7,6 +7,7 @@ import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { BlurText, CountUp } from '@/components/bits'
 import { ProblemPagination } from '@/components/problems/ProblemPagination'
+import { PatternTemplatePanel } from '@/components/patterns/PatternTemplatePanel'
 
 const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -64,6 +65,8 @@ export const PatternPage = (): React.JSX.Element => {
           </span>
         </div>
       </div>
+
+      <PatternTemplatePanel patternTag={tag} />
 
       <div className="flex flex-col relative z-10">
         <div className="glass-card rounded-t-2xl border-b-0 relative z-20">

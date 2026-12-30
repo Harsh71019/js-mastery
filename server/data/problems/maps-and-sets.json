@@ -237,7 +237,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Nested Scan + Dedup)",
+        "intuition": "For each element in arr1, scan arr2 linearly and push to result only if not already recorded.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Preserves first-appearance order from arr1 while preventing duplicate entries in result.",
+        "code": "function findCommonUnique(arr1, arr2) {\n  const result = [];\n  for (let i = 0; i < arr1.length; i++) {\n    const val = arr1[i];\n    if (arr2.includes(val) && !result.includes(val)) {\n      result.push(val);\n    }\n  }\n  return result;\n}"
+      },
+      {
+        "name": "Optimal (Hash Set Intersection)",
+        "intuition": "Convert both arrays into Sets for O(1) membership checks and iterate the deduplicated first Set.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Iterating set1 guarantees uniqueness and insertion order while set2.has(val) runs in O(1) average time.",
+        "code": "function findCommonUnique(arr1, arr2) {\n  const set1 = new Set(arr1);\n  const set2 = new Set(arr2);\n  const result = [];\n  for (const val of set1) {\n    if (set2.has(val)) {\n      result.push(val);\n    }\n  }\n  return result;\n}"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-3",

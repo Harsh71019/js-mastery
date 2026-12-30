@@ -32,6 +32,15 @@ export const FollowUpSchema = z.object({
   solution:          z.string().optional(),
 })
 
+export const ApproachSchema = z.object({
+  name:            z.string().trim().min(1).max(120),
+  intuition:       z.string().trim().min(1).max(2000),
+  timeComplexity:  z.string().trim().min(1).max(64),
+  spaceComplexity: z.string().trim().min(1).max(64),
+  code:            z.string().trim().min(1),
+  keyInvariant:    z.string().trim().min(1).max(1000),
+})
+
 const BaseProblemSchema = z.object({
   id:                 z.string().min(1),
   title:              z.string().min(1),
@@ -52,6 +61,7 @@ export const CreateProblemSchema = BaseProblemSchema.extend({
   whatShouldHappen:   z.array(z.string()).optional(),
   starterCode:        z.string().optional(),
   solution:           z.string().optional(),
+  approaches:         z.array(ApproachSchema).min(1).max(6).optional(),
   traceTable:         TraceTableSchema.optional(),
   skeletonHint:       z.string().optional(),
   testRunnerWrapper:  z.string().optional(),
@@ -74,6 +84,7 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
   whatShouldHappen:   z.array(z.string()).optional(),
   starterCode:        z.string().optional(),
   solution:           z.string().optional(),
+  approaches:         z.array(ApproachSchema).min(1).max(6).optional(),
   traceTable:         TraceTableSchema.optional(),
   skeletonHint:       z.string().optional(),
   testRunnerWrapper:  z.string().optional(),
