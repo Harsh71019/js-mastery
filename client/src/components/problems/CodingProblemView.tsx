@@ -22,6 +22,9 @@ import {
   StickyNote,
   Sparkles,
   Clock,
+  Timer,
+  TrendingDown,
+  TrendingUp,
   RefreshCw,
   Lock,
   Layers,
@@ -37,6 +40,8 @@ import { useVerticalResize } from '@/hooks/useVerticalResize'
 import { usePatternArticles } from '@/hooks/usePatternArticles'
 import { useCodingTelemetry, extractErrorType } from '@/hooks/useCodingTelemetry'
 import { useMobileViewport } from '@/hooks/useMobileViewport'
+import type { SolveRetentionSummary } from '@/hooks/useSubmissions'
+import { formatSolveDuration, formatDurationDelta } from '@/utils/formatDuration'
 import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
@@ -192,6 +197,8 @@ export const CodingProblemView = ({
   const [memoryUsageMb, setMemoryUsageMb] = useState<number | undefined>(undefined)
   const [beatsRuntime, setBeatsRuntime] = useState<number | undefined>(undefined)
   const [beatsMemory, setBeatsMemory] = useState<number | undefined>(undefined)
+  const [lastSolveDurationMs, setLastSolveDurationMs] = useState<number | undefined>(undefined)
+  const [lastRetentionComparison, setLastRetentionComparison] = useState<SolveRetentionSummary | null>(null)
   const [isResetModalOpen, setIsResetModalOpen] = useState(false)
   const [isMentorOpen, setIsMentorOpen] = useState(false)
   const [focusRequested, setIsFocusMode] = useState(false)
@@ -691,6 +698,8 @@ export const CodingProblemView = ({
           submissionId?: string
           beatsRuntime?: number
           beatsMemory?: number
+          solveDurationMs?: number
+          retentionComparison?: SolveRetentionSummary
           progress?: Parameters<ReturnType<typeof useProgressStore.getState>['applyServerProgress']>[0]
         }
       }
@@ -711,6 +720,8 @@ export const CodingProblemView = ({
       setMemoryUsageMb(execution.memoryUsageMb)
       setBeatsRuntime(data.beatsRuntime ?? undefined)
       setBeatsMemory(data.beatsMemory ?? undefined)
+      setLastSolveDurationMs(data.solveDurationMs)
+      setLastRetentionComparison(data.retentionComparison ?? null)
 
       if (data.progress) {
         useProgressStore.getState().applyServerProgress(data.progress)
@@ -760,6 +771,7 @@ export const CodingProblemView = ({
 
   const handleReset = useCallback((): void => {
     telemetry.recordReset()
+    telemetry.resetAttemptTimer()
     saveDraft(isRecallMode ? '' : problem.starterCode)
     setIsResetModalOpen(false)
   }, [problem.starterCode, isRecallMode, saveDraft, telemetry, setIsResetModalOpen])
@@ -1269,12 +1281,25 @@ export const CodingProblemView = ({
                 <span className="@[800px]:hidden">JS</span>
               </span>
               <span
-                title="Active session coding timer (pauses automatically when idle or tab hidden)"
-                className="hidden @[540px]:inline-flex items-center gap-1 rounded-full border border-line bg-surface-elevated/60 px-2.5 py-0.5 font-mono text-[11px] text-foreground-muted tnum"
+                title="Active solve timer for this attempt (pauses when idle, tab hidden, or after Accepted)"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-elevated/60 px-2.5 py-0.5 font-mono text-[11px] text-foreground-muted tnum"
               >
                 <Clock size={10} className="text-accent" />
-                {formatTimer(telemetry.activeSeconds)}
+                {formatTimer(telemetry.attemptSeconds)}
               </span>
+              {typeof progress?.bestSolveDurationMs === 'number' && progress.bestSolveDurationMs > 0 && (
+                <span
+                  title={
+                    typeof progress.lastSolveDurationMs === 'number'
+                      ? `Personal best: ${formatSolveDuration(progress.bestSolveDurationMs)} · Last solve: ${formatSolveDuration(progress.lastSolveDurationMs)}`
+                      : `Personal best solve time: ${formatSolveDuration(progress.bestSolveDurationMs)}`
+                  }
+                  className="hidden @[620px]:inline-flex items-center gap-1 rounded-full border border-accent-green/25 bg-accent-green/5 px-2 py-0.5 font-mono text-[10px] text-accent-green/90 tnum"
+                >
+                  <Timer size={10} />
+                  <span>Best {formatSolveDuration(progress.bestSolveDurationMs)}</span>
+                </span>
+              )}
               {isFocusMode && (
                 <span className="text-accent text-[9px] font-bold uppercase tracking-wider bg-accent/10 px-2.5 py-0.5 rounded-full border border-accent/25 animate-pulse font-geist">Focus Active</span>
               )}
@@ -1560,6 +1585,64 @@ export const CodingProblemView = ({
                         Diagnosed in {formatTimer(diagnosedMetrics.seconds)} · {diagnosedMetrics.diffLines}{' '}
                         {diagnosedMetrics.diffLines === 1 ? 'line' : 'lines'} changed
                       </span>
+                    </span>
+                  )}
+                  {activeStage === 0 && typeof lastSolveDurationMs === 'number' && lastSolveDurationMs > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isRecallMode) {
+                          handleLeftTabChange('submissions')
+                          if (isMobile) setMobileTab('problem')
+                        }
+                      }}
+                      title="View full solve time history & retention comparison in Submissions"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-text-primary text-[10px] font-mono font-semibold cursor-pointer hover:border-white/25 transition-all"
+                    >
+                      <Timer size={10} className="text-accent-blue" />
+                      <span>Solved in {formatSolveDuration(lastSolveDurationMs)}</span>
+                    </button>
+                  )}
+                  {activeStage === 0 && lastRetentionComparison && lastRetentionComparison.timedAcceptedCount >= 2 && lastRetentionComparison.deltaFromPreviousMs !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isRecallMode) {
+                          handleLeftTabChange('submissions')
+                          if (isMobile) setMobileTab('problem')
+                        }
+                      }}
+                      title={lastRetentionComparison.summaryLabel}
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-geist font-bold cursor-pointer transition-all ${
+                        lastRetentionComparison.status === 'strong'
+                          ? 'bg-accent-green/15 border-accent-green/40 text-accent-green'
+                          : lastRetentionComparison.status === 'steady'
+                            ? 'bg-accent-amber/15 border-accent-amber/40 text-accent-amber'
+                            : 'bg-accent-red/15 border-accent-red/40 text-accent-red'
+                      }`}
+                    >
+                      {lastRetentionComparison.deltaFromPreviousMs <= 0 ? (
+                        <TrendingDown size={11} />
+                      ) : (
+                        <TrendingUp size={11} />
+                      )}
+                      <span>
+                        {formatDurationDelta(lastRetentionComparison.deltaFromPreviousMs)} vs last
+                        {lastRetentionComparison.deltaFromPreviousPct !== null
+                          ? ` (${lastRetentionComparison.deltaFromPreviousPct > 0 ? '+' : ''}${lastRetentionComparison.deltaFromPreviousPct}%)`
+                          : ''}
+                        {' · '}
+                        {lastRetentionComparison.status === 'strong'
+                          ? 'Strong Retention'
+                          : lastRetentionComparison.status === 'steady'
+                            ? 'Steady'
+                            : 'Needs Review'}
+                      </span>
+                    </button>
+                  )}
+                  {activeStage === 0 && lastRetentionComparison && lastRetentionComparison.status === 'baseline' && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-accent-blue/30 bg-accent-blue/10 text-accent-blue text-[10px] font-geist font-medium">
+                      Baseline saved · Revisit later to compare retention
                     </span>
                   )}
                   {activeStage === 0 && followUps.length > 0 && (

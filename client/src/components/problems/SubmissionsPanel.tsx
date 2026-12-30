@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import {
   CheckCircle2,
   XCircle,
   Clock,
+  Timer,
   HardDrive,
   Cpu,
   ChevronDown,
@@ -11,9 +12,19 @@ import {
   Activity,
   Calendar,
   AlertTriangle,
+  TrendingDown,
+  TrendingUp,
+  Award,
 } from 'lucide-react'
-import { useSubmissions, type SubmissionSummary } from '@/hooks/useSubmissions'
+import {
+  useSubmissions,
+  type RetentionTimingStatus,
+  type SolveRetentionSummary,
+  type SubmissionSummary,
+  type TimedSolvePoint,
+} from '@/hooks/useSubmissions'
 import { Button } from '@/components/ui/Button'
+import { formatSolveDuration, formatDurationDelta } from '@/utils/formatDuration'
 import { formatDistanceToNow } from 'date-fns'
 
 interface SubmissionsPanelProps {
@@ -56,8 +67,177 @@ const getVerdictConfig = (verdict: string) => {
   }
 }
 
+const RETENTION_STATUS_STYLE: Record<
+  RetentionTimingStatus,
+  { readonly label: string; readonly pillClass: string }
+> = {
+  'no-data': {
+    label: 'No Timing Data',
+    pillClass: 'text-text-tertiary bg-white/5 border-white/10',
+  },
+  baseline: {
+    label: 'Baseline Recorded',
+    pillClass: 'text-accent-blue bg-accent-blue/10 border-accent-blue/30',
+  },
+  strong: {
+    label: 'Strong Retention',
+    pillClass: 'text-accent-green bg-accent-green/10 border-accent-green/35',
+  },
+  steady: {
+    label: 'Steady Retention',
+    pillClass: 'text-accent-amber bg-accent-amber/10 border-accent-amber/35',
+  },
+  fading: {
+    label: 'Needs Review',
+    pillClass: 'text-accent-red bg-accent-red/10 border-accent-red/35',
+  },
+}
+
+const SolveRetentionCard: React.FC<{ readonly summary: SolveRetentionSummary }> = ({ summary }) => {
+  if (summary.timedAcceptedCount === 0) return null
+
+  const statusMeta = RETENTION_STATUS_STYLE[summary.status]
+  const maxDuration = Math.max(...summary.history.map((h) => h.solveDurationMs), 1)
+  const visibleHistory = summary.history.slice(-12)
+
+  return (
+    <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 flex flex-col gap-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Timer size={14} className="text-accent-blue shrink-0" />
+          <span className="text-xs font-bold uppercase tracking-wider text-text-primary font-geist">
+            Solve Time &amp; Retention
+          </span>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider font-geist ${statusMeta.pillClass}`}
+        >
+          {summary.status === 'strong' && <TrendingDown size={11} />}
+          {(summary.status === 'steady' || summary.status === 'fading') && <TrendingUp size={11} />}
+          <span>{statusMeta.label}</span>
+        </span>
+      </div>
+
+      <p className="text-xs text-text-secondary font-geist leading-relaxed">
+        {summary.summaryLabel}
+        {summary.timedAcceptedCount === 1
+          ? ' — come back to this problem later and submit again to measure retention.'
+          : summary.deltaFromFirstMs !== null && summary.deltaFromFirstPct !== null
+            ? ` (${formatDurationDelta(summary.deltaFromFirstMs)} / ${summary.deltaFromFirstPct > 0 ? '+' : ''}${summary.deltaFromFirstPct}% vs your 1st solve).`
+            : '.'}
+      </p>
+
+      {/* Solve-time KPIs */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="p-2.5 rounded-lg bg-black/30 border border-white/5 flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
+            1st Solve
+          </span>
+          <span className="text-sm font-bold text-text-primary font-mono">
+            {summary.firstSolveMs !== null ? formatSolveDuration(summary.firstSolveMs) : '—'}
+          </span>
+        </div>
+
+        <div className="p-2.5 rounded-lg bg-black/30 border border-white/5 flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
+            Latest
+          </span>
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-sm font-bold text-accent-blue font-mono">
+              {summary.latestSolveMs !== null ? formatSolveDuration(summary.latestSolveMs) : '—'}
+            </span>
+            {summary.deltaFromPreviousMs !== null && (
+              <span
+                className={`text-[10px] font-mono font-bold ${
+                  summary.deltaFromPreviousMs <= 0 ? 'text-accent-green' : 'text-accent-amber'
+                }`}
+              >
+                {formatDurationDelta(summary.deltaFromPreviousMs)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-lg bg-black/30 border border-white/5 flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
+            Fastest
+          </span>
+          <span className="text-sm font-bold text-accent-green font-mono flex items-center gap-1">
+            {summary.bestSolveMs !== null ? formatSolveDuration(summary.bestSolveMs) : '—'}
+            {summary.isLatestPersonalBest && summary.timedAcceptedCount > 1 && (
+              <Award size={12} className="text-accent-green shrink-0" />
+            )}
+          </span>
+        </div>
+
+        <div className="p-2.5 rounded-lg bg-black/30 border border-white/5 flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider font-geist">
+            Average ({summary.timedAcceptedCount})
+          </span>
+          <span className="text-sm font-bold text-text-secondary font-mono">
+            {summary.averageSolveMs !== null ? formatSolveDuration(summary.averageSolveMs) : '—'}
+          </span>
+        </div>
+      </div>
+
+      {/* Chronological Solve-Time Progression Bars */}
+      {visibleHistory.length >= 2 && (
+        <div className="flex flex-col gap-1.5 pt-1">
+          <div className="flex items-center justify-between text-[10px] text-text-tertiary font-geist">
+            <span className="uppercase tracking-wider font-bold">Accepted Solve Trend (Oldest → Latest)</span>
+            <span className="font-mono">Lower bar = faster recall</span>
+          </div>
+          <div className="flex items-end gap-2 h-16 px-2 pt-2 pb-1 rounded-lg bg-black/35 border border-white/5 overflow-x-auto">
+            {visibleHistory.map((point, idx) => {
+              const heightPct = Math.max(18, Math.round((point.solveDurationMs / maxDuration) * 100))
+              const isLatest = idx === visibleHistory.length - 1
+              const barColor =
+                isLatest && summary.status === 'fading'
+                  ? 'bg-accent-red'
+                  : isLatest && summary.status === 'steady'
+                    ? 'bg-accent-amber'
+                    : point.isPersonalBest
+                      ? 'bg-accent-green'
+                      : isLatest
+                        ? 'bg-accent-blue'
+                        : 'bg-white/25'
+
+              const formattedDate = (() => {
+                try {
+                  return formatDistanceToNow(new Date(point.submittedAt), { addSuffix: true })
+                } catch {
+                  return point.submittedAt
+                }
+              })()
+
+              return (
+                <div
+                  key={point.submissionId}
+                  className="flex-1 min-w-[36px] flex flex-col items-center justify-end gap-1 h-full"
+                  title={`Solve #${point.attemptNumber}: ${formatSolveDuration(point.solveDurationMs)}${point.deltaFromPreviousMs !== null ? ` (${formatDurationDelta(point.deltaFromPreviousMs)} vs prev)` : ''} · ${formattedDate}${point.isRecall ? ' · Recall' : ''}`}
+                >
+                  <span className="text-[9px] font-mono text-text-tertiary leading-none">
+                    {formatSolveDuration(point.solveDurationMs)}
+                  </span>
+                  <div
+                    className={`w-full max-w-[28px] rounded-t-sm transition-all duration-300 ${barColor}`}
+                    style={{ height: `${heightPct}%` }}
+                  />
+                  <span className="text-[9px] font-mono text-text-tertiary leading-none">
+                    #{point.attemptNumber}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, refreshKey = 0, onLoadCode }) => {
-  const { submissions, isLoading, error, refetch } = useSubmissions(problemId)
+  const { submissions, retentionComparison, isLoading, error, refetch } = useSubmissions(problemId)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [submissionCodeMap, setSubmissionCodeMap] = useState<Record<string, string>>({})
   const [loadingCodeId, setLoadingCodeId] = useState<string | null>(null)
@@ -65,6 +245,14 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
   React.useEffect(() => {
     if (refreshKey > 0) refetch()
   }, [refreshKey, refetch])
+
+  const timedPointById = useMemo(() => {
+    const map = new Map<string, TimedSolvePoint>()
+    for (const point of retentionComparison?.history ?? []) {
+      map.set(point.submissionId, point)
+    }
+    return map
+  }, [retentionComparison])
 
   const handleToggleExpand = async (item: SubmissionSummary) => {
     if (expandedId === item.submissionId) {
@@ -77,7 +265,7 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
     if (!submissionCodeMap[item.submissionId]) {
       setLoadingCodeId(item.submissionId)
       try {
-        const res = await fetch(`/api/submissions/${problemId}/${item.submissionId}`)
+        const res = await fetch(`/api/submissions/${encodeURIComponent(problemId)}/${encodeURIComponent(item.submissionId)}`)
         if (res.ok) {
           const json = (await res.json()) as { success: boolean; data: { code: string } }
           if (json.data?.code) {
@@ -125,7 +313,7 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
         <div>
           <p className="text-text-primary text-sm font-bold font-geist mb-1">No Submissions Recorded</p>
           <p className="text-xs text-text-tertiary max-w-sm font-geist">
-            Submit your solution to benchmark runtime speed, memory footprint, and track your iteration history.
+            Submit your solution to record solve time, benchmark runtime speed, and compare retention across revisits.
           </p>
         </div>
       </div>
@@ -149,6 +337,11 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Solve Time & Retention Comparison */}
+      {retentionComparison && retentionComparison.timedAcceptedCount > 0 && (
+        <SolveRetentionCard summary={retentionComparison} />
+      )}
+
       {/* Overview Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-1">
@@ -185,6 +378,7 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
           const isExpanded = expandedId === item.submissionId
           const code = submissionCodeMap[item.submissionId]
           const isLoadingCode = loadingCodeId === item.submissionId
+          const timedPoint = timedPointById.get(item.submissionId)
 
           const timeAgo = (() => {
             try {
@@ -213,10 +407,40 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-text-tertiary font-mono">
                         JS
                       </span>
+                      {item.isRecall && (
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-amber/10 border border-accent-amber/30 text-accent-amber font-geist font-semibold">
+                          Recall
+                        </span>
+                      )}
+                      {timedPoint?.isPersonalBest && (retentionComparison?.timedAcceptedCount ?? 0) > 1 && (
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-green/10 border border-accent-green/30 text-accent-green font-mono font-bold">
+                          PB
+                        </span>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-text-tertiary font-geist mt-0.5">
-                      <Calendar size={10} />
-                      <span>{timeAgo}</span>
+                    <div className="flex items-center gap-2 text-[10px] text-text-tertiary font-geist mt-0.5 flex-wrap">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar size={10} />
+                        <span>{timeAgo}</span>
+                      </span>
+                      {typeof item.solveDurationMs === 'number' && item.solveDurationMs > 0 && (
+                        <span
+                          className="inline-flex items-center gap-1 text-text-secondary font-mono"
+                          title="Active time taken to solve until Submit"
+                        >
+                          <Timer size={10} className="text-accent-blue" />
+                          <span>{formatSolveDuration(item.solveDurationMs)}</span>
+                          {timedPoint?.deltaFromPreviousMs !== null && timedPoint?.deltaFromPreviousMs !== undefined && (
+                            <span
+                              className={
+                                timedPoint.deltaFromPreviousMs <= 0 ? 'text-accent-green' : 'text-accent-amber'
+                              }
+                            >
+                              ({formatDurationDelta(timedPoint.deltaFromPreviousMs)})
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -224,7 +448,7 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
                 <div className="flex items-center gap-3 shrink-0">
                   <div className="hidden sm:flex items-center gap-3 text-xs font-mono">
                     {typeof item.executionTimeMs === 'number' && (
-                      <div className="flex items-center gap-1 text-accent-blue" title="Runtime">
+                      <div className="flex items-center gap-1 text-accent-blue" title="Code execution runtime">
                         <Cpu size={12} />
                         <span>{item.executionTimeMs.toFixed(1)} ms</span>
                       </div>
@@ -267,6 +491,19 @@ export const SubmissionsPanel: React.FC<SubmissionsPanelProps> = ({ problemId, r
                   {/* Telemetry row */}
                   <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-geist">
                     <div className="flex flex-wrap items-center gap-4">
+                      {typeof item.solveDurationMs === 'number' && item.solveDurationMs > 0 && (
+                        <div className="flex items-center gap-1.5 text-text-primary">
+                          <Timer size={12} className="text-accent-blue" />
+                          <span>
+                            Solve time: <strong className="font-mono">{formatSolveDuration(item.solveDurationMs)}</strong>
+                            {timedPoint?.deltaFromFirstMs !== null && timedPoint?.deltaFromFirstMs !== undefined && (
+                              <span className="text-text-tertiary ml-1.5">
+                                ({formatDurationDelta(timedPoint.deltaFromFirstMs)} vs 1st)
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
                       {typeof item.beatsRuntime === 'number' && (
                         <div className="flex items-center gap-1.5 text-accent-green">
                           <Activity size={12} />
