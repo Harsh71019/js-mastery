@@ -90,6 +90,15 @@ export interface ProblemFollowUp {
   readonly solution?: string
 }
 
+export interface SolutionApproach {
+  readonly name: string
+  readonly intuition: string
+  readonly timeComplexity: string
+  readonly spaceComplexity: string
+  readonly code: string
+  readonly keyInvariant: string
+}
+
 export interface Problem {
   readonly id: string
   readonly title: string
@@ -104,6 +113,7 @@ export interface Problem {
   readonly skeletonHint: string
   readonly testRunnerWrapper?: string
   readonly solution: string
+  readonly approaches?: readonly SolutionApproach[]
   readonly tests: readonly TestCase[]
   readonly followUps?: readonly ProblemFollowUp[]
   readonly optimalTimeComplexity?: string

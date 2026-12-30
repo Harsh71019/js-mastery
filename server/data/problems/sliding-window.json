@@ -184,6 +184,32 @@
           }
         ]
       }
+    ],
+    "approaches": [
+      {
+        "name": "Brute Force (Recompute Every Window)",
+        "intuition": "For each starting index i from 0 to n - k, sum the k elements nums[i..i+k-1] from scratch.",
+        "timeComplexity": "O(n * k)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Evaluates all n - k + 1 contiguous windows of length k independently.",
+        "code": "function maxSumSubarray(nums, k) {\n  let maxSum = -Infinity;\n  for (let i = 0; i <= nums.length - k; i++) {\n    let sum = 0;\n    for (let j = i; j < i + k; j++) {\n      sum += nums[j];\n    }\n    if (sum > maxSum) maxSum = sum;\n  }\n  return maxSum;\n}"
+      },
+      {
+        "name": "Better (Prefix Sum Array)",
+        "intuition": "Build a prefix sum array so any k-length window sum is answered in O(1) via prefix[i] - prefix[i - k].",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Sum of nums[i - k .. i - 1] equals prefix[i] - prefix[i - k].",
+        "code": "function maxSumSubarray(nums, k) {\n  const prefix = new Array(nums.length + 1).fill(0);\n  for (let i = 0; i < nums.length; i++) {\n    prefix[i + 1] = prefix[i] + nums[i];\n  }\n  let maxSum = -Infinity;\n  for (let i = k; i <= nums.length; i++) {\n    maxSum = Math.max(maxSum, prefix[i] - prefix[i - k]);\n  }\n  return maxSum;\n}"
+      },
+      {
+        "name": "Optimal (Fixed Sliding Window)",
+        "intuition": "Maintain a running windowSum: add the entering element nums[i] and subtract the leaving element nums[i - k].",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "After step i >= k, windowSum always equals the exact sum of nums[i - k + 1 .. i].",
+        "code": "function maxSumSubarray(nums, k) {\n  let windowSum = 0;\n  for (let i = 0; i < k; i++) windowSum += nums[i];\n  let maxSum = windowSum;\n  for (let i = k; i < nums.length; i++) {\n    windowSum += nums[i] - nums[i - k];\n    maxSum = Math.max(maxSum, windowSum);\n  }\n  return maxSum;\n}"
+      }
     ]
   },
   {
@@ -496,6 +522,32 @@
             "hidden": true
           }
         ]
+      }
+    ],
+    "approaches": [
+      {
+        "name": "Brute Force (Expand Until Duplicate)",
+        "intuition": "From every start index i, expand j rightwards while tracking characters in a fresh Set until a repeat appears.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Each inner loop finds the longest unique-character substring starting at index i.",
+        "code": "function lengthOfLongestSubstring(s) {\n  let maxLen = 0;\n  for (let i = 0; i < s.length; i++) {\n    const seen = new Set();\n    for (let j = i; j < s.length; j++) {\n      if (seen.has(s[j])) break;\n      seen.add(s[j]);\n      maxLen = Math.max(maxLen, j - i + 1);\n    }\n  }\n  return maxLen;\n}"
+      },
+      {
+        "name": "Better (Sliding Window + Set)",
+        "intuition": "Expand right; whenever s[right] is already in the Set, shrink left one step at a time until the duplicate leaves.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "The window [left, right] always contains strictly unique characters; both pointers move monotonically right.",
+        "code": "function lengthOfLongestSubstring(s) {\n  const seen = new Set();\n  let left = 0;\n  let maxLen = 0;\n\n  for (let right = 0; right < s.length; right++) {\n    while (seen.has(s[right])) {\n      seen.delete(s[left]);\n      left++;\n    }\n    seen.add(s[right]);\n    maxLen = Math.max(maxLen, right - left + 1);\n  }\n  return maxLen;\n}"
+      },
+      {
+        "name": "Optimal (Sliding Window + Last-Seen Index Map)",
+        "intuition": "Store each character’s latest index in a Map so left can jump directly past the previous occurrence in O(1).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Only advance left when map.get(char) >= left so left never moves backward.",
+        "code": "function lengthOfLongestSubstring(s) {\n  const map = new Map();\n  let maxLen = 0;\n  let left = 0;\n  for (let right = 0; right < s.length; right++) {\n    const char = s[right];\n    if (map.has(char) && map.get(char) >= left) {\n      left = map.get(char) + 1;\n    }\n    map.set(char, right);\n    maxLen = Math.max(maxLen, right - left + 1);\n  }\n  return maxLen;\n}"
       }
     ]
   },
@@ -911,6 +963,24 @@
           }
         ]
       }
+    ],
+    "approaches": [
+      {
+        "name": "Brute Force (Count Zeros per Subarray)",
+        "intuition": "Try every start index i and extend j while the zero count stays <= k.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "A subarray is valid iff it contains at most k zeros.",
+        "code": "function longestOnes(nums, k) {\n  let maxLen = 0;\n  for (let i = 0; i < nums.length; i++) {\n    let zeros = 0;\n    for (let j = i; j < nums.length; j++) {\n      if (nums[j] === 0) zeros++;\n      if (zeros > k) break;\n      maxLen = Math.max(maxLen, j - i + 1);\n    }\n  }\n  return maxLen;\n}"
+      },
+      {
+        "name": "Optimal (Variable Sliding Window)",
+        "intuition": "Expand right, count zeros, and shrink left while zeros > k so every index is visited at most twice.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "After the while loop, window [left, right] is the longest valid subarray ending at right with <= k zeros.",
+        "code": "function longestOnes(nums, k) {\n  let left = 0;\n  let zeros = 0;\n  let maxLen = 0;\n  for (let right = 0; right < nums.length; right++) {\n    if (nums[right] === 0) zeros++;\n    while (zeros > k) {\n      if (nums[left] === 0) zeros--;\n      left++;\n    }\n    maxLen = Math.max(maxLen, right - left + 1);\n  }\n  return maxLen;\n}"
+      }
     ]
   },
   {
@@ -1152,7 +1222,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Check All Substrings)",
+        "intuition": "For every starting index i, expand j until all required character counts from t are satisfied, then update the minimum window.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "A substring covers t iff every character in t appears at least need[ch] times.",
+        "code": "function minWindow(s, t) {\n  if (!s || !t || s.length < t.length) return '';\n  const need = {};\n  for (const ch of t) need[ch] = (need[ch] || 0) + 1;\n  const required = Object.keys(need).length;\n\n  let bestLen = Infinity;\n  let bestStart = 0;\n\n  for (let i = 0; i < s.length; i++) {\n    const have = {};\n    let formed = 0;\n    for (let j = i; j < s.length; j++) {\n      const ch = s[j];\n      if (need[ch]) {\n        have[ch] = (have[ch] || 0) + 1;\n        if (have[ch] === need[ch]) formed++;\n      }\n      if (formed === required) {\n        if (j - i + 1 < bestLen) {\n          bestLen = j - i + 1;\n          bestStart = i;\n        }\n        break;\n      }\n    }\n  }\n  return bestLen === Infinity ? '' : s.substring(bestStart, bestStart + bestLen);\n}"
+      },
+      {
+        "name": "Optimal (Expand & Contract Sliding Window)",
+        "intuition": "Expand right until all required characters are matched (formed === required), then contract left greedily to minimize window length.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "formed tracks how many distinct characters currently meet or exceed their target frequency in need.",
+        "code": "function minWindow(s, t) {\n  if (!s || !t || s.length < t.length) return '';\n\n  const need = {};\n  for (let i = 0; i < t.length; i++) {\n    const char = t[i];\n    need[char] = (need[char] || 0) + 1;\n  }\n\n  const required = Object.keys(need).length;\n  let left = 0;\n  let formed = 0;\n  const window = {};\n  let minLen = Infinity;\n  let minStart = 0;\n\n  for (let right = 0; right < s.length; right++) {\n    const char = s[right];\n    window[char] = (window[char] || 0) + 1;\n\n    if (need[char] && window[char] === need[char]) {\n      formed++;\n    }\n\n    while (left <= right && formed === required) {\n      if (right - left + 1 < minLen) {\n        minLen = right - left + 1;\n        minStart = left;\n      }\n\n      const leftChar = s[left];\n      window[leftChar]--;\n      if (need[leftChar] && window[leftChar] < need[leftChar]) {\n        formed--;\n      }\n      left++;\n    }\n  }\n\n  return minLen === Infinity ? '' : s.substring(minStart, minStart + minLen);\n}"
+      }
+    ]
   },
   {
     "id": "sliding-window-longest-k-distinct",

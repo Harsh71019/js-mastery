@@ -185,6 +185,32 @@
           }
         ]
       }
+    ],
+    "approaches": [
+      {
+        "name": "Brute Force (Top-Down Recursion + Memo)",
+        "intuition": "Express minCost(i) recursively as the smaller of stepping from i - 1 or i - 2, caching subproblems in a memo table.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "memo[i] stores the minimum cost to reach step i from either index 0 or index 1.",
+        "code": "function minCostClimbingStairs(cost) {\n  const memo = new Map();\n  function dp(i) {\n    if (i <= 1) return 0;\n    if (memo.has(i)) return memo.get(i);\n    const best = Math.min(dp(i - 1) + cost[i - 1], dp(i - 2) + cost[i - 2]);\n    memo.set(i, best);\n    return best;\n  }\n  return dp(cost.length);\n}"
+      },
+      {
+        "name": "Better (Bottom-Up DP Array)",
+        "intuition": "Fill a dp array from step 2 up to cost.length using dp[i] = min(dp[i-1] + cost[i-1], dp[i-2] + cost[i-2]).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Each state dp[i] depends only on the two immediately preceding states dp[i - 1] and dp[i - 2].",
+        "code": "function minCostClimbingStairs(cost) {\n  const dp = new Array(cost.length + 1).fill(0);\n  for (let i = 2; i <= cost.length; i++) {\n    dp[i] = Math.min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]);\n  }\n  return dp[cost.length];\n}"
+      },
+      {
+        "name": "Optimal (Rolling Two-Variable DP)",
+        "intuition": "Replace the O(n) dp array with two rolling scalars prev2 and prev1 since only the last two states are needed.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Before iteration i, prev1 = dp[i - 1] and prev2 = dp[i - 2].",
+        "code": "function minCostClimbingStairs(cost) {\n  let prev2 = 0;\n  let prev1 = 0;\n  for (let i = 2; i <= cost.length; i++) {\n    const curr = Math.min(prev1 + cost[i - 1], prev2 + cost[i - 2]);\n    prev2 = prev1;\n    prev1 = curr;\n  }\n  return prev1;\n}"
+      }
     ]
   },
   {
@@ -517,6 +543,24 @@
             "hidden": true
           }
         ]
+      }
+    ],
+    "approaches": [
+      {
+        "name": "Better (State-Machine DP: Hold vs Cash)",
+        "intuition": "Track the best profit at day i when holding a share vs. holding cash, transitioning between states each day.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "cash = max(cash, hold + price) and hold = max(hold, cash - price) capture all valid buy/sell schedules.",
+        "code": "function maxProfitII(prices) {\n  if (prices.length === 0) return 0;\n  let cash = 0;\n  let hold = -prices[0];\n  for (let i = 1; i < prices.length; i++) {\n    const nextCash = Math.max(cash, hold + prices[i]);\n    const nextHold = Math.max(hold, cash - prices[i]);\n    cash = nextCash;\n    hold = nextHold;\n  }\n  return cash;\n}"
+      },
+      {
+        "name": "Optimal (Greedy Capture Every Uphill Delta)",
+        "intuition": "Because unlimited transactions are allowed, buying before every upward tick and selling immediately equals capturing every valley-to-peak run.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Any multi-day rise (p[k] - p[i]) telescopes into the sum of positive daily increments.",
+        "code": "function maxProfitII(prices) {\n  let profit = 0;\n  for (let i = 1; i < prices.length; i++) {\n    if (prices[i] > prices[i - 1]) {\n      profit += prices[i] - prices[i - 1];\n    }\n  }\n  return profit;\n}"
       }
     ]
   },
@@ -1965,7 +2009,33 @@
     ],
     "optimalTimeComplexity": "O(n + m)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Staircase search from top-right eliminates one row or column per step in O(n + m) time and O(1) space."
+    "complexityExplanation": "Staircase search from top-right eliminates one row or column per step in O(n + m) time and O(1) space.",
+    "approaches": [
+      {
+        "name": "Brute Force (Full Matrix Scan)",
+        "intuition": "Visit every cell in the m × n matrix until target is found.",
+        "timeComplexity": "O(m * n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Checks every cell without leveraging row or column monotonicity.",
+        "code": "function searchSortedMatrix(matrix, target) {\n  for (let r = 0; r < matrix.length; r++) {\n    for (let c = 0; c < matrix[r].length; c++) {\n      if (matrix[r][c] === target) return true;\n    }\n  }\n  return false;\n}"
+      },
+      {
+        "name": "Better (Binary Search Each Row)",
+        "intuition": "Since every row is sorted, run binary search on each row (skipping rows whose endpoints cannot contain target).",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Binary search locates target in a single sorted row in O(log n) steps.",
+        "code": "function searchSortedMatrix(matrix, target) {\n  for (const row of matrix) {\n    if (row.length === 0 || target < row[0] || target > row[row.length - 1]) continue;\n    let lo = 0;\n    let hi = row.length - 1;\n    while (lo <= hi) {\n      const mid = (lo + hi) >> 1;\n      if (row[mid] === target) return true;\n      if (row[mid] < target) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return false;\n}"
+      },
+      {
+        "name": "Optimal (Top-Right Staircase Search)",
+        "intuition": "Start at the top-right corner: moving left strictly decreases values and moving down strictly increases them.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Each comparison eliminates either an entire remaining column (val > target) or an entire remaining row (val < target).",
+        "code": "function searchSortedMatrix(matrix, target) {\n  if (!matrix.length || !matrix[0].length) return false;\n  let row = 0;\n  let col = matrix[0].length - 1;\n\n  while (row < matrix.length && col >= 0) {\n    const val = matrix[row][col];\n    if (val === target) return true;\n    if (val > target) {\n      col--;\n    } else {\n      row++;\n    }\n  }\n\n  return false;\n}"
+      }
+    ]
   },
   {
     "id": "grind-valid-sudoku",
@@ -4405,7 +4475,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A monotonic stack pushes and pops each index at most once, solving all elements in O(n) time and O(n) space."
+    "complexityExplanation": "A monotonic stack pushes and pops each index at most once, solving all elements in O(n) time and O(n) space.",
+    "approaches": [
+      {
+        "name": "Brute Force (Scan Right for Each Element)",
+        "intuition": "For each index i, scan j = i + 1 .. n - 1 and record the first nums[j] > nums[i].",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Directly inspects every element to the right of i until a strictly larger value is found.",
+        "code": "function nextGreaterRight(nums) {\n  const res = new Array(nums.length).fill(-1);\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = i + 1; j < nums.length; j++) {\n      if (nums[j] > nums[i]) {\n        res[i] = nums[j];\n        break;\n      }\n    }\n  }\n  return res;\n}"
+      },
+      {
+        "name": "Optimal (Monotonic Decreasing Stack)",
+        "intuition": "Traverse right-to-left maintaining a stack of strictly decreasing candidates; pop any element <= nums[i] since it can never be the next greater for earlier indices.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Each element is pushed once and popped at most once; the stack top is always the nearest strictly greater value to the right.",
+        "code": "function nextGreaterRight(nums) {\n  const res = new Array(nums.length).fill(-1);\n  const stack = [];\n\n  for (let i = nums.length - 1; i >= 0; i--) {\n    while (stack.length > 0 && stack[stack.length - 1] <= nums[i]) {\n      stack.pop();\n    }\n    if (stack.length > 0) {\n      res[i] = stack[stack.length - 1];\n    }\n    stack.push(nums[i]);\n  }\n\n  return res;\n}"
+      }
+    ]
   },
   {
     "id": "grind-matrix-diagonal-difference",

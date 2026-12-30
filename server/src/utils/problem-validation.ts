@@ -104,6 +104,39 @@ const validateCodingFields = (doc: Record<string, unknown>): ValidationError[] =
     }
   }
 
+  if (doc.approaches !== undefined) {
+    if (!Array.isArray(doc.approaches) || doc.approaches.length === 0) {
+      errors.push({ field: 'approaches', message: 'must be a non-empty array when provided' })
+    } else {
+      const APPROACH_STRINGS = ['name', 'intuition', 'code', 'keyInvariant'] as const
+      for (let i = 0; i < doc.approaches.length; i++) {
+        const approach = doc.approaches[i]
+        if (!approach || typeof approach !== 'object' || Array.isArray(approach)) {
+          errors.push({ field: `approaches[${i}]`, message: 'must be an object' })
+          continue
+        }
+        const rec = approach as Record<string, unknown>
+        for (const field of APPROACH_STRINGS) {
+          if (typeof rec[field] !== 'string' || !(rec[field] as string).trim()) {
+            errors.push({ field: `approaches[${i}].${field}`, message: 'required non-empty string' })
+          }
+        }
+        if (!isValidBigOString(rec.timeComplexity)) {
+          errors.push({
+            field: `approaches[${i}].timeComplexity`,
+            message: 'must be a valid Big-O string such as O(n) or O(n^2)',
+          })
+        }
+        if (!isValidBigOString(rec.spaceComplexity)) {
+          errors.push({
+            field: `approaches[${i}].spaceComplexity`,
+            message: 'must be a valid Big-O string such as O(1) or O(n)',
+          })
+        }
+      }
+    }
+  }
+
   return errors
 }
 

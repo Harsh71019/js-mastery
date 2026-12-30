@@ -237,6 +237,32 @@
           }
         ]
       }
+    ],
+    "approaches": [
+      {
+        "name": "Brute Force (Nested Pairs)",
+        "intuition": "Test every pair (i, j) with i < j until nums[i] + nums[j] === target.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Checks all pairs exhaustively without exploiting the sorted order.",
+        "code": "function twoSumSorted(nums, target) {\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = i + 1; j < nums.length; j++) {\n      if (nums[i] + nums[j] === target) return [i, j];\n    }\n  }\n  return [];\n}"
+      },
+      {
+        "name": "Better (Binary Search Complement)",
+        "intuition": "Fix nums[i] and binary-search the sorted suffix [i + 1, n - 1] for target - nums[i].",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Because nums is sorted, the complement for index i can be located in O(log n) time.",
+        "code": "function twoSumSorted(nums, target) {\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    let lo = i + 1;\n    let hi = nums.length - 1;\n    while (lo <= hi) {\n      const mid = (lo + hi) >> 1;\n      if (nums[mid] === need) return [i, mid];\n      if (nums[mid] < need) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return [];\n}"
+      },
+      {
+        "name": "Optimal (Converging Two Pointers)",
+        "intuition": "Place pointers at both ends; increment left if the sum is too small or decrement right if too large.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Each pointer step safely eliminates a full row or column of the pair-sum matrix.",
+        "code": "function twoSumSorted(nums, target) {\n  let left = 0;\n  let right = nums.length - 1;\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) return [left, right];\n    if (sum < target) left++;\n    else right--;\n  }\n  return [];\n}"
+      }
     ]
   },
   {
@@ -712,7 +738,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (All Wall Pairs)",
+        "intuition": "Evaluate every pair of vertical lines (i, j) and track the maximum area.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Area is always bounded by the shorter wall: (j - i) * min(height[i], height[j]).",
+        "code": "function maxArea(height) {\n  let max = 0;\n  for (let i = 0; i < height.length; i++) {\n    for (let j = i + 1; j < height.length; j++) {\n      const area = (j - i) * Math.min(height[i], height[j]);\n      if (area > max) max = area;\n    }\n  }\n  return max;\n}"
+      },
+      {
+        "name": "Optimal (Greedy Inward Two Pointers)",
+        "intuition": "Start at the maximum width and move the shorter wall inward to seek a taller limiting height.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Moving the taller wall can only shrink width without raising min(height[left], height[right]).",
+        "code": "function maxArea(height) {\n  let left = 0;\n  let right = height.length - 1;\n  let max = 0;\n  while (left < right) {\n    const w = right - left;\n    const h = Math.min(height[left], height[right]);\n    max = Math.max(max, w * h);\n    if (height[left] < height[right]) left++;\n    else right--;\n  }\n  return max;\n}"
+      }
+    ]
   },
   {
     "id": "two-pointer-5",
@@ -1339,7 +1383,33 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Scan Left & Right Max per Bar)",
+        "intuition": "For each bar i, scan left to find leftMax and right to find rightMax; trapped water is min(leftMax, rightMax) - height[i].",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Water above bar i is strictly determined by the tallest bar to its left and tallest bar to its right.",
+        "code": "function trapRainWater(height) {\n  if (!height || height.length <= 2) return 0;\n  let water = 0;\n  for (let i = 0; i < height.length; i++) {\n    let leftMax = 0;\n    let rightMax = 0;\n    for (let l = 0; l <= i; l++) leftMax = Math.max(leftMax, height[l]);\n    for (let r = i; r < height.length; r++) rightMax = Math.max(rightMax, height[r]);\n    water += Math.min(leftMax, rightMax) - height[i];\n  }\n  return water;\n}"
+      },
+      {
+        "name": "Better (Prefix & Suffix Max Arrays)",
+        "intuition": "Precompute leftMax[i] and rightMax[i] in two linear passes so each bar’s water is computed in O(1).",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "leftMax[i] = max(height[0..i]) and rightMax[i] = max(height[i..n-1]).",
+        "code": "function trapRainWater(height) {\n  if (!height || height.length <= 2) return 0;\n  const n = height.length;\n  const leftMax = new Array(n);\n  const rightMax = new Array(n);\n\n  leftMax[0] = height[0];\n  for (let i = 1; i < n; i++) leftMax[i] = Math.max(leftMax[i - 1], height[i]);\n\n  rightMax[n - 1] = height[n - 1];\n  for (let i = n - 2; i >= 0; i--) rightMax[i] = Math.max(rightMax[i + 1], height[i]);\n\n  let water = 0;\n  for (let i = 0; i < n; i++) {\n    water += Math.min(leftMax[i], rightMax[i]) - height[i];\n  }\n  return water;\n}"
+      },
+      {
+        "name": "Optimal (Two Pointers Inward Squeeze)",
+        "intuition": "Maintain running leftMax and rightMax from both ends; always advance whichever side has the smaller bar since that side’s max is the true bottleneck.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Whenever height[left] < height[right], there is guaranteed to be a bar on the right >= leftMax, so leftMax alone caps water at left.",
+        "code": "function trapRainWater(height) {\n  if (!height || height.length <= 2) return 0;\n  let left = 0;\n  let right = height.length - 1;\n  let leftMax = 0;\n  let rightMax = 0;\n  let water = 0;\n\n  while (left < right) {\n    if (height[left] < height[right]) {\n      if (height[left] >= leftMax) {\n        leftMax = height[left];\n      } else {\n        water += leftMax - height[left];\n      }\n      left++;\n    } else {\n      if (height[right] >= rightMax) {\n        rightMax = height[right];\n      } else {\n        water += rightMax - height[right];\n      }\n      right--;\n    }\n  }\n  return water;\n}"
+      }
+    ]
   },
   {
     "id": "two-pointer-sort-colors",

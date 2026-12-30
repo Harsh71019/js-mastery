@@ -1,6 +1,8 @@
 import test, { describe } from 'node:test'
 import assert from 'node:assert'
 import { validateProblem } from '../utils/problem-validation'
+import { CreateProblemSchema, PatchProblemSchema } from '../types/schemas/problemSchemas'
+import { Problem } from '../models/Problem'
 
 describe('Problem Validation (validateProblem)', () => {
   test('validates valid coding problem successfully', () => {
@@ -120,5 +122,119 @@ describe('Problem Validation (validateProblem)', () => {
 
     const errors = validateProblem(validTrick)
     assert.strictEqual(errors.length, 0)
+  })
+
+  test('validates coding problem with multi-approach progression and preserves approaches in Mongoose + Zod', () => {
+    const withApproaches = {
+      id: 'two-sum-demo',
+      title: 'Two Sum Demo',
+      type: 'coding' as const,
+      category: 'arrays',
+      difficulty: 'Easy' as const,
+      description: 'Find two indices that sum to target',
+      patternTag: 'Hash Map',
+      patternExplanation: 'Use hash map for O(1) complement lookup',
+      estimatedMinutes: 10,
+      functionName: 'twoSum',
+      starterCode: 'function twoSum(nums, target) {}',
+      solution: 'function twoSum(nums, target) { return []; }',
+      skeletonHint: 'Use a Map',
+      whatShouldHappen: ['Return matching pair of indices'],
+      traceTable: {
+        inputLabel: 'nums = [2, 7], target = 9',
+        columns: ['i', 'map'],
+        rows: [[0, '{2:0}']],
+      },
+      tests: [
+        { input: [[2, 7], 9], expected: [0, 1] },
+        { input: [[3, 2, 4], 6], expected: [1, 2] },
+        { input: [[3, 3], 6], expected: [0, 1] },
+        { input: [[1, 5, 9], 10], expected: [0, 2] },
+      ],
+      approaches: [
+        {
+          name: 'Brute Force',
+          intuition: 'Check all pairs with nested loops.',
+          timeComplexity: 'O(n^2)',
+          spaceComplexity: 'O(1)',
+          keyInvariant: 'Tests all pairs (i, j) with i < j.',
+          code: 'function twoSum(nums, target) { return []; }',
+        },
+        {
+          name: 'Optimal (Hash Map)',
+          intuition: 'Store seen values in a Map.',
+          timeComplexity: 'O(n)',
+          spaceComplexity: 'O(n)',
+          keyInvariant: 'Map contains all previously seen elements.',
+          code: 'function twoSum(nums, target) { return []; }',
+        },
+      ],
+    }
+
+    assert.strictEqual(validateProblem(withApproaches).length, 0)
+    assert.strictEqual(CreateProblemSchema.safeParse(withApproaches).success, true)
+    assert.strictEqual(
+      PatchProblemSchema.safeParse({ approaches: withApproaches.approaches }).success,
+      true,
+    )
+
+    const doc = new Problem(withApproaches)
+    const obj = doc.toObject()
+    assert.strictEqual(obj.approaches?.length, 2)
+    assert.strictEqual(obj.approaches?.[0]?.name, 'Brute Force')
+    assert.strictEqual(obj.approaches?.[1]?.timeComplexity, 'O(n)')
+
+    // Backward compatibility: omitting approaches leaves it undefined
+    const { approaches: _omit, ...singleSolution } = withApproaches
+    const singleDoc = new Problem(singleSolution)
+    assert.strictEqual(singleDoc.toObject().approaches, undefined)
+  })
+
+  test('rejects invalid approaches entries in validateProblem and Zod', () => {
+    const base = {
+      id: 'bad-approaches',
+      title: 'Bad Approaches',
+      type: 'coding',
+      category: 'arrays',
+      difficulty: 'Easy',
+      description: 'Desc',
+      patternTag: 'Hash Map',
+      patternExplanation: 'Expl',
+      estimatedMinutes: 10,
+      functionName: 'fn',
+      starterCode: 'function fn() {}',
+      solution: 'function fn() {}',
+      skeletonHint: 'hint',
+      whatShouldHappen: ['step'],
+      traceTable: { inputLabel: 'in', columns: ['i'], rows: [[0]] },
+      tests: [
+        { input: [1], expected: 1 },
+        { input: [2], expected: 2 },
+        { input: [3], expected: 3 },
+        { input: [4], expected: 4 },
+      ],
+    }
+
+    const emptyErrors = validateProblem({ ...base, approaches: [] })
+    assert.ok(emptyErrors.some((e) => e.field === 'approaches'))
+    assert.strictEqual(CreateProblemSchema.safeParse({ ...base, approaches: [] }).success, false)
+
+    const badFieldsErrors = validateProblem({
+      ...base,
+      approaches: [
+        {
+          name: '',
+          intuition: 'Valid intuition',
+          timeComplexity: 'quadratic',
+          spaceComplexity: 'constant',
+          keyInvariant: '',
+          code: 'function fn() {}',
+        },
+      ],
+    })
+    assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].name'))
+    assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].timeComplexity'))
+    assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].spaceComplexity'))
+    assert.ok(badFieldsErrors.some((e) => e.field === 'approaches[0].keyInvariant'))
   })
 })

@@ -250,7 +250,33 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Nested Products)",
+        "intuition": "For each position i, loop over all j !== i and multiply nums[j].",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Directly computes the product of all other elements without division.",
+        "code": "function productExceptSelf(nums) {\n  const res = new Array(nums.length);\n  for (let i = 0; i < nums.length; i++) {\n    let prod = 1;\n    for (let j = 0; j < nums.length; j++) {\n      if (i !== j) prod *= nums[j];\n    }\n    res[i] = prod === 0 ? 0 : prod;\n  }\n  return res;\n}"
+      },
+      {
+        "name": "Better (Prefix & Suffix Arrays)",
+        "intuition": "Build separate prefix and suffix product arrays in two linear passes, then multiply element-wise.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "prefix[i] holds product(0..i-1) and suffix[i] holds product(i+1..n-1).",
+        "code": "function productExceptSelf(nums) {\n  const n = nums.length;\n  const prefix = new Array(n).fill(1);\n  const suffix = new Array(n).fill(1);\n  for (let i = 1; i < n; i++) {\n    prefix[i] = prefix[i - 1] * nums[i - 1];\n  }\n  for (let i = n - 2; i >= 0; i--) {\n    suffix[i] = suffix[i + 1] * nums[i + 1];\n  }\n  return nums.map((_, i) => {\n    const val = prefix[i] * suffix[i];\n    return val === 0 ? 0 : val;\n  });\n}"
+      },
+      {
+        "name": "Optimal (In-Place Output + Running Suffix)",
+        "intuition": "Write prefix products directly into the output array, then multiply by a running right-to-left suffix scalar.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Reuses the output buffer for prefixes so only one scalar variable tracks the suffix product.",
+        "code": "function productExceptSelf(nums) {\n  const n = nums.length;\n  const res = new Array(n).fill(1);\n  let left = 1;\n  for (let i = 0; i < n; i++) {\n    res[i] = left;\n    left *= nums[i];\n  }\n  let right = 1;\n  for (let i = n - 1; i >= 0; i--) {\n    res[i] *= right;\n    if (res[i] === 0) res[i] = 0;\n    right *= nums[i];\n  }\n  return res;\n}"
+      }
+    ]
   },
   {
     "id": "prefix-suffix-3",
@@ -498,7 +524,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Enumerate All Subarrays)",
+        "intuition": "For each start index i, accumulate the running sum over end indices j >= i and increment count when sum === k.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "Every subarray nums[i..j] is summed incrementally in O(1) per step.",
+        "code": "function subarraySum(nums, k) {\n  let count = 0;\n  for (let i = 0; i < nums.length; i++) {\n    let sum = 0;\n    for (let j = i; j < nums.length; j++) {\n      sum += nums[j];\n      if (sum === k) count++;\n    }\n  }\n  return count;\n}"
+      },
+      {
+        "name": "Optimal (Prefix Sum + Frequency Map)",
+        "intuition": "Maintain the running prefix sum and a Map of how many times each prior prefix sum occurred; add map.get(sum - k) at each step.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Subarray (j, i] sums to k iff prefix[i] - prefix[j] === k, i.e., prefix[j] === prefix[i] - k. Seeding map with (0 → 1) handles subarrays starting at index 0.",
+        "code": "function subarraySum(nums, k) {\n  const prefixMap = new Map();\n  prefixMap.set(0, 1);\n  let sum = 0;\n  let count = 0;\n  for (let i = 0; i < nums.length; i++) {\n    sum += nums[i];\n    if (prefixMap.has(sum - k)) {\n      count += prefixMap.get(sum - k);\n    }\n    prefixMap.set(sum, (prefixMap.get(sum) || 0) + 1);\n  }\n  return count;\n}"
+      }
+    ]
   },
   {
     "id": "prefix-suffix-5",
@@ -882,7 +926,25 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "approaches": [
+      {
+        "name": "Brute Force (Check All Subarrays)",
+        "intuition": "For every start index i, track counts of 0s and 1s while extending j and update maxLen whenever zeros === ones.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "keyInvariant": "A subarray has equal 0s and 1s iff zeros === ones.",
+        "code": "function findMaxLength(nums) {\n  let maxLen = 0;\n  for (let i = 0; i < nums.length; i++) {\n    let zeros = 0;\n    let ones = 0;\n    for (let j = i; j < nums.length; j++) {\n      if (nums[j] === 0) zeros++;\n      else ones++;\n      if (zeros === ones) {\n        maxLen = Math.max(maxLen, j - i + 1);\n      }\n    }\n  }\n  return maxLen;\n}"
+      },
+      {
+        "name": "Optimal (Prefix Balance + First-Seen Map)",
+        "intuition": "Treat 0 as -1 and 1 as +1; two indices with the same running balance enclose a subarray with equal 0s and 1s.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "Storing only the earliest index for each balance maximizes the span i - firstSeen[balance].",
+        "code": "function findMaxLength(nums) {\n  const map = new Map();\n  map.set(0, -1);\n  let maxLen = 0;\n  let runningSum = 0;\n\n  for (let i = 0; i < nums.length; i++) {\n    runningSum += nums[i] === 0 ? -1 : 1;\n    if (map.has(runningSum)) {\n      maxLen = Math.max(maxLen, i - map.get(runningSum));\n    } else {\n      map.set(runningSum, i);\n    }\n  }\n\n  return maxLen;\n}"
+      }
+    ]
   },
   {
     "id": "prefix-suffix-continuous-subarray-sum",

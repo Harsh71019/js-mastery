@@ -1149,6 +1149,7 @@ export const CodingProblemView = ({
                 <div className="flex flex-col gap-4">
                   <SolutionPanel
                     solution={problem.solution}
+                    approaches={problem.approaches}
                     patternTag={problem.patternTag}
                     patternExplanation={problem.patternExplanation}
                     optimalTimeComplexity={problem.optimalTimeComplexity}

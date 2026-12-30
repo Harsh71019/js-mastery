@@ -40,6 +40,18 @@ const FollowUpSchema = new Schema(
   { _id: false, minimize: false },
 )
 
+const ApproachSchema = new Schema(
+  {
+    name: { type: String, required: true },
+    intuition: { type: String, required: true },
+    timeComplexity: { type: String, required: true },
+    spaceComplexity: { type: String, required: true },
+    code: { type: String, required: true },
+    keyInvariant: { type: String, required: true },
+  },
+  { _id: false, minimize: false },
+)
+
 const ProblemSchema = new Schema(
   {
     id: { type: String, required: true, unique: true },
@@ -64,6 +76,7 @@ const ProblemSchema = new Schema(
     whatShouldHappen: { type: [String] },
     starterCode: { type: String },
     solution: { type: String },
+    approaches: { type: [ApproachSchema], default: undefined },
     traceTable: { type: TraceTableSchema },
     skeletonHint: { type: String },
     testRunnerWrapper: { type: String },
