@@ -6,7 +6,15 @@ import {
   useAppearanceStore,
 } from '@/store/useAppearanceStore'
 
-export const AppearancePopover = (): React.JSX.Element => {
+interface AppearancePopoverProps {
+  readonly placement?: 'bottom-right' | 'top-left'
+  readonly compact?: boolean
+}
+
+export const AppearancePopover = ({
+  placement = 'bottom-right',
+  compact = false,
+}: AppearancePopoverProps): React.JSX.Element => {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -45,20 +53,22 @@ export const AppearancePopover = (): React.JSX.Element => {
         aria-haspopup="dialog"
         aria-label="Customize appearance"
         title="Appearance (Aurora, Accent, Glass)"
-        className={`grid h-9 w-9 place-items-center rounded-full border transition-all duration-200 cursor-pointer active-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`grid ${compact ? 'h-8 w-8' : 'h-9 w-9'} place-items-center rounded-full border transition-all duration-200 cursor-pointer active-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open
             ? 'border-accent/60 bg-accent/15 text-accent shadow-glow-sm'
             : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground'
         }`}
       >
-        <Palette size={15} aria-hidden="true" />
+        <Palette size={compact ? 14 : 15} aria-hidden="true" />
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label="Appearance settings"
-          className="glass-card animate-popover-in absolute right-0 top-11 z-50 w-72 rounded-2xl p-4 shadow-2xl"
+          className={`glass-card animate-popover-in absolute z-50 w-72 rounded-2xl p-4 shadow-2xl ${
+            placement === 'top-left' ? 'left-0 bottom-11' : 'right-0 top-11'
+          }`}
         >
           <div className="mb-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">

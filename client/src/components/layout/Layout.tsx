@@ -1,6 +1,7 @@
 import { useLocalText } from '@/hooks/useLocalText'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { PanelLeftOpen } from 'lucide-react'
 import { Aurora, ClickSpark } from '@/components/bits'
 import { getAuroraStops, useAppearanceStore } from '@/store/useAppearanceStore'
 import { Navbar } from './Navbar'
@@ -20,9 +21,22 @@ export const Layout = (): React.JSX.Element => {
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
   const auroraStops = getAuroraStops(auroraPreset)
 
+  const toggleSidebar = (): void => save(collapsed ? 'expanded' : 'collapsed')
+
   useEffect(() => {
     hydrateAppearance()
   }, [hydrateAppearance])
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        save(collapsed ? 'expanded' : 'collapsed')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [collapsed, save])
 
   useLayoutEffect(() => {
     if (navigationType === 'PUSH') window.scrollTo(0, 0)
@@ -63,9 +77,22 @@ export const Layout = (): React.JSX.Element => {
 
       <Navbar
         collapsed={collapsed}
-        onToggleSidebar={() => save(collapsed ? 'expanded' : 'collapsed')}
+        onToggleSidebar={toggleSidebar}
         onOpenDrawer={() => setIsMobileDrawerOpen(true)}
       />
+
+      {/* Floating reopen button when desktop sidebar is collapsed on non-problem pages */}
+      {collapsed && !isProblemRoute && (
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          title="Expand sidebar (⌘B)"
+          aria-label="Expand sidebar"
+          className="glass-card fixed left-3 top-4 z-40 hidden h-9 w-9 place-items-center rounded-full border border-line text-foreground-muted shadow-xl transition-colors hover:border-line-strong hover:text-foreground cursor-pointer active-press lg:grid"
+        >
+          <PanelLeftOpen size={15} />
+        </button>
+      )}
 
       <MobileDrawer
         isOpen={isMobileDrawerOpen}
@@ -76,11 +103,19 @@ export const Layout = (): React.JSX.Element => {
         <MobileTabBar onOpenDrawer={() => setIsMobileDrawerOpen(true)} />
       )}
 
-      <div className="flex min-h-dvh w-full pt-(--app-header-height)">
-        {!collapsed && <Sidebar />}
+      <div
+        className={`flex min-h-dvh w-full pt-(--app-header-height) ${
+          isProblemRoute ? '' : 'lg:pt-0'
+        }`}
+      >
+        {!collapsed && (
+          <Sidebar hasTopBar={isProblemRoute} onCollapse={toggleSidebar} />
+        )}
 
         <main
           className={`min-w-0 flex-1 ml-[env(safe-area-inset-left)] mr-[env(safe-area-inset-right)] ${
+            collapsed && !isProblemRoute ? 'lg:pl-11' : ''
+          } ${
             isProblemRoute
               ? 'pb-0'
               : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-6'

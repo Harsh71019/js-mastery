@@ -5,7 +5,6 @@ import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
 import { AppearancePopover } from '@/components/ui/AppearancePopover'
 import { NavbarProblemSection } from './NavbarProblemSection'
-import { NavbarPageSection } from './NavbarPageSection'
 
 interface NavbarProps {
   readonly collapsed: boolean
@@ -19,7 +18,6 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   const navigate = useNavigate()
 
   const problemMatch = useMatch('/problem/:id')
-  const categoryMatch = useMatch('/category/:slug')
   const problemId = problemMatch?.params.id
 
   const openSearch = (): void => {
@@ -27,7 +25,11 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
+    <header
+      className={`${
+        problemId ? '' : 'lg:hidden '
+      }pointer-events-none fixed inset-x-0 top-0 z-50 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
+    >
       <div className="pointer-events-auto glass-card mx-auto flex h-13 w-full items-center gap-2 sm:gap-3.5 rounded-full px-2.5 sm:px-3.5 shadow-2xl">
         {/* Left: Menu / Sidebar Toggle & Brand */}
         <div className="flex items-center gap-2 shrink-0">
@@ -42,16 +44,18 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
             </button>
           )}
 
-          <button
-            type="button"
-            className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
-            onClick={onToggleSidebar}
-            aria-expanded={!collapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-          </button>
+          {problemId && (
+            <button
+              type="button"
+              className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
+              onClick={onToggleSidebar}
+              aria-expanded={!collapsed}
+              title={collapsed ? 'Expand sidebar (⌘B)' : 'Collapse sidebar (⌘B)'}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+            </button>
+          )}
 
           <button
             type="button"
@@ -68,15 +72,11 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           </button>
         </div>
 
-        <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />
+        {problemId && <div className="h-4 w-px bg-line shrink-0 hidden sm:block" />}
 
-        {/* Center Section: Contextual Breadcrumbs or Problem Controls */}
+        {/* Center Section: Problem Breadcrumbs & Controls */}
         <div className="flex-1 min-w-0 flex items-center justify-start overflow-hidden">
-          {problemId !== undefined ? (
-            <NavbarProblemSection id={problemId} />
-          ) : (
-            <NavbarPageSection categorySlug={categoryMatch?.params.slug} />
-          )}
+          {problemId !== undefined && <NavbarProblemSection id={problemId} />}
         </div>
 
         {/* Right Section: Search, Appearance, & Telemetry */}
