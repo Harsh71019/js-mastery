@@ -18,8 +18,10 @@ import {
   FileText,
   Code2,
   Terminal,
+  Settings,
 } from 'lucide-react'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
+import { EditorSettingsModal } from '@/components/editor/EditorSettingsModal'
 import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
 import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
 import { useMobileViewport } from '@/hooks/useMobileViewport'
@@ -116,6 +118,7 @@ export const MockActiveWorkspace = ({
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [customInputRaw, setCustomInputRaw] = useState('')
   const [customExpectedRaw, setCustomExpectedRaw] = useState('')
@@ -900,6 +903,15 @@ export const MockActiveWorkspace = ({
                 <span className="hidden sm:inline">Reset</span>
               </Button>
               <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsSettingsOpen(true)}
+                title="Editor Settings"
+                aria-label="Editor Settings"
+              >
+                <Settings size={13} />
+              </Button>
+              <Button
                 variant="secondary"
                 size="sm"
                 isLoading={isRunning}
@@ -1096,6 +1108,11 @@ export const MockActiveWorkspace = ({
           </div>
         </div>
       </div>
+
+      <EditorSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
 
       {/* Confirm Final Submit Modal */}
       <Modal

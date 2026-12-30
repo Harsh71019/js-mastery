@@ -1,6 +1,15 @@
-import React, { useRef, Suspense, lazy, useImperativeHandle, forwardRef, useState, useEffect } from 'react'
-import type { OnMount } from '@monaco-editor/react'
+import React, {
+  useRef,
+  useEffect,
+  useState,
+  Suspense,
+  lazy,
+  useImperativeHandle,
+  forwardRef,
+} from 'react'
+import type { OnMount, Monaco } from '@monaco-editor/react'
 import type { editor } from 'monaco-editor'
+import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 
 const Editor = lazy(() => import('@monaco-editor/react'))
 
@@ -19,14 +28,37 @@ export interface CodeEditorHandle {
 
 const EditorSkeleton = (): React.JSX.Element => (
   <div className="w-full h-full bg-bg-primary flex items-center justify-center">
-    <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">Initializing Buffer…</span>
+    <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
+      Initializing Buffer…
+    </span>
   </div>
 )
+
+function applyJsDiagnostics(monaco: Monaco, intellisense: boolean): void {
+  const tsLanguages = monaco.languages.typescript as
+    | {
+        javascriptDefaults?: {
+          setDiagnosticsOptions: (options: {
+            noSemanticValidation: boolean
+            noSyntaxValidation: boolean
+          }) => void
+        }
+      }
+    | undefined
+  tsLanguages?.javascriptDefaults?.setDiagnosticsOptions({
+    noSemanticValidation: !intellisense,
+    noSyntaxValidation: !intellisense,
+  })
+}
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
   ({ value, onChange, language = 'javascript' }, ref): React.JSX.Element => {
     const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
+    const monacoRef = useRef<Monaco | null>(null)
     const decorationsRef = useRef<string[]>([])
+    const vimStatusRef = useRef<HTMLDivElement | null>(null)
+    const [editorMounted, setEditorMounted] = useState(false)
+
     const [isSmallScreen, setIsSmallScreen] = useState(() =>
       typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false,
     )
@@ -35,6 +67,13 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         ? window.matchMedia('(hover: none) and (pointer: coarse)').matches
         : false,
     )
+
+    const fontSize = useEditorSettingsStore((s) => s.fontSize)
+    const tabSize = useEditorSettingsStore((s) => s.tabSize)
+    const keyBindings = useEditorSettingsStore((s) => s.keyBindings)
+    const relativeLineNumbers = useEditorSettingsStore((s) => s.relativeLineNumbers)
+    const wordWrap = useEditorSettingsStore((s) => s.wordWrap)
+    const intellisense = useEditorSettingsStore((s) => s.intellisense)
 
     useEffect(() => {
       const smallMq = window.matchMedia('(max-width: 767px)')
@@ -58,9 +97,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         const model = editorRef.current.getModel()
         if (!model) return
 
-        // Search for the pattern (regex supported if we pass true as 3rd param)
         const matches = model.findMatches(pattern, false, true, false, null, true)
-        
+
         if (matches.length > 0) {
           const range = matches[0].range
           decorationsRef.current = editorRef.current.deltaDecorations(decorationsRef.current, [
@@ -69,7 +107,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               options: {
                 isWholeLine: true,
                 className: 'bg-accent-blue/10 border-l-2 border-accent-blue',
-                inlineClassName: 'text-white font-bold bg-accent-blue/20 rounded-sm px-1 shadow-glow-sm',
+                inlineClassName:
+                  'text-white font-bold bg-accent-blue/20 rounded-sm px-1 shadow-glow-sm',
               },
             },
           ])
@@ -91,14 +130,47 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       },
     }))
 
+    // Sync JS language diagnostics whenever IntelliSense is toggled
+    useEffect(() => {
+      if (!editorMounted || !monacoRef.current) return
+      applyJsDiagnostics(monacoRef.current, intellisense)
+    }, [editorMounted, intellisense])
+
+    // Sync tabSize on the active text model whenever tabSize changes
+    useEffect(() => {
+      if (!editorMounted || !editorRef.current) return
+      editorRef.current.getModel()?.updateOptions({ tabSize, insertSpaces: true })
+    }, [editorMounted, tabSize])
+
+    // Lazily attach / dispose Vim keybindings
+    useEffect(() => {
+      if (!editorMounted || keyBindings !== 'vim' || !editorRef.current) return
+      let cancelled = false
+      let vimMode: { dispose: () => void } | null = null
+
+      void import('monaco-vim').then(({ initVimMode }) => {
+        if (cancelled || !editorRef.current) return
+        vimMode = initVimMode(editorRef.current, vimStatusRef.current)
+      })
+
+      return () => {
+        cancelled = true
+        vimMode?.dispose()
+        if (vimStatusRef.current) {
+          vimStatusRef.current.textContent = ''
+        }
+      }
+    }, [editorMounted, keyBindings])
+
     const handleMount: OnMount = (editorInstance, monaco) => {
       editorRef.current = editorInstance
+      monacoRef.current = monaco
 
       monaco.editor.defineTheme('app-dark-pro', {
         base: 'vs-dark',
         inherit: true,
         rules: [],
-        colors: { 
+        colors: {
           'editor.background': '#050505',
           'editor.lineHighlightBackground': '#ffffff05',
           'editorCursor.foreground': '#3b82f6',
@@ -108,47 +180,75 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       })
       monaco.editor.setTheme('app-dark-pro')
 
+      applyJsDiagnostics(monaco, useEditorSettingsStore.getState().intellisense)
+      editorInstance.getModel()?.updateOptions({
+        tabSize: useEditorSettingsStore.getState().tabSize,
+        insertSpaces: true,
+      })
+
       editorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
         void editorInstance.getAction('editor.action.formatDocument')?.run()
       })
+
+      setEditorMounted(true)
     }
 
     return (
-      <Suspense fallback={<EditorSkeleton />}>
-        <Editor
-          language={language}
-          value={value}
-          theme="vs-dark"
-          onChange={(newValue) => onChange(newValue ?? '')}
-          onMount={handleMount}
-          options={{
-            minimap: { enabled: false },
-            fontSize: isSmallScreen ? 16 : 14,
-            fontFamily: 'Geist Mono, JetBrains Mono, monospace',
-            lineNumbers: 'on',
-            lineNumbersMinChars: isSmallScreen ? 2 : 3,
-            wordWrap: 'on',
-            wrappingIndent: 'indent',
-            scrollBeyondLastLine: false,
-            scrollbar: { vertical: 'auto', horizontal: 'auto', verticalScrollbarSize: 4, horizontalScrollbarSize: 4 },
-            padding: { top: 16, bottom: 16 },
-            renderLineHighlight: 'all',
-            smoothScrolling: true,
-            cursorBlinking: 'smooth',
-            cursorSmoothCaretAnimation: 'on',
-            quickSuggestions: false,
-            suggestOnTriggerCharacters: false,
-            parameterHints: { enabled: false },
-            hover: { enabled: !isTouchDevice },
-            wordBasedSuggestions: 'off',
-            inlineSuggest: { enabled: false },
-            suggest: { showWords: false },
-            fontLigatures: true,
-          }}
-        />
-      </Suspense>
+      <div className="flex flex-col w-full h-full min-h-0">
+        <div className="flex-1 min-h-0">
+          <Suspense fallback={<EditorSkeleton />}>
+            <Editor
+              language={language}
+              value={value}
+              theme="vs-dark"
+              onChange={(newValue) => onChange(newValue ?? '')}
+              onMount={handleMount}
+              options={{
+                minimap: { enabled: false },
+                fontSize,
+                tabSize,
+                insertSpaces: true,
+                fontFamily: 'Geist Mono, JetBrains Mono, monospace',
+                lineNumbers: relativeLineNumbers ? 'relative' : 'on',
+                lineNumbersMinChars: isSmallScreen ? 2 : 3,
+                wordWrap: wordWrap ? 'on' : 'off',
+                wrappingIndent: 'indent',
+                scrollBeyondLastLine: false,
+                scrollbar: {
+                  vertical: 'auto',
+                  horizontal: 'auto',
+                  verticalScrollbarSize: 4,
+                  horizontalScrollbarSize: 4,
+                },
+                padding: { top: 16, bottom: 16 },
+                renderLineHighlight: 'all',
+                smoothScrolling: true,
+                cursorBlinking: 'smooth',
+                cursorSmoothCaretAnimation: 'on',
+                quickSuggestions: intellisense
+                  ? { other: true, comments: false, strings: false }
+                  : false,
+                suggestOnTriggerCharacters: intellisense,
+                parameterHints: { enabled: intellisense },
+                hover: { enabled: intellisense && !isTouchDevice },
+                wordBasedSuggestions: intellisense ? 'matchingDocuments' : 'off',
+                inlineSuggest: { enabled: intellisense },
+                suggest: { showWords: intellisense, showSnippets: intellisense },
+                fontLigatures: true,
+              }}
+            />
+          </Suspense>
+        </div>
+        {keyBindings === 'vim' && (
+          <div
+            ref={vimStatusRef}
+            aria-live="polite"
+            className="h-6 px-3 flex items-center bg-[#0a0a0c] border-t border-white/[0.08] font-mono text-[11px] text-accent-blue shrink-0"
+          />
+        )}
+      </div>
     )
-  }
+  },
 )
 
 CodeEditor.displayName = 'CodeEditor'
