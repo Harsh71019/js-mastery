@@ -1,6 +1,5 @@
 import 'dotenv/config'
 import mongoose, { type AnyBulkWriteOperation } from 'mongoose'
-import { env } from './config/env'
 import { Progress } from './models/Progress'
 import { UserProblemProgress, type UserProblemProgressDoc } from './models/UserProblemProgress'
 import { USER_ID } from './constants'
@@ -90,6 +89,7 @@ export async function backfillUserProblemProgress(options: { clearLegacy?: boole
 }
 
 async function main() {
+  const { env } = await import('./config/env')
   const clearLegacy = process.argv.includes('--clear-legacy')
   await mongoose.connect(env.MONGODB_URI)
   await UserProblemProgress.init()
