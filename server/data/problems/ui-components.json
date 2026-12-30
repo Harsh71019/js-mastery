@@ -1,0 +1,276 @@
+[
+  {
+    "id": "ui-autocomplete",
+    "title": "Autocomplete / Typeahead Search",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Medium",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["meta", "google", "amazon", "airbnb"],
+    "patternTag": "Combobox & Keyboard Nav",
+    "patternExplanation": "Combine controlled input filtering, ARIA combobox/listbox roles, and roving activeIndex state for ArrowDown/ArrowUp/Enter/Escape keyboard navigation.",
+    "estimatedMinutes": 25,
+    "status": "published",
+    "description": "Build an accessible **Autocomplete / Typeahead** search component that filters a list of frontend technologies as the user types, supports full keyboard navigation (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`), and lets the user click or press Enter to select a suggestion.",
+    "whatShouldHappen": [
+      "Typing into `#ac-input` filters `ITEMS` case-insensitively and renders matching `<li role=\"option\">` elements inside `#ac-list`.",
+      "Pressing `ArrowDown` and `ArrowUp` moves the highlighted active option (`aria-selected=\"true\"` and `.active` class) with wrap-around.",
+      "Pressing `Enter` or clicking an option fills `#ac-input` with the selected item, updates `#ac-selected`, and closes the dropdown.",
+      "Pressing `Escape` closes the dropdown and sets `aria-expanded=\"false\"` on `#ac-input`."
+    ],
+    "starterHtml": "<div class=\"ac-container\">\n  <label for=\"ac-input\" class=\"ac-label\">Search Frontend Tech</label>\n  <div class=\"ac-box\">\n    <input\n      id=\"ac-input\"\n      type=\"text\"\n      role=\"combobox\"\n      aria-autocomplete=\"list\"\n      aria-controls=\"ac-list\"\n      aria-expanded=\"false\"\n      placeholder=\"Type e.g. React, TypeScript, Vite...\"\n      autocomplete=\"off\"\n    />\n    <ul id=\"ac-list\" role=\"listbox\" hidden></ul>\n  </div>\n  <p class=\"ac-status\">Selected: <strong id=\"ac-selected\">None</strong></p>\n</div>",
+    "starterCss": ".ac-container {\n  max-width: 420px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ac-label {\n  font-size: 12px;\n  font-weight: 600;\n  text-transform: uppercase;\n  letter-spacing: 0.08em;\n  color: #a1a8ba;\n}\n.ac-box {\n  position: relative;\n}\n#ac-input {\n  width: 100%;\n  padding: 10px 14px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  outline: none;\n}\n#ac-input:focus {\n  border-color: #4f8dff;\n  box-shadow: 0 0 0 3px rgba(79, 141, 255, 0.2);\n}\n#ac-list {\n  list-style: none;\n  margin: 6px 0 0;\n  padding: 4px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  background: #16171d;\n  max-height: 220px;\n  overflow-y: auto;\n}\n#ac-list li {\n  padding: 8px 12px;\n  border-radius: 7px;\n  cursor: pointer;\n  font-size: 13px;\n  color: #d4d8e4;\n}\n#ac-list li:hover,\n#ac-list li.active {\n  background: rgba(79, 141, 255, 0.2);\n  color: #ffffff;\n}\n.ac-status {\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#ac-selected {\n  color: #2dd4a0;\n}",
+    "starterJs": "const ITEMS = [\n  'React',\n  'Redux',\n  'Next.js',\n  'TypeScript',\n  'Tailwind CSS',\n  'Vite',\n  'WebAssembly',\n  'WebSockets',\n  'GraphQL',\n  'Zustand'\n];\n\nconst input = document.getElementById('ac-input');\nconst list = document.getElementById('ac-list');\nconst selectedEl = document.getElementById('ac-selected');\n\n// TODO: Filter ITEMS on input, handle ArrowDown/ArrowUp/Enter/Escape,\n// and support clicking a suggestion to select it.\n",
+    "solutionHtml": "<div class=\"ac-container\">\n  <label for=\"ac-input\" class=\"ac-label\">Search Frontend Tech</label>\n  <div class=\"ac-box\">\n    <input\n      id=\"ac-input\"\n      type=\"text\"\n      role=\"combobox\"\n      aria-autocomplete=\"list\"\n      aria-controls=\"ac-list\"\n      aria-expanded=\"false\"\n      placeholder=\"Type e.g. React, TypeScript, Vite...\"\n      autocomplete=\"off\"\n    />\n    <ul id=\"ac-list\" role=\"listbox\" hidden></ul>\n  </div>\n  <p class=\"ac-status\">Selected: <strong id=\"ac-selected\">None</strong></p>\n</div>",
+    "solutionCss": ".ac-container {\n  max-width: 420px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ac-label {\n  font-size: 12px;\n  font-weight: 600;\n  text-transform: uppercase;\n  letter-spacing: 0.08em;\n  color: #a1a8ba;\n}\n.ac-box {\n  position: relative;\n}\n#ac-input {\n  width: 100%;\n  padding: 10px 14px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  outline: none;\n}\n#ac-input:focus {\n  border-color: #4f8dff;\n  box-shadow: 0 0 0 3px rgba(79, 141, 255, 0.2);\n}\n#ac-list {\n  list-style: none;\n  margin: 6px 0 0;\n  padding: 4px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  background: #16171d;\n  max-height: 220px;\n  overflow-y: auto;\n}\n#ac-list li {\n  padding: 8px 12px;\n  border-radius: 7px;\n  cursor: pointer;\n  font-size: 13px;\n  color: #d4d8e4;\n}\n#ac-list li:hover,\n#ac-list li.active {\n  background: rgba(79, 141, 255, 0.2);\n  color: #ffffff;\n}\n.ac-status {\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#ac-selected {\n  color: #2dd4a0;\n}",
+    "solutionJs": "const ITEMS = [\n  'React',\n  'Redux',\n  'Next.js',\n  'TypeScript',\n  'Tailwind CSS',\n  'Vite',\n  'WebAssembly',\n  'WebSockets',\n  'GraphQL',\n  'Zustand'\n];\n\nconst input = document.getElementById('ac-input');\nconst list = document.getElementById('ac-list');\nconst selectedEl = document.getElementById('ac-selected');\n\nlet matches = [];\nlet activeIndex = -1;\n\nfunction closeList() {\n  list.hidden = true;\n  list.innerHTML = '';\n  input.setAttribute('aria-expanded', 'false');\n  activeIndex = -1;\n}\n\nfunction selectItem(value) {\n  input.value = value;\n  selectedEl.textContent = value;\n  closeList();\n}\n\nfunction renderList() {\n  list.innerHTML = '';\n  if (matches.length === 0) {\n    closeList();\n    return;\n  }\n  matches.forEach((item, idx) => {\n    const li = document.createElement('li');\n    li.setAttribute('role', 'option');\n    li.setAttribute('aria-selected', String(idx === activeIndex));\n    if (idx === activeIndex) li.classList.add('active');\n    li.textContent = item;\n    li.addEventListener('mousedown', (e) => {\n      e.preventDefault();\n      selectItem(item);\n    });\n    list.appendChild(li);\n  });\n  list.hidden = false;\n  input.setAttribute('aria-expanded', 'true');\n}\n\ninput.addEventListener('input', () => {\n  const q = input.value.trim().toLowerCase();\n  if (!q) {\n    matches = [];\n    closeList();\n    return;\n  }\n  matches = ITEMS.filter((item) => item.toLowerCase().includes(q));\n  activeIndex = matches.length > 0 ? 0 : -1;\n  renderList();\n});\n\ninput.addEventListener('keydown', (e) => {\n  if (list.hidden || matches.length === 0) return;\n  if (e.key === 'ArrowDown') {\n    e.preventDefault();\n    activeIndex = (activeIndex + 1) % matches.length;\n    renderList();\n  } else if (e.key === 'ArrowUp') {\n    e.preventDefault();\n    activeIndex = (activeIndex - 1 + matches.length) % matches.length;\n    renderList();\n  } else if (e.key === 'Enter' && activeIndex >= 0) {\n    e.preventDefault();\n    selectItem(matches[activeIndex]);\n  } else if (e.key === 'Escape') {\n    e.preventDefault();\n    closeList();\n  }\n});",
+    "uiChecks": [
+      {
+        "id": "filter-matches",
+        "label": "Filters suggestions case-insensitively on input",
+        "testCode": "const input = document.getElementById('ac-input');\nconst list = document.getElementById('ac-list');\ninput.value = 'web';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\nconst opts = Array.from(list.querySelectorAll('[role=\"option\"]')).map((el) => el.textContent.trim());\nif (list.hidden) throw new Error('Expected #ac-list to be visible when matches exist');\nif (opts.length !== 2 || !opts.includes('WebAssembly') || !opts.includes('WebSockets')) {\n  throw new Error('Expected WebAssembly & WebSockets, got: ' + JSON.stringify(opts));\n}"
+      },
+      {
+        "id": "keyboard-nav-enter",
+        "label": "Supports ArrowDown + Enter to select highlighted option",
+        "testCode": "const input = document.getElementById('ac-input');\nconst selected = document.getElementById('ac-selected');\ninput.value = 're';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\ninput.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));\ninput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));\nif (selected.textContent.trim() !== 'Redux') {\n  throw new Error('Expected Redux to be selected after ArrowDown + Enter, got: ' + selected.textContent);\n}\nif (input.value !== 'Redux') throw new Error('Expected input.value to equal Redux');"
+      },
+      {
+        "id": "escape-closes",
+        "label": "Closes dropdown and updates aria-expanded on Escape",
+        "testCode": "const input = document.getElementById('ac-input');\nconst list = document.getElementById('ac-list');\ninput.value = 't';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\ninput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));\nif (!list.hidden) throw new Error('Expected #ac-list to be hidden after Escape');\nif (input.getAttribute('aria-expanded') !== 'false') throw new Error('Expected aria-expanded=\"false\"');"
+      }
+    ]
+  },
+  {
+    "id": "ui-debounced-search",
+    "title": "Debounced Live Search",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Easy",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["google", "stripe", "airbnb", "uber"],
+    "patternTag": "Debounce & Async State",
+    "patternExplanation": "Delay expensive search work with a resettable timer so rapid keystrokes coalesce into a single query, preventing redundant network requests and UI thrashing.",
+    "estimatedMinutes": 20,
+    "status": "published",
+    "description": "Implement a **Debounced Live Search** input that waits `250ms` after the user stops typing before executing a search against a local dataset, tracking both raw keystrokes (`#keystroke-count`) and actual debounced searches (`#search-count`).",
+    "whatShouldHappen": [
+      "Every `input` event immediately increments `#keystroke-count`.",
+      "The actual search only executes `250ms` after the last keystroke, incrementing `#search-count` and rendering matching items in `#search-results`.",
+      "Rapid consecutive inputs within `250ms` must cancel the previous pending timer so `#search-count` only increments once.",
+      "Clearing the input shows all items again once debounced."
+    ],
+    "starterHtml": "<div class=\"ds-wrap\">\n  <input id=\"search-input\" type=\"search\" placeholder=\"Search FAANG topics...\" autocomplete=\"off\" />\n  <div class=\"ds-metrics\">\n    <span>Keystrokes: <strong id=\"keystroke-count\">0</strong></span>\n    <span>Debounced Searches: <strong id=\"search-count\">0</strong></span>\n  </div>\n  <ul id=\"search-results\"></ul>\n</div>",
+    "starterCss": ".ds-wrap {\n  max-width: 440px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#search-input {\n  width: 100%;\n  padding: 10px 14px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  outline: none;\n}\n#search-input:focus {\n  border-color: #4f8dff;\n}\n.ds-metrics {\n  display: flex;\n  gap: 16px;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n.ds-metrics strong {\n  color: #4f8dff;\n}\n#search-results {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n#search-results li {\n  padding: 9px 12px;\n  border-radius: 8px;\n  background: #111218;\n  border: 1px solid rgba(255, 255, 255, 0.08);\n  font-size: 13px;\n}",
+    "starterJs": "const TOPICS = [\n  'Event Loop & Microtasks',\n  'Virtual DOM Diffing',\n  'Intersection Observer',\n  'Web Workers & Off-Main-Thread',\n  'CSS Layout & Compositing',\n  'Debouncing & Throttling',\n  'Accessible Focus Management'\n];\n\nconst input = document.getElementById('search-input');\nconst keystrokeEl = document.getElementById('keystroke-count');\nconst searchEl = document.getElementById('search-count');\nconst resultsEl = document.getElementById('search-results');\n\n// TODO: Implement debounce(fn, 250) and wire up input events + initial render.\n",
+    "solutionHtml": "<div class=\"ds-wrap\">\n  <input id=\"search-input\" type=\"search\" placeholder=\"Search FAANG topics...\" autocomplete=\"off\" />\n  <div class=\"ds-metrics\">\n    <span>Keystrokes: <strong id=\"keystroke-count\">0</strong></span>\n    <span>Debounced Searches: <strong id=\"search-count\">0</strong></span>\n  </div>\n  <ul id=\"search-results\"></ul>\n</div>",
+    "solutionCss": ".ds-wrap {\n  max-width: 440px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#search-input {\n  width: 100%;\n  padding: 10px 14px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  outline: none;\n}\n#search-input:focus {\n  border-color: #4f8dff;\n}\n.ds-metrics {\n  display: flex;\n  gap: 16px;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n.ds-metrics strong {\n  color: #4f8dff;\n}\n#search-results {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n#search-results li {\n  padding: 9px 12px;\n  border-radius: 8px;\n  background: #111218;\n  border: 1px solid rgba(255, 255, 255, 0.08);\n  font-size: 13px;\n}",
+    "solutionJs": "const TOPICS = [\n  'Event Loop & Microtasks',\n  'Virtual DOM Diffing',\n  'Intersection Observer',\n  'Web Workers & Off-Main-Thread',\n  'CSS Layout & Compositing',\n  'Debouncing & Throttling',\n  'Accessible Focus Management'\n];\n\nconst input = document.getElementById('search-input');\nconst keystrokeEl = document.getElementById('keystroke-count');\nconst searchEl = document.getElementById('search-count');\nconst resultsEl = document.getElementById('search-results');\n\nlet keystrokes = 0;\nlet searches = 0;\n\nfunction render(items) {\n  resultsEl.innerHTML = '';\n  if (items.length === 0) {\n    const li = document.createElement('li');\n    li.textContent = 'No matching topics';\n    resultsEl.appendChild(li);\n    return;\n  }\n  items.forEach((topic) => {\n    const li = document.createElement('li');\n    li.textContent = topic;\n    resultsEl.appendChild(li);\n  });\n}\n\nfunction debounce(fn, delay) {\n  let timer = null;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\n\nconst runSearch = debounce((query) => {\n  searches += 1;\n  searchEl.textContent = String(searches);\n  const q = query.trim().toLowerCase();\n  const filtered = q ? TOPICS.filter((t) => t.toLowerCase().includes(q)) : TOPICS;\n  render(filtered);\n}, 250);\n\nrender(TOPICS);\n\ninput.addEventListener('input', (e) => {\n  keystrokes += 1;\n  keystrokeEl.textContent = String(keystrokes);\n  runSearch(e.target.value);\n});",
+    "uiChecks": [
+      {
+        "id": "initial-render",
+        "label": "Renders all topics initially",
+        "testCode": "const items = document.querySelectorAll('#search-results li');\nif (items.length < 7) throw new Error('Expected 7 initial topics, got ' + items.length);"
+      },
+      {
+        "id": "coalesces-rapid-inputs",
+        "label": "Coalesces rapid keystrokes into a single debounced search after 250ms",
+        "testCode": "const input = document.getElementById('search-input');\nconst keystrokeEl = document.getElementById('keystroke-count');\nconst searchEl = document.getElementById('search-count');\nfor (const val of ['w', 'we', 'web']) {\n  input.value = val;\n  input.dispatchEvent(new Event('input', { bubbles: true }));\n}\nif (Number(keystrokeEl.textContent) !== 3) throw new Error('Expected 3 keystrokes');\nif (Number(searchEl.textContent) !== 0) throw new Error('Search should not fire synchronously before debounce delay');\nawait new Promise((r) => setTimeout(r, 320));\nif (Number(searchEl.textContent) !== 1) throw new Error('Expected exactly 1 debounced search, got ' + searchEl.textContent);\nconst results = Array.from(document.querySelectorAll('#search-results li')).map((li) => li.textContent);\nif (results.length !== 1 || !results[0].includes('Web Workers')) {\n  throw new Error('Expected filtered Web Workers result, got ' + JSON.stringify(results));\n}"
+      }
+    ]
+  },
+  {
+    "id": "ui-tabs",
+    "title": "Accessible Tabs Widget",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Easy",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["meta", "microsoft", "apple", "airbnb"],
+    "patternTag": "ARIA Tabs & Roving Tabindex",
+    "patternExplanation": "Implement WAI-ARIA Tabs with role=\"tablist\"/\"tab\"/\"tabpanel\", synchronized aria-selected + hidden states, and roving tabindex controlled by ArrowLeft/ArrowRight/Home/End.",
+    "estimatedMinutes": 20,
+    "status": "published",
+    "description": "Build a WAI-ARIA compliant **Tabs Widget** supporting mouse clicks and full keyboard navigation (`ArrowRight`, `ArrowLeft`, `Home`, `End`) with roving `tabindex` so only the active tab is in the Tab sequence.",
+    "whatShouldHappen": [
+      "Clicking any `[role=\"tab\"]` activates it (`aria-selected=\"true\"`, `tabindex=\"0\"`) and reveals its linked `[role=\"tabpanel\"]` while hiding all others.",
+      "Pressing `ArrowRight` / `ArrowLeft` moves focus and selection to the next / previous tab with wrap-around.",
+      "Pressing `Home` selects the first tab; pressing `End` selects the last tab."
+    ],
+    "starterHtml": "<div class=\"tabs-card\">\n  <div class=\"tab-list\" role=\"tablist\" aria-label=\"Frontend Fundamentals\">\n    <button role=\"tab\" id=\"tab-html\" aria-controls=\"panel-html\" aria-selected=\"true\" tabindex=\"0\">HTML</button>\n    <button role=\"tab\" id=\"tab-css\" aria-controls=\"panel-css\" aria-selected=\"false\" tabindex=\"-1\">CSS</button>\n    <button role=\"tab\" id=\"tab-js\" aria-controls=\"panel-js\" aria-selected=\"false\" tabindex=\"-1\">JavaScript</button>\n  </div>\n  <div role=\"tabpanel\" id=\"panel-html\" aria-labelledby=\"tab-html\">\n    Semantic markup powers accessibility, SEO, and native keyboard behavior.\n  </div>\n  <div role=\"tabpanel\" id=\"panel-css\" aria-labelledby=\"tab-css\" hidden>\n    Grid, Flexbox, and GPU-composited transforms keep layouts fast at 60fps.\n  </div>\n  <div role=\"tabpanel\" id=\"panel-js\" aria-labelledby=\"tab-js\" hidden>\n    Event delegation, closures, and async coordination bring interfaces to life.\n  </div>\n</div>",
+    "starterCss": ".tabs-card {\n  max-width: 460px;\n  margin: 24px auto;\n  border-radius: 14px;\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  background: #111218;\n  overflow: hidden;\n}\n.tab-list {\n  display: flex;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n  background: #0b0c10;\n}\n[role=\"tab\"] {\n  flex: 1;\n  padding: 12px 14px;\n  background: transparent;\n  border: none;\n  border-bottom: 2px solid transparent;\n  color: #a1a8ba;\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n}\n[role=\"tab\"][aria-selected=\"true\"] {\n  color: #f2f3f7;\n  border-bottom-color: #4f8dff;\n  background: rgba(79, 141, 255, 0.08);\n}\n[role=\"tabpanel\"] {\n  padding: 18px;\n  font-size: 13px;\n  line-height: 1.6;\n  color: #d4d8e4;\n}",
+    "starterJs": "const tabs = Array.from(document.querySelectorAll('[role=\"tab\"]'));\nconst panels = Array.from(document.querySelectorAll('[role=\"tabpanel\"]'));\n\n// TODO: Implement activateTab(index) and attach click + ArrowLeft/ArrowRight/Home/End handlers.\n",
+    "solutionHtml": "<div class=\"tabs-card\">\n  <div class=\"tab-list\" role=\"tablist\" aria-label=\"Frontend Fundamentals\">\n    <button role=\"tab\" id=\"tab-html\" aria-controls=\"panel-html\" aria-selected=\"true\" tabindex=\"0\">HTML</button>\n    <button role=\"tab\" id=\"tab-css\" aria-controls=\"panel-css\" aria-selected=\"false\" tabindex=\"-1\">CSS</button>\n    <button role=\"tab\" id=\"tab-js\" aria-controls=\"panel-js\" aria-selected=\"false\" tabindex=\"-1\">JavaScript</button>\n  </div>\n  <div role=\"tabpanel\" id=\"panel-html\" aria-labelledby=\"tab-html\">\n    Semantic markup powers accessibility, SEO, and native keyboard behavior.\n  </div>\n  <div role=\"tabpanel\" id=\"panel-css\" aria-labelledby=\"tab-css\" hidden>\n    Grid, Flexbox, and GPU-composited transforms keep layouts fast at 60fps.\n  </div>\n  <div role=\"tabpanel\" id=\"panel-js\" aria-labelledby=\"tab-js\" hidden>\n    Event delegation, closures, and async coordination bring interfaces to life.\n  </div>\n</div>",
+    "solutionCss": ".tabs-card {\n  max-width: 460px;\n  margin: 24px auto;\n  border-radius: 14px;\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  background: #111218;\n  overflow: hidden;\n}\n.tab-list {\n  display: flex;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n  background: #0b0c10;\n}\n[role=\"tab\"] {\n  flex: 1;\n  padding: 12px 14px;\n  background: transparent;\n  border: none;\n  border-bottom: 2px solid transparent;\n  color: #a1a8ba;\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n}\n[role=\"tab\"][aria-selected=\"true\"] {\n  color: #f2f3f7;\n  border-bottom-color: #4f8dff;\n  background: rgba(79, 141, 255, 0.08);\n}\n[role=\"tabpanel\"] {\n  padding: 18px;\n  font-size: 13px;\n  line-height: 1.6;\n  color: #d4d8e4;\n}",
+    "solutionJs": "const tabs = Array.from(document.querySelectorAll('[role=\"tab\"]'));\nconst panels = Array.from(document.querySelectorAll('[role=\"tabpanel\"]'));\n\nfunction activateTab(index, shouldFocus = false) {\n  const nextIndex = (index + tabs.length) % tabs.length;\n  tabs.forEach((tab, i) => {\n    const isActive = i === nextIndex;\n    tab.setAttribute('aria-selected', String(isActive));\n    tab.setAttribute('tabindex', isActive ? '0' : '-1');\n  });\n  panels.forEach((panel, i) => {\n    panel.hidden = i !== nextIndex;\n  });\n  if (shouldFocus) tabs[nextIndex].focus();\n}\n\ntabs.forEach((tab, idx) => {\n  tab.addEventListener('click', () => activateTab(idx));\n  tab.addEventListener('keydown', (e) => {\n    if (e.key === 'ArrowRight') {\n      e.preventDefault();\n      activateTab(idx + 1, true);\n    } else if (e.key === 'ArrowLeft') {\n      e.preventDefault();\n      activateTab(idx - 1, true);\n    } else if (e.key === 'Home') {\n      e.preventDefault();\n      activateTab(0, true);\n    } else if (e.key === 'End') {\n      e.preventDefault();\n      activateTab(tabs.length - 1, true);\n    }\n  });\n});",
+    "uiChecks": [
+      {
+        "id": "click-switches-panel",
+        "label": "Clicking a tab updates aria-selected, tabindex, and visible panel",
+        "testCode": "const cssTab = document.getElementById('tab-css');\nconst htmlPanel = document.getElementById('panel-html');\nconst cssPanel = document.getElementById('panel-css');\ncssTab.click();\nif (cssTab.getAttribute('aria-selected') !== 'true') throw new Error('Expected CSS tab aria-selected=true');\nif (cssTab.getAttribute('tabindex') !== '0') throw new Error('Expected CSS tab tabindex=0');\nif (!htmlPanel.hidden || cssPanel.hidden) throw new Error('Expected CSS panel visible and HTML panel hidden');"
+      },
+      {
+        "id": "keyboard-arrow-nav",
+        "label": "ArrowRight and ArrowLeft cycle tabs with wrap-around",
+        "testCode": "const htmlTab = document.getElementById('tab-html');\nconst jsTab = document.getElementById('tab-js');\nhtmlTab.click();\nhtmlTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));\nif (jsTab.getAttribute('aria-selected') !== 'true') throw new Error('Expected ArrowLeft from first tab to wrap to last tab');\njsTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));\nif (htmlTab.getAttribute('aria-selected') !== 'true') throw new Error('Expected Home key to return to first tab');"
+      }
+    ]
+  },
+  {
+    "id": "ui-star-rating",
+    "title": "Interactive Star Rating",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Easy",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["amazon", "airbnb", "uber", "netflix"],
+    "patternTag": "Hover Preview vs Committed State",
+    "patternExplanation": "Separate transient hover preview state from committed rating state so hovering previews 1..N stars and leaving restores the committed selection cleanly.",
+    "estimatedMinutes": 15,
+    "status": "published",
+    "description": "Build a 5-star **Interactive Star Rating** component with hover preview, click-to-commit rating, accessible button semantics (`aria-pressed`), and a Reset button.",
+    "whatShouldHappen": [
+      "Hovering over star `N` highlights stars `1..N` with class `.filled` without mutating the committed rating.",
+      "Leaving the star container restores `.filled` to match the committed rating.",
+      "Clicking star `N` commits rating `N`, updates `#rating-value` to `N / 5`, and sets `aria-pressed=\"true\"` on star `N`.",
+      "Clicking `#rating-reset` resets the committed rating to `0`."
+    ],
+    "starterHtml": "<div class=\"sr-card\">\n  <div id=\"star-group\" class=\"stars\" role=\"group\" aria-label=\"Star rating\">\n    <button type=\"button\" class=\"star\" data-value=\"1\" aria-label=\"1 star\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"2\" aria-label=\"2 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"3\" aria-label=\"3 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"4\" aria-label=\"4 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"5\" aria-label=\"5 stars\" aria-pressed=\"false\">★</button>\n  </div>\n  <div class=\"sr-footer\">\n    <span id=\"rating-value\">0 / 5</span>\n    <button id=\"rating-reset\" type=\"button\">Reset</button>\n  </div>\n</div>",
+    "starterCss": ".sr-card {\n  max-width: 340px;\n  margin: 32px auto;\n  padding: 20px;\n  border-radius: 14px;\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  background: #111218;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 14px;\n}\n.stars {\n  display: flex;\n  gap: 8px;\n}\n.star {\n  font-size: 32px;\n  background: transparent;\n  border: none;\n  color: #3a3f4d;\n  cursor: pointer;\n  transition: transform 0.12s ease, color 0.12s ease;\n}\n.star.filled {\n  color: #ffb347;\n}\n.star:hover {\n  transform: scale(1.15);\n}\n.sr-footer {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  font-size: 13px;\n  color: #a1a8ba;\n}\n#rating-reset {\n  padding: 5px 12px;\n  border-radius: 999px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #16171d;\n  color: #f2f3f7;\n  font-size: 12px;\n  cursor: pointer;\n}",
+    "starterJs": "const group = document.getElementById('star-group');\nconst stars = Array.from(document.querySelectorAll('.star'));\nconst valueEl = document.getElementById('rating-value');\nconst resetBtn = document.getElementById('rating-reset');\n\n// TODO: Track rating & hoverValue, toggle .filled on stars, and wire hover/click/reset.\n",
+    "solutionHtml": "<div class=\"sr-card\">\n  <div id=\"star-group\" class=\"stars\" role=\"group\" aria-label=\"Star rating\">\n    <button type=\"button\" class=\"star\" data-value=\"1\" aria-label=\"1 star\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"2\" aria-label=\"2 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"3\" aria-label=\"3 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"4\" aria-label=\"4 stars\" aria-pressed=\"false\">★</button>\n    <button type=\"button\" class=\"star\" data-value=\"5\" aria-label=\"5 stars\" aria-pressed=\"false\">★</button>\n  </div>\n  <div class=\"sr-footer\">\n    <span id=\"rating-value\">0 / 5</span>\n    <button id=\"rating-reset\" type=\"button\">Reset</button>\n  </div>\n</div>",
+    "solutionCss": ".sr-card {\n  max-width: 340px;\n  margin: 32px auto;\n  padding: 20px;\n  border-radius: 14px;\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  background: #111218;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 14px;\n}\n.stars {\n  display: flex;\n  gap: 8px;\n}\n.star {\n  font-size: 32px;\n  background: transparent;\n  border: none;\n  color: #3a3f4d;\n  cursor: pointer;\n  transition: transform 0.12s ease, color 0.12s ease;\n}\n.star.filled {\n  color: #ffb347;\n}\n.star:hover {\n  transform: scale(1.15);\n}\n.sr-footer {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  font-size: 13px;\n  color: #a1a8ba;\n}\n#rating-reset {\n  padding: 5px 12px;\n  border-radius: 999px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #16171d;\n  color: #f2f3f7;\n  font-size: 12px;\n  cursor: pointer;\n}",
+    "solutionJs": "const group = document.getElementById('star-group');\nconst stars = Array.from(document.querySelectorAll('.star'));\nconst valueEl = document.getElementById('rating-value');\nconst resetBtn = document.getElementById('rating-reset');\n\nlet rating = 0;\nlet hoverValue = 0;\n\nfunction render() {\n  const display = hoverValue || rating;\n  stars.forEach((btn) => {\n    const val = Number(btn.dataset.value);\n    btn.classList.toggle('filled', val <= display);\n    btn.setAttribute('aria-pressed', String(val === rating));\n  });\n  valueEl.textContent = `${rating} / 5`;\n}\n\nstars.forEach((btn) => {\n  const val = Number(btn.dataset.value);\n  btn.addEventListener('mouseenter', () => {\n    hoverValue = val;\n    render();\n  });\n  btn.addEventListener('click', () => {\n    rating = val;\n    render();\n  });\n});\n\ngroup.addEventListener('mouseleave', () => {\n  hoverValue = 0;\n  render();\n});\n\nresetBtn.addEventListener('click', () => {\n  rating = 0;\n  hoverValue = 0;\n  render();\n});",
+    "uiChecks": [
+      {
+        "id": "click-commits-rating",
+        "label": "Clicking star 4 fills 4 stars and updates readout to 4 / 5",
+        "testCode": "const stars = document.querySelectorAll('.star');\nstars[3].click();\nconst filled = document.querySelectorAll('.star.filled').length;\nif (filled !== 4) throw new Error('Expected 4 filled stars, got ' + filled);\nif (document.getElementById('rating-value').textContent.trim() !== '4 / 5') {\n  throw new Error('Expected readout \"4 / 5\"');\n}\nif (stars[3].getAttribute('aria-pressed') !== 'true') throw new Error('Expected 4th star aria-pressed=true');"
+      },
+      {
+        "id": "hover-preview-and-reset",
+        "label": "Hover previews stars without changing committed rating, and Reset clears to 0",
+        "testCode": "const group = document.getElementById('star-group');\nconst stars = document.querySelectorAll('.star');\nstars[1].click();\nstars[4].dispatchEvent(new MouseEvent('mouseenter'));\nif (document.querySelectorAll('.star.filled').length !== 5) throw new Error('Expected 5 filled stars on hover preview');\ngroup.dispatchEvent(new MouseEvent('mouseleave'));\nif (document.querySelectorAll('.star.filled').length !== 2) throw new Error('Expected 2 filled stars after mouseleave');\ndocument.getElementById('rating-reset').click();\nif (document.querySelectorAll('.star.filled').length !== 0) throw new Error('Expected 0 filled stars after reset');"
+      }
+    ]
+  },
+  {
+    "id": "ui-accessible-modal",
+    "title": "Accessible Modal with Focus Trap",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Medium",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["google", "meta", "stripe", "apple"],
+    "patternTag": "Focus Trap & Dialog A11y",
+    "patternExplanation": "Trap Tab / Shift+Tab cycling between the first and last focusable descendants inside role=\"dialog\" aria-modal=\"true\", close on Escape or backdrop click, and restore focus to the opener.",
+    "estimatedMinutes": 25,
+    "status": "published",
+    "description": "Implement an **Accessible Modal Dialog** with a keyboard **focus trap**: opening moves focus inside the dialog, `Tab` / `Shift+Tab` wrap cleanly within the modal's focusable controls, `Escape` or clicking the backdrop closes it, and focus returns to `#open-modal-btn`.",
+    "whatShouldHappen": [
+      "Clicking `#open-modal-btn` opens `#modal-backdrop` (`hidden = false`) and focuses the first focusable element inside `#modal-dialog`.",
+      "Pressing `Tab` on the last focusable element wraps focus to the first; pressing `Shift+Tab` on the first wraps to the last.",
+      "Pressing `Escape`, clicking `#close-modal-btn`, or clicking `#modal-backdrop` itself closes the modal and restores focus to `#open-modal-btn`."
+    ],
+    "starterHtml": "<div class=\"page-shell\">\n  <button id=\"open-modal-btn\" type=\"button\" class=\"primary-btn\">Open Settings Modal</button>\n</div>\n\n<div id=\"modal-backdrop\" class=\"backdrop\" hidden>\n  <div id=\"modal-dialog\" class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\">\n    <h2 id=\"modal-title\">Workspace Settings</h2>\n    <p class=\"dialog-desc\">Press Tab / Shift+Tab to test focus trapping, or Escape to close.</p>\n    <input id=\"modal-input\" type=\"text\" placeholder=\"Display name\" />\n    <div class=\"dialog-actions\">\n      <button id=\"cancel-modal-btn\" type=\"button\" class=\"ghost-btn\">Cancel</button>\n      <button id=\"close-modal-btn\" type=\"button\" class=\"primary-btn\">Save & Close</button>\n    </div>\n  </div>\n</div>",
+    "starterCss": ".page-shell {\n  display: flex;\n  justify-content: center;\n  padding: 40px 16px;\n}\n.primary-btn {\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: none;\n  background: #4f8dff;\n  color: #040814;\n  font-weight: 700;\n  font-size: 13px;\n  cursor: pointer;\n}\n.ghost-btn {\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: transparent;\n  color: #f2f3f7;\n  font-size: 13px;\n  cursor: pointer;\n}\n.backdrop {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.72);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n}\n.backdrop[hidden] {\n  display: none;\n}\n.dialog {\n  width: 100%;\n  max-width: 380px;\n  padding: 20px;\n  border-radius: 16px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n.dialog h2 {\n  margin: 0;\n  font-size: 16px;\n}\n.dialog-desc {\n  margin: 0;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#modal-input {\n  padding: 9px 12px;\n  border-radius: 8px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #0b0c10;\n  color: #f2f3f7;\n}\n.dialog-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}",
+    "starterJs": "const openBtn = document.getElementById('open-modal-btn');\nconst backdrop = document.getElementById('modal-backdrop');\nconst dialog = document.getElementById('modal-dialog');\nconst closeBtn = document.getElementById('close-modal-btn');\nconst cancelBtn = document.getElementById('cancel-modal-btn');\n\n// TODO: Implement openModal, closeModal (restoring focus), Escape/backdrop close, and Tab focus trap.\n",
+    "solutionHtml": "<div class=\"page-shell\">\n  <button id=\"open-modal-btn\" type=\"button\" class=\"primary-btn\">Open Settings Modal</button>\n</div>\n\n<div id=\"modal-backdrop\" class=\"backdrop\" hidden>\n  <div id=\"modal-dialog\" class=\"dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\">\n    <h2 id=\"modal-title\">Workspace Settings</h2>\n    <p class=\"dialog-desc\">Press Tab / Shift+Tab to test focus trapping, or Escape to close.</p>\n    <input id=\"modal-input\" type=\"text\" placeholder=\"Display name\" />\n    <div class=\"dialog-actions\">\n      <button id=\"cancel-modal-btn\" type=\"button\" class=\"ghost-btn\">Cancel</button>\n      <button id=\"close-modal-btn\" type=\"button\" class=\"primary-btn\">Save & Close</button>\n    </div>\n  </div>\n</div>",
+    "solutionCss": ".page-shell {\n  display: flex;\n  justify-content: center;\n  padding: 40px 16px;\n}\n.primary-btn {\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: none;\n  background: #4f8dff;\n  color: #040814;\n  font-weight: 700;\n  font-size: 13px;\n  cursor: pointer;\n}\n.ghost-btn {\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: transparent;\n  color: #f2f3f7;\n  font-size: 13px;\n  cursor: pointer;\n}\n.backdrop {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.72);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n}\n.backdrop[hidden] {\n  display: none;\n}\n.dialog {\n  width: 100%;\n  max-width: 380px;\n  padding: 20px;\n  border-radius: 16px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n.dialog h2 {\n  margin: 0;\n  font-size: 16px;\n}\n.dialog-desc {\n  margin: 0;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#modal-input {\n  padding: 9px 12px;\n  border-radius: 8px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #0b0c10;\n  color: #f2f3f7;\n}\n.dialog-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}",
+    "solutionJs": "const openBtn = document.getElementById('open-modal-btn');\nconst backdrop = document.getElementById('modal-backdrop');\nconst dialog = document.getElementById('modal-dialog');\nconst closeBtn = document.getElementById('close-modal-btn');\nconst cancelBtn = document.getElementById('cancel-modal-btn');\n\nconst FOCUSABLE_SELECTOR = 'button, [href], input, select, textarea, [tabindex]:not([tabindex=\"-1\"])';\nlet opener = null;\n\nfunction getFocusable() {\n  return Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => !el.disabled);\n}\n\nfunction openModal() {\n  opener = document.activeElement || openBtn;\n  backdrop.hidden = false;\n  const focusables = getFocusable();\n  if (focusables[0]) focusables[0].focus();\n}\n\nfunction closeModal() {\n  backdrop.hidden = true;\n  if (opener && typeof opener.focus === 'function') opener.focus();\n}\n\nopenBtn.addEventListener('click', openModal);\ncloseBtn.addEventListener('click', closeModal);\ncancelBtn.addEventListener('click', closeModal);\nbackdrop.addEventListener('click', (e) => {\n  if (e.target === backdrop) closeModal();\n});\n\ndocument.addEventListener('keydown', (e) => {\n  if (backdrop.hidden) return;\n  if (e.key === 'Escape') {\n    e.preventDefault();\n    closeModal();\n    return;\n  }\n  if (e.key === 'Tab') {\n    const focusables = getFocusable();\n    if (focusables.length === 0) return;\n    const first = focusables[0];\n    const last = focusables[focusables.length - 1];\n    if (e.shiftKey && document.activeElement === first) {\n      e.preventDefault();\n      last.focus();\n    } else if (!e.shiftKey && document.activeElement === last) {\n      e.preventDefault();\n      first.focus();\n    }\n  }\n});",
+    "uiChecks": [
+      {
+        "id": "open-focuses-inside",
+        "label": "Opens modal and moves focus to first focusable element inside dialog",
+        "testCode": "const openBtn = document.getElementById('open-modal-btn');\nconst backdrop = document.getElementById('modal-backdrop');\nconst input = document.getElementById('modal-input');\nopenBtn.focus();\nopenBtn.click();\nif (backdrop.hidden) throw new Error('Expected modal backdrop to be visible');\nif (document.activeElement !== input) throw new Error('Expected focus to move to #modal-input');"
+      },
+      {
+        "id": "focus-trap-wraps",
+        "label": "Traps Tab / Shift+Tab cycling between first and last focusable controls",
+        "testCode": "const input = document.getElementById('modal-input');\nconst closeBtn = document.getElementById('close-modal-btn');\ncloseBtn.focus();\ndocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));\nif (document.activeElement !== input) throw new Error('Expected Tab on last element to wrap to first (#modal-input)');\ndocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));\nif (document.activeElement !== closeBtn) throw new Error('Expected Shift+Tab on first element to wrap to last (#close-modal-btn)');"
+      },
+      {
+        "id": "escape-restores-focus",
+        "label": "Closes on Escape and restores focus to trigger button",
+        "testCode": "const openBtn = document.getElementById('open-modal-btn');\nconst backdrop = document.getElementById('modal-backdrop');\ndocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));\nif (!backdrop.hidden) throw new Error('Expected Escape to hide modal');\nif (document.activeElement !== openBtn) throw new Error('Expected focus to restore to #open-modal-btn');"
+      }
+    ]
+  },
+  {
+    "id": "ui-undo-redo",
+    "title": "Undo / Redo History Editor",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Medium",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["google", "apple", "meta", "microsoft"],
+    "patternTag": "Two-Stack History (Past / Future)",
+    "patternExplanation": "Maintain immutable past, present, and future stacks: new edits push present onto past and clear future; undo pops past and pushes present onto future; redo pops future.",
+    "estimatedMinutes": 20,
+    "status": "published",
+    "description": "Implement an **Undo / Redo** text editor backed by a two-stack history model (`past` and `future`). Editing pushes snapshots, Undo/Redo navigate the timeline, and making a new edit after an Undo clears the Redo stack.",
+    "whatShouldHappen": [
+      "Typing into `#editor-input` commits a new snapshot to the history stack and clears the redo stack.",
+      "Clicking `#undo-btn` restores the previous snapshot; clicking `#redo-btn` re-applies the undone snapshot.",
+      "`#undo-btn` is disabled when there is nothing to undo; `#redo-btn` is disabled when there is nothing to redo.",
+      "`#history-meta` displays the current stack counts (e.g. `Undo: 2 | Redo: 1`)."
+    ],
+    "starterHtml": "<div class=\"ur-wrap\">\n  <div class=\"ur-toolbar\">\n    <button id=\"undo-btn\" type=\"button\" disabled>↶ Undo</button>\n    <button id=\"redo-btn\" type=\"button\" disabled>↷ Redo</button>\n    <span id=\"history-meta\">Undo: 0 | Redo: 0</span>\n  </div>\n  <textarea id=\"editor-input\" rows=\"5\" placeholder=\"Type something, then Undo / Redo...\"></textarea>\n</div>",
+    "starterCss": ".ur-wrap {\n  max-width: 480px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ur-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.ur-toolbar button {\n  padding: 7px 14px;\n  border-radius: 8px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #16171d;\n  color: #f2f3f7;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.ur-toolbar button:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#history-meta {\n  margin-left: auto;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#editor-input {\n  width: 100%;\n  padding: 12px;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  line-height: 1.5;\n  resize: vertical;\n  outline: none;\n}",
+    "starterJs": "const input = document.getElementById('editor-input');\nconst undoBtn = document.getElementById('undo-btn');\nconst redoBtn = document.getElementById('redo-btn');\nconst metaEl = document.getElementById('history-meta');\n\n// TODO: Implement past/present/future stacks, wire input/undo/redo buttons, and update disabled states.\n",
+    "solutionHtml": "<div class=\"ur-wrap\">\n  <div class=\"ur-toolbar\">\n    <button id=\"undo-btn\" type=\"button\" disabled>↶ Undo</button>\n    <button id=\"redo-btn\" type=\"button\" disabled>↷ Redo</button>\n    <span id=\"history-meta\">Undo: 0 | Redo: 0</span>\n  </div>\n  <textarea id=\"editor-input\" rows=\"5\" placeholder=\"Type something, then Undo / Redo...\"></textarea>\n</div>",
+    "solutionCss": ".ur-wrap {\n  max-width: 480px;\n  margin: 24px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ur-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.ur-toolbar button {\n  padding: 7px 14px;\n  border-radius: 8px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #16171d;\n  color: #f2f3f7;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.ur-toolbar button:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#history-meta {\n  margin-left: auto;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n#editor-input {\n  width: 100%;\n  padding: 12px;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #111218;\n  color: #f2f3f7;\n  font-size: 14px;\n  line-height: 1.5;\n  resize: vertical;\n  outline: none;\n}",
+    "solutionJs": "const input = document.getElementById('editor-input');\nconst undoBtn = document.getElementById('undo-btn');\nconst redoBtn = document.getElementById('redo-btn');\nconst metaEl = document.getElementById('history-meta');\n\nlet past = [];\nlet present = '';\nlet future = [];\n\nfunction syncUI() {\n  input.value = present;\n  undoBtn.disabled = past.length === 0;\n  redoBtn.disabled = future.length === 0;\n  metaEl.textContent = `Undo: ${past.length} | Redo: ${future.length}`;\n}\n\nfunction commit(nextValue) {\n  if (nextValue === present) return;\n  past.push(present);\n  present = nextValue;\n  future = [];\n  syncUI();\n}\n\nfunction undo() {\n  if (past.length === 0) return;\n  future.push(present);\n  present = past.pop();\n  syncUI();\n}\n\nfunction redo() {\n  if (future.length === 0) return;\n  past.push(present);\n  present = future.pop();\n  syncUI();\n}\n\ninput.addEventListener('input', (e) => commit(e.target.value));\nundoBtn.addEventListener('click', undo);\nredoBtn.addEventListener('click', redo);\ndocument.addEventListener('keydown', (e) => {\n  if (!(e.metaKey || e.ctrlKey)) return;\n  if (e.key.toLowerCase() === 'z' && !e.shiftKey) {\n    e.preventDefault();\n    undo();\n  } else if ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y') {\n    e.preventDefault();\n    redo();\n  }\n});\n\nsyncUI();",
+    "uiChecks": [
+      {
+        "id": "undo-redo-roundtrip",
+        "label": "Undoes and redoes sequential edits accurately",
+        "testCode": "const input = document.getElementById('editor-input');\nconst undoBtn = document.getElementById('undo-btn');\nconst redoBtn = document.getElementById('redo-btn');\nfor (const val of ['Hello', 'Hello World']) {\n  input.value = val;\n  input.dispatchEvent(new Event('input', { bubbles: true }));\n}\nundoBtn.click();\nif (input.value !== 'Hello') throw new Error('Expected \"Hello\" after Undo, got ' + JSON.stringify(input.value));\nredoBtn.click();\nif (input.value !== 'Hello World') throw new Error('Expected \"Hello World\" after Redo, got ' + JSON.stringify(input.value));"
+      },
+      {
+        "id": "new-edit-clears-redo",
+        "label": "Clears redo stack when a new edit occurs after Undo",
+        "testCode": "const input = document.getElementById('editor-input');\nconst undoBtn = document.getElementById('undo-btn');\nconst redoBtn = document.getElementById('redo-btn');\nundoBtn.click();\nif (redoBtn.disabled) throw new Error('Expected Redo button enabled after Undo');\ninput.value = 'Hello FAANG';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\nif (!redoBtn.disabled) throw new Error('Expected Redo button disabled after branching edit');"
+      }
+    ]
+  },
+  {
+    "id": "ui-virtualized-list",
+    "title": "Virtualized List (10,000 Rows)",
+    "type": "ui",
+    "category": "ui-components",
+    "difficulty": "Hard",
+    "collectionId": "faang-frontend-ui",
+    "companies": ["meta", "google", "netflix", "uber"],
+    "patternTag": "Windowed DOM Virtualization",
+    "patternExplanation": "Size a spacer element to totalItems * rowHeight, compute visible [startIndex, endIndex] from scrollTop on scroll, and translate only the visible slice into view to keep DOM node count O(viewport).",
+    "estimatedMinutes": 30,
+    "status": "published",
+    "description": "Build a **Virtualized List** capable of smoothly scrolling through **10,000 rows** (`ROW_HEIGHT = 40px`) inside a `320px` viewport while keeping the rendered DOM node count under `30` elements at all times.",
+    "whatShouldHappen": [
+      "The inner spacer `#vlist-spacer` has height `400000px` (`10000 * 40px`).",
+      "Only visible rows (plus small overscan) are mounted inside `#vlist-items` (strictly fewer than 30 `.vrow` nodes).",
+      "Scrolling `#vlist-viewport` updates the mounted slice so rows around `Math.floor(scrollTop / 40)` are rendered with accurate `data-index` and `transform: translateY(...)` positioning.",
+      "`#vlist-count` reports the current mounted DOM row count."
+    ],
+    "starterHtml": "<div class=\"vl-shell\">\n  <div class=\"vl-header\">\n    <span>10,000 Total Rows</span>\n    <span>Mounted DOM Nodes: <strong id=\"vlist-count\">0</strong></span>\n  </div>\n  <div id=\"vlist-viewport\" class=\"vl-viewport\">\n    <div id=\"vlist-spacer\" class=\"vl-spacer\">\n      <div id=\"vlist-items\" class=\"vl-items\"></div>\n    </div>\n  </div>\n</div>",
+    "starterCss": ".vl-shell {\n  max-width: 480px;\n  margin: 20px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.vl-header {\n  display: flex;\n  justify-content: space-between;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n.vl-header strong {\n  color: #2dd4a0;\n}\n.vl-viewport {\n  height: 320px;\n  overflow-y: auto;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  background: #111218;\n  position: relative;\n}\n.vl-spacer {\n  position: relative;\n  width: 100%;\n}\n.vl-items {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n}\n.vrow {\n  height: 40px;\n  box-sizing: border-box;\n  padding: 0 14px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.05);\n  font-size: 13px;\n}",
+    "starterJs": "const TOTAL_ROWS = 10000;\nconst ROW_HEIGHT = 40;\nconst OVERSCAN = 3;\n\nconst viewport = document.getElementById('vlist-viewport');\nconst spacer = document.getElementById('vlist-spacer');\nconst itemsEl = document.getElementById('vlist-items');\nconst countEl = document.getElementById('vlist-count');\n\n// TODO: Set spacer height, compute visible slice on scroll, and render only visible rows.\n",
+    "solutionHtml": "<div class=\"vl-shell\">\n  <div class=\"vl-header\">\n    <span>10,000 Total Rows</span>\n    <span>Mounted DOM Nodes: <strong id=\"vlist-count\">0</strong></span>\n  </div>\n  <div id=\"vlist-viewport\" class=\"vl-viewport\">\n    <div id=\"vlist-spacer\" class=\"vl-spacer\">\n      <div id=\"vlist-items\" class=\"vl-items\"></div>\n    </div>\n  </div>\n</div>",
+    "solutionCss": ".vl-shell {\n  max-width: 480px;\n  margin: 20px auto;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.vl-header {\n  display: flex;\n  justify-content: space-between;\n  font-size: 12px;\n  color: #a1a8ba;\n}\n.vl-header strong {\n  color: #2dd4a0;\n}\n.vl-viewport {\n  height: 320px;\n  overflow-y: auto;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  background: #111218;\n  position: relative;\n}\n.vl-spacer {\n  position: relative;\n  width: 100%;\n}\n.vl-items {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n}\n.vrow {\n  height: 40px;\n  box-sizing: border-box;\n  padding: 0 14px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.05);\n  font-size: 13px;\n}",
+    "solutionJs": "const TOTAL_ROWS = 10000;\nconst ROW_HEIGHT = 40;\nconst OVERSCAN = 3;\n\nconst viewport = document.getElementById('vlist-viewport');\nconst spacer = document.getElementById('vlist-spacer');\nconst itemsEl = document.getElementById('vlist-items');\nconst countEl = document.getElementById('vlist-count');\n\nspacer.style.height = `${TOTAL_ROWS * ROW_HEIGHT}px`;\n\nfunction renderWindow() {\n  const viewportHeight = viewport.clientHeight || 320;\n  const scrollTop = viewport.scrollTop;\n  const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);\n  const visibleCount = Math.ceil(viewportHeight / ROW_HEIGHT);\n  const end = Math.min(TOTAL_ROWS, start + visibleCount + OVERSCAN * 2);\n\n  itemsEl.style.transform = `translateY(${start * ROW_HEIGHT}px)`;\n  const frag = document.createDocumentFragment();\n  for (let i = start; i < end; i++) {\n    const row = document.createElement('div');\n    row.className = 'vrow';\n    row.dataset.index = String(i);\n    row.innerHTML = `<span>Row #${i + 1}</span><span style=\"color:#6b7280\">offset ${i * ROW_HEIGHT}px</span>`;\n    frag.appendChild(row);\n  }\n  itemsEl.innerHTML = '';\n  itemsEl.appendChild(frag);\n  countEl.textContent = String(end - start);\n}\n\nviewport.addEventListener('scroll', renderWindow);\nrenderWindow();",
+    "uiChecks": [
+      {
+        "id": "spacer-and-bounded-dom",
+        "label": "Sets 400,000px spacer height and mounts fewer than 30 DOM rows",
+        "testCode": "const spacer = document.getElementById('vlist-spacer');\nconst rows = document.querySelectorAll('.vrow');\nif (spacer.style.height !== '400000px') throw new Error('Expected spacer height 400000px, got ' + spacer.style.height);\nif (rows.length === 0 || rows.length >= 30) throw new Error('Expected 1-29 mounted rows, got ' + rows.length);"
+      },
+      {
+        "id": "scroll-updates-window",
+        "label": "Updates rendered slice when scrolling deep into the list",
+        "testCode": "const viewport = document.getElementById('vlist-viewport');\nviewport.scrollTop = 40000;\nviewport.dispatchEvent(new Event('scroll'));\nconst indices = Array.from(document.querySelectorAll('.vrow')).map((el) => Number(el.dataset.index));\nif (!indices.includes(1000)) throw new Error('Expected row index 1000 to be mounted at scrollTop=40000, got ' + JSON.stringify(indices));"
+      }
+    ]
+  }
+]

@@ -44,6 +44,7 @@ export const CATEGORY_METRICS: Record<CategorySlug, NeuralScores> = {
   'objects-and-classes': { iteration: 2, logic: 8, ds: 10, speed: 3, memory: 5  },
   'maps-and-sets':       { iteration: 4, logic: 7, ds: 10, speed: 9, memory: 8  },
   'functions-and-closures': { iteration: 2, logic: 10, ds: 3, speed: 4, memory: 9 },
+  'ui-components':          { iteration: 5, logic: 9,  ds: 7, speed: 8, memory: 7 },
 }
 
 export const calculateNeuralCoverage = (solvedProblems: Record<string, unknown>): NeuralScores => {

@@ -295,4 +295,65 @@ describe('Problem Validation (validateProblem)', () => {
     })
     assert.ok(identicalErrors.some((e) => e.field === 'starterCode'))
   })
+
+  test('validates UI sandbox problem in validateProblem, Zod, and Mongoose round-trip', () => {
+    const validUi = {
+      id: 'ui-demo-tabs',
+      title: 'Demo Accessible Tabs',
+      type: 'ui' as const,
+      category: 'ui-components',
+      difficulty: 'Easy' as const,
+      description: 'Build accessible tabs',
+      patternTag: 'ARIA Tabs',
+      patternExplanation: 'Manage aria-selected and roving tabindex',
+      estimatedMinutes: 15,
+      whatShouldHappen: ['Clicking a tab reveals its panel'],
+      starterHtml: '<div role="tablist"></div>',
+      starterCss: '.tab { color: white; }',
+      starterJs: 'console.log("starter");',
+      solutionHtml: '<div role="tablist"></div>',
+      solutionCss: '.tab { color: white; }',
+      solutionJs: 'console.log("solution");',
+      uiChecks: [
+        { id: 'c1', label: 'Tab exists', testCode: 'if (!document.querySelector("[role=tablist]")) throw new Error("missing");' },
+        { id: 'c2', label: 'Renders cleanly', testCode: 'if (!document.body) throw new Error("no body");' },
+      ],
+    }
+
+    assert.strictEqual(validateProblem(validUi).length, 0)
+    assert.strictEqual(CreateProblemSchema.safeParse(validUi).success, true)
+    assert.strictEqual(ProblemListQuerySchema.safeParse({ type: 'ui' }).success, true)
+    assert.strictEqual(ProblemListQuerySchema.safeParse({ type: 'practice' }).success, true)
+
+    const doc = new Problem(validUi)
+    const obj = doc.toObject()
+    assert.strictEqual(obj.type, 'ui')
+    assert.strictEqual(obj.uiChecks?.length, 2)
+    assert.strictEqual(obj.starterHtml, validUi.starterHtml)
+  })
+
+  test('rejects invalid UI sandbox problem missing HTML/JS or insufficient uiChecks', () => {
+    const invalidUi = {
+      id: 'ui-bad',
+      title: 'Bad UI',
+      type: 'ui',
+      category: 'ui-components',
+      difficulty: 'Easy',
+      description: 'Desc',
+      patternTag: 'Tag',
+      patternExplanation: 'Expl',
+      estimatedMinutes: 10,
+      whatShouldHappen: ['step'],
+      starterHtml: '',
+      starterJs: 'const x = 1;',
+      solutionHtml: '<div></div>',
+      solutionJs: '',
+      uiChecks: [{ id: 'only-one', label: 'One', testCode: 'return true;' }],
+    }
+
+    const errors = validateProblem(invalidUi)
+    assert.ok(errors.some((e) => e.field === 'starterHtml'))
+    assert.ok(errors.some((e) => e.field === 'solutionJs'))
+    assert.ok(errors.some((e) => e.field === 'uiChecks'))
+  })
 })

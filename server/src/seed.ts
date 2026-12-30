@@ -28,7 +28,7 @@ const REQUIRED_FIELDS = [
 ]
 
 const validate = (doc: Record<string, unknown>, slug: string, index: number): string | null => {
-  if (doc.type === 'mcq' || doc.type === 'trick') {
+  if (doc.type === 'mcq' || doc.type === 'trick' || doc.type === 'ui') {
     const errors = validateProblem(doc)
     if (errors.length > 0) {
       return `[${slug}][${index}] invalid ${String(doc.id ?? 'item')}: ${errors.map((e) => `${e.field}: ${e.message}`).join(', ')}`

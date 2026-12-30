@@ -52,6 +52,14 @@ export const TypeBadge = ({ type, className = '' }: TypeBadgeProps): React.JSX.E
       </span>
     )
   }
+  if (type === 'ui') {
+    return (
+      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-sky-400/35 bg-sky-400/10 text-sky-400 ${className}`}>
+        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]" />
+        UI SANDBOX
+      </span>
+    )
+  }
   if (type === 'trick') {
     return (
       <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-amber/30 bg-accent-amber/10 text-accent-amber ${className}`}>

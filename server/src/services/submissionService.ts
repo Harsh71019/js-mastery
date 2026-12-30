@@ -221,7 +221,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
             title: problem.title,
             category: problem.category,
             difficulty: problem.difficulty,
-            type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
+            type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
           },
         )
       } else if (!input.recall) {
@@ -229,7 +229,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
           title: problem.title,
           category: problem.category,
           difficulty: problem.difficulty,
-          type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
+          type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
           executionTimeMs: input.executionTimeMs,
           memoryBytes: input.memoryBytes,
           memoryUsageMb: input.memoryUsageMb,
@@ -319,7 +319,7 @@ export const gradeAndSaveComplexity = async (
       reviewInterval: 1,
       recallCount: 0,
       recallSkipped: 0,
-      type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
+      type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
     },
   }
 

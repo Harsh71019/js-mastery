@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import React, { useState, useMemo, useCallback } from 'react'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Flame,
   Trophy,
@@ -9,15 +9,33 @@ import {
   Search,
   Sparkles,
   Edit3,
+  Layers,
 } from 'lucide-react'
 import { useArticles } from '@/hooks/useArticles'
 import { ArticleCard } from '@/components/insights/ArticleCard'
 import { ArticleReaderModal } from '@/components/insights/ArticleReaderModal'
+import { RadioPlaybookCard } from '@/components/insights/RadioPlaybookCard'
+import { RadioPlaybookModal } from '@/components/insights/RadioPlaybookModal'
+import { RADIO_PLAYBOOKS, RADIO_STAGE_META } from '@/data/radioPlaybooks'
 import { useProgressStore } from '@/store/useProgressStore'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Select } from '@/components/ui/Select'
 import { BlurText, RubberSegment, ShinyText } from '@/components/bits'
 import type { Article, ArticleDomain } from '@/types/article'
+import type { RadioPlaybook } from '@/types/systemDesign'
+
+const RADIO_CHECKLIST_STORAGE_KEY = 'yeetcode-radio-checklist-v1'
+
+const loadRadioChecklist = (): string[] => {
+  try {
+    const raw = window.localStorage.getItem(RADIO_CHECKLIST_STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
   { value: '', label: 'All Domains' },
@@ -31,7 +49,47 @@ const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
 
 export const InsightsPage: React.FC = () => {
   const { id: urlArticleId } = useParams<{ id?: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+
+  const initialTrack = searchParams.get('track') === 'system-design' ? 'system-design' : 'articles'
+  const [activeTrack, setActiveTrack] = useState<'articles' | 'system-design'>(initialTrack)
+  const [activePlaybook, setActivePlaybook] = useState<RadioPlaybook | null>(null)
+  const [radioCheckedIds, setRadioCheckedIds] = useState<string[]>(() => loadRadioChecklist())
+  const [radioSearch, setRadioSearch] = useState('')
+
+  const handleTrackChange = (next: string): void => {
+    const mode = next === 'system-design' ? 'system-design' : 'articles'
+    setActiveTrack(mode)
+    const updated = new URLSearchParams(searchParams)
+    if (mode === 'system-design') updated.set('track', 'system-design')
+    else updated.delete('track')
+    setSearchParams(updated, { replace: true })
+  }
+
+  const handleToggleRadioCheck = useCallback((itemId: string): void => {
+    setRadioCheckedIds((prev) => {
+      const next = prev.includes(itemId) ? prev.filter((x) => x !== itemId) : [...prev, itemId]
+      try {
+        window.localStorage.setItem(RADIO_CHECKLIST_STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // ignore storage quota errors
+      }
+      return next
+    })
+  }, [])
+
+  const filteredPlaybooks = useMemo(() => {
+    const q = radioSearch.trim().toLowerCase()
+    if (!q) return RADIO_PLAYBOOKS
+    return RADIO_PLAYBOOKS.filter(
+      (pb) =>
+        pb.title.toLowerCase().includes(q) ||
+        pb.subtitle.toLowerCase().includes(q) ||
+        pb.summary.toLowerCase().includes(q) ||
+        pb.tags.some((t) => t.toLowerCase().includes(q)),
+    )
+  }, [radioSearch])
 
   const [filters, setFilters] = useState<{
     company: string
@@ -142,6 +200,16 @@ export const InsightsPage: React.FC = () => {
         />
       )}
 
+      {/* RADIO System Design Playbook Modal */}
+      {activePlaybook && (
+        <RadioPlaybookModal
+          playbook={activePlaybook}
+          checkedIds={radioCheckedIds}
+          onToggleCheck={handleToggleRadioCheck}
+          onClose={() => setActivePlaybook(null)}
+        />
+      )}
+
       {/* Header Telemetry */}
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between relative z-10">
         <div className="flex flex-col gap-2">
@@ -202,6 +270,80 @@ export const InsightsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Track Mode Switcher: Engineering Articles vs Frontend System Design (RADIO) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 -mt-3 relative z-10">
+        <RubberSegment
+          options={[
+            { value: 'articles', label: `Engineering Articles (${articles.length})` },
+            { value: 'system-design', label: `Frontend System Design · RADIO (${RADIO_PLAYBOOKS.length})` },
+          ]}
+          value={activeTrack}
+          onChange={handleTrackChange}
+          ariaLabel="Switch Insights track"
+          size="md"
+        />
+        {activeTrack === 'system-design' && (
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted" />
+            <input
+              type="text"
+              value={radioSearch}
+              onChange={(e) => setRadioSearch(e.target.value)}
+              placeholder="Search RADIO playbooks..."
+              className="w-full pl-9 pr-4 py-2 text-xs font-geist rounded-full bg-surface-muted/70 border border-line text-foreground placeholder:text-foreground-muted/60 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all"
+            />
+          </div>
+        )}
+      </div>
+
+      {activeTrack === 'system-design' ? (
+        <div className="flex flex-col gap-6 relative z-10">
+          {/* RADIO Framework Overview Banner */}
+          <div className="glass-card rounded-3xl p-5 sm:p-6 border border-accent-purple/25 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 text-accent-purple text-xs font-geist font-bold uppercase tracking-wider">
+                <Layers size={15} />
+                <span>The RADIO Framework for FAANG Frontend System Design</span>
+              </div>
+              <span className="text-[11px] font-geist text-foreground-muted">
+                Click any playbook to step through R → A → D → I → O &amp; interactive tradeoff drills
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              {RADIO_STAGE_META.map((stage) => (
+                <div
+                  key={stage.key}
+                  className="rounded-2xl border border-line bg-surface-muted/60 p-3 flex flex-col gap-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-6 h-6 rounded-lg flex items-center justify-center font-geist text-xs font-bold text-[#040814]"
+                      style={{ backgroundColor: stage.color }}
+                    >
+                      {stage.key}
+                    </span>
+                    <span className="text-xs font-bold text-foreground">{stage.label}</span>
+                  </div>
+                  <span className="text-[10px] text-foreground-muted leading-snug">{stage.subtitle}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Playbook Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {filteredPlaybooks.map((playbook) => (
+              <RadioPlaybookCard
+                key={playbook.id}
+                playbook={playbook}
+                checkedIds={radioCheckedIds}
+                onOpen={setActivePlaybook}
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Domain Navigation Pills */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mt-2 relative z-10">
         {DOMAIN_OPTIONS.map(opt => {
@@ -341,6 +483,8 @@ export const InsightsPage: React.FC = () => {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {longestReadingStreak > 0 && (
         <footer className="text-center pt-8 border-t border-white/5 relative z-10">

@@ -51,9 +51,10 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   if (patternTag)   baseFilter.patternTag   = patternTag
   if (collectionId) baseFilter.collectionId = collectionId
   if (company)      baseFilter.companies    = company
-  if (type === 'coding')    baseFilter.type = { $in: ['coding', null] }
-  else if (type === 'quiz') baseFilter.type = { $in: ['mcq', 'trick'] }
-  else if (type)            baseFilter.type = type
+  if (type === 'coding')        baseFilter.type = { $in: ['coding', null] }
+  else if (type === 'practice') baseFilter.type = { $in: ['coding', 'debug', 'ui', null] }
+  else if (type === 'quiz')     baseFilter.type = { $in: ['mcq', 'trick'] }
+  else if (type)                baseFilter.type = type
 
   let listProblemIds: string[] | null = null
   if (studyListId) {

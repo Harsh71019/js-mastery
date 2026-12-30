@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react'
 import { useParams, Navigate, useSearchParams } from 'react-router-dom'
 import { useProblem } from '@/hooks/useProblem'
-import { isMcqProblem, isTrickProblem } from '@/types/problem'
+import { isMcqProblem, isTrickProblem, isUiProblem } from '@/types/problem'
 import { McqProblemView } from '@/components/problems/McqProblemView'
 import { TrickQuestionView } from '@/components/problems/TrickQuestionView'
 import { CodingProblemView } from '@/components/problems/CodingProblemView'
+import { UiSandboxProblemView } from '@/components/problems/UiSandboxProblemView'
 
 const logVisit = (problemId: string): void => {
   fetch(`/api/visits/${problemId}`, { method: 'POST' }).catch(() => undefined)
@@ -42,6 +43,9 @@ export const ProblemPage = (): React.JSX.Element => {
     )
   }
 
+  if (isUiProblem(problem)) {
+    return <UiSandboxProblemView key={problem.id} problem={problem} nextId={nextId} prevId={prevId} />
+  }
   if (isTrickProblem(problem)) {
     return <TrickQuestionView key={problem.id} problem={problem} nextId={nextId} prevId={prevId} />
   }

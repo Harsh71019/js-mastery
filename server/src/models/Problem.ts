@@ -52,13 +52,22 @@ const ApproachSchema = new Schema(
   { _id: false, minimize: false },
 )
 
+const UiCheckSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true },
+    testCode: { type: String, required: true },
+  },
+  { _id: false, minimize: false },
+)
+
 const ProblemSchema = new Schema(
   {
     id: { type: String, required: true, unique: true },
     title: { type: String, required: true, unique: true },
     type: {
       type: String,
-      enum: ['coding', 'mcq', 'trick', 'debug'],
+      enum: ['coding', 'mcq', 'trick', 'debug', 'ui'],
       default: 'coding',
     },
     category: { type: String, required: true },
@@ -94,6 +103,15 @@ const ProblemSchema = new Schema(
     // Trick-only fields
     codeSnippet: { type: String },
     gotchaExplanation: { type: String },
+
+    // UI / DOM Sandbox fields
+    starterHtml: { type: String },
+    starterCss: { type: String },
+    starterJs: { type: String },
+    solutionHtml: { type: String },
+    solutionCss: { type: String },
+    solutionJs: { type: String },
+    uiChecks: { type: [UiCheckSchema], default: undefined },
   },
   { timestamps: true, minimize: false },
 )
