@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { BlurText, CountUp } from '@/components/bits'
+import { CountUp } from '@/components/bits'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { StudyListModal } from '@/components/lists/StudyListModal'
 import { useProgress } from '@/hooks/useProgress'
@@ -139,22 +139,16 @@ export const ListsPage = (): React.JSX.Element => {
   const activeColorMeta = activeList ? getStudyListColorMeta(activeList.color) : null
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-20">
-      {/* Page Header */}
-      <div className="flex items-center justify-between gap-4 px-1 relative z-10 flex-wrap">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-            <BlurText text="Study Lists" />
-          </h1>
-          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum">
-            <CountUp value={totalUniqueSaved} /> Saved
-          </span>
-        </div>
-        <div className="hidden sm:block h-px bg-line flex-1 mx-4" />
+    <PageContainer className="flex flex-col gap-5 relative pb-20">
+      {/* Compact Actions Bar */}
+      <div className="flex items-center justify-between gap-3 relative z-10 flex-wrap">
+        <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum">
+          <CountUp value={totalUniqueSaved} /> Saved
+        </span>
         <button
           type="button"
           onClick={() => setModalMode('create')}
-          className="active-press inline-flex min-h-11 sm:min-h-0 items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase tracking-wider hover:bg-accent-strong transition-all cursor-pointer font-geist shadow-glow hover:shadow-glow-strong"
+          className="active-press inline-flex min-h-11 sm:min-h-0 items-center gap-2 px-4 py-1.5 rounded-full bg-accent text-accent-foreground text-xs font-bold uppercase tracking-wider hover:bg-accent-strong transition-all cursor-pointer font-geist shadow-glow hover:shadow-glow-strong"
         >
           <Plus size={14} />
           <span>New List</span>

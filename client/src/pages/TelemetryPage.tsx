@@ -25,7 +25,6 @@ import { Card } from '@/components/ui/Card'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { Button } from '@/components/ui/Button'
 import { StatCard } from '@/components/progress/StatCard'
-import { BlurText, ShinyText } from '@/components/bits'
 
 const formatDuration = (ms: number | null | undefined): string => {
   if (typeof ms !== 'number' || ms <= 0) return '—'
@@ -105,41 +104,27 @@ export const TelemetryPage = (): React.JSX.Element => {
     .sort((a, b) => b.acceptanceRate - a.acceptanceRate || b.solved - a.solved)[0]
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-32">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1 relative z-10">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="live-dot text-accent-blue" aria-hidden="true" />
-            <ShinyText
-              text="PERSONAL PERFORMANCE TELEMETRY"
-              className="font-geist text-[10px] font-bold uppercase tracking-[0.26em]"
-            />
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            <BlurText text="Coding Lab Telemetry" />
-          </h1>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={refetch}
-            className="text-xs font-geist font-bold uppercase tracking-wider flex items-center gap-1.5"
-          >
-            <RefreshCw size={12} />
-            <span>Refresh</span>
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => navigate('/problems')}
-            className="text-xs font-geist font-bold uppercase tracking-wider flex items-center gap-1.5"
-          >
-            <span>Practice Now</span>
-            <ArrowUpRight size={13} />
-          </Button>
-        </div>
+    <PageContainer className="flex flex-col gap-5 relative pb-32">
+      {/* Compact Actions Bar */}
+      <div className="flex items-center justify-end gap-2 relative z-10">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={refetch}
+          className="text-xs font-geist font-bold uppercase tracking-wider flex items-center gap-1.5"
+        >
+          <RefreshCw size={12} />
+          <span>Refresh</span>
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => navigate('/problems')}
+          className="text-xs font-geist font-bold uppercase tracking-wider flex items-center gap-1.5"
+        >
+          <span>Practice Now</span>
+          <ArrowUpRight size={13} />
+        </Button>
       </div>
 
       {/* Overview KPI Strip */}

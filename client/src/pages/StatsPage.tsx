@@ -20,7 +20,6 @@ import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { Tabs } from '@/components/ui/Tabs'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { BlurText, ShinyText } from '@/components/bits'
 
 export const StatsPage = (): React.JSX.Element => {
   const activity = useActivityGraph()
@@ -60,31 +59,7 @@ export const StatsPage = (): React.JSX.Element => {
   }, [solvedProblems])
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-32">
-      {/* Header Telemetry */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1 relative z-10">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="live-dot text-accent-green" aria-hidden="true" />
-            <ShinyText
-              text="INTELLIGENCE ANALYTICS"
-              className="font-geist text-[10px] font-bold uppercase tracking-[0.26em]"
-            />
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            <BlurText text="System Analytics" />
-          </h1>
-        </div>
-        <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-1.5">
-          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist">
-            Sync_Status: Online
-          </span>
-          <span className="text-[10px] font-bold text-accent-green uppercase font-geist">
-            Real-time Telemetry Active
-          </span>
-        </div>
-      </div>
-
+    <PageContainer className="flex flex-col gap-5 relative pb-32">
       {/* Tab Selectors */}
       <div className="relative z-10 flex justify-start">
         <Tabs

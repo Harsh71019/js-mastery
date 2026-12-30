@@ -10,7 +10,7 @@ import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
 import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { AnimatedListItem, BlurText, ShinyText } from '@/components/bits'
+import { AnimatedListItem } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
 
@@ -117,21 +117,7 @@ export const Dashboard = (): React.JSX.Element => {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-10 relative min-h-screen pb-20">
-      {/* Hero Header */}
-      <header className="relative z-10 flex flex-col gap-1.5 pt-1">
-        <div className="flex items-center gap-2">
-          <span className="live-dot text-accent-green" aria-hidden="true" />
-          <ShinyText
-            text="JS LOOP & ITERATION MASTERY"
-            className="font-geist text-[10px] font-bold uppercase tracking-[0.22em]"
-          />
-        </div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          <BlurText text="Command Center" />
-        </h1>
-      </header>
-
+    <PageContainer className="flex flex-col gap-6 relative min-h-screen pb-20">
       {shouldShowBackupBanner && (
         <div className="glass-card flex flex-wrap items-center justify-between gap-2 border-accent-amber/30 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 relative z-10">
           <span className="text-foreground-muted text-sm font-geist flex-1 min-w-0">

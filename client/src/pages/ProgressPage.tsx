@@ -9,7 +9,6 @@ import { CalendarHeatmap } from '@/components/progress/CalendarHeatmap'
 import { SolveHistory } from '@/components/progress/SolveHistory'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
-import { BlurText, ShinyText } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 
 export const ProgressPage = (): React.JSX.Element => {
@@ -60,25 +59,7 @@ export const ProgressPage = (): React.JSX.Element => {
   }, [solvedProblems])
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-20">
-      <div className="flex flex-col gap-1 px-1 relative z-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="live-dot text-accent-green" aria-hidden="true" />
-            <ShinyText
-              text="SYSTEM PROGRESS METRICS"
-              className="font-geist text-[10px] font-bold uppercase tracking-[0.24em]"
-            />
-          </div>
-          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist">
-            Sync Status: Active
-          </span>
-        </div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          <BlurText text="Progress & Activity" />
-        </h1>
-      </div>
-
+    <PageContainer className="flex flex-col gap-5 relative pb-20">
       <TrackerPairing />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">

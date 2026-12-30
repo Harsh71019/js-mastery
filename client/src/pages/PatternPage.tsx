@@ -5,7 +5,7 @@ import { useProblems } from '@/hooks/useProblems'
 import { FilterBar, type FilterState } from '@/components/problems/FilterBar'
 import { ProblemTable } from '@/components/problems/ProblemTable'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { BlurText, CountUp } from '@/components/bits'
+import { CountUp } from '@/components/bits'
 import { ProblemPagination } from '@/components/problems/ProblemPagination'
 import { PatternTemplatePanel } from '@/components/patterns/PatternTemplatePanel'
 
@@ -49,21 +49,14 @@ export const PatternPage = (): React.JSX.Element => {
   if (!tag) return <Navigate to="/patterns" replace />
 
   return (
-    <PageContainer className="flex flex-col gap-8 relative pb-20">
-      <div className="flex flex-col gap-3 relative z-10">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.26em] font-geist px-2.5 py-0.5 rounded-full border border-accent-amber/30 bg-accent-amber/10 text-accent-amber">
-            Logic Pattern Archetype
-          </span>
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-foreground break-words">
-            <BlurText text={tag} />
-          </h1>
-          <span className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum self-start sm:self-auto">
-            Active Nodes: <CountUp value={pagination.total} />
-          </span>
-        </div>
+    <PageContainer className="flex flex-col gap-4 relative pb-20">
+      <div className="flex flex-wrap items-center justify-between gap-2 relative z-10">
+        <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground break-words">
+          {tag}
+        </h1>
+        <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum shrink-0">
+          <CountUp value={pagination.total} /> Nodes
+        </span>
       </div>
 
       <PatternTemplatePanel patternTag={tag} />
