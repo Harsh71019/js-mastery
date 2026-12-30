@@ -7,6 +7,7 @@ const Editor = lazy(() => import('@monaco-editor/react'))
 interface CodeEditorProps {
   readonly value: string
   readonly onChange: (value: string) => void
+  readonly language?: 'javascript' | 'html' | 'css'
 }
 
 export interface CodeEditorHandle {
@@ -23,7 +24,7 @@ const EditorSkeleton = (): React.JSX.Element => (
 )
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
-  ({ value, onChange }, ref): React.JSX.Element => {
+  ({ value, onChange, language = 'javascript' }, ref): React.JSX.Element => {
     const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
     const decorationsRef = useRef<string[]>([])
 
@@ -91,7 +92,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     return (
       <Suspense fallback={<EditorSkeleton />}>
         <Editor
-          language="javascript"
+          language={language}
           value={value}
           theme="vs-dark"
           onChange={(newValue) => onChange(newValue ?? '')}

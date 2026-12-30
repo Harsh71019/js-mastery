@@ -9,7 +9,7 @@ export interface UserProblemProgressDoc {
   title?: string
   category?: string
   difficulty?: string
-  type: 'coding' | 'mcq' | 'trick' | 'debug'
+  type: 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
   reviewInterval: number
   lastReviewedAt?: string
   nextReviewDue?: string
@@ -43,7 +43,7 @@ const UserProblemProgressSchema = new Schema<UserProblemProgressDoc>(
     title:           { type: String },
     category:        { type: String },
     difficulty:      { type: String },
-    type:            { type: String, enum: ['coding', 'mcq', 'trick', 'debug'], default: 'coding' },
+    type:            { type: String, enum: ['coding', 'mcq', 'trick', 'debug', 'ui'], default: 'coding' },
     reviewInterval:  { type: Number, default: 1 },
     lastReviewedAt:  { type: String },
     nextReviewDue:   { type: String },

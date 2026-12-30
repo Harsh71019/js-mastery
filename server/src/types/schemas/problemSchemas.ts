@@ -41,10 +41,16 @@ export const ApproachSchema = z.object({
   keyInvariant:    z.string().trim().min(1).max(1000),
 })
 
+export const UiCheckSchema = z.object({
+  id:       z.string().trim().min(1).max(100),
+  label:    z.string().trim().min(1).max(300),
+  testCode: z.string().trim().min(1),
+})
+
 const BaseProblemSchema = z.object({
   id:                 z.string().min(1),
   title:              z.string().min(1),
-  type:               z.enum([ProblemType.Coding, ProblemType.Mcq, ProblemType.Trick, ProblemType.Debug]).optional(),
+  type:               z.enum([ProblemType.Coding, ProblemType.Mcq, ProblemType.Trick, ProblemType.Debug, ProblemType.Ui]).optional(),
   category:           z.string().min(1),
   difficulty:         z.enum([Difficulty.Beginner, Difficulty.Easy, Difficulty.Medium, Difficulty.Hard]),
   description:        z.string().optional(),
@@ -75,6 +81,13 @@ export const CreateProblemSchema = BaseProblemSchema.extend({
   explanation:        z.string().optional(),
   codeSnippet:        z.string().optional(),
   gotchaExplanation:  z.string().optional(),
+  starterHtml:        z.string().optional(),
+  starterCss:         z.string().optional(),
+  starterJs:          z.string().optional(),
+  solutionHtml:       z.string().optional(),
+  solutionCss:        z.string().optional(),
+  solutionJs:         z.string().optional(),
+  uiChecks:           z.array(UiCheckSchema).min(1).optional(),
 })
 
 export const BulkCreateProblemSchema = z.array(CreateProblemSchema).min(1)
@@ -98,6 +111,13 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
   explanation:        z.string().optional(),
   codeSnippet:        z.string().optional(),
   gotchaExplanation:  z.string().optional(),
+  starterHtml:        z.string().optional(),
+  starterCss:         z.string().optional(),
+  starterJs:          z.string().optional(),
+  solutionHtml:       z.string().optional(),
+  solutionCss:        z.string().optional(),
+  solutionJs:         z.string().optional(),
+  uiChecks:           z.array(UiCheckSchema).min(1).optional(),
 })
 
 export type CreateProblemInput = z.infer<typeof CreateProblemSchema>
@@ -112,7 +132,7 @@ export const ProblemListQuerySchema = z.object({
   category: filterValue,
   difficulty: filterValue,
   search: filterValue,
-  type: z.enum(['coding', 'mcq', 'trick', 'debug', 'quiz']).optional(),
+  type: z.enum(['coding', 'mcq', 'trick', 'debug', 'quiz', 'ui', 'practice']).optional(),
   patternTag: filterValue,
   collectionId: filterValue,
   company: filterValue,

@@ -5,6 +5,8 @@ import path from 'node:path'
 import vm from 'node:vm'
 import { Problem } from '../models/Problem'
 import { isValidBigOString } from '../utils/complexity'
+import { validateProblem } from '../utils/problem-validation'
+import { CreateProblemSchema } from '../types/schemas/problemSchemas'
 
 interface RawTestCase {
   input: unknown
@@ -40,10 +42,16 @@ interface RawApproach {
   keyInvariant: string
 }
 
+interface RawUiCheck {
+  id: string
+  label: string
+  testCode: string
+}
+
 interface RawProblem {
   id: string
   title: string
-  type?: 'coding' | 'mcq' | 'trick' | 'debug'
+  type?: 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
   functionName?: string
   starterCode?: string
   solution?: string
@@ -56,6 +64,13 @@ interface RawProblem {
   optimalTimeComplexity?: string
   optimalSpaceComplexity?: string
   complexityExplanation?: string
+  starterHtml?: string
+  starterCss?: string
+  starterJs?: string
+  solutionHtml?: string
+  solutionCss?: string
+  solutionJs?: string
+  uiChecks?: RawUiCheck[]
 }
 
 const PROBLEMS_DIR = path.resolve(__dirname, '../../data/problems')
@@ -335,7 +350,7 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     const strippedErrors: string[] = []
 
     for (const { file, problem } of allProblems) {
-      if (problem.type === 'mcq' || problem.type === 'trick') continue
+      if (problem.type === 'mcq' || problem.type === 'trick' || problem.type === 'ui') continue
       for (const [i, t] of (problem.tests ?? []).entries()) {
         for (const key of Object.keys(t)) {
           if (!allowedTestFields.has(key)) {
@@ -352,7 +367,7 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     const errors: string[] = []
 
     for (const { file, problem } of allProblems) {
-      if (problem.type === 'mcq' || problem.type === 'trick') continue
+      if (problem.type === 'mcq' || problem.type === 'trick' || problem.type === 'ui') continue
       if (!isValidBigOString(problem.optimalTimeComplexity)) {
         errors.push(`[${file}] ${problem.id}: invalid optimalTimeComplexity "${String(problem.optimalTimeComplexity)}"`)
       }
@@ -371,6 +386,7 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     const failures: string[] = []
 
     for (const { file, problem } of allProblems) {
+      if (problem.type === 'ui') continue
       if (problem.type === 'mcq' || problem.type === 'trick') {
         if (!Array.isArray(problem.options) || problem.options.length < 2) {
           failures.push(`[${file}] ${problem.id}: invalid options`)
@@ -525,5 +541,66 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     }
 
     assert.deepEqual(failures, [])
+  })
+
+  it('validates all seeded UI / DOM Sandbox challenges, schemas, and JS syntax', () => {
+    const uiProblems = allProblems.filter(({ problem }) => problem.type === 'ui')
+    const expectedStarterIds = [
+      'ui-autocomplete',
+      'ui-debounced-search',
+      'ui-tabs',
+      'ui-star-rating',
+      'ui-accessible-modal',
+      'ui-undo-redo',
+      'ui-virtualized-list',
+    ]
+    const seededIds = new Set(uiProblems.map(({ problem }) => problem.id))
+    for (const id of expectedStarterIds) {
+      assert.ok(seededIds.has(id), `Expected seeded UI sandbox problem "${id}"`)
+    }
+
+    const errors: string[] = []
+    for (const { file, problem } of uiProblems) {
+      const validationErrors = validateProblem(problem as unknown as Record<string, unknown>)
+      if (validationErrors.length > 0) {
+        errors.push(`[${file}] ${problem.id}: ${validationErrors.map((e) => `${e.field}: ${e.message}`).join(', ')}`)
+      }
+
+      const parsed = CreateProblemSchema.safeParse(problem)
+      if (!parsed.success) {
+        errors.push(`[${file}] ${problem.id} Zod error: ${parsed.error.message}`)
+      }
+
+      const doc = new Problem(problem)
+      const persisted = doc.toObject() as unknown as RawProblem
+      if (!persisted.starterHtml || !persisted.solutionHtml || !persisted.starterJs || !persisted.solutionJs) {
+        errors.push(`[${file}] ${problem.id}: Mongoose round-trip dropped UI starter/solution fields`)
+      }
+      if (!Array.isArray(persisted.uiChecks) || persisted.uiChecks.length < 2) {
+        errors.push(`[${file}] ${problem.id}: Mongoose round-trip dropped uiChecks`)
+      }
+
+      try {
+        new vm.Script(problem.starterJs ?? '')
+      } catch (err) {
+        errors.push(`[${file}] ${problem.id} starterJs syntax error: ${err instanceof Error ? err.message : String(err)}`)
+      }
+      try {
+        new vm.Script(problem.solutionJs ?? '')
+      } catch (err) {
+        errors.push(`[${file}] ${problem.id} solutionJs syntax error: ${err instanceof Error ? err.message : String(err)}`)
+      }
+      for (const check of problem.uiChecks ?? []) {
+        try {
+          new vm.Script(`async function __check__() {\n${check.testCode}\n}`)
+        } catch (err) {
+          errors.push(
+            `[${file}] ${problem.id} uiCheck "${check.id}" syntax error: ${err instanceof Error ? err.message : String(err)}`,
+          )
+        }
+      }
+    }
+
+    assert.deepEqual(errors, [])
   })
 })

@@ -17,7 +17,7 @@ export interface FilterState {
   readonly company?: string | 'all'
   readonly studyListId?: string | 'all'
   readonly status: StatusFilter
-  readonly type: ProblemType | 'all'
+  readonly type: ProblemType | 'all' | 'practice'
 }
 
 interface FilterBarProps {
@@ -42,6 +42,7 @@ const COLLECTIONS = [
   { value: 'pattern-variations', label: 'Pattern Variations' },
   { value: 'blind75', label: 'Blind 75' },
   { value: 'faang-grind', label: 'FAANG Grind' },
+  { value: 'faang-frontend-ui', label: 'FAANG UI Sandbox' },
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
 ]
 
@@ -61,12 +62,11 @@ const STATUS_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
   { value: 'unsolved', label: 'Unsolved' },
 ]
 
-const TYPE_OPTIONS: readonly { value: ProblemType | 'all'; label: string }[] = [
-  { value: 'all', label: 'All' },
+const TYPE_OPTIONS: readonly { value: ProblemType | 'all' | 'practice'; label: string }[] = [
+  { value: 'practice', label: 'All Practice' },
   { value: 'coding', label: 'Coding' },
   { value: 'debug', label: 'Debug' },
-  { value: 'mcq', label: 'MCQ' },
-  { value: 'trick', label: 'Trick' },
+  { value: 'ui', label: 'UI Sandbox' },
 ]
 
 export const FilterBar = ({
@@ -101,7 +101,7 @@ export const FilterBar = ({
     activeCompany !== 'all' ||
     activeStudyListId !== 'all' ||
     filters.status !== 'all' ||
-    (filters.type !== 'all' && filters.type !== 'coding')
+    (filters.type !== 'all' && filters.type !== 'practice')
   )
 
   const activeFilterCount = [
@@ -111,7 +111,7 @@ export const FilterBar = ({
     activeCompany !== 'all',
     activeStudyListId !== 'all',
     filters.status !== 'all',
-    filters.type !== 'all' && filters.type !== 'coding',
+    filters.type !== 'all' && filters.type !== 'practice',
   ].filter(Boolean).length
 
   const handleReset = () => {
@@ -123,7 +123,7 @@ export const FilterBar = ({
       company: 'all',
       studyListId: 'all',
       status: 'all',
-      type: 'coding',
+      type: 'practice',
     })
   }
 

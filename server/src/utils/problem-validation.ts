@@ -209,7 +209,49 @@ const validateDebugFields = (doc: Record<string, unknown>): ValidationError[] =>
   return errors
 }
 
+const validateUiFields = (doc: Record<string, unknown>): ValidationError[] => {
+  const errors = checkShared(doc)
+
+  if (!Array.isArray(doc.whatShouldHappen) || (doc.whatShouldHappen as unknown[]).length === 0) {
+    errors.push({ field: 'whatShouldHappen', message: 'required non-empty array' })
+  }
+
+  for (const field of ['starterHtml', 'starterJs', 'solutionHtml', 'solutionJs'] as const) {
+    if (typeof doc[field] !== 'string' || !(doc[field] as string).trim()) {
+      errors.push({ field, message: 'required non-empty string' })
+    }
+  }
+
+  for (const field of ['starterCss', 'solutionCss'] as const) {
+    if (doc[field] !== undefined && typeof doc[field] !== 'string') {
+      errors.push({ field, message: 'must be a string when provided' })
+    }
+  }
+
+  if (!Array.isArray(doc.uiChecks) || (doc.uiChecks as unknown[]).length < 2) {
+    errors.push({ field: 'uiChecks', message: 'requires at least 2 UI checks' })
+  } else {
+    const checks = doc.uiChecks as unknown[]
+    for (let i = 0; i < checks.length; i++) {
+      const check = checks[i]
+      if (!check || typeof check !== 'object' || Array.isArray(check)) {
+        errors.push({ field: `uiChecks[${i}]`, message: 'must be an object' })
+        continue
+      }
+      const rec = check as Record<string, unknown>
+      for (const key of ['id', 'label', 'testCode'] as const) {
+        if (typeof rec[key] !== 'string' || !(rec[key] as string).trim()) {
+          errors.push({ field: `uiChecks[${i}].${key}`, message: 'required non-empty string' })
+        }
+      }
+    }
+  }
+
+  return errors
+}
+
 export const validateProblem = (doc: Record<string, unknown>): ValidationError[] => {
+  if (doc.type === 'ui')    return validateUiFields(doc)
   if (doc.type === 'trick') return validateTrickFields(doc)
   if (doc.type === 'mcq')   return validateMcqFields(doc)
   if (doc.type === 'debug') return validateDebugFields(doc)

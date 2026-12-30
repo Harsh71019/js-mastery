@@ -1,6 +1,6 @@
 export type Difficulty = 'Beginner' | 'Easy' | 'Medium' | 'Hard'
 
-export type ProblemType = 'coding' | 'mcq' | 'trick' | 'debug'
+export type ProblemType = 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
 
 export type CompanySlug =
   | 'google'
@@ -40,6 +40,7 @@ export type CategorySlug =
   | 'objects-and-classes'
   | 'maps-and-sets'
   | 'functions-and-closures'
+  | 'ui-components'
 
 export interface TraceTable {
   readonly inputLabel: string
@@ -161,11 +162,40 @@ export interface TrickProblem {
   readonly companies?: readonly string[]
 }
 
-export type AnyProblem = Problem | McqProblem | TrickProblem
+export interface UiCheck {
+  readonly id: string
+  readonly label: string
+  readonly testCode: string
+}
+
+export interface UiProblem {
+  readonly id: string
+  readonly title: string
+  readonly type: 'ui'
+  readonly category: CategorySlug
+  readonly difficulty: Difficulty
+  readonly description: string
+  readonly whatShouldHappen: readonly (string | LogicStep)[]
+  readonly starterHtml: string
+  readonly starterCss: string
+  readonly starterJs: string
+  readonly solutionHtml: string
+  readonly solutionCss: string
+  readonly solutionJs: string
+  readonly uiChecks: readonly UiCheck[]
+  readonly patternTag: string
+  readonly patternExplanation: string
+  readonly estimatedMinutes: number
+  readonly collectionId?: string
+  readonly companies?: readonly string[]
+}
+
+export type AnyProblem = Problem | McqProblem | TrickProblem | UiProblem
 
 export const isMcqProblem = (p: AnyProblem): p is McqProblem => p.type === 'mcq'
 export const isTrickProblem = (p: AnyProblem): p is TrickProblem => p.type === 'trick'
 export const isDebugProblem = (p: AnyProblem): p is Problem => p.type === 'debug'
+export const isUiProblem = (p: AnyProblem): p is UiProblem => p.type === 'ui'
 
 export interface Pagination {
   readonly page: number

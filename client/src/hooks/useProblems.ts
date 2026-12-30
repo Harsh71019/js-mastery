@@ -5,7 +5,7 @@ export interface ProblemFilters {
   readonly search:      string
   readonly difficulty:  Difficulty | 'all'
   readonly category:    CategorySlug | 'all'
-  readonly type:        ProblemType | 'all' | 'quiz'
+  readonly type:        ProblemType | 'all' | 'quiz' | 'practice'
   readonly status?: 'all' | 'solved' | 'unsolved'
   readonly patternTag?: string
   readonly collectionId?: string

@@ -16,7 +16,7 @@ const DEFAULT_FILTERS: FilterState = {
   company: 'all',
   studyListId: 'all',
   status: 'all',
-  type: 'coding',
+  type: 'practice',
 }
 
 export const ProblemsPage = (): React.JSX.Element => {

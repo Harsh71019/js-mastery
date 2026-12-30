@@ -130,7 +130,7 @@ export const getDailyRetentionSummary = async () => {
       category: problem?.category ?? entry.category ?? 'general',
       difficulty: problem?.difficulty ?? entry.difficulty ?? 'Easy',
       patternTag: problem?.patternTag,
-      type: (problem?.type ?? entry.type ?? 'coding') as 'coding' | 'mcq' | 'trick' | 'debug',
+      type: (problem?.type ?? entry.type ?? 'coding') as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui',
       estimatedMinutes: problem?.estimatedMinutes ?? 15,
       solvedAt: entry.solvedAt,
       lastReviewedAt: entry.lastReviewedAt,

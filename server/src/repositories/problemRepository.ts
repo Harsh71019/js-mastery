@@ -76,6 +76,8 @@ export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
       ? { type: { $in: ['mcq', 'trick'] } }
       : type === 'debug'
         ? { type: 'debug' }
+        : type === 'ui'
+          ? { type: 'ui' }
         : { type: { $in: ['coding', null] } }
 
   const [prev, next] = await Promise.all([

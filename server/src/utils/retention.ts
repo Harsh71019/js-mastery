@@ -59,7 +59,7 @@ export interface RetentionCandidateInput {
   readonly category: string
   readonly difficulty: string
   readonly patternTag?: string
-  readonly type?: 'coding' | 'mcq' | 'trick' | 'debug'
+  readonly type?: 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
   readonly estimatedMinutes?: number
   readonly solvedAt: string
   readonly lastReviewedAt?: string
@@ -79,7 +79,7 @@ export interface EvaluatedRetentionItem {
   readonly category: string
   readonly difficulty: string
   readonly patternTag?: string
-  readonly type: 'coding' | 'mcq' | 'trick' | 'debug'
+  readonly type: 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
   readonly estimatedMinutes: number
   readonly solvedAt: string
   readonly lastPracticedAt: string

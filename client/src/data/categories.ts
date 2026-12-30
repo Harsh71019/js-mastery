@@ -158,4 +158,10 @@ export const CATEGORIES: readonly Category[] = [
     description: 'Execution context, this binding, and lexical scope mastery.',
     accentColor: '#14b8a6',
   },
+  {
+    slug: 'ui-components',
+    title: 'UI / DOM Sandbox',
+    description: 'Interactive FAANG frontend UI challenges with live HTML/CSS/JS preview.',
+    accentColor: '#38bdf8',
+  },
 ]
