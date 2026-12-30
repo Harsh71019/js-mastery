@@ -103,6 +103,19 @@ export const findPublishedCodingSummaries = (ids?: readonly string[]) =>
       ({ id, title, category, difficulty, estimatedMinutes }),
     ))
 
+export const findPublishedCodingCandidates = (filter: FilterQuery<unknown> = {}) =>
+  Problem.find({ status: 'published', type: { $in: ['coding', null] }, ...filter })
+    .select('id title type category difficulty patternTag companies estimatedMinutes starterCode -_id')
+    .lean()
+
+export const findPublishedFullByIds = (ids: readonly string[]) =>
+  ids.length === 0
+    ? Promise.resolve([])
+    : Problem.find(
+        { id: { $in: [...ids] }, status: 'published' },
+        { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+      ).lean()
+
 export const findQuizProblems = () =>
   Problem.find(
     { status: 'published', type: { $in: ['mcq', 'trick'] } },

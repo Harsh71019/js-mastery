@@ -91,7 +91,11 @@ export async function backfillUserProblemProgress(options: { clearLegacy?: boole
 async function main() {
   const { env } = await import('./config/env')
   const clearLegacy = process.argv.includes('--clear-legacy')
-  await mongoose.connect(env.MONGODB_URI)
+  const mongoUri = process.env.MONGODB_URI
+  if (!mongoUri) {
+    throw new Error('Invalid environment variables: MONGODB_URI')
+  }
+  await mongoose.connect(mongoUri)
   await UserProblemProgress.init()
   const summary = await backfillUserProblemProgress({ clearLegacy })
   console.log('UserProblemProgress backfill complete:', JSON.stringify(summary))
