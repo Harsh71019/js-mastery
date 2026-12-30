@@ -15,7 +15,7 @@ import {
   RECALL_ELIGIBLE_INTERVAL,
   RECALL_MIN_HOURS_SINCE_SOLVE,
 } from '../constants/review'
-import type { ImportBodyInput } from '../types/schemas/progressSchemas'
+import type { FollowUpProgressBodyInput, ImportBodyInput } from '../types/schemas/progressSchemas'
 
 export type RunTiming = { ms: number; memoryMb?: number; accepted: boolean }
 
@@ -205,6 +205,44 @@ export const skipRecallProgress = async (problemId: string) => {
   })
   if (!updated) throw new NotFoundError('Solved problem progress not found')
 
+  const [doc, problems] = await Promise.all([
+    progressRepo.findOrCreate(),
+    progressRepo.findAllProblemProgress(),
+  ])
+  return serializeProgress(doc, problems)
+}
+
+export const recordFollowUpProgress = async (
+  problemId: string,
+  body: FollowUpProgressBodyInput,
+) => {
+  const { followUpIndex, passed } = body
+  const inc: Record<string, number> = { followUpAttempts: 1 }
+  const setFields: Record<string, unknown> = { lastFollowUpAt: new Date().toISOString() }
+  if (passed) {
+    inc.followUpPassedCount = 1
+  }
+
+  const update: Record<string, unknown> = {
+    $inc: inc,
+    $set: setFields,
+    $setOnInsert: {
+      userId: USER_ID,
+      problemId,
+      solvedAt: '',
+      attempts: 0,
+      reviewInterval: 1,
+      runCount: 0,
+      recallCount: 0,
+      recallSkipped: 0,
+      type: 'coding',
+    },
+  }
+  if (passed) {
+    update.$addToSet = { completedFollowUps: followUpIndex }
+  }
+
+  await progressRepo.upsertProblemProgress(problemId, update)
   const [doc, problems] = await Promise.all([
     progressRepo.findOrCreate(),
     progressRepo.findAllProblemProgress(),

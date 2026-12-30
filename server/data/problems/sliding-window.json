@@ -110,7 +110,81 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2): What if the array contains ALL NEGATIVE numbers, or invalid window sizes (`k > nums.length` should return `null`, `k <= 0` should return `0`)? Ensure your `O(n)` sliding window does not initialize `maxSum` to `0`.",
+        "constraintHint": "Guard `k <= 0` (return `0`) and `k > nums.length` (return `null`). Initialize `maxSum` to the sum of the first `k` elements (not `0`!).",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function maxSumSubarray(nums, k) {\n  if (k <= 0) return 0;\n  if (k > nums.length) return null;\n  let windowSum = 0;\n  for (let i = 0; i < k; i++) windowSum += nums[i];\n  let maxSum = windowSum;\n  for (let i = k; i < nums.length; i++) {\n    windowSum += nums[i] - nums[i - k];\n    if (windowSum > maxSum) maxSum = windowSum;\n  }\n  return maxSum;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                -5,
+                -2,
+                -8,
+                -1,
+                -4
+              ],
+              2
+            ],
+            "expected": -5,
+            "label": "all negative numbers"
+          },
+          {
+            "input": [
+              [
+                -10,
+                -3,
+                -20
+              ],
+              1
+            ],
+            "expected": -3,
+            "label": "single negative element window"
+          },
+          {
+            "input": [
+              [
+                1,
+                2
+              ],
+              5
+            ],
+            "expected": null,
+            "label": "k larger than array length"
+          },
+          {
+            "input": [
+              [
+                4,
+                5,
+                6
+              ],
+              0
+            ],
+            "expected": 0,
+            "label": "k is zero",
+            "hidden": true
+          },
+          {
+            "input": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              3
+            ],
+            "expected": -3,
+            "label": "uniform negatives",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-window-2",
@@ -371,7 +445,59 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Google Escalation): Instead of strictly unique characters, accept an optional 2nd parameter `maxRepeats = 1` and return the length of the longest substring where every character appears AT MOST `maxRepeats` times.",
+        "constraintHint": "Track character frequencies in a `Map`. When `counts.get(ch) > maxRepeats`, shrink `left` while decrementing `counts` until `counts.get(ch) <= maxRepeats`.",
+        "optimalComplexity": "Time: O(n), Space: O(min(n, alphabet))",
+        "solution": "function lengthOfLongestSubstring(s, maxRepeats = 1) {\n  const counts = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    counts.set(ch, (counts.get(ch) || 0) + 1);\n    while (counts.get(ch) > maxRepeats) {\n      const leftCh = s[left];\n      counts.set(leftCh, counts.get(leftCh) - 1);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+        "tests": [
+          {
+            "input": [
+              "aabbcc",
+              2
+            ],
+            "expected": 6,
+            "label": "each char allowed twice"
+          },
+          {
+            "input": [
+              "aaabbbccc",
+              2
+            ],
+            "expected": 4,
+            "label": "aabb or bbcc has length 4"
+          },
+          {
+            "input": [
+              "abacaba",
+              2
+            ],
+            "expected": 5,
+            "label": "bacab has length 5"
+          },
+          {
+            "input": [
+              "zzzzz",
+              3
+            ],
+            "expected": 3,
+            "label": "capped at maxRepeats=3",
+            "hidden": true
+          },
+          {
+            "input": [
+              "",
+              2
+            ],
+            "expected": 0,
+            "label": "empty string",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-window-4",
@@ -717,7 +843,75 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Circular Buffer): What if the binary array is CIRCULAR (optional 3rd parameter `circular = false`)? When `circular` is `true`, a contiguous sequence of 1s may wrap around from the end back to the start (without counting any index twice).",
+        "constraintHint": "When `circular` is `true`, slide your window over `2 * n` virtual indices using `nums[idx % n]`, and also shrink `left` whenever `right - left + 1 > n`.",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function longestOnes(nums, k, circular = false) {\n  const n = nums.length;\n  if (n === 0) return 0;\n  const limit = circular ? 2 * n : n;\n  let left = 0, zeros = 0, best = 0;\n  for (let right = 0; right < limit; right++) {\n    if (nums[right % n] === 0) zeros++;\n    while (zeros > k || right - left + 1 > n) {\n      if (nums[left % n] === 0) zeros--;\n      left++;\n    }\n    if (right - left + 1 > best) best = right - left + 1;\n  }\n  return best;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              0,
+              true
+            ],
+            "expected": 4,
+            "label": "wrap-around ones with k=0"
+          },
+          {
+            "input": [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              1,
+              true
+            ],
+            "expected": 4,
+            "label": "wrap-around with 1 flip"
+          },
+          {
+            "input": [
+              [
+                1,
+                1,
+                1
+              ],
+              2,
+              true
+            ],
+            "expected": 3,
+            "label": "never exceeds array length n"
+          },
+          {
+            "input": [
+              [
+                0,
+                0,
+                0
+              ],
+              1,
+              true
+            ],
+            "expected": 1,
+            "label": "all zeroes circular",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-window-7",
@@ -1071,7 +1265,54 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2): What if I require EXACTLY `k` distinct characters instead of at most `k`? Support an optional 3rd parameter `exact = false`. When `exact` is `true`, return `0` if the string has fewer than `k` distinct characters.",
+        "constraintHint": "Keep the exact same sliding window shrinking when `map.size > k`, and only update `maxLen` when `!exact || map.size === k`.",
+        "optimalComplexity": "Time: O(n), Space: O(k)",
+        "solution": "function lengthOfLongestSubstringKDistinct(s, k, exact = false) {\n  if (k <= 0) return 0;\n  const map = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    map.set(ch, (map.get(ch) || 0) + 1);\n    while (map.size > k) {\n      const leftCh = s[left];\n      const nextCount = map.get(leftCh) - 1;\n      if (nextCount === 0) map.delete(leftCh);\n      else map.set(leftCh, nextCount);\n      left++;\n    }\n    if (!exact || map.size === k) {\n      best = Math.max(best, right - left + 1);\n    }\n  }\n  return best;\n}",
+        "tests": [
+          {
+            "input": [
+              "aabacbebebe",
+              3,
+              true
+            ],
+            "expected": 7,
+            "label": "cbebebe has exactly 3 distinct chars"
+          },
+          {
+            "input": [
+              "aaaa",
+              2,
+              true
+            ],
+            "expected": 0,
+            "label": "fewer than k distinct chars returns 0"
+          },
+          {
+            "input": [
+              "eceba",
+              2,
+              true
+            ],
+            "expected": 3,
+            "label": "ece has exactly 2 distinct chars"
+          },
+          {
+            "input": [
+              "abcde",
+              5,
+              true
+            ],
+            "expected": 5,
+            "label": "entire string has 5 distinct chars",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-window-permutation-in-string",

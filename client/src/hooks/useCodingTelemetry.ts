@@ -59,6 +59,8 @@ export interface CodingTelemetryState {
     spaceComplexityCorrect: boolean
     complexityCorrect: boolean
   }) => void
+  readonly recordFollowUpUnlocked: () => void
+  readonly recordFollowUpExecution: (passed: boolean) => void
   readonly getSnapshotForSubmission: () => {
     sessionId: string
     solveDurationMs: number
@@ -127,6 +129,10 @@ export const useCodingTelemetry = (
     timeComplexityCorrect: undefined as boolean | undefined,
     spaceComplexityCorrect: undefined as boolean | undefined,
     complexityCorrect: undefined as boolean | undefined,
+    followUpUnlocked: false,
+    followUpAttempts: 0,
+    followUpPassedCount: 0,
+    followUpSolved: false,
   })
 
   const dirtyRef = useRef(false)
@@ -203,6 +209,10 @@ export const useCodingTelemetry = (
         ...(m.timeComplexityCorrect !== undefined ? { timeComplexityCorrect: m.timeComplexityCorrect } : {}),
         ...(m.spaceComplexityCorrect !== undefined ? { spaceComplexityCorrect: m.spaceComplexityCorrect } : {}),
         ...(m.complexityCorrect !== undefined ? { complexityCorrect: m.complexityCorrect } : {}),
+        followUpUnlocked: m.followUpUnlocked,
+        followUpAttempts: m.followUpAttempts,
+        followUpPassedCount: m.followUpPassedCount,
+        followUpSolved: m.followUpSolved,
       }
     },
     [accumulateCurrentTabTime, mode],
@@ -453,6 +463,28 @@ export const useCodingTelemetry = (
     [flush],
   )
 
+  const recordFollowUpUnlocked = useCallback(() => {
+    metricsRef.current.followUpUnlocked = true
+    dirtyRef.current = true
+    flush(false)
+  }, [flush])
+
+  const recordFollowUpExecution = useCallback(
+    (passed: boolean) => {
+      lastActivityMsRef.current = Date.now()
+      const m = metricsRef.current
+      m.followUpUnlocked = true
+      m.followUpAttempts += 1
+      if (passed) {
+        m.followUpPassedCount += 1
+        m.followUpSolved = true
+      }
+      dirtyRef.current = true
+      flush(false)
+    },
+    [flush],
+  )
+
   const getSnapshotForSubmission = useCallback(() => {
     const m = metricsRef.current
     return {
@@ -478,6 +510,8 @@ export const useCodingTelemetry = (
     recordExecution,
     recordReflection,
     recordComplexity,
+    recordFollowUpUnlocked,
+    recordFollowUpExecution,
     getSnapshotForSubmission,
     flush,
   }

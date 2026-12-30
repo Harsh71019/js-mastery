@@ -33,6 +33,10 @@ export interface SolvedEntry {
   readonly lastSpaceComplexity?:     string
   readonly lastComplexityCorrect?:   boolean
   readonly lastComplexityCheckedAt?: string
+  readonly followUpAttempts?:        number
+  readonly followUpPassedCount?:     number
+  readonly completedFollowUps?:      readonly number[]
+  readonly lastFollowUpAt?:          string
 }
 
 export interface ProblemMeta {
@@ -69,6 +73,7 @@ interface ProgressActions {
   incrementAttempts:      (id: string, executionTimeMs?: number, memoryUsageMb?: number, memoryBytes?: number, meta?: ProblemMeta) => void
   completeRecall:         (id: string) => Promise<void>
   skipRecall:             (id: string) => Promise<void>
+  recordFollowUp:         (id: string, followUpIndex: number, passed: boolean, executionTimeMs?: number, memoryUsageMb?: number) => Promise<void>
   resetProgress:          () => void
   dismissBackupBanner:    (milestone: number) => void
   completeDailyChallenge: () => Promise<void>
@@ -255,6 +260,44 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
       set({ ...applyServerState(data), isLoaded: true })
     } catch (error: unknown) {
       console.error('Failed to sync skip recall:', error)
+    }
+  },
+
+  recordFollowUp: async (id, followUpIndex, passed, executionTimeMs, memoryUsageMb) => {
+    const state = get()
+    const existing = state.solvedProblems[id]
+    const prevCompleted = existing?.completedFollowUps ?? []
+    const nextCompleted = passed && !prevCompleted.includes(followUpIndex)
+      ? [...prevCompleted, followUpIndex]
+      : prevCompleted
+
+    const optimistic: SolvedEntry = {
+      ...existing,
+      solvedAt: existing?.solvedAt ?? '',
+      attempts: existing?.attempts ?? 0,
+      followUpAttempts: (existing?.followUpAttempts ?? 0) + 1,
+      followUpPassedCount: (existing?.followUpPassedCount ?? 0) + (passed ? 1 : 0),
+      completedFollowUps: nextCompleted,
+      lastFollowUpAt: new Date().toISOString(),
+    }
+    set({ solvedProblems: { ...state.solvedProblems, [id]: optimistic } })
+
+    try {
+      const response = await fetchWithRetry(`/api/progress/follow-up/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          followUpIndex,
+          passed,
+          ...(executionTimeMs !== undefined ? { executionTimeMs } : {}),
+          ...(memoryUsageMb !== undefined ? { memoryUsageMb } : {}),
+        }),
+      })
+      if (!response.ok) throw new Error(`Server error: ${response.status}`)
+      const { data } = (await response.json()) as { success: boolean; data: Omit<ProgressState, 'isLoaded'> }
+      if (data) set({ ...applyServerState(data), isLoaded: true })
+    } catch (error: unknown) {
+      console.error('Failed to sync follow-up progress:', error)
     }
   },
 

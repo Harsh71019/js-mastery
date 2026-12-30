@@ -366,7 +366,100 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Top-K Frequent): Support an optional 2nd parameter `topK`. When provided, return only the `topK` most frequent `[key, count]` entries sorted by descending frequency (breaking ties by first appearance order).",
+        "constraintHint": "Build the `Map` first (JS Maps preserve insertion order), then if `topK !== undefined`, sort `[...map.entries()]` by `b[1] - a[1]` (JS sort is stable!) and `.slice(0, topK)`.",
+        "optimalComplexity": "Time: O(n + m log m), Space: O(m)",
+        "solution": "function buildFrequencyMapEntries(items, topK) {\n  const freq = new Map();\n  for (const item of items) {\n    freq.set(item, (freq.get(item) || 0) + 1);\n  }\n  const entries = Array.from(freq.entries());\n  if (topK === undefined) return entries;\n  return entries.sort((a, b) => b[1] - a[1]).slice(0, topK);\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                "a",
+                "b",
+                "a",
+                "c",
+                "b",
+                "a"
+              ],
+              2
+            ],
+            "expected": [
+              [
+                "a",
+                3
+              ],
+              [
+                "b",
+                2
+              ]
+            ],
+            "label": "top 2 frequent keys"
+          },
+          {
+            "input": [
+              [
+                "x",
+                "y",
+                "z",
+                "y",
+                "z"
+              ],
+              2
+            ],
+            "expected": [
+              [
+                "y",
+                2
+              ],
+              [
+                "z",
+                2
+              ]
+            ],
+            "label": "tie broken by insertion order"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                2,
+                3,
+                3,
+                3
+              ],
+              1
+            ],
+            "expected": [
+              [
+                3,
+                3
+              ]
+            ],
+            "label": "single most frequent"
+          },
+          {
+            "input": [
+              [
+                "only"
+              ],
+              5
+            ],
+            "expected": [
+              [
+                "only",
+                1
+              ]
+            ],
+            "label": "topK exceeds unique keys",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "maps-and-sets-4",

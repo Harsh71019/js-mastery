@@ -4,7 +4,12 @@ import * as progressService from '../services/progressService'
 import { getPracticeNext } from '../services/practiceNextService'
 import { success } from '../utils/apiResponse'
 import { param } from '../utils/param'
-import { type SolveBodyInput, type AttemptBodyInput, type ImportBodyInput } from '../types/schemas/progressSchemas'
+import {
+  type SolveBodyInput,
+  type AttemptBodyInput,
+  type FollowUpProgressBodyInput,
+  type ImportBodyInput,
+} from '../types/schemas/progressSchemas'
 
 export const get = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await progressService.getProgress()))
@@ -36,6 +41,17 @@ export const recall = catchAsync(async (req: Request, res: Response) => {
 
 export const skipRecall = catchAsync(async (req: Request, res: Response) => {
   res.json(success(await progressService.skipRecallProgress(param(req, 'problemId'))))
+})
+
+export const recordFollowUp = catchAsync(async (req: Request, res: Response) => {
+  res.json(
+    success(
+      await progressService.recordFollowUpProgress(
+        param(req, 'problemId'),
+        req.body as FollowUpProgressBodyInput,
+      ),
+    ),
+  )
 })
 
 export const reset = catchAsync(async (_req: Request, res: Response) => {

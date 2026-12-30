@@ -89,6 +89,7 @@ export async function backfillUserProblemProgress(options: { clearLegacy?: boole
 }
 
 async function main() {
+  const { env } = await import('./config/env')
   const clearLegacy = process.argv.includes('--clear-legacy')
   const mongoUri = process.env.MONGODB_URI
   if (!mongoUri) {

@@ -28,6 +28,10 @@ export interface UserProblemProgressDoc {
   lastSpaceComplexity?: string
   lastComplexityCorrect?: boolean
   lastComplexityCheckedAt?: string
+  followUpAttempts?: number
+  followUpPassedCount?: number
+  completedFollowUps?: number[]
+  lastFollowUpAt?: string
 }
 
 const UserProblemProgressSchema = new Schema<UserProblemProgressDoc>(
@@ -58,6 +62,10 @@ const UserProblemProgressSchema = new Schema<UserProblemProgressDoc>(
     lastSpaceComplexity:     { type: String },
     lastComplexityCorrect:   { type: Boolean },
     lastComplexityCheckedAt: { type: String },
+    followUpAttempts:        { type: Number, default: 0 },
+    followUpPassedCount:     { type: Number, default: 0 },
+    completedFollowUps:      { type: [Number], default: [] },
+    lastFollowUpAt:          { type: String },
   },
   { timestamps: true },
 )

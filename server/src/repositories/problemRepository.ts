@@ -90,7 +90,7 @@ export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
 }
 
 export const findTestsById = (id: string) =>
-  Problem.findOne({ id, status: 'published' }, { _id: 0, tests: 1, testRunnerWrapper: 1 }).lean()
+  Problem.findOne({ id, status: 'published' }, { _id: 0, tests: 1, testRunnerWrapper: 1, followUps: 1 }).lean()
 
 export const findAllPublishedIds = (session?: ClientSession) =>
   Problem.find({ status: 'published' }, { id: 1, _id: 0 }, { session }).sort({ _id: 1 }).lean()

@@ -241,11 +241,19 @@ export const getProblemById = async (id: string) => {
     problem.type as string | undefined,
   )
 
+  const rawFollowUps = Array.isArray(problem.followUps)
+    ? (problem.followUps as unknown as Array<{ tests?: RawTest[]; [key: string]: unknown }>).map((fu) => ({
+        ...fu,
+        tests: Array.isArray(fu.tests) ? stripHiddenExpected(fu.tests) : fu.tests,
+      }))
+    : problem.followUps
+
   return {
     ...problem,
     tests: Array.isArray(problem.tests)
       ? stripHiddenExpected(problem.tests as unknown as RawTest[])
       : problem.tests,
+    ...(rawFollowUps !== undefined ? { followUps: rawFollowUps } : {}),
     prevId,
     nextId,
   }
@@ -273,9 +281,18 @@ export const getProblemWorkspace = async (id: string) => {
 export const getSubmitTests = async (id: string) => {
   const problem = await problemRepo.findTestsById(id)
   if (!problem) return null
+  const followUpTests =
+    Array.isArray(problem.followUps) && problem.followUps.length > 0
+      ? problem.followUps.map((f) => ({
+          tests: f.tests ?? [],
+          ...(f.functionName ? { functionName: f.functionName } : {}),
+          ...(f.testRunnerWrapper ? { testRunnerWrapper: f.testRunnerWrapper } : {}),
+        }))
+      : undefined
   return {
     tests: problem.tests ?? [],
     ...(problem.testRunnerWrapper ? { testRunnerWrapper: problem.testRunnerWrapper } : {}),
+    ...(followUpTests ? { followUpTests } : {}),
   }
 }
 

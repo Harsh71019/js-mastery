@@ -68,6 +68,11 @@ const CodingSessionSchema = new Schema(
     timeComplexityCorrect: { type: Boolean },
     spaceComplexityCorrect: { type: Boolean },
     complexityCorrect: { type: Boolean },
+    // Multi-stage follow-up escalation drills
+    followUpUnlocked: { type: Boolean, default: false },
+    followUpAttempts: { type: Number, default: 0 },
+    followUpPassedCount: { type: Number, default: 0 },
+    followUpSolved: { type: Boolean, default: false },
   },
   { timestamps: true },
 )

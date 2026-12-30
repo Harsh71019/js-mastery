@@ -21,6 +21,13 @@ export const AttemptBodySchema = z.object({
   memoryUsageMb: z.number().min(0).optional(),
 })
 
+export const FollowUpProgressBodySchema = z.object({
+  followUpIndex: z.number().int().min(0).max(20),
+  passed: z.boolean(),
+  executionTimeMs: z.number().min(0).optional(),
+  memoryUsageMb: z.number().min(0).optional(),
+})
+
 const dateKey = z.iso.date()
 const instant = z.iso.datetime({ offset: true })
 const mapKey = z.string().min(1).max(128).regex(/^[^.$]+$/)
@@ -48,6 +55,10 @@ const solvedEntry = SolveBodySchema.extend({
   lastSpaceComplexity: z.string().max(64).optional(),
   lastComplexityCorrect: z.boolean().optional(),
   lastComplexityCheckedAt: instant.optional(),
+  followUpAttempts: count.optional(),
+  followUpPassedCount: count.optional(),
+  completedFollowUps: z.array(count).optional(),
+  lastFollowUpAt: instant.optional(),
 })
 
 export const ImportBodySchema = z.object({
@@ -82,4 +93,5 @@ export const ImportBodySchema = z.object({
 
 export type SolveBodyInput = z.infer<typeof SolveBodySchema>
 export type AttemptBodyInput = z.infer<typeof AttemptBodySchema>
+export type FollowUpProgressBodyInput = z.infer<typeof FollowUpProgressBodySchema>
 export type ImportBodyInput = z.infer<typeof ImportBodySchema>

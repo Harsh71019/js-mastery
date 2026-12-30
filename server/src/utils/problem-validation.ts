@@ -78,6 +78,32 @@ const validateCodingFields = (doc: Record<string, unknown>): ValidationError[] =
     errors.push({ field: 'complexityExplanation', message: 'must be a non-empty string when provided' })
   }
 
+  if (doc.followUps !== undefined) {
+    if (!Array.isArray(doc.followUps)) {
+      errors.push({ field: 'followUps', message: 'must be an array when provided' })
+    } else {
+      for (let i = 0; i < doc.followUps.length; i++) {
+        const fu = doc.followUps[i] as Record<string, unknown> | null | undefined
+        if (!fu || typeof fu !== 'object') {
+          errors.push({ field: `followUps[${i}]`, message: 'must be an object' })
+          continue
+        }
+        if (typeof fu.prompt !== 'string' || !fu.prompt.trim()) {
+          errors.push({ field: `followUps[${i}].prompt`, message: 'required non-empty string' })
+        }
+        if (typeof fu.constraintHint !== 'string' || !fu.constraintHint.trim()) {
+          errors.push({ field: `followUps[${i}].constraintHint`, message: 'required non-empty string' })
+        }
+        if (typeof fu.optimalComplexity !== 'string' || !fu.optimalComplexity.trim()) {
+          errors.push({ field: `followUps[${i}].optimalComplexity`, message: 'required non-empty string' })
+        }
+        if (!Array.isArray(fu.tests) || fu.tests.length === 0) {
+          errors.push({ field: `followUps[${i}].tests`, message: 'requires at least 1 test case' })
+        }
+      }
+    }
+  }
+
   return errors
 }
 

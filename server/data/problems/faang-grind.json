@@ -118,7 +118,74 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Rolling two variables computes the minimum cost at each step in O(n) time and O(1) space."
+    "complexityExplanation": "Rolling two variables computes the minimum cost at each step in O(n) time and O(1) space.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Generalized K-Step Climb): Instead of climbing 1 or 2 steps, accept an optional 2nd parameter `maxStep = 2` where you may start at any index `0..maxStep-1` and climb `1..maxStep` steps at a time. Return the minimum cost to reach the top (`index >= cost.length`).",
+        "constraintHint": "Generalize the DP recurrence: `dp[i] = (i < maxStep ? 0 : min(dp[i-1]..dp[i-maxStep])) + cost[i]`, and the final answer is `min(dp[n-maxStep..n-1])`.",
+        "optimalComplexity": "Time: O(n * maxStep), Space: O(n)",
+        "solution": "function minCostClimbingStairs(cost, maxStep = 2) {\n  const n = cost.length;\n  if (n === 0) return 0;\n  const dp = new Array(n);\n  for (let i = 0; i < n; i++) {\n    if (i < maxStep) {\n      dp[i] = cost[i];\n    } else {\n      let bestPrev = Infinity;\n      for (let s = 1; s <= maxStep; s++) {\n        if (dp[i - s] < bestPrev) bestPrev = dp[i - s];\n      }\n      dp[i] = cost[i] + bestPrev;\n    }\n  }\n  let ans = Infinity;\n  for (let i = Math.max(0, n - maxStep); i < n; i++) {\n    if (dp[i] < ans) ans = dp[i];\n  }\n  return ans;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                10,
+                15,
+                20,
+                5,
+                10
+              ],
+              3
+            ],
+            "expected": 15,
+            "label": "jump up to 3 steps"
+          },
+          {
+            "input": [
+              [
+                1,
+                100,
+                100,
+                1,
+                100,
+                100,
+                1
+              ],
+              3
+            ],
+            "expected": 3,
+            "label": "skip pairs of 100s with maxStep=3"
+          },
+          {
+            "input": [
+              [
+                5,
+                10,
+                15
+              ],
+              3
+            ],
+            "expected": 5,
+            "label": "start at cheapest stair when maxStep >= n"
+          },
+          {
+            "input": [
+              [
+                2,
+                4,
+                6,
+                8,
+                10
+              ],
+              1
+            ],
+            "expected": 30,
+            "label": "maxStep=1 must step on every stair",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "grind-partition-equal-subset-sum",
@@ -383,7 +450,75 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Greedily summing every positive day-over-day price difference runs in O(n) time and O(1) space."
+    "complexityExplanation": "Greedily summing every positive day-over-day price difference runs in O(n) time and O(1) space.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Transaction Fee LC 714): Now every completed buy+sell transaction incurs a flat `fee` (passed as an optional 2nd parameter, defaulting to `0`). Maximize total profit in `O(n)` time and `O(1)` space.",
+        "constraintHint": "Simple greedy delta-summing breaks when `fee > 0`! Track two DP states: `cash` (max profit not holding stock) and `hold` (max profit holding stock), updating `cash = Math.max(cash, hold + price - fee)` and `hold = Math.max(hold, cash - price)`.",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function maxProfitII(prices, fee = 0) {\n  if (prices.length < 2) return 0;\n  let cash = 0;\n  let hold = -prices[0];\n  for (let i = 1; i < prices.length; i++) {\n    const prevCash = cash;\n    cash = Math.max(cash, hold + prices[i] - fee);\n    hold = Math.max(hold, prevCash - prices[i]);\n  }\n  return cash;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                3,
+                2,
+                8,
+                4,
+                9
+              ],
+              2
+            ],
+            "expected": 8,
+            "label": "LC 714 classic with fee=2"
+          },
+          {
+            "input": [
+              [
+                1,
+                3,
+                7,
+                5,
+                10,
+                3
+              ],
+              3
+            ],
+            "expected": 6,
+            "label": "single big trade beats two small ones"
+          },
+          {
+            "input": [
+              [
+                5,
+                4,
+                3,
+                2,
+                1
+              ],
+              1
+            ],
+            "expected": 0,
+            "label": "monotonically decreasing"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              5
+            ],
+            "expected": 0,
+            "label": "fee exceeds any possible gain",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "grind-edit-distance",
@@ -846,7 +981,133 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "DFS/BFS repaints each connected pixel at most once across the m x n image."
+    "complexityExplanation": "DFS/BFS repaints each connected pixel at most once across the m x n image.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — 8-Directional Connectivity): Accept an optional 5th parameter `allowDiagonal = false`. When `true`, fill all 8-directionally connected cells (including diagonals) that share the starting color. Ensure you guard against infinite recursion when `newColor === oldColor`.",
+        "constraintHint": "Build your direction list dynamically: the 4 orthogonal offsets always, plus `[[-1,-1],[-1,1],[1,-1],[1,1]]` when `allowDiagonal` is `true`.",
+        "optimalComplexity": "Time: O(m * n), Space: O(m * n)",
+        "solution": "function floodFill(image, sr, sc, color, allowDiagonal = false) {\n  const rows = image.length, cols = image[0].length;\n  const orig = image[sr][sc];\n  if (orig === color) return image;\n  const dirs = allowDiagonal\n    ? [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]\n    : [[-1,0],[1,0],[0,-1],[0,1]];\n  const stack = [[sr, sc]];\n  image[sr][sc] = color;\n  while (stack.length > 0) {\n    const [r, c] = stack.pop();\n    for (const [dr, dc] of dirs) {\n      const nr = r + dr, nc = c + dc;\n      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && image[nr][nc] === orig) {\n        image[nr][nc] = color;\n        stack.push([nr, nc]);\n      }\n    }\n  }\n  return image;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              0,
+              0,
+              9,
+              true
+            ],
+            "expected": [
+              [
+                9,
+                0,
+                0
+              ],
+              [
+                0,
+                9,
+                0
+              ],
+              [
+                0,
+                0,
+                9
+              ]
+            ],
+            "label": "diagonal chain filled"
+          },
+          {
+            "input": [
+              [
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              1,
+              1,
+              5,
+              true
+            ],
+            "expected": [
+              [
+                5,
+                0,
+                5
+              ],
+              [
+                0,
+                5,
+                0
+              ],
+              [
+                5,
+                0,
+                5
+              ]
+            ],
+            "label": "X-pattern filled diagonally"
+          },
+          {
+            "input": [
+              [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ],
+              0,
+              0,
+              2,
+              true
+            ],
+            "expected": [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "label": "same color no-op guard",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "grind-rotting-oranges",
@@ -2667,7 +2928,93 @@
     ],
     "optimalTimeComplexity": "O(n + m)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Staircase traversal from bottom-left (or top-right) counts negatives in O(n + m) time and O(1) space."
+    "complexityExplanation": "Staircase traversal from bottom-left (or top-right) counts negatives in O(n + m) time and O(1) space.",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Arbitrary Threshold): Generalize `countNegatives(grid, threshold = 0)` to count all elements strictly less than `threshold` in the row-and-column sorted (descending) matrix in `O(m + n)` time and `O(1)` space.",
+        "constraintHint": "Your top-right (or bottom-left) staircase traversal stays `O(m + n)` — simply replace `< 0` with `< threshold`!",
+        "optimalComplexity": "Time: O(m + n), Space: O(1)",
+        "solution": "function countNegatives(grid, threshold = 0) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let r = 0, c = cols - 1, count = 0;\n  while (r < rows && c >= 0) {\n    if (grid[r][c] < threshold) {\n      count += rows - r;\n      c--;\n    } else {\n      r++;\n    }\n  }\n  return count;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                [
+                  10,
+                  8,
+                  5
+                ],
+                [
+                  7,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  1,
+                  0
+                ]
+              ],
+              5
+            ],
+            "expected": 5,
+            "label": "count elements < 5"
+          },
+          {
+            "input": [
+              [
+                [
+                  5,
+                  4
+                ],
+                [
+                  3,
+                  2
+                ]
+              ],
+              10
+            ],
+            "expected": 4,
+            "label": "all elements below threshold"
+          },
+          {
+            "input": [
+              [
+                [
+                  5,
+                  4
+                ],
+                [
+                  3,
+                  2
+                ]
+              ],
+              2
+            ],
+            "expected": 0,
+            "label": "strictly less than min element"
+          },
+          {
+            "input": [
+              [
+                [
+                  -1,
+                  -2
+                ],
+                [
+                  -3,
+                  -4
+                ]
+              ],
+              -2
+            ],
+            "expected": 2,
+            "label": "negative threshold",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "grind-game-of-life",

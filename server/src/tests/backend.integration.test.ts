@@ -264,17 +264,8 @@ test('owner access and MongoDB-backed practice flows', { skip: !mongoUri }, asyn
     const { data: plans } = await response.json() as {
       data: { id: string; stages: { id: string; problems: unknown[] }[] }[]
     }
-    assert.deepEqual(
-      plans.map(({ id }) => id),
-      [
-        'edabit-ladder',
-        'pattern-variations',
-        'faang-grind',
-        'frontend-polyfills',
-        'javascript-foundations',
-        'interview-patterns',
-      ],
-    )
+    const { STUDY_PLANS } = await import('../constants/studyPlans')
+    assert.deepEqual(plans.map(({ id }) => id), STUDY_PLANS.map(({ id }) => id))
     const foundations = plans.find(({ id }) => id === 'javascript-foundations')
     const stages = foundations?.stages ?? []
     assert.deepEqual(stages.map(({ id }) => id), ['loops'])

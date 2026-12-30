@@ -80,6 +80,16 @@ export interface LogicStep {
   readonly pattern?: string
 }
 
+export interface ProblemFollowUp {
+  readonly prompt: string
+  readonly constraintHint: string
+  readonly tests: readonly TestCase[]
+  readonly optimalComplexity: string
+  readonly functionName?: string
+  readonly testRunnerWrapper?: string
+  readonly solution?: string
+}
+
 export interface Problem {
   readonly id: string
   readonly title: string
@@ -95,6 +105,7 @@ export interface Problem {
   readonly testRunnerWrapper?: string
   readonly solution: string
   readonly tests: readonly TestCase[]
+  readonly followUps?: readonly ProblemFollowUp[]
   readonly optimalTimeComplexity?: string
   readonly optimalSpaceComplexity?: string
   readonly complexityExplanation?: string

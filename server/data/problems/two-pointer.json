@@ -111,7 +111,133 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2): What if the sorted array contains duplicates and negative numbers, and I now pass an optional 3rd parameter `returnAll = true`? Return ALL unique value pairs `[a, b]` (`a <= b`) that sum to `target` in `O(n)` time and `O(1)` extra space (excluding output), skipping duplicate values without using a Set.",
+        "constraintHint": "Keep your converging `left` and `right` pointers. When `sum === target` and `returnAll` is true, push `[nums[left], nums[right]]`, then advance `left` past any identical values and decrement `right` past any identical values.",
+        "optimalComplexity": "Time: O(n), Space: O(1) auxiliary",
+        "solution": "function twoSumSorted(nums, target, returnAll = false) {\n  let left = 0, right = nums.length - 1;\n  const pairs = [];\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) {\n      if (!returnAll) return [left, right];\n      const a = nums[left], b = nums[right];\n      pairs.push([a, b]);\n      while (left < right && nums[left] === a) left++;\n      while (left < right && nums[right] === b) right--;\n    } else if (sum < target) {\n      left++;\n    } else {\n      right--;\n    }\n  }\n  return returnAll ? pairs : [-1, -1];\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                1,
+                2,
+                3,
+                4,
+                4,
+                5
+              ],
+              5,
+              true
+            ],
+            "expected": [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "label": "deduplicated sorted pairs"
+          },
+          {
+            "input": [
+              [
+                -3,
+                -1,
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              1,
+              true
+            ],
+            "expected": [
+              [
+                -3,
+                4
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "label": "negative values with multiple pairs"
+          },
+          {
+            "input": [
+              [
+                2,
+                2,
+                2,
+                2
+              ],
+              4,
+              true
+            ],
+            "expected": [
+              [
+                2,
+                2
+              ]
+            ],
+            "label": "all identical elements"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                3
+              ],
+              10,
+              true
+            ],
+            "expected": [],
+            "label": "no valid pair exists",
+            "hidden": true
+          },
+          {
+            "input": [
+              [
+                -5,
+                -5,
+                -2,
+                0,
+                2,
+                5,
+                5
+              ],
+              0,
+              true
+            ],
+            "expected": [
+              [
+                -5,
+                5
+              ],
+              [
+                -2,
+                2
+              ]
+            ],
+            "label": "symmetric negatives and duplicates",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "two-pointer-2",
@@ -221,7 +347,94 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Meta Classic): Now allow each unique element in the sorted array to appear AT MOST `maxAllowed` times (passed as an optional 2nd parameter, defaulting to `1`). Modify the array in-place in `O(1)` extra space and return the new valid length.",
+        "constraintHint": "Instead of comparing `nums[fast]` with `nums[slow - 1]`, compare `nums[fast]` with `nums[write - maxAllowed]` whenever `write >= maxAllowed`.",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function removeDuplicates(nums, maxAllowed = 1) {\n  if (nums.length <= maxAllowed) return nums.length;\n  let write = 0;\n  for (let read = 0; read < nums.length; read++) {\n    if (write < maxAllowed || nums[read] !== nums[write - maxAllowed]) {\n      nums[write] = nums[read];\n      write++;\n    }\n  }\n  return write;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                1,
+                1,
+                1,
+                2,
+                2,
+                3
+              ],
+              2
+            ],
+            "expected": 5,
+            "label": "at most 2 duplicates (LC 80)"
+          },
+          {
+            "input": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                1,
+                2,
+                3,
+                3
+              ],
+              2
+            ],
+            "expected": 7,
+            "label": "mixed runs with k=2"
+          },
+          {
+            "input": [
+              [
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                3
+              ],
+              3
+            ],
+            "expected": 7,
+            "label": "at most 3 duplicates"
+          },
+          {
+            "input": [
+              [
+                5,
+                5
+              ],
+              2
+            ],
+            "expected": 2,
+            "label": "array already within limit",
+            "hidden": true
+          },
+          {
+            "input": [
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              2
+            ],
+            "expected": 2,
+            "label": "all identical elements capped at 2",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "two-pointer-3",
@@ -323,7 +536,59 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2 — Meta Valid Palindrome II): What if you are allowed to delete AT MOST `maxDeletions` alphanumeric characters (passed as an optional 2nd parameter, defaulting to `0`)? Check if the string can become a palindrome in `O(n)` time and `O(1)` extra space.",
+        "constraintHint": "Clean/skip non-alphanumeric characters as in Part 1. On the first mismatch `(left, right)`, if `maxDeletions > 0`, branch to check `(left + 1, right, maxDeletions - 1)` OR `(left, right - 1, maxDeletions - 1)`.",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function isPalindrome(s, maxDeletions = 0) {\n  const cleaned = s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  const check = (l, r, rem) => {\n    while (l < r) {\n      if (cleaned[l] !== cleaned[r]) {\n        if (rem === 0) return false;\n        return check(l + 1, r, rem - 1) || check(l, r - 1, rem - 1);\n      }\n      l++;\n      r--;\n    }\n    return true;\n  };\n  return check(0, cleaned.length - 1, maxDeletions);\n}",
+        "tests": [
+          {
+            "input": [
+              "abca",
+              1
+            ],
+            "expected": true,
+            "label": "one deletion fixes mismatch"
+          },
+          {
+            "input": [
+              "abc",
+              1
+            ],
+            "expected": false,
+            "label": "cannot fix with one deletion"
+          },
+          {
+            "input": [
+              "deeee",
+              1
+            ],
+            "expected": true,
+            "label": "delete first character"
+          },
+          {
+            "input": [
+              "A man, a plan, a canal: X Panama",
+              1
+            ],
+            "expected": true,
+            "label": "punctuation + one extra char",
+            "hidden": true
+          },
+          {
+            "input": [
+              "abcdefba",
+              2
+            ],
+            "expected": false,
+            "label": "two deletions still insufficient",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "two-pointer-4",
@@ -581,7 +846,92 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "followUps": [
+      {
+        "prompt": "Interviewer Follow-Up (Part 2): Generalize `moveZeroes(nums, target = 0)` to move all occurrences of an arbitrary `target` value to the end while preserving the relative order of all other elements, in `O(n)` time and `O(1)` space with minimal writes.",
+        "constraintHint": "Keep your read/write pointer invariant, replacing the `!== 0` check with `!== target` and filling the trailing slots with `target`.",
+        "optimalComplexity": "Time: O(n), Space: O(1)",
+        "solution": "function moveZeroes(nums, target = 0) {\n  let write = 0;\n  for (let read = 0; read < nums.length; read++) {\n    if (nums[read] !== target) {\n      if (write !== read) {\n        const tmp = nums[write];\n        nums[write] = nums[read];\n        nums[read] = tmp;\n      }\n      write++;\n    }\n  }\n  return nums;\n}",
+        "tests": [
+          {
+            "input": [
+              [
+                2,
+                1,
+                2,
+                3,
+                2,
+                4
+              ],
+              2
+            ],
+            "expected": [
+              1,
+              3,
+              4,
+              2,
+              2,
+              2
+            ],
+            "label": "move target=2 to end"
+          },
+          {
+            "input": [
+              [
+                -1,
+                5,
+                -1,
+                0,
+                3
+              ],
+              -1
+            ],
+            "expected": [
+              5,
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "label": "negative target value"
+          },
+          {
+            "input": [
+              [
+                1,
+                2,
+                3
+              ],
+              9
+            ],
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "label": "target not present"
+          },
+          {
+            "input": [
+              [
+                7,
+                7,
+                7
+              ],
+              7
+            ],
+            "expected": [
+              7,
+              7,
+              7
+            ],
+            "label": "all elements match target",
+            "hidden": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "two-pointer-6",
