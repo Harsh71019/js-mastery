@@ -31,6 +31,7 @@ import {
   ArrowRight,
   Bug,
   GitCompare,
+  Settings,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -45,11 +46,13 @@ import { formatSolveDuration, formatDurationDelta } from '@/utils/formatDuration
 import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
+import { EditorSettingsModal } from '@/components/editor/EditorSettingsModal'
 import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
 import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
 
 const MobileCodeEditor = lazy(() => import('@/components/editor/MobileCodeEditor'))
 import { ResultsPanel } from '@/components/editor/ResultsPanel'
+import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
 import { JsMentorModal } from '@/components/editor/JsMentorModal'
@@ -201,6 +204,8 @@ export const CodingProblemView = ({
   const [lastRetentionComparison, setLastRetentionComparison] = useState<SolveRetentionSummary | null>(null)
   const [isResetModalOpen, setIsResetModalOpen] = useState(false)
   const [isMentorOpen, setIsMentorOpen] = useState(false)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const mentorFeaturesEnabled = useEditorSettingsStore((s) => s.mentorFeatures)
   const [focusRequested, setIsFocusMode] = useState(false)
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'thinking' | 'simulation' | 'solution' | 'articles' | 'submissions' | 'notes'>('description')
   const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null)
@@ -606,7 +611,9 @@ export const CodingProblemView = ({
           if (activeStage < followUps.length) {
             setUnlockedStage((prev) => Math.max(prev, activeStage + 1))
           }
-          confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } })
+          if (useEditorSettingsStore.getState().celebrationAnimation) {
+            confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } })
+          }
         }
       } catch {
         setResults(null)
@@ -750,7 +757,9 @@ export const CodingProblemView = ({
         }
         if (!confettiFired.current) {
           confettiFired.current = true
-          confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+          if (useEditorSettingsStore.getState().celebrationAnimation) {
+            confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+          }
         }
       }
     } catch {
@@ -1110,7 +1119,7 @@ export const CodingProblemView = ({
                     <RunTimingGraph timings={runTimings} />
                   </div>
 
-                  {!isRecallMode && (
+                  {!isRecallMode && mentorFeaturesEnabled && (
                     <div className="flex flex-col gap-3">
                       <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Quick Skeleton Logic</h2>
                       <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
@@ -1158,11 +1167,15 @@ export const CodingProblemView = ({
                     })}
                   </ol>
 
-                  <Divider className="opacity-20" />
-                  <div className="flex flex-col gap-3">
-                    <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Skeleton Logic</h2>
-                    <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
-                  </div>
+                  {mentorFeaturesEnabled && (
+                    <>
+                      <Divider className="opacity-20" />
+                      <div className="flex flex-col gap-3">
+                        <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Skeleton Logic</h2>
+                        <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -1370,18 +1383,30 @@ export const CodingProblemView = ({
                 <span className="hidden @[620px]:inline">Reset</span>
               </Button>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
-                onClick={() => {
-                  telemetry.recordMentorOpen()
-                  setIsMentorOpen(true)
-                }}
-                className="text-accent-amber hover:text-white bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-bold uppercase tracking-wider font-geist flex items-center gap-1.5 px-2.5 sm:px-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
-                title="Inspect code with JavaScript Code Mentor"
+                onClick={() => setIsSettingsOpen(true)}
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
+                title="Editor Settings"
+                aria-label="Editor Settings"
               >
-                <Sparkles size={12} className="text-accent-amber" />
-                <span className="hidden @[620px]:inline">JS Mentor</span>
+                <Settings size={13} />
               </Button>
+              {mentorFeaturesEnabled && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    telemetry.recordMentorOpen()
+                    setIsMentorOpen(true)
+                  }}
+                  className="text-accent-amber hover:text-white bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-bold uppercase tracking-wider font-geist flex items-center gap-1.5 px-2.5 sm:px-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
+                  title="Inspect code with JavaScript Code Mentor"
+                >
+                  <Sparkles size={12} className="text-accent-amber" />
+                  <span className="hidden @[620px]:inline">JS Mentor</span>
+                </Button>
+              )}
               {!isMobile && (
                 <>
                   <div className="hidden @[480px]:block w-px h-4 bg-white/10" />
@@ -1798,9 +1823,14 @@ export const CodingProblemView = ({
       />
 
       <JsMentorModal
-        isOpen={isMentorOpen}
+        isOpen={isMentorOpen && mentorFeaturesEnabled}
         onClose={() => setIsMentorOpen(false)}
         code={code}
+      />
+
+      <EditorSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
       />
 
       <ComplexityQuizModal

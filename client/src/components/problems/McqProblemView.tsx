@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import confetti from 'canvas-confetti'
+import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { ArrowLeft, RotateCcw, ChevronLeft, ChevronRight, Eye } from 'lucide-react'
 import type { McqProblem } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -53,7 +54,9 @@ export const McqProblemView = ({
       })
       if (!confettiFired.current) {
         confettiFired.current = true
-        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+        if (useEditorSettingsStore.getState().celebrationAnimation) {
+          confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })
+        }
       }
     } else {
       incrementAttempts(problem.id)
