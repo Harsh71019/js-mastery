@@ -12,6 +12,7 @@ export const ProblemType = {
   Coding: 'coding',
   Mcq: 'mcq',
   Trick: 'trick',
+  Debug: 'debug',
 } as const
 export type ProblemType = (typeof ProblemType)[keyof typeof ProblemType]
 

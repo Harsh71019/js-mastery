@@ -74,7 +74,9 @@ export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
   const typeFilter =
     type === 'mcq' || type === 'trick'
       ? { type: { $in: ['mcq', 'trick'] } }
-      : { type: { $in: ['coding', null] } }
+      : type === 'debug'
+        ? { type: 'debug' }
+        : { type: { $in: ['coding', null] } }
 
   const [prev, next] = await Promise.all([
     Problem.findOne(

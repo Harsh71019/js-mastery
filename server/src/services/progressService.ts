@@ -23,7 +23,7 @@ export type SolveBody = {
   title?: string
   category?: string
   difficulty?: string
-  type?: 'coding' | 'mcq' | 'trick'
+  type?: 'coding' | 'mcq' | 'trick' | 'debug'
   executionTimeMs?: number
   memoryBytes?: number
   memoryUsageMb?: number
@@ -34,7 +34,7 @@ export type AttemptMeta = {
   title?: string
   category?: string
   difficulty?: string
-  type?: 'coding' | 'mcq' | 'trick'
+  type?: 'coding' | 'mcq' | 'trick' | 'debug'
 }
 
 const normalizeExecutionMs = (ms?: number): number | undefined =>
@@ -90,7 +90,7 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
 
   const setFields: Record<string, unknown> = {
     solvedAt:       existing?.solvedAt || now.toISOString(),
-    type:           (body.type ?? existing?.type ?? 'coding') as 'coding' | 'mcq' | 'trick',
+    type:           (body.type ?? existing?.type ?? 'coding') as 'coding' | 'mcq' | 'trick' | 'debug',
     reviewInterval: review.reviewInterval,
     lastReviewedAt: review.lastReviewedAt,
     nextReviewDue:  review.nextReviewDue,

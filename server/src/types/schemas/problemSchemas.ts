@@ -44,7 +44,7 @@ export const ApproachSchema = z.object({
 const BaseProblemSchema = z.object({
   id:                 z.string().min(1),
   title:              z.string().min(1),
-  type:               z.enum([ProblemType.Coding, ProblemType.Mcq, ProblemType.Trick]).optional(),
+  type:               z.enum([ProblemType.Coding, ProblemType.Mcq, ProblemType.Trick, ProblemType.Debug]).optional(),
   category:           z.string().min(1),
   difficulty:         z.enum([Difficulty.Beginner, Difficulty.Easy, Difficulty.Medium, Difficulty.Hard]),
   description:        z.string().optional(),
@@ -112,7 +112,7 @@ export const ProblemListQuerySchema = z.object({
   category: filterValue,
   difficulty: filterValue,
   search: filterValue,
-  type: z.enum(['coding', 'mcq', 'trick', 'quiz']).optional(),
+  type: z.enum(['coding', 'mcq', 'trick', 'debug', 'quiz']).optional(),
   patternTag: filterValue,
   collectionId: filterValue,
   company: filterValue,

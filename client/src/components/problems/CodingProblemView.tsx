@@ -26,6 +26,8 @@ import {
   Lock,
   Layers,
   ArrowRight,
+  Bug,
+  GitCompare,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -59,7 +61,8 @@ import {
 import { Modal } from '@/components/ui/Modal'
 import { Divider } from '@/components/ui/Divider'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
-import { DifficultyBadge, CompanyBadge } from '@/components/ui/Badge'
+import { DifficultyBadge, CompanyBadge, TypeBadge } from '@/components/ui/Badge'
+import { computeLineDiffStats } from '@/utils/debugDiff'
 
 const selectIncrementAttempts = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.incrementAttempts
@@ -156,6 +159,7 @@ export const CodingProblemView = ({
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const isRecallMode = searchParams.get('mode') === 'recall'
+  const isDebugMode = problem.type === 'debug'
   const editorRef = useRef<CodeEditorHandle>(null)
   const pendingSubmission = useRef<PendingSubmission | null>(null)
   const fullTestsCacheRef = useRef<{ problemId: string; payload: SubmitTestsPayload } | null>(null)
@@ -195,6 +199,7 @@ export const CodingProblemView = ({
   )
   const [activeCaseIndex, setActiveCaseIndex] = useState(0)
   const [activeBottomTab, setActiveBottomTab] = useState<'testcase' | 'result'>('testcase')
+  const [diagnosedMetrics, setDiagnosedMetrics] = useState<{ seconds: number; diffLines: number } | null>(null)
   const confettiFired = useRef(false)
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(min-width: 64rem)').matches : false)
@@ -256,6 +261,7 @@ export const CodingProblemView = ({
     setActiveStage(0)
     setShowFollowUpHint(false)
     setShowFollowUpSolution(false)
+    setDiagnosedMetrics(null)
     setTestcases(problem.tests.filter((t) => !t.hidden))
     setActiveCaseIndex(0)
     setUnlockedStage(
@@ -291,6 +297,10 @@ export const CodingProblemView = ({
   }, [handleTerminalMouseMove, handleTerminalMouseUp])
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
+  const debugDiff = useMemo(
+    () => (isDebugMode ? computeLineDiffStats(problem.starterCode, code) : null),
+    [isDebugMode, problem.starterCode, code],
+  )
   const telemetry = useCodingTelemetry(problem, isRecallMode ? 'recall' : 'practice', code)
 
   const handleCodeChange = useCallback(
@@ -653,7 +663,9 @@ export const CodingProblemView = ({
             errorMessage: firstErrorMessage ? firstErrorMessage.slice(0, 500) : undefined,
             codeLines: code.split('\n').length,
             codeChars: code.length,
+            ...(isDebugMode && debugDiff ? { diffLines: debugDiff.changedLines } : {}),
             solveDurationMs: snap.solveDurationMs,
+            ...(isDebugMode ? { timeToDiagnoseMs: snap.solveDurationMs } : {}),
             usedHint: snap.usedHint,
             viewedSolution: snap.viewedSolution,
             usedMentor: snap.usedMentor,
@@ -706,6 +718,14 @@ export const CodingProblemView = ({
       }
 
       if (execution.verdict === 'Accepted') {
+        if (isDebugMode) {
+          setDiagnosedMetrics((prev) =>
+            prev ?? {
+              seconds: telemetry.activeSeconds,
+              diffLines: debugDiff?.changedLines ?? 0,
+            },
+          )
+        }
         if (isRecallMode) {
           setIsRecallSuccess(true)
         } else {
@@ -732,7 +752,7 @@ export const CodingProblemView = ({
     } finally {
       setIsSubmitting(false)
     }
-  }, [problem, activeStage, activeFollowUp, followUps.length, code, isRunning, isSubmitting, isMobile, isRecallMode, telemetry, setActiveBottomTab, setMobileTab])
+  }, [problem, activeStage, activeFollowUp, followUps.length, code, isRunning, isSubmitting, isMobile, isRecallMode, isDebugMode, debugDiff, telemetry, setActiveBottomTab, setMobileTab])
 
   useKeyboardShortcut('Enter', handleSubmit)
   useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })
@@ -1021,6 +1041,7 @@ export const CodingProblemView = ({
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-3">
+                      {isDebugMode && <TypeBadge type="debug" />}
                       <DifficultyBadge difficulty={problem.difficulty} />
                       <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-wider bg-surface-muted/70 px-2.5 py-0.5 rounded-full border border-line font-geist">
                         {problem.patternTag}
@@ -1369,6 +1390,54 @@ export const CodingProblemView = ({
             </div>
           </div>
 
+          {isDebugMode && debugDiff && (
+            <div
+              role="status"
+              className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} flex-wrap items-center justify-between gap-2 px-3 @lg:px-4 py-2 border-b border-accent-red/25 bg-accent-red/[0.06] shrink-0 z-10`}
+            >
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-red/40 bg-accent-red/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-red font-geist shrink-0">
+                  <Bug size={11} />
+                  <span>Debug Mode</span>
+                </span>
+                <span className="text-[11px] text-foreground-muted font-geist truncate">
+                  Diagnose the buggy implementation and fix it with minimal diff.
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <span
+                  title={`+${debugDiff.addedLines} added / -${debugDiff.removedLines} removed vs. original buggy starter code`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tnum ${
+                    debugDiff.changedLines === 0
+                      ? 'border-line bg-surface-elevated/60 text-foreground-muted'
+                      : debugDiff.changedLines <= 6
+                        ? 'border-accent-green/35 bg-accent-green/10 text-accent-green'
+                        : 'border-accent-amber/35 bg-accent-amber/10 text-accent-amber'
+                  }`}
+                >
+                  <GitCompare size={11} />
+                  <span>
+                    Diff: {debugDiff.changedLines} {debugDiff.changedLines === 1 ? 'line' : 'lines'}
+                  </span>
+                </span>
+                <span
+                  title="Active time spent diagnosing this bug"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tnum ${
+                    diagnosedMetrics
+                      ? 'border-accent-green/35 bg-accent-green/10 text-accent-green'
+                      : 'border-accent-red/30 bg-surface-elevated/70 text-foreground'
+                  }`}
+                >
+                  <Clock size={11} className={diagnosedMetrics ? 'text-accent-green' : 'text-accent-red'} />
+                  <span>
+                    {diagnosedMetrics ? 'Diagnosed: ' : 'Diagnose: '}
+                    {formatTimer(diagnosedMetrics ? diagnosedMetrics.seconds : telemetry.activeSeconds)}
+                  </span>
+                </span>
+              </div>
+            </div>
+          )}
+
           {copyStatus === 'error' && (
             <p role="status" className="px-3 py-1 text-xs text-accent-amber">
               Clipboard unavailable. Select and copy the code from the editor.
@@ -1481,8 +1550,19 @@ export const CodingProblemView = ({
                   <span className="text-accent-green text-[10px] font-bold uppercase tracking-[0.1em] font-geist">
                     {activeStage > 0
                       ? `Part ${activeStage + 1} Follow-Up Cleared!`
-                      : 'Accepted — All passed'}
+                      : isDebugMode
+                        ? 'Bug Fixed — All Tests Passed'
+                        : 'Accepted — All passed'}
                   </span>
+                  {isDebugMode && diagnosedMetrics && activeStage === 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-accent-green/35 bg-accent-green/15 text-accent-green text-[10px] font-mono font-bold tnum">
+                      <Bug size={10} />
+                      <span>
+                        Diagnosed in {formatTimer(diagnosedMetrics.seconds)} · {diagnosedMetrics.diffLines}{' '}
+                        {diagnosedMetrics.diffLines === 1 ? 'line' : 'lines'} changed
+                      </span>
+                    </span>
+                  )}
                   {activeStage === 0 && followUps.length > 0 && (
                     <button
                       type="button"

@@ -64,6 +64,7 @@ const STATUS_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
 const TYPE_OPTIONS: readonly { value: ProblemType | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'coding', label: 'Coding' },
+  { value: 'debug', label: 'Debug' },
   { value: 'mcq', label: 'MCQ' },
   { value: 'trick', label: 'Trick' },
 ]

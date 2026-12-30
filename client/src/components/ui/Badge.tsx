@@ -44,6 +44,14 @@ export const CategoryBadge = ({ label, color, className = '' }: CategoryBadgePro
 
 export const TypeBadge = ({ type, className = '' }: TypeBadgeProps): React.JSX.Element | null => {
   if (type === 'coding') return null
+  if (type === 'debug') {
+    return (
+      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-red/35 bg-accent-red/10 text-accent-red ${className}`}>
+        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-red shadow-[0_0_6px_var(--color-accent-red)]" />
+        DEBUG
+      </span>
+    )
+  }
   if (type === 'trick') {
     return (
       <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-amber/30 bg-accent-amber/10 text-accent-amber ${className}`}>

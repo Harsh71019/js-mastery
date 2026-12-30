@@ -28,7 +28,9 @@ export interface CreateSubmissionInput {
   errorMessage?: string
   codeLines?: number
   codeChars?: number
+  diffLines?: number
   solveDurationMs?: number
+  timeToDiagnoseMs?: number
   usedHint?: boolean
   viewedSolution?: boolean
   usedMentor?: boolean
@@ -115,7 +117,9 @@ const saveSubmission = async (
     errorMessage,
     codeLines,
     codeChars,
+    diffLines,
     solveDurationMs,
+    timeToDiagnoseMs,
     usedHint,
     viewedSolution,
     usedMentor,
@@ -170,7 +174,9 @@ const saveSubmission = async (
     errorMessage: errorMessage ? errorMessage.slice(0, 500) : undefined,
     codeLines: typeof codeLines === 'number' ? codeLines : code.split('\n').length,
     codeChars: typeof codeChars === 'number' ? codeChars : code.length,
+    diffLines: typeof diffLines === 'number' && Number.isFinite(diffLines) ? Math.max(0, Math.round(diffLines)) : undefined,
     solveDurationMs: typeof solveDurationMs === 'number' && Number.isFinite(solveDurationMs) ? Math.round(solveDurationMs) : undefined,
+    timeToDiagnoseMs: typeof timeToDiagnoseMs === 'number' && Number.isFinite(timeToDiagnoseMs) ? Math.round(timeToDiagnoseMs) : undefined,
     usedHint,
     viewedSolution,
     usedMentor,
@@ -215,7 +221,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
             title: problem.title,
             category: problem.category,
             difficulty: problem.difficulty,
-            type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+            type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
           },
         )
       } else if (!input.recall) {
@@ -223,7 +229,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
           title: problem.title,
           category: problem.category,
           difficulty: problem.difficulty,
-          type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+          type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
           executionTimeMs: input.executionTimeMs,
           memoryBytes: input.memoryBytes,
           memoryUsageMb: input.memoryUsageMb,
@@ -313,7 +319,7 @@ export const gradeAndSaveComplexity = async (
       reviewInterval: 1,
       recallCount: 0,
       recallSkipped: 0,
-      type: (problem.type as 'coding' | 'mcq' | 'trick') ?? 'coding',
+      type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug') ?? 'coding',
     },
   }
 

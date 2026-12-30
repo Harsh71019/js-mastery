@@ -43,7 +43,7 @@ interface RawApproach {
 interface RawProblem {
   id: string
   title: string
-  type?: 'coding' | 'mcq' | 'trick'
+  type?: 'coding' | 'mcq' | 'trick' | 'debug'
   functionName?: string
   starterCode?: string
   solution?: string
@@ -489,6 +489,41 @@ describe('Problems Dataset Integrity (Run & Submit)', () => {
     }
 
     assert.ok(multiApproachProblems >= 15, `Expected at least 15 multi-approach problems, found ${multiApproachProblems}`)
+    assert.deepEqual(failures, [])
+  })
+
+  it('validates all debug problems have realistic 30-60 line buggy starterCode that fails tests until fixed', async () => {
+    const debugProblems = allProblems.filter(({ problem }) => problem.type === 'debug')
+    assert.ok(debugProblems.length >= 5, `Expected at least 5 debug problems, found ${debugProblems.length}`)
+
+    const failures: string[] = []
+
+    for (const { file, problem } of debugProblems) {
+      const starterLines = (problem.starterCode ?? '').split('\n').length
+      if (starterLines < 30 || starterLines > 60) {
+        failures.push(`[${file}] ${problem.id}: starterCode has ${starterLines} lines (expected 30-60)`)
+      }
+
+      if ((problem.starterCode ?? '').trim() === (problem.solution ?? '').trim()) {
+        failures.push(`[${file}] ${problem.id}: starterCode is identical to solution`)
+        continue
+      }
+
+      const doc = new Problem(problem)
+      const persisted = doc.toObject() as unknown as RawProblem
+      const fullTests = persisted.tests ?? []
+
+      const buggyFailures = await executeProblemTests(persisted, fullTests, persisted.starterCode)
+      if (buggyFailures.length === 0) {
+        failures.push(`[${file}] ${problem.id}: buggy starterCode unexpectedly passed all tests`)
+      }
+
+      const fixedFailures = await executeProblemTests(persisted, fullTests, persisted.solution)
+      if (fixedFailures.length > 0) {
+        failures.push(`[${file}] ${problem.id} (FIXED): ${fixedFailures.join(' | ')}`)
+      }
+    }
+
     assert.deepEqual(failures, [])
   })
 })

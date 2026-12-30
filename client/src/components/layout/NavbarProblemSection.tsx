@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react'
 import { useProblem } from '@/hooks/useProblem'
-import { DifficultyBadge } from '@/components/ui/Badge'
+import { DifficultyBadge, TypeBadge } from '@/components/ui/Badge'
 import { BookmarkListButton } from '@/components/problems/BookmarkListButton'
 import { TechnicalBreadcrumbs } from '@/components/ui/TechnicalBreadcrumbs'
 import { CATEGORIES } from '@/data/categories'
@@ -69,6 +69,7 @@ export const NavbarProblemSection = ({ id }: NavbarProblemSectionProps): React.J
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <div className="hidden lg:flex items-center gap-2 pr-3 border-r border-line">
+          {problem.type === 'debug' && <TypeBadge type="debug" />}
           <DifficultyBadge difficulty={problem.difficulty} />
           <span className="hidden xl:inline-flex items-center text-foreground-muted text-[10px] font-semibold uppercase tracking-wider bg-surface-muted/70 border border-line rounded-full px-2.5 py-0.5 font-geist">
             {problem.patternTag}

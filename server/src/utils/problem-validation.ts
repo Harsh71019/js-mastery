@@ -196,8 +196,22 @@ const validateTrickFields = (doc: Record<string, unknown>): ValidationError[] =>
   return errors
 }
 
+const validateDebugFields = (doc: Record<string, unknown>): ValidationError[] => {
+  const errors = validateCodingFields(doc)
+  if (
+    typeof doc.starterCode === 'string' &&
+    typeof doc.solution === 'string' &&
+    doc.starterCode.trim() &&
+    doc.starterCode.trim() === doc.solution.trim()
+  ) {
+    errors.push({ field: 'starterCode', message: 'debug starterCode must differ from solution' })
+  }
+  return errors
+}
+
 export const validateProblem = (doc: Record<string, unknown>): ValidationError[] => {
   if (doc.type === 'trick') return validateTrickFields(doc)
   if (doc.type === 'mcq')   return validateMcqFields(doc)
+  if (doc.type === 'debug') return validateDebugFields(doc)
   return validateCodingFields(doc)
 }
