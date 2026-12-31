@@ -11,13 +11,15 @@ export type SpotlightCardProps = Readonly<{
 
 export function SpotlightCard({
   as: Tag = 'div',
-  spotlightColor: _spotlightColor,
-  spotlightSize: _spotlightSize,
+  spotlightColor,
+  spotlightSize,
   hoverable = true,
   className = '',
   children,
   ...rest
 }: SpotlightCardProps): ReactNode {
+  void spotlightColor
+  void spotlightSize
   return (
     <Tag
       className={[

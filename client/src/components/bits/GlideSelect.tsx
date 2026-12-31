@@ -92,7 +92,8 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   const [inner, setInner] = useState(defaultValue ?? '')
   const current = value ?? inner
   const selected = items.findIndex((it) => it.value === current)
-  const [openState, setOpenState] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const openState = isOpen && !disabled
   const [active, setActive] = useState<number | null>(null)
   const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({
     top: 0,
@@ -152,7 +153,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
       const inRoot = rootRef.current?.contains(target) ?? false
       const inMenu = menuRef.current?.contains(target) ?? false
       if (!inRoot && !inMenu) {
-        setOpenState(false)
+        setIsOpen(false)
         setActive(null)
       }
     }
@@ -166,21 +167,14 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     }
   }, [openState, updateMenuPosition])
 
-  useEffect(() => {
-    if (disabled && openState) {
-      setOpenState(false)
-      setActive(null)
-    }
-  }, [disabled, openState])
-
   const openMenu = (): void => {
     if (disabled || !items.length) return
     setActive(selected >= 0 ? selected : 0)
-    setOpenState(true)
+    setIsOpen(true)
   }
 
   const closeMenu = (): void => {
-    setOpenState(false)
+    setIsOpen(false)
     setActive(null)
   }
 

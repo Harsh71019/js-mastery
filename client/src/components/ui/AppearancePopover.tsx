@@ -18,9 +18,7 @@ export const AppearancePopover = ({
   const containerRef = useRef<HTMLDivElement>(null)
 
   const accent = useAppearanceStore((s) => s.accent)
-  const cardOpacity = useAppearanceStore((s) => s.cardOpacity)
   const setAccent = useAppearanceStore((s) => s.setAccent)
-  const setCardOpacity = useAppearanceStore((s) => s.setCardOpacity)
   const resetAppearance = useAppearanceStore((s) => s.resetAppearance)
 
   useEffect(() => {
@@ -86,7 +84,7 @@ export const AppearancePopover = ({
           </div>
 
           {/* Accent Picker */}
-          <div className="mb-3.5">
+          <div>
             <span className="mb-2 block font-geist text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-muted">
               Accent
             </span>
@@ -113,38 +111,6 @@ export const AppearancePopover = ({
                 )
               })}
             </div>
-          </div>
-
-          {/* Panel Opacity Slider */}
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label
-                htmlFor="card-opacity-slider"
-                className="font-geist text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-muted"
-              >
-                Panel Opacity
-              </label>
-              <span className="font-geist text-[11px] font-semibold text-foreground tnum">
-                {cardOpacity}%
-              </span>
-            </div>
-            <input
-              id="card-opacity-slider"
-              type="range"
-              min={40}
-              max={100}
-              step={2}
-              value={cardOpacity}
-              onChange={(e) => setCardOpacity(Number(e.target.value))}
-              className="range-slider"
-              style={
-                {
-                  '--control-value': cardOpacity,
-                  '--attr-min': 40,
-                  '--attr-max': 100,
-                } as React.CSSProperties
-              }
-            />
           </div>
         </div>
       )}

@@ -12,5 +12,6 @@ export interface AuroraProps {
 }
 
 export function Aurora(_props: AuroraProps): ReactNode {
+  void _props
   return null
 }

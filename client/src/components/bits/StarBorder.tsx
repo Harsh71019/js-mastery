@@ -37,24 +37,40 @@ const StarBorder = <T extends React.ElementType = 'button'>({
   children,
   className = '',
   style,
-  color: _color,
-  trailColor: _trailColor,
-  duration: _duration,
-  thickness: _thickness,
-  radius: _radius,
-  trailLength: _trailLength,
-  stars: _stars,
-  glow: _glow,
-  sparkle: _sparkle,
-  direction: _direction,
-  hover: _hover,
-  clickPulse: _clickPulse,
-  theme: _theme,
-  backgroundColor: _backgroundColor,
-  textColor: _textColor,
-  borderColor: _borderColor,
+  color,
+  trailColor,
+  duration,
+  thickness,
+  radius,
+  trailLength,
+  stars,
+  glow,
+  sparkle,
+  direction,
+  hover,
+  clickPulse,
+  theme,
+  backgroundColor,
+  textColor,
+  borderColor,
   ...rest
 }: StarBorderProps<T>): React.ReactNode => {
+  void color
+  void trailColor
+  void duration
+  void thickness
+  void radius
+  void trailLength
+  void stars
+  void glow
+  void sparkle
+  void direction
+  void hover
+  void clickPulse
+  void theme
+  void backgroundColor
+  void textColor
+  void borderColor
   const tag = as || 'button'
   const Component = tag as unknown as React.FC<Record<string, unknown>>
 

@@ -45,9 +45,15 @@ const buildGridData = (days: readonly ActivityDay[]): GridData => {
 
   days.forEach((day, dayIndex) => {
     const month = new Date(day.date + 'T00:00:00Z').getUTCMonth()
+    const colIndex = Math.floor((dayIndex + startOffset) / 7)
     if (!seenMonths.has(month)) {
       seenMonths.add(month)
-      monthLabels.push({ label: MONTHS[month], colIndex: Math.floor((dayIndex + startOffset) / 7) })
+      const prev = monthLabels[monthLabels.length - 1]
+      if (prev && colIndex - prev.colIndex < 3) {
+        if (monthLabels.length === 1) monthLabels.shift()
+        else return
+      }
+      monthLabels.push({ label: MONTHS[month], colIndex })
     }
   })
 

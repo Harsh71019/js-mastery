@@ -83,8 +83,8 @@ export const DifficultyProgression = (): React.JSX.Element => {
     <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 h-full min-h-[240px] sm:min-h-[300px]">
       {!hasData ? (
         <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Plotting difficulty evolution... Verification log empty.
+          <span className="text-xs text-foreground-muted text-center max-w-[220px]">
+            No solved problems yet.
           </span>
         </div>
       ) : (
@@ -118,7 +118,7 @@ export const DifficultyProgression = (): React.JSX.Element => {
           <div className="flex items-center gap-3 sm:gap-6 flex-wrap pt-4 sm:pt-6 border-t border-white/5">
             {LEGEND.map((item) => (
               <div key={item.key} className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.color, boxShadow: `0 0 8px ${item.color}44` }} />
+                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.color }} />
                 <span className="text-[10px] font-bold font-geist text-text-tertiary tracking-widest">{item.label}</span>
               </div>
             ))}
