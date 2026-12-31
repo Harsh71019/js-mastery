@@ -179,9 +179,9 @@ export const TelemetryPage = (): React.JSX.Element => {
         </Card>
       )}
 
-      {/* Main Balanced Two-Column Analytics Grid */}
+      {/* Top Balanced Two-Column Grid: Left (2/3) matches Right (1/3) height */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 relative z-10 items-start">
-        {/* Left Column (2/3): Weakest Patterns, Common Errors, Daily Coding Time */}
+        {/* Left Column (2/3): Weakest Patterns, Common Errors, Editor Activity */}
         <div className="xl:col-span-2 flex flex-col gap-5">
           <section className="flex flex-col gap-2.5">
             <SectionHeader
@@ -192,7 +192,7 @@ export const TelemetryPage = (): React.JSX.Element => {
             />
             <Card className="p-4 flex flex-col gap-3">
               {patternBreakdown.length === 0 ? (
-                <div className="py-6 text-center text-xs text-foreground-muted">
+                <div className="py-5 text-center text-xs text-foreground-muted">
                   Complete coding sessions to rank your weakest patterns automatically.
                 </div>
               ) : (
@@ -252,9 +252,9 @@ export const TelemetryPage = (): React.JSX.Element => {
               accent="purple"
               meta="Most frequent errors"
             />
-            <Card className="p-4 flex flex-col gap-3">
+            <Card className="p-4 flex flex-col gap-2.5">
               {errorDna.length === 0 ? (
-                <div className="py-6 text-center text-xs text-foreground-muted">
+                <div className="py-4 text-center text-xs text-foreground-muted">
                   No runtime or logic errors recorded yet.
                 </div>
               ) : (
@@ -279,255 +279,6 @@ export const TelemetryPage = (): React.JSX.Element => {
             </Card>
           </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-            <section className="flex flex-col gap-2.5">
-              <SectionHeader
-                icon={<TrendingUp size={15} />}
-                title="Daily Coding Time"
-                accent="green"
-                meta="Last 14 active days"
-              />
-              <Card className="p-4 flex-1">
-                {dailyTrend.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-foreground-muted">
-                    Daily coding time appears once sessions are logged.
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    <div className="overflow-x-auto no-scrollbar pb-1">
-                      <div className="flex items-end gap-2 h-36 pt-3 min-w-[260px]">
-                        {dailyTrend.map((day) => {
-                          const heightPct = Math.max(8, Math.round((day.activeMinutes / maxDailyMins) * 100))
-                          const isSelected = selectedDay === day.date
-                          return (
-                            <button
-                              key={day.date}
-                              type="button"
-                              onClick={() => setSelectedDay((prev) => (prev === day.date ? null : day.date))}
-                              className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer focus:outline-none"
-                              title={`${day.date}: ${day.activeMinutes} min active, ${day.solved} solved (${day.independent} solo)`}
-                            >
-                              <span
-                                className={`text-[9px] font-mono transition-opacity tnum ${
-                                  isSelected
-                                    ? 'opacity-100 text-accent-green font-bold'
-                                    : 'text-foreground-muted opacity-0 group-hover:opacity-100'
-                                }`}
-                              >
-                                {day.activeMinutes}m
-                              </span>
-                              <div
-                                className={`w-full max-w-[24px] rounded-t-sm bg-accent-green/80 border transition-colors ${
-                                  isSelected ? 'border-white' : 'border-accent-green/40'
-                                }`}
-                                style={{ height: `${heightPct}%` }}
-                              />
-                              <span className={`text-[9px] font-mono w-full text-center ${isSelected ? 'text-foreground font-bold' : 'text-foreground-muted'}`}>
-                                {day.date.slice(5)}
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                    {(() => {
-                      const activeDay = selectedDay ? dailyTrend.find((d) => d.date === selectedDay) : null
-                      if (!activeDay) return null
-                      return (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[11px]">
-                          <span className="font-semibold text-foreground">{activeDay.date}</span>
-                          <span className="text-foreground-muted font-mono tnum">
-                            <strong className="text-accent-green">{activeDay.activeMinutes}m</strong> active · {activeDay.solved} solved ({activeDay.independent} solo)
-                          </span>
-                        </div>
-                      )
-                    })()}
-                  </div>
-                )}
-              </Card>
-            </section>
-
-            <section className="flex flex-col gap-2.5">
-              <SectionHeader
-                icon={<Flame size={15} />}
-                title="Activity by Hour"
-                accent="amber"
-                meta={peakHour ? `Peak: ${String(peakHour.hour).padStart(2, '0')}:00 (${peakHour.acceptanceRate}% AC)` : 'Hourly distribution'}
-              />
-              <Card className="p-4 flex flex-col gap-3 flex-1">
-                <div className="flex items-end gap-1 h-36 pt-3">
-                  {hourlyPerformance.map((h) => {
-                    const activity = h.sessions + h.submissions
-                    const heightPct = activity > 0 ? Math.max(10, Math.round((activity / maxHourActivity) * 100)) : 4
-                    const isSelected = selectedHour === h.hour
-                    return (
-                      <button
-                        key={h.hour}
-                        type="button"
-                        onClick={() => setSelectedHour((prev) => (prev === h.hour ? null : h.hour))}
-                        className="flex-1 flex flex-col items-center gap-1 h-full justify-end cursor-pointer focus:outline-none"
-                        title={`${String(h.hour).padStart(2, '0')}:00 — ${h.sessions} sessions, ${h.submissions} submissions (${h.acceptanceRate}% AC)`}
-                      >
-                        <div
-                          className={`w-full rounded-t-sm transition-colors ${
-                            isSelected
-                              ? 'bg-accent-amber border border-white/60'
-                              : activity > 0
-                                ? 'bg-accent-amber/80'
-                                : 'bg-surface-elevated'
-                          }`}
-                          style={{ height: `${heightPct}%` }}
-                        />
-                        {h.hour % 4 === 0 ? (
-                          <span className={`text-[9px] font-mono ${isSelected ? 'text-accent-amber font-bold' : 'text-foreground-muted'}`}>
-                            {String(h.hour).padStart(2, '0')}
-                          </span>
-                        ) : (
-                          <span className="text-[9px] text-transparent">.</span>
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-                {(() => {
-                  const activeHour = selectedHour !== null ? hourlyPerformance.find((h) => h.hour === selectedHour) : null
-                  if (!activeHour) return null
-                  return (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[11px]">
-                      <span className="font-semibold text-accent-amber font-mono">{String(activeHour.hour).padStart(2, '0')}:00</span>
-                      <span className="text-foreground-muted font-mono tnum">
-                        {activeHour.sessions} sessions · {activeHour.submissions} submissions ({activeHour.acceptanceRate}% AC)
-                      </span>
-                    </div>
-                  )
-                })()}
-              </Card>
-            </section>
-          </div>
-        </div>
-
-        {/* Right Column (1/3): Independence & Confidence + Editor Activity */}
-        <div className="flex flex-col gap-5">
-          <section className="flex flex-col gap-2.5">
-            <SectionHeader
-              icon={<ShieldCheck size={15} />}
-              title="Independence & Confidence"
-              accent="green"
-            />
-            <Card className="p-4 flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-foreground-muted font-medium">Solve Independence</span>
-                  <span className="text-foreground-muted font-mono text-[11px]">{independence.totalSolvedSessions} solved</span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden flex">
-                  <div className="bg-accent-green h-full transition-all" style={{ width: `${soloPct}%` }} title={`Solo: ${soloPct}%`} />
-                  <div className="bg-accent-amber h-full transition-all" style={{ width: `${hintPct}%` }} title={`Hint-Assisted: ${hintPct}%`} />
-                  <div className="bg-accent-red h-full transition-all" style={{ width: `${peekPct}%` }} title={`Solution Peeked: ${peekPct}%`} />
-                </div>
-                <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                  <div className="rounded-lg bg-accent-green/5 border border-accent-green/20 p-2">
-                    <div className="text-[10px] font-medium text-accent-green">Solo</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{independence.independent}</div>
-                  </div>
-                  <div className="rounded-lg bg-accent-amber/5 border border-accent-amber/20 p-2">
-                    <div className="text-[10px] font-medium text-accent-amber">Hint</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{independence.hintAssisted}</div>
-                  </div>
-                  <div className="rounded-lg bg-accent-red/5 border border-accent-red/20 p-2">
-                    <div className="text-[10px] font-medium text-accent-red">Peeked</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{independence.solutionPeeked}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border-t border-line pt-3.5 flex flex-col gap-2">
-                <span className="text-xs font-medium text-foreground-muted">
-                  Post-Solve Confidence
-                </span>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                    <div className="text-[10px] text-accent-red font-medium">Shaky</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.shaky}</div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                    <div className="text-[10px] text-accent font-medium">Solid</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.solid}</div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                    <div className="text-[10px] text-accent-green font-medium">Mastered</div>
-                    <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.mastered}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border-t border-line pt-3.5 flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-foreground-muted">
-                  Approach Breakdown
-                </span>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-foreground-muted">
-                  <span>Optimal: <strong className="text-accent-green">{reflections.approach.optimal}</strong></span>
-                  <span>Brute: <strong className="text-accent-amber">{reflections.approach['brute-force']}</strong></span>
-                  <span>Hint: <strong className="text-accent-purple">{reflections.approach['needed-hint']}</strong></span>
-                </div>
-              </div>
-
-              {complexity && (
-                <div className="border-t border-line pt-3.5 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground-muted">
-                      Big-O Quiz Accuracy
-                    </span>
-                    <span className="text-[11px] font-mono text-foreground-muted">
-                      {complexity.totalGraded} graded
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent-green font-medium">Both</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.accuracyRate}%</div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent font-medium">Time</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.timeAccuracyRate}%</div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent-purple font-medium">Space</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.spaceAccuracyRate}%</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {followUps && (
-                <div className="border-t border-line pt-3.5 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground-muted">
-                      Follow-Up Drills
-                    </span>
-                    <span className="text-[11px] font-mono text-foreground-muted">
-                      {followUps.totalPassed}/{followUps.totalAttempts} passed
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent-amber font-medium">Pass Rate</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.passRate}%</div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent-green font-medium">Cleared</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.sessionsPassed}</div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-surface-muted border border-line">
-                      <div className="text-[10px] text-accent font-medium">Unlock→Pass</div>
-                      <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.completionRate}%</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Card>
-          </section>
-
           <section className="flex flex-col gap-2.5">
             <SectionHeader
               icon={<Keyboard size={15} />}
@@ -535,7 +286,7 @@ export const TelemetryPage = (): React.JSX.Element => {
               accent="blue"
               meta="Keystrokes, runs & focus"
             />
-            <Card className="p-4 grid grid-cols-2 gap-2.5">
+            <Card className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div className="p-3 rounded-lg bg-surface-muted border border-line flex flex-col gap-0.5">
                 <span className="text-[10px] font-medium text-foreground-muted flex items-center gap-1">
                   <Keyboard size={11} /> Keystrokes
@@ -587,6 +338,254 @@ export const TelemetryPage = (): React.JSX.Element => {
             </Card>
           </section>
         </div>
+
+        {/* Right Column (1/3): Independence & Confidence */}
+        <section className="flex flex-col gap-2.5">
+          <SectionHeader
+            icon={<ShieldCheck size={15} />}
+            title="Independence & Confidence"
+            accent="green"
+          />
+          <Card className="p-4 flex flex-col gap-3.5">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-foreground-muted font-medium">Solve Independence</span>
+                <span className="text-foreground-muted font-mono text-[11px]">{independence.totalSolvedSessions} solved</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden flex">
+                <div className="bg-accent-green h-full transition-all" style={{ width: `${soloPct}%` }} title={`Solo: ${soloPct}%`} />
+                <div className="bg-accent-amber h-full transition-all" style={{ width: `${hintPct}%` }} title={`Hint-Assisted: ${hintPct}%`} />
+                <div className="bg-accent-red h-full transition-all" style={{ width: `${peekPct}%` }} title={`Solution Peeked: ${peekPct}%`} />
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+                <div className="rounded-lg bg-accent-green/5 border border-accent-green/20 p-2">
+                  <div className="text-[10px] font-medium text-accent-green">Solo</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.independent}</div>
+                </div>
+                <div className="rounded-lg bg-accent-amber/5 border border-accent-amber/20 p-2">
+                  <div className="text-[10px] font-medium text-accent-amber">Hint</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.hintAssisted}</div>
+                </div>
+                <div className="rounded-lg bg-accent-red/5 border border-accent-red/20 p-2">
+                  <div className="text-[10px] font-medium text-accent-red">Peeked</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{independence.solutionPeeked}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-line pt-3 flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-foreground-muted">
+                Post-Solve Confidence
+              </span>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                  <div className="text-[10px] text-accent-red font-medium">Shaky</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.shaky}</div>
+                </div>
+                <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                  <div className="text-[10px] text-accent font-medium">Solid</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.solid}</div>
+                </div>
+                <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                  <div className="text-[10px] text-accent-green font-medium">Mastered</div>
+                  <div className="text-base font-bold font-mono text-foreground tnum">{reflections.confidence.mastered}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-line pt-3 flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-foreground-muted">
+                Approach Breakdown
+              </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-foreground-muted">
+                <span>Optimal: <strong className="text-accent-green">{reflections.approach.optimal}</strong></span>
+                <span>Brute: <strong className="text-accent-amber">{reflections.approach['brute-force']}</strong></span>
+                <span>Hint: <strong className="text-accent-purple">{reflections.approach['needed-hint']}</strong></span>
+              </div>
+            </div>
+
+            {complexity && (
+              <div className="border-t border-line pt-3 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-foreground-muted">
+                    Big-O Quiz Accuracy
+                  </span>
+                  <span className="text-[11px] font-mono text-foreground-muted">
+                    {complexity.totalGraded} graded
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent-green font-medium">Both</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.accuracyRate}%</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent font-medium">Time</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.timeAccuracyRate}%</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent-purple font-medium">Space</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{complexity.spaceAccuracyRate}%</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {followUps && (
+              <div className="border-t border-line pt-3 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-foreground-muted">
+                    Follow-Up Drills
+                  </span>
+                  <span className="text-[11px] font-mono text-foreground-muted">
+                    {followUps.totalPassed}/{followUps.totalAttempts} passed
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent-amber font-medium">Pass Rate</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.passRate}%</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent-green font-medium">Cleared</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.sessionsPassed}</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-muted border border-line">
+                    <div className="text-[10px] text-accent font-medium">Unlock→Pass</div>
+                    <div className="text-sm font-bold font-mono text-foreground tnum">{followUps.completionRate}%</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Card>
+        </section>
+      </div>
+
+      {/* Balanced 50/50 Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 relative z-10 items-stretch">
+        <section className="flex flex-col gap-2.5">
+          <SectionHeader
+            icon={<TrendingUp size={15} />}
+            title="Daily Coding Time"
+            accent="green"
+            meta="Last 14 active days"
+          />
+          <Card className="p-4 flex-1">
+            {dailyTrend.length === 0 ? (
+              <div className="py-6 text-center text-xs text-foreground-muted">
+                Daily coding time appears once sessions are logged.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div className="overflow-x-auto no-scrollbar pb-1">
+                  <div className="flex items-end gap-2 h-36 pt-3 min-w-[260px]">
+                    {dailyTrend.map((day) => {
+                      const heightPct = Math.max(8, Math.round((day.activeMinutes / maxDailyMins) * 100))
+                      const isSelected = selectedDay === day.date
+                      return (
+                        <button
+                          key={day.date}
+                          type="button"
+                          onClick={() => setSelectedDay((prev) => (prev === day.date ? null : day.date))}
+                          className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer focus:outline-none"
+                          title={`${day.date}: ${day.activeMinutes} min active, ${day.solved} solved (${day.independent} solo)`}
+                        >
+                          <span
+                            className={`text-[9px] font-mono transition-opacity tnum ${
+                              isSelected
+                                ? 'opacity-100 text-accent-green font-bold'
+                                : 'text-foreground-muted opacity-0 group-hover:opacity-100'
+                            }`}
+                          >
+                            {day.activeMinutes}m
+                          </span>
+                          <div
+                            className={`w-full max-w-[24px] rounded-t-sm bg-accent-green/80 border transition-colors ${
+                              isSelected ? 'border-white' : 'border-accent-green/40'
+                            }`}
+                            style={{ height: `${heightPct}%` }}
+                          />
+                          <span className={`text-[9px] font-mono w-full text-center ${isSelected ? 'text-foreground font-bold' : 'text-foreground-muted'}`}>
+                            {day.date.slice(5)}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                {(() => {
+                  const activeDay = selectedDay ? dailyTrend.find((d) => d.date === selectedDay) : null
+                  if (!activeDay) return null
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[11px]">
+                      <span className="font-semibold text-foreground">{activeDay.date}</span>
+                      <span className="text-foreground-muted font-mono tnum">
+                        <strong className="text-accent-green">{activeDay.activeMinutes}m</strong> active · {activeDay.solved} solved ({activeDay.independent} solo)
+                      </span>
+                    </div>
+                  )
+                })()}
+              </div>
+            )}
+          </Card>
+        </section>
+
+        <section className="flex flex-col gap-2.5">
+          <SectionHeader
+            icon={<Flame size={15} />}
+            title="Activity by Hour"
+            accent="amber"
+            meta={peakHour ? `Peak: ${String(peakHour.hour).padStart(2, '0')}:00 (${peakHour.acceptanceRate}% AC)` : 'Hourly distribution'}
+          />
+          <Card className="p-4 flex flex-col gap-3 flex-1">
+            <div className="flex items-end gap-1 h-36 pt-3">
+              {hourlyPerformance.map((h) => {
+                const activity = h.sessions + h.submissions
+                const heightPct = activity > 0 ? Math.max(10, Math.round((activity / maxHourActivity) * 100)) : 4
+                const isSelected = selectedHour === h.hour
+                return (
+                  <button
+                    key={h.hour}
+                    type="button"
+                    onClick={() => setSelectedHour((prev) => (prev === h.hour ? null : h.hour))}
+                    className="flex-1 flex flex-col items-center gap-1 h-full justify-end cursor-pointer focus:outline-none"
+                    title={`${String(h.hour).padStart(2, '0')}:00 — ${h.sessions} sessions, ${h.submissions} submissions (${h.acceptanceRate}% AC)`}
+                  >
+                    <div
+                      className={`w-full rounded-t-sm transition-colors ${
+                        isSelected
+                          ? 'bg-accent-amber border border-white/60'
+                          : activity > 0
+                            ? 'bg-accent-amber/80'
+                            : 'bg-surface-elevated'
+                      }`}
+                      style={{ height: `${heightPct}%` }}
+                    />
+                    {h.hour % 4 === 0 ? (
+                      <span className={`text-[9px] font-mono ${isSelected ? 'text-accent-amber font-bold' : 'text-foreground-muted'}`}>
+                        {String(h.hour).padStart(2, '0')}
+                      </span>
+                    ) : (
+                      <span className="text-[9px] text-transparent">.</span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            {(() => {
+              const activeHour = selectedHour !== null ? hourlyPerformance.find((h) => h.hour === selectedHour) : null
+              if (!activeHour) return null
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[11px]">
+                  <span className="font-semibold text-accent-amber font-mono">{String(activeHour.hour).padStart(2, '0')}:00</span>
+                  <span className="text-foreground-muted font-mono tnum">
+                    {activeHour.sessions} sessions · {activeHour.submissions} submissions ({activeHour.acceptanceRate}% AC)
+                  </span>
+                </div>
+              )
+            })()}
+          </Card>
+        </section>
       </div>
 
       {/* Row 4: Recent Coding Sessions Log */}
