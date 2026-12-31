@@ -57,11 +57,15 @@ export const SolutionPanel = ({
   }, [])
 
   const hasApproaches = Boolean(approaches && approaches.length > 0)
+  const [prevSolution, setPrevSolution] = useState(solution)
+  const [prevApproaches, setPrevApproaches] = useState(approaches)
 
-  useEffect(() => {
+  if (solution !== prevSolution || approaches !== prevApproaches) {
+    setPrevSolution(solution)
+    setPrevApproaches(approaches)
     setActiveIndex(0)
     setCopied(false)
-  }, [solution, approaches])
+  }
 
   if (!isSolved && !hasAttempted) {
     return (

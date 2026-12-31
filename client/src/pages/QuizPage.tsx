@@ -145,12 +145,13 @@ export const QuizPage = (): React.JSX.Element => {
         </div>
         
         <div className="flex flex-col">
-          <div className="glass-card rounded-t-3xl border-b-0 relative z-20">
+          <div className="glass-card rounded-t-lg border-b-0 relative z-20">
             <FilterBar
               filters={filters}
               resultCount={pagination.total}
               onFiltersChange={handleFiltersChange}
               hideTypeFilter
+              itemLabel="Quizzes"
             />
           </div>
           <ProblemTable

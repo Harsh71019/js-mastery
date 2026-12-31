@@ -62,7 +62,7 @@ export const PatternPage = (): React.JSX.Element => {
       <PatternTemplatePanel patternTag={tag} />
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-2xl border-b-0 relative z-20">
+        <div className="glass-card rounded-t-lg border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

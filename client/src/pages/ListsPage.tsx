@@ -222,7 +222,7 @@ export const ListsPage = (): React.JSX.Element => {
         {/* Right Panel: Selected List Detail */}
         <div className="lg:col-span-8 flex flex-col">
           {activeList && activeColorMeta && (
-            <div className="glass-card rounded-t-3xl border-b-0 p-5 flex flex-col gap-4">
+            <div className="glass-card rounded-t-lg border-b-0 p-5 flex flex-col gap-4">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                   <span
@@ -322,7 +322,7 @@ export const ListsPage = (): React.JSX.Element => {
           )}
 
           {!isProblemsLoading && !problemsError && problems.length === 0 ? (
-            <div className="glass-card flex flex-col items-center justify-center py-20 rounded-b-3xl border-t-0 px-4 text-center gap-3">
+            <div className="glass-card flex flex-col items-center justify-center py-20 rounded-b-lg border-t-0 px-4 text-center gap-3">
               <Bookmark size={28} className="text-white/20" />
               <p className="text-foreground-muted font-bold uppercase tracking-widest text-xs font-geist">
                 This list is empty

@@ -1,4 +1,5 @@
 import React from 'react'
+import { CheckCircle2 } from 'lucide-react'
 import { useReviewQueue } from '@/hooks/useReviewQueue'
 import { ReviewCard } from '@/components/review/ReviewCard'
 import { PageContainer } from '@/components/ui/PageContainer'
@@ -43,7 +44,7 @@ export const ReviewPage = (): React.JSX.Element => {
         <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center max-w-md mx-auto">
           <div className="glass-card w-20 h-20 rounded-3xl flex items-center justify-center relative group">
             <div className="absolute inset-0 bg-accent-green/15 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-            <span className="text-3xl relative z-10">🎉</span>
+            <CheckCircle2 size={32} className="text-accent-green relative z-10" />
           </div>
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">

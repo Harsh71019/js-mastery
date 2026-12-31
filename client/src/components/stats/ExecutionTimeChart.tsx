@@ -54,8 +54,8 @@ export const ExecutionTimeChart = ({ entries }: ExecutionTimeChartProps): React.
 
   if (entries.length === 0) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist animate-pulse">
+      <div className="flex items-center justify-center py-6">
+        <p className="text-xs text-foreground-muted">
           No run times recorded yet.
         </p>
       </div>

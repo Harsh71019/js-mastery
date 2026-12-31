@@ -54,19 +54,19 @@ export const RevisitRate = (): React.JSX.Element => {
   const worstEntry = categories.find((c) => c.solvedVisits > 0 && c.ratio > 3.0)
 
   return (
-    <Card className="p-8 bg-white/[0.01] flex flex-col gap-6 h-full min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-4 h-full">
       {isLoading ? (
-        <div className="h-full flex flex-col items-center justify-center gap-4">
-          <div className="w-8 h-8 border-2 border-dashed border-accent-blue/20 rounded-full animate-spin" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary animate-pulse">Loading revisit rates...</span>
+        <div className="py-6 flex-1 flex flex-col items-center justify-center gap-2">
+          <div className="w-5 h-5 border-2 border-line border-t-accent rounded-full animate-spin" />
+          <span className="text-xs text-foreground-muted">Loading revisit rates...</span>
         </div>
       ) : error ? (
-        <div className="h-full flex items-center justify-center text-accent-red text-[10px] font-bold uppercase tracking-widest bg-accent-red/5 rounded-lg border border-accent-red/20 p-8 text-center">
+        <div className="py-6 flex-1 flex items-center justify-center text-accent-red text-xs bg-accent-red/5 rounded-lg border border-accent-red/20 px-4 text-center">
           Failed to load: {error}
         </div>
       ) : categories.length === 0 ? (
-        <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
+        <div className="py-6 flex-1 flex items-center justify-center">
+          <span className="text-xs text-foreground-muted text-center max-w-[220px]">
             Solve and revisit problems to track your revisit rate.
           </span>
         </div>

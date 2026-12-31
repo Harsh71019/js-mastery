@@ -59,7 +59,7 @@ export const StatsPage = (): React.JSX.Element => {
   }, [solvedProblems])
 
   return (
-    <PageContainer className="flex flex-col gap-5 relative pb-32">
+    <PageContainer className="flex flex-col gap-4 relative pb-10">
       {/* Tab Selectors */}
       <div className="relative z-10 flex justify-start">
         <Tabs
@@ -72,20 +72,20 @@ export const StatsPage = (): React.JSX.Element => {
       {/* Tab Panels */}
       <div className="relative z-10">
         {activeTab === 'activity' && (
-          <div className="flex flex-col gap-10">
-            {/* Temporal Activity Matrix */}
-            <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
+            {/* Activity Heatmap */}
+            <section className="flex flex-col gap-2.5">
               <SectionHeader
-                icon={<Activity size={16} />}
+                icon={<Activity size={15} />}
                 title="Activity Heatmap"
                 accent="green"
                 meta="Last 52 weeks"
               />
-              <Card className="p-4 sm:p-8 bg-white/[0.01]">
+              <Card className="p-4 sm:p-5">
                 {activity.isLoading ? (
-                  <div className="h-32 flex flex-col items-center justify-center gap-4">
-                    <div className="w-8 h-8 border-2 border-dashed border-accent-green/20 rounded-full animate-spin" />
-                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Loading activity...</span>
+                  <div className="h-24 flex flex-col items-center justify-center gap-2">
+                    <div className="w-5 h-5 border-2 border-line border-t-accent-green rounded-full animate-spin" />
+                    <span className="text-xs text-foreground-muted">Loading activity...</span>
                   </div>
                 ) : (
                   <ActivityGraph days={activity.days} totalSolvedInWindow={activity.totalSolvedInWindow} />
@@ -94,19 +94,19 @@ export const StatsPage = (): React.JSX.Element => {
             </section>
 
             {/* Consistency & Peak Window Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-              <section className="xl:col-span-2 flex flex-col gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
+              <section className="xl:col-span-2 flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<TrendingUp size={16} />}
+                  icon={<TrendingUp size={15} />}
                   title="Consistency"
                   accent="green"
                 />
                 <ConsistencyScore />
               </section>
               
-              <section className="flex flex-col gap-4">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<Calendar size={16} />}
+                  icon={<Calendar size={15} />}
                   title="Most Active Day"
                   accent="green"
                 />
@@ -115,9 +115,9 @@ export const StatsPage = (): React.JSX.Element => {
             </div>
 
             {/* Category Timeline */}
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-2.5">
               <SectionHeader
-                icon={<GitBranch size={16} />}
+                icon={<GitBranch size={15} />}
                 title="Category Timeline"
                 accent="blue"
               />
@@ -127,23 +127,23 @@ export const StatsPage = (): React.JSX.Element => {
         )}
 
         {activeTab === 'performance' && (
-          <div className="flex flex-col gap-10">
-            {/* Neural & Mastery Row */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-              <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
+            {/* Skill Breakdown & Solve Breakdown */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<Zap size={16} />}
+                  icon={<Zap size={15} />}
                   title="Skill Breakdown"
                   accent="purple"
                 />
-                <Card spotlightColor="#9b7bff" className="p-4 sm:p-6 flex-1 flex items-center justify-center relative overflow-visible">
-                  <MasteryRadar scores={coverage} size={260} />
+                <Card className="p-4 flex-1 flex items-center justify-center relative overflow-visible">
+                  <MasteryRadar scores={coverage} size={220} />
                 </Card>
               </section>
 
-              <section className="xl:col-span-2 flex flex-col gap-4">
+              <section className="xl:col-span-2 flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<BarChart3 size={16} />}
+                  icon={<BarChart3 size={15} />}
                   title="Solve Breakdown"
                   accent="amber"
                 />
@@ -152,19 +152,19 @@ export const StatsPage = (): React.JSX.Element => {
             </div>
 
             {/* Speed & Difficulty Progression */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <section className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<TrendingUp size={16} />}
+                  icon={<TrendingUp size={15} />}
                   title="Run Time Trend"
                   accent="blue"
                 />
                 <SpeedTrend />
               </section>
 
-              <section className="flex flex-col gap-4">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<LineChart size={16} />}
+                  icon={<LineChart size={15} />}
                   title="Difficulty Over Time"
                   accent="purple"
                 />
@@ -173,9 +173,9 @@ export const StatsPage = (): React.JSX.Element => {
             </div>
 
             {/* Topic Progress */}
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-2.5">
               <SectionHeader
-                icon={<Grid size={16} />}
+                icon={<Grid size={15} />}
                 title="Topic Progress"
                 accent="green"
               />
@@ -183,21 +183,21 @@ export const StatsPage = (): React.JSX.Element => {
             </section>
 
             {/* Run Times */}
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-2.5">
               <SectionHeader
-                icon={<Clock size={16} />}
+                icon={<Clock size={15} />}
                 title="Run Times"
                 accent="blue"
                 meta="ms"
               />
-              <Card className="p-4 sm:p-8 bg-white/[0.01]">
+              <Card className="p-4 sm:p-5">
                 {executionTimes.isLoading ? (
-                  <div className="h-32 flex flex-col items-center justify-center gap-4">
-                    <div className="w-8 h-8 border-2 border-dashed border-accent-blue/20 rounded-full animate-spin" />
-                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Loading run times...</span>
+                  <div className="h-24 flex flex-col items-center justify-center gap-2">
+                    <div className="w-5 h-5 border-2 border-line border-t-accent-blue rounded-full animate-spin" />
+                    <span className="text-xs text-foreground-muted">Loading run times...</span>
                   </div>
                 ) : executionTimes.error ? (
-                  <div className="h-32 flex items-center justify-center text-accent-red text-[10px] font-bold uppercase tracking-widest bg-accent-red/5 rounded-lg border border-accent-red/20">
+                  <div className="py-6 flex items-center justify-center text-accent-red text-xs bg-accent-red/5 rounded-lg border border-accent-red/20">
                     {executionTimes.error}
                   </div>
                 ) : (
@@ -209,61 +209,60 @@ export const StatsPage = (): React.JSX.Element => {
         )}
 
         {activeTab === 'recall' && (
-          <div className="flex flex-col gap-10">
-            {/* Recall Mastery */}
-            <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
+            {/* Review Stats */}
+            <section className="flex flex-col gap-2.5">
               <SectionHeader
-                icon={<RefreshCw size={16} />}
+                icon={<RefreshCw size={15} />}
                 title="Review Stats"
                 accent="amber"
               />
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Total Reviews</span>
-                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.totalRecalls}</span>
-                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">Reviews</span>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <Card className="p-4 flex flex-col gap-1">
+                  <span className="text-foreground-muted text-xs font-medium">Total Reviews</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-2xl font-bold text-foreground tnum">{recallStats.totalRecalls}</span>
+                    <span className="text-xs text-accent-amber">Reviews</span>
                   </div>
                 </Card>
-                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Unique Problems Reviewed</span>
-                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.uniqueRecalled}</span>
-                    <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest">Problems</span>
+                <Card className="p-4 flex flex-col gap-1">
+                  <span className="text-foreground-muted text-xs font-medium">Unique Problems Reviewed</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-2xl font-bold text-foreground tnum">{recallStats.uniqueRecalled}</span>
+                    <span className="text-xs text-accent-blue">Problems</span>
                   </div>
                 </Card>
-                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Review Success Rate</span>
-                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                    <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.successRate}%</span>
-                    <span className="text-[10px] font-bold text-accent-green uppercase tracking-widest">Accuracy</span>
+                <Card className="p-4 flex flex-col gap-1">
+                  <span className="text-foreground-muted text-xs font-medium">Review Success Rate</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-2xl font-bold text-foreground tnum">{recallStats.successRate}%</span>
+                    <span className="text-xs text-accent-green">Accuracy</span>
                   </div>
                 </Card>
-                <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-accent-amber/5 blur-3xl rounded-full -mr-16 -mt-16" />
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Most Reviewed</span>
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <span className="text-sm font-bold text-text-primary truncate uppercase tracking-tight">{recallStats.mostRecalledTitle}</span>
-                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">{recallStats.mostRecalledCount} Reviews</span>
+                <Card className="p-4 flex flex-col gap-1">
+                  <span className="text-foreground-muted text-xs font-medium">Most Reviewed</span>
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span className="text-sm font-semibold text-foreground truncate">{recallStats.mostRecalledTitle}</span>
+                    <span className="text-xs text-accent-amber tnum">{recallStats.mostRecalledCount} Reviews</span>
                   </div>
                 </Card>
               </div>
             </section>
 
             {/* Review Health & Revisit Rate */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <section className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<ShieldCheck size={16} />}
+                  icon={<ShieldCheck size={15} />}
                   title="Review Health"
                   accent="amber"
                 />
                 <RepetitionHealth />
               </section>
 
-              <section className="flex flex-col gap-4">
+              <section className="flex flex-col gap-2.5">
                 <SectionHeader
-                  icon={<RefreshCw size={16} />}
+                  icon={<RefreshCw size={15} />}
                   title="Revisit Rate"
                   accent="blue"
                 />

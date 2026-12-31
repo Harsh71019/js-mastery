@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { ArticleQuizQuestionResult } from '@/types/article'
 import type { CategorySlug, Difficulty, ProblemType } from '@/types/problem'
 import { fetchWithRetry } from '@/utils/apiClient'
 
@@ -84,7 +85,7 @@ interface ProgressActions {
   completeArticle:        (id: string) => Promise<void>
   toggleBookmarkArticle:  (id: string) => Promise<void>
   saveArticleNote:        (id: string, note: string) => Promise<void>
-  submitArticleQuiz:      (id: string, answers: number[]) => Promise<{ score: number; total: number; percentage: number; passed: boolean; results: any[] }>
+  submitArticleQuiz:      (id: string, answers: number[]) => Promise<{ score: number; total: number; percentage: number; passed: boolean; results: ArticleQuizQuestionResult[] }>
 }
 
 type ProgressStore = ProgressState & ProgressActions

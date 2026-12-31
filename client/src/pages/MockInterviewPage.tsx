@@ -15,19 +15,25 @@ export const MockInterviewPage = (): React.JSX.Element => {
   const { sessionId } = useParams<{ sessionId?: string }>()
   const navigate = useNavigate()
   const { sessions, activeSession, loading, refresh } = useMockSessionsHistory()
+  const [prevSessionId, setPrevSessionId] = useState<string | undefined>(sessionId)
   const [currentSession, setCurrentSession] = useState<HydratedMockSession | null>(null)
-  const [loadingSession, setLoadingSession] = useState(false)
+  const [loadingSession, setLoadingSession] = useState(Boolean(sessionId))
   const [loadError, setLoadError] = useState<string | null>(null)
 
-  useEffect(() => {
+  if (sessionId !== prevSessionId) {
+    setPrevSessionId(sessionId)
+    setLoadError(null)
     if (!sessionId) {
       setCurrentSession(null)
-      setLoadError(null)
-      return
+      setLoadingSession(false)
+    } else if (currentSession?.session.sessionId !== sessionId) {
+      setLoadingSession(true)
     }
+  }
+
+  useEffect(() => {
+    if (!sessionId) return
     let mounted = true
-    setLoadingSession(true)
-    setLoadError(null)
     getMockSessionApi(sessionId)
       .then((hydrated) => {
         if (mounted) setCurrentSession(hydrated)

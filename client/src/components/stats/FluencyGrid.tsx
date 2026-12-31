@@ -30,8 +30,8 @@ export const FluencyGrid = (): React.JSX.Element => {
   const locked  = fluencies.filter((f) => !f.isStarted)
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 sm:gap-10">
-      <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-10 pb-6 sm:pb-10 border-b border-white/5">
+    <Card className="p-4 sm:p-5 flex flex-col gap-5">
+      <div className="flex flex-col md:flex-row items-center gap-5 pb-5 border-b border-line">
         <ScoreRing score={overallScore} tier={overallTier} />
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex items-center gap-3">
@@ -39,7 +39,7 @@ export const FluencyGrid = (): React.JSX.Element => {
              <div className="h-px bg-white/5 flex-1" />
           </div>
           <p className="text-text-secondary text-xs sm:text-sm font-medium font-geist leading-relaxed max-w-2xl">
-            Overall progress is <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. You&apos;ve started <span className="text-text-primary font-bold">{started.length} categories</span> and solved <span className="text-text-primary font-bold">{started.reduce((s, f) => s + f.solvedCount, 0)} problems</span>.
+            Overall progress is <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. You&apos;ve started <span className="text-text-primary font-bold">{started.length} {started.length === 1 ? 'category' : 'categories'}</span> and solved <span className="text-text-primary font-bold">{(() => { const n = started.reduce((s, f) => s + f.solvedCount, 0); return `${n} ${n === 1 ? 'problem' : 'problems'}` })()}</span>.
           </p>
           <div className="flex flex-wrap gap-4 sm:gap-6 mt-2">
             {(['Fluent', 'Advanced', 'Proficient', 'Learning', 'Novice'] as FluencyTier[]).map((tier) => {
@@ -69,10 +69,10 @@ export const FluencyGrid = (): React.JSX.Element => {
       )}
 
       {locked.length > 0 && (
-        <div className="flex flex-col gap-6 opacity-40 grayscale-[0.5]">
-          <div className="flex items-center gap-3 px-1">
-             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Not Started Yet</span>
-             <div className="h-px bg-white/5 flex-1" />
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-3 px-0.5">
+             <span className="text-xs font-medium text-foreground-muted">Not Started Yet</span>
+             <div className="h-px bg-line flex-1" />
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
             {locked.map((f) => <FluencyCard key={f.slug} fluency={f} />)}
@@ -81,8 +81,8 @@ export const FluencyGrid = (): React.JSX.Element => {
       )}
 
       {started.length === 0 && (
-        <div className="h-32 flex flex-col items-center justify-center gap-3">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[240px]">
+        <div className="py-4 flex items-center justify-center">
+          <span className="text-xs text-foreground-muted text-center">
             No progress yet. Solve a problem to start tracking topics.
           </span>
         </div>

@@ -147,17 +147,18 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       if (!editorMounted || keyBindings !== 'vim' || !editorRef.current) return
       let cancelled = false
       let vimMode: { dispose: () => void } | null = null
+      const statusNode = vimStatusRef.current
 
       void import('monaco-vim').then(({ initVimMode }) => {
         if (cancelled || !editorRef.current) return
-        vimMode = initVimMode(editorRef.current, vimStatusRef.current)
+        vimMode = initVimMode(editorRef.current, statusNode)
       })
 
       return () => {
         cancelled = true
         vimMode?.dispose()
-        if (vimStatusRef.current) {
-          vimStatusRef.current.textContent = ''
+        if (statusNode) {
+          statusNode.textContent = ''
         }
       }
     }, [editorMounted, keyBindings])

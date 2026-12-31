@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Code2, Copy, Check, ChevronDown, ChevronUp, Cpu, HardDrive, ShieldCheck, Sparkles } from 'lucide-react'
 import { PATTERN_TEMPLATES, matchPatternTemplate, type PatternTemplate } from '@/data/patternTemplates'
 import { formatComplexityDisplay } from '@/utils/complexity'
@@ -9,16 +9,17 @@ interface PatternTemplatePanelProps {
 
 export const PatternTemplatePanel = ({ patternTag }: PatternTemplatePanelProps): React.JSX.Element => {
   const matched = matchPatternTemplate(patternTag)
+  const [prevPatternTag, setPrevPatternTag] = useState(patternTag)
   const [selectedId, setSelectedId] = useState<PatternTemplate['id']>(matched?.id ?? PATTERN_TEMPLATES[0]!.id)
   const [isExpanded, setIsExpanded] = useState<boolean>(Boolean(matched))
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
-    const nextMatch = matchPatternTemplate(patternTag)
-    setSelectedId(nextMatch?.id ?? PATTERN_TEMPLATES[0]!.id)
-    setIsExpanded(Boolean(nextMatch))
+  if (patternTag !== prevPatternTag) {
+    setPrevPatternTag(patternTag)
+    setSelectedId(matched?.id ?? PATTERN_TEMPLATES[0]!.id)
+    setIsExpanded(Boolean(matched))
     setCopied(false)
-  }, [patternTag])
+  }
 
   const activeTemplate =
     PATTERN_TEMPLATES.find((t) => t.id === selectedId) ?? PATTERN_TEMPLATES[0]!

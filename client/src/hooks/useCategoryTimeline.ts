@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { differenceInDays, parseISO } from 'date-fns'
+import { differenceInDays, isValid, parseISO } from 'date-fns'
 import { useProgressStore } from '@/store/useProgressStore'
 import { CATEGORIES } from '@/data/categories'
 
@@ -24,16 +24,19 @@ export const useCategoryTimeline = (): CategoryTimelineResult => {
   const solvedProblems = useProgressStore(selectSolvedProblems)
 
   return useMemo((): CategoryTimelineResult => {
-    const entries = Object.values(solvedProblems)
-    if (entries.length === 0) return { categories: [], currentDay: 0 }
+    const validEntries = Object.values(solvedProblems).filter((e) => {
+      if (!e.solvedAt) return false
+      return isValid(parseISO(e.solvedAt))
+    })
+    if (validEntries.length === 0) return { categories: [], currentDay: 0 }
 
     const today = new Date()
-    const allDates = entries.map((e) => parseISO(e.solvedAt))
+    const allDates = validEntries.map((e) => parseISO(e.solvedAt))
     const firstEverDate = allDates.reduce((min, d) => (d < min ? d : min))
     const currentDay = Math.max(1, differenceInDays(today, firstEverDate))
 
     const categoryFirstSolve: Record<string, Date> = {}
-    for (const entry of entries) {
+    for (const entry of validEntries) {
       const slug = entry.category
       if (!slug) continue
       const date = parseISO(entry.solvedAt)
