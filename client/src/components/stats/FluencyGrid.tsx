@@ -39,7 +39,7 @@ export const FluencyGrid = (): React.JSX.Element => {
              <div className="h-px bg-white/5 flex-1" />
           </div>
           <p className="text-text-secondary text-xs sm:text-sm font-medium font-geist leading-relaxed max-w-2xl">
-            Overall progress is <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. You&apos;ve started <span className="text-text-primary font-bold">{started.length} categories</span> and solved <span className="text-text-primary font-bold">{started.reduce((s, f) => s + f.solvedCount, 0)} problems</span>.
+            Overall progress is <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. You&apos;ve started <span className="text-text-primary font-bold">{started.length} {started.length === 1 ? 'category' : 'categories'}</span> and solved <span className="text-text-primary font-bold">{(() => { const n = started.reduce((s, f) => s + f.solvedCount, 0); return `${n} ${n === 1 ? 'problem' : 'problems'}` })()}</span>.
           </p>
           <div className="flex flex-wrap gap-4 sm:gap-6 mt-2">
             {(['Fluent', 'Advanced', 'Proficient', 'Learning', 'Novice'] as FluencyTier[]).map((tier) => {
