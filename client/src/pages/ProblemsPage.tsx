@@ -78,7 +78,7 @@ export const ProblemsPage = (): React.JSX.Element => {
   return (
     <PageContainer className="flex flex-col gap-5 relative pb-20">
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-3xl border-b-0 relative z-20">
+        <div className="glass-card rounded-t-lg border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

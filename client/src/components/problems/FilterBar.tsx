@@ -128,12 +128,12 @@ export const FilterBar = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-6 py-4 border-b border-line bg-surface-muted/40 backdrop-blur-md md:sticky md:top-0 z-10 rounded-t-3xl">
+    <div className="flex flex-col gap-2.5 px-4 py-3 border-b border-line bg-panel md:sticky md:top-0 z-10 rounded-t-lg">
       {/* Top Search & Mobile Action Row */}
-      <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+      <div className="flex items-center gap-2 flex-wrap">
         {/* Search Input with Clear Button */}
         <div className="relative flex-1 min-w-[200px] sm:w-64 sm:flex-initial">
-          <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
+          <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-muted">
             <Search size={14} />
           </div>
           <input
@@ -141,14 +141,14 @@ export const FilterBar = ({
             placeholder="Search problems..."
             value={filters.search}
             onChange={(event) => update({ search: event.target.value })}
-            className="w-full min-h-11 sm:min-h-0 bg-surface-muted/70 border border-line text-foreground text-base sm:text-xs font-geist rounded-full pl-9 pr-11 sm:pr-8 py-2 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all placeholder:text-foreground-muted/60"
+            className="w-full min-h-10 sm:min-h-0 bg-surface-muted border border-line text-foreground text-base sm:text-xs rounded-md pl-8 pr-10 sm:pr-7 py-1.5 hover:border-line-strong focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-colors placeholder:text-foreground-muted/60"
           />
           {filters.search && (
             <button
               type="button"
               onClick={() => update({ search: '' })}
               aria-label="Clear search"
-              className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-6 sm:w-6 flex items-center justify-center text-foreground-muted hover:text-foreground rounded-full cursor-pointer"
+              className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-5 sm:w-5 flex items-center justify-center text-foreground-muted hover:text-foreground rounded-md cursor-pointer"
             >
               <X size={14} className="sm:w-3 sm:h-3" />
             </button>
@@ -159,16 +159,16 @@ export const FilterBar = ({
         <button
           type="button"
           onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
-          className={`md:hidden flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-geist transition-all cursor-pointer active-press ${
+          className={`md:hidden flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
             activeFilterCount > 0 || isMobileFiltersOpen
-              ? 'bg-accent/15 text-accent border-accent/35 shadow-glow-sm'
-              : 'bg-surface-muted/70 text-foreground-muted border-line hover:text-foreground'
+              ? 'bg-accent/15 text-accent border-accent/35'
+              : 'bg-surface-muted text-foreground-muted border-line hover:text-foreground'
           }`}
         >
           <SlidersHorizontal size={13} />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-accent text-accent-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="w-4 h-4 rounded-sm bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -183,7 +183,7 @@ export const FilterBar = ({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-11 sm:min-h-0 items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface-elevated text-xs font-geist transition-colors border border-line hover:border-line-strong cursor-pointer active-press"
+            className="inline-flex min-h-10 sm:min-h-0 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-foreground-muted hover:text-foreground hover:bg-surface-elevated text-xs font-medium transition-colors border border-line hover:border-line-strong cursor-pointer"
             title="Reset all filters"
           >
             <RotateCcw size={12} />
@@ -193,8 +193,8 @@ export const FilterBar = ({
 
         {/* Result Count Pill */}
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-foreground-muted text-[10px] sm:text-[11px] font-bold font-geist px-3 py-1 rounded-full bg-surface-muted/70 border border-line whitespace-nowrap tnum">
-            <span className="text-foreground">{resultCount}</span> Problems
+          <span className="text-foreground-muted text-xs font-medium px-2.5 py-1 rounded-md bg-surface-muted border border-line whitespace-nowrap tnum">
+            <span className="text-foreground font-semibold">{resultCount}</span> Problems
           </span>
         </div>
       </div>
@@ -203,9 +203,9 @@ export const FilterBar = ({
       <div
         className={`${
           isMobileFiltersOpen ? 'flex flex-col max-h-[65dvh] overflow-y-auto' : 'hidden'
-        } md:flex md:flex-row md:flex-wrap md:max-h-none md:overflow-visible items-stretch md:items-center gap-2.5 pt-1 md:pt-0`}
+        } md:flex md:flex-row md:flex-wrap md:max-h-none md:overflow-visible items-stretch md:items-center gap-2 pt-1 md:pt-0`}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Difficulty Select */}
           <Select
             value={filters.difficulty}

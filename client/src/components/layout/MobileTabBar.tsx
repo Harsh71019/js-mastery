@@ -20,36 +20,31 @@ export const MobileTabBar = ({ onOpenDrawer }: MobileTabBarProps): React.JSX.Ele
   const isMoreActive = SECONDARY_ROUTES.some((route) => location.pathname.startsWith(route))
 
   return (
-    <div className="lg:hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <nav
-        aria-label="Mobile Bottom Navigation"
-        className="glass-card pointer-events-auto mx-auto flex h-15 max-w-md items-center justify-around rounded-full px-2 shadow-2xl"
-      >
+    <nav
+      aria-label="Mobile Bottom Navigation"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-muted pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="mx-auto flex h-14 max-w-lg items-center justify-around px-1">
         {PRIMARY_TABS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === '/'}
             className={({ isActive }) =>
-              `relative flex flex-col items-center justify-center flex-1 h-12 rounded-full gap-0.5 transition-all duration-200 select-none cursor-pointer ${
-                isActive ? 'text-foreground' : 'text-foreground-muted hover:text-foreground'
+              `relative flex flex-col items-center justify-center flex-1 h-11 rounded-lg gap-0.5 transition-colors select-none cursor-pointer ${
+                isActive
+                  ? 'border border-line-strong bg-surface-elevated text-foreground'
+                  : 'border border-transparent text-foreground-muted hover:text-foreground'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && (
-                  <span className="absolute inset-x-1.5 inset-y-1 -z-10 rounded-full border border-line-strong bg-surface-elevated/90 shadow-glow-sm" />
-                )}
-                <span
-                  className={`shrink-0 transition-transform duration-200 ${
-                    isActive ? 'scale-105 text-accent' : ''
-                  }`}
-                >
+                <span className={`shrink-0 ${isActive ? 'text-accent' : ''}`}>
                   {item.icon}
                 </span>
                 <span
-                  className={`font-geist text-[9px] font-bold tracking-wider uppercase ${
+                  className={`font-geist text-[9px] font-semibold tracking-wider uppercase ${
                     isActive ? 'text-foreground' : 'text-foreground-muted'
                   }`}
                 >
@@ -63,29 +58,24 @@ export const MobileTabBar = ({ onOpenDrawer }: MobileTabBarProps): React.JSX.Ele
         <button
           type="button"
           onClick={onOpenDrawer}
-          className={`relative flex flex-col items-center justify-center flex-1 h-12 rounded-full gap-0.5 transition-all duration-200 select-none cursor-pointer ${
-            isMoreActive ? 'text-foreground' : 'text-foreground-muted hover:text-foreground'
+          className={`relative flex flex-col items-center justify-center flex-1 h-11 rounded-lg gap-0.5 transition-colors select-none cursor-pointer ${
+            isMoreActive
+              ? 'border border-line-strong bg-surface-elevated text-foreground'
+              : 'border border-transparent text-foreground-muted hover:text-foreground'
           }`}
         >
-          {isMoreActive && (
-            <span className="absolute inset-x-1.5 inset-y-1 -z-10 rounded-full border border-line-strong bg-surface-elevated/90 shadow-glow-sm" />
-          )}
-          <span
-            className={`shrink-0 transition-transform duration-200 ${
-              isMoreActive ? 'scale-105 text-accent' : ''
-            }`}
-          >
+          <span className={`shrink-0 ${isMoreActive ? 'text-accent' : ''}`}>
             <MoreHorizontal size={17} />
           </span>
           <span
-            className={`font-geist text-[9px] font-bold tracking-wider uppercase ${
+            className={`font-geist text-[9px] font-semibold tracking-wider uppercase ${
               isMoreActive ? 'text-foreground' : 'text-foreground-muted'
             }`}
           >
             More
           </span>
         </button>
-      </nav>
-    </div>
+      </div>
+    </nav>
   )
 }

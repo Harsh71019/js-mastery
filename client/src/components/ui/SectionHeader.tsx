@@ -21,16 +21,16 @@ export const SectionHeader = ({ icon, title, accent, meta }: SectionHeaderProps)
   const a = ACCENT[accent]
   return (
     <div className="flex items-center justify-between gap-3 px-1">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border ${a.bg} ${a.border} ${a.text}`}>
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border ${a.bg} ${a.border} ${a.text}`}>
           {icon}
         </div>
-        <h2 className="truncate font-geist text-xs font-bold uppercase tracking-[0.16em] text-foreground">
+        <h2 className="truncate text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
           {title}
         </h2>
       </div>
       {typeof meta === 'string' ? (
-        <span className="shrink-0 font-geist text-[10px] font-bold uppercase tracking-wider text-foreground-muted">
+        <span className="shrink-0 text-[11px] font-medium text-foreground-muted">
           {meta}
         </span>
       ) : (

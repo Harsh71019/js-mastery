@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Palette, RotateCcw, Check } from 'lucide-react'
 import {
   ACCENT_PRESET_OPTIONS,
-  AURORA_PRESET_OPTIONS,
   useAppearanceStore,
 } from '@/store/useAppearanceStore'
 
@@ -18,10 +17,8 @@ export const AppearancePopover = ({
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const auroraPreset = useAppearanceStore((s) => s.auroraPreset)
   const accent = useAppearanceStore((s) => s.accent)
   const cardOpacity = useAppearanceStore((s) => s.cardOpacity)
-  const setAuroraPreset = useAppearanceStore((s) => s.setAuroraPreset)
   const setAccent = useAppearanceStore((s) => s.setAccent)
   const setCardOpacity = useAppearanceStore((s) => s.setCardOpacity)
   const resetAppearance = useAppearanceStore((s) => s.resetAppearance)
@@ -52,11 +49,11 @@ export const AppearancePopover = ({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label="Customize appearance"
-        title="Appearance (Aurora, Accent, Glass)"
-        className={`grid ${compact ? 'h-8 w-8' : 'h-11 w-11 lg:h-9 lg:w-9'} place-items-center rounded-full border transition-all duration-200 cursor-pointer active-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        title="Appearance"
+        className={`grid ${compact ? 'h-8 w-8' : 'h-10 w-10 lg:h-8 lg:w-8'} place-items-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open
-            ? 'border-accent/60 bg-accent/15 text-accent shadow-glow-sm'
-            : 'border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground'
+            ? 'border-accent/60 bg-accent/10 text-accent'
+            : 'border-line bg-surface text-foreground-muted hover:border-line-strong hover:text-foreground'
         }`}
       >
         <Palette size={compact ? 14 : 15} aria-hidden="true" />
@@ -66,14 +63,14 @@ export const AppearancePopover = ({
         <div
           role="dialog"
           aria-label="Appearance settings"
-          className={`glass-card animate-popover-in absolute z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl p-4 shadow-2xl ${
-            placement === 'top-left' ? 'left-0 bottom-12 lg:bottom-11' : 'right-0 top-12 lg:top-11'
+          className={`absolute z-50 w-68 max-w-[calc(100vw-1.5rem)] rounded-lg border border-line-strong bg-surface-elevated p-3.5 shadow-xl ${
+            placement === 'top-left' ? 'left-0 bottom-10' : 'right-0 top-11 lg:top-10'
           }`}
         >
-          <div className="mb-3.5 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-accent shadow-glow-sm" />
-              <span className="font-geist text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">
+              <span className="h-2 w-2 rounded-full bg-accent" />
+              <span className="font-geist text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
                 Appearance
               </span>
             </div>
@@ -81,53 +78,19 @@ export const AppearancePopover = ({
               type="button"
               onClick={resetAppearance}
               title="Reset to defaults"
-              className="inline-flex items-center gap-1 min-h-11 lg:min-h-0 rounded-full border border-line px-3 py-1.5 lg:px-2 lg:py-0.5 font-geist text-[10px] font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 lg:px-2 lg:py-0.5 font-geist text-[10px] font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground cursor-pointer"
             >
               <RotateCcw size={10} aria-hidden="true" />
               Reset
             </button>
           </div>
 
-          {/* Aurora Sky Picker */}
-          <div className="mb-4">
-            <span className="mb-2 block font-geist text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-muted">
-              Aurora Sky
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {AURORA_PRESET_OPTIONS.map((option) => {
-                const active = option.id === auroraPreset
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setAuroraPreset(option.id)}
-                    aria-pressed={active}
-                    className={`flex items-center gap-2 min-h-11 lg:min-h-0 rounded-xl border px-2.5 py-2 lg:py-1.5 text-left transition-all cursor-pointer ${
-                      active
-                        ? 'border-accent/60 bg-surface-elevated/90 text-foreground shadow-glow-sm'
-                        : 'border-line bg-surface-muted/40 text-foreground-muted hover:border-line-strong hover:text-foreground'
-                    }`}
-                  >
-                    <span
-                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20"
-                      style={{
-                        background: `linear-gradient(135deg, ${option.stops[0]}, ${option.stops[1]}, ${option.stops[2]})`,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate text-[11px] font-medium">{option.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
           {/* Accent Picker */}
-          <div className="mb-4">
+          <div className="mb-3.5">
             <span className="mb-2 block font-geist text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-muted">
               Accent
             </span>
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/40 px-2.5 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-2">
               {ACCENT_PRESET_OPTIONS.map((option) => {
                 const active = option.id === accent
                 return (
@@ -138,10 +101,10 @@ export const AppearancePopover = ({
                     aria-label={`${option.label} accent`}
                     aria-pressed={active}
                     title={option.label}
-                    className={`grid h-9 w-9 lg:h-7 lg:w-7 place-items-center rounded-full border transition-transform cursor-pointer ${
+                    className={`grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-full border transition-opacity cursor-pointer ${
                       active
-                        ? 'scale-110 border-white shadow-sm'
-                        : 'border-white/15 opacity-80 hover:scale-105 hover:opacity-100'
+                        ? 'border-white ring-2 ring-white/25'
+                        : 'border-white/15 opacity-80 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: option.swatch }}
                   >
@@ -152,16 +115,16 @@ export const AppearancePopover = ({
             </div>
           </div>
 
-          {/* Card Opacity Slider */}
+          {/* Panel Opacity Slider */}
           <div>
             <div className="mb-1 flex items-center justify-between">
               <label
                 htmlFor="card-opacity-slider"
                 className="font-geist text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-muted"
               >
-                Glass Opacity
+                Panel Opacity
               </label>
-              <span className="font-geist text-[11px] font-bold text-foreground tnum">
+              <span className="font-geist text-[11px] font-semibold text-foreground tnum">
                 {cardOpacity}%
               </span>
             </div>

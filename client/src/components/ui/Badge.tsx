@@ -3,10 +3,22 @@ import type { Difficulty, ProblemType } from '@/types/problem'
 import { getCompanyMeta } from '@/data/companies'
 
 const DIFFICULTY_STYLES: Record<Difficulty, { badge: string; dot: string }> = {
-  Beginner: { badge: 'text-accent border-accent/30 bg-accent/10 shadow-[0_0_8px_-2px_var(--color-accent-glow)]', dot: 'bg-accent shadow-[0_0_6px_var(--color-accent)]' },
-  Easy:     { badge: 'text-accent-green border-accent-green/30 bg-accent-green/10 shadow-[0_0_8px_-2px_rgba(45,212,160,0.3)]', dot: 'bg-accent-green shadow-[0_0_6px_var(--color-accent-green)]' },
-  Medium:   { badge: 'text-accent-amber border-accent-amber/30 bg-accent-amber/10 shadow-[0_0_8px_-2px_rgba(255,179,71,0.3)]', dot: 'bg-accent-amber shadow-[0_0_6px_var(--color-accent-amber)]' },
-  Hard:     { badge: 'text-accent-red border-accent-red/30 bg-accent-red/10 shadow-[0_0_8px_-2px_rgba(251,95,120,0.3)]', dot: 'bg-accent-red shadow-[0_0_6px_var(--color-accent-red)]' },
+  Beginner: {
+    badge: 'text-accent border-accent/25 bg-accent/10',
+    dot: 'bg-accent',
+  },
+  Easy: {
+    badge: 'text-accent-green border-accent-green/25 bg-accent-green/10',
+    dot: 'bg-accent-green',
+  },
+  Medium: {
+    badge: 'text-accent-amber border-accent-amber/25 bg-accent-amber/10',
+    dot: 'bg-accent-amber',
+  },
+  Hard: {
+    badge: 'text-accent-red border-accent-red/25 bg-accent-red/10',
+    dot: 'bg-accent-red',
+  },
 }
 
 interface DifficultyBadgeProps {
@@ -26,7 +38,7 @@ interface TypeBadgeProps {
 }
 
 export const DifficultyBadge = ({ difficulty, className = '' }: DifficultyBadgeProps): React.JSX.Element => (
-  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist ${DIFFICULTY_STYLES[difficulty].badge} ${className}`}>
+  <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${DIFFICULTY_STYLES[difficulty].badge} ${className}`}>
     <span className={`w-1.5 h-1.5 rounded-full mr-1.5 shrink-0 ${DIFFICULTY_STYLES[difficulty].dot}`} />
     {difficulty}
   </span>
@@ -34,10 +46,10 @@ export const DifficultyBadge = ({ difficulty, className = '' }: DifficultyBadgeP
 
 export const CategoryBadge = ({ label, color, className = '' }: CategoryBadgeProps): React.JSX.Element => (
   <span
-    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist ${className}`}
-    style={{ borderColor: `${color}40`, backgroundColor: `${color}14`, color }}
+    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${className}`}
+    style={{ borderColor: `${color}35`, backgroundColor: `${color}14`, color }}
   >
-    <span className="w-1.5 h-1.5 rounded-full mr-1.5 shrink-0" style={{ backgroundColor: color, boxShadow: `0 0 6px ${color}` }} />
+    <span className="w-1.5 h-1.5 rounded-full mr-1.5 shrink-0" style={{ backgroundColor: color }} />
     {label}
   </span>
 )
@@ -46,31 +58,31 @@ export const TypeBadge = ({ type, className = '' }: TypeBadgeProps): React.JSX.E
   if (type === 'coding') return null
   if (type === 'debug') {
     return (
-      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-red/35 bg-accent-red/10 text-accent-red ${className}`}>
-        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-red shadow-[0_0_6px_var(--color-accent-red)]" />
+      <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide border-accent-red/30 bg-accent-red/10 text-accent-red ${className}`}>
+        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-red" />
         DEBUG
       </span>
     )
   }
   if (type === 'ui') {
     return (
-      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-sky-400/35 bg-sky-400/10 text-sky-400 ${className}`}>
-        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]" />
+      <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide border-sky-400/30 bg-sky-400/10 text-sky-400 ${className}`}>
+        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-sky-400" />
         UI SANDBOX
       </span>
     )
   }
   if (type === 'trick') {
     return (
-      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-amber/30 bg-accent-amber/10 text-accent-amber ${className}`}>
-        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-amber shadow-[0_0_6px_var(--color-accent-amber)]" />
+      <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide border-accent-amber/30 bg-accent-amber/10 text-accent-amber ${className}`}>
+        <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-amber" />
         TRICK
       </span>
     )
   }
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-geist border-accent-purple/30 bg-accent-purple/10 text-accent-purple ${className}`}>
-      <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-purple shadow-[0_0_6px_var(--color-accent-purple)]" />
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide border-accent-purple/30 bg-accent-purple/10 text-accent-purple ${className}`}>
+      <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-accent-purple" />
       MCQ
     </span>
   )
@@ -84,11 +96,11 @@ interface CompanyBadgeProps {
 
 export const CompanyBadge = ({ slug, className = '', onClick }: CompanyBadgeProps): React.JSX.Element => {
   const company = getCompanyMeta(slug)
-  const baseClass = `inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider font-geist transition-colors ${
-    onClick ? 'cursor-pointer hover:brightness-125' : ''
+  const baseClass = `inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-medium tracking-wide transition-colors ${
+    onClick ? 'cursor-pointer hover:brightness-110' : ''
   } ${className}`
   const style = {
-    borderColor: `${company.accentColor}38`,
+    borderColor: `${company.accentColor}35`,
     backgroundColor: `${company.accentColor}12`,
     color: company.accentColor,
   }

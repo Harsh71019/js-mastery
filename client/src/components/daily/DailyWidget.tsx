@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { CalendarDays, CheckCircle2, Flame } from 'lucide-react'
 import { useDaily } from '@/hooks/useDaily'
 import { useProgress } from '@/hooks/useProgress'
-import { Card } from '@/components/ui/Card'
 import { DifficultyBadge, TypeBadge } from '@/components/ui/Badge'
-import { GlareHover } from '@/components/bits'
 
 export const DailyWidget = (): React.JSX.Element => {
   const navigate = useNavigate()
@@ -18,75 +16,64 @@ export const DailyWidget = (): React.JSX.Element => {
 
   if (isLoading || !daily) {
     return (
-      <div className="glass-card h-28 rounded-2xl animate-pulse" />
+      <div className="rounded-xl border border-line bg-panel h-28 animate-pulse" />
     )
   }
 
   return (
-    <Card
-      spotlightColor="#4f8dff"
+    <button
+      type="button"
       onClick={() => navigate('/daily')}
-      className="p-5 sm:p-6 flex flex-col justify-between group"
+      className="w-full text-left rounded-xl border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-4 sm:p-5 flex flex-col justify-between group cursor-pointer"
     >
-      <div className="pointer-events-none absolute top-0 right-0 -mr-20 -mt-20 h-44 w-44 rounded-full bg-accent/15 blur-[55px]" />
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 relative z-10">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <div className="grid h-6 w-6 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent shrink-0">
+          <div className="grid h-6 w-6 place-items-center rounded-md border border-accent/25 bg-accent/10 text-accent shrink-0">
             <CalendarDays size={13} />
           </div>
-          <span className="text-[10px] font-bold text-accent uppercase tracking-[0.18em] font-geist">
-            Daily Challenge Objective
+          <span className="text-xs font-semibold text-accent">
+            Daily Challenge
           </span>
         </div>
         {dailyStreak > 0 && (
-          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-amber/10 border border-accent-amber/25 shrink-0">
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-accent-amber/10 border border-accent-amber/25 shrink-0">
             <Flame size={12} className="text-accent-amber fill-accent-amber/30" />
-            <span className="text-[10px] font-bold text-accent-amber font-geist tnum">
-              {dailyStreak}D STREAK
+            <span className="text-xs font-medium text-accent-amber tnum">
+              {dailyStreak}d streak
             </span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 relative z-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <DifficultyBadge difficulty={daily.problem.difficulty} />
             {daily.problem.type && daily.problem.type !== 'coding' && (
               <TypeBadge type={daily.problem.type} />
             )}
-            <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase">
-              {daily.problem.estimatedMinutes}M
+            <span className="text-foreground-muted text-xs tnum">
+              {daily.problem.estimatedMinutes} min
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight font-display truncate group-hover:text-accent transition-colors">
+          <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight truncate group-hover:text-accent transition-colors">
             {daily.problem.title}
           </h3>
         </div>
 
         <div className="shrink-0 flex items-center w-full sm:w-auto">
           {isCompleted ? (
-            <div className="flex w-full sm:w-auto justify-center items-center gap-1.5 text-accent-green bg-accent-green/10 px-3.5 py-2 sm:py-1.5 rounded-full border border-accent-green/25 font-geist">
+            <div className="flex w-full sm:w-auto justify-center items-center gap-1.5 text-accent-green bg-accent-green/10 px-3 py-1.5 rounded-md border border-accent-green/25">
               <CheckCircle2 size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Solved</span>
+              <span className="text-xs font-medium">Solved</span>
             </div>
           ) : (
-            <GlareHover
-              width="auto"
-              height="auto"
-              background="var(--color-accent)"
-              borderRadius="999px"
-              borderColor="rgba(255,255,255,0.18)"
-              glareColor="#ffffff"
-              glareOpacity={0.35}
-              variant="streak"
-              className="w-full sm:w-auto min-h-11 sm:min-h-0 flex items-center justify-center text-accent-foreground text-[10px] font-bold uppercase tracking-widest px-4 py-2.5 sm:py-2 shadow-glow font-geist"
-            >
+            <span className="w-full sm:w-auto min-h-10 sm:min-h-0 flex items-center justify-center rounded-md bg-accent text-accent-foreground group-hover:bg-accent-strong transition-colors text-xs font-semibold px-3.5 py-2">
               Solve Now →
-            </GlareHover>
+            </span>
           )}
         </div>
       </div>
-    </Card>
+    </button>
   )
 }

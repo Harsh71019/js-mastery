@@ -16,23 +16,23 @@ export const Button = ({
   ...props
 }: ButtonProps): React.JSX.Element => {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent active-press select-none'
+    'inline-flex items-center justify-center font-medium transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface select-none'
 
   const variants = {
     primary:
-      'bg-accent text-accent-foreground hover:bg-accent-strong border border-white/15 shadow-glow hover:shadow-glow-strong',
+      'bg-accent text-accent-foreground hover:bg-accent-strong border border-transparent',
     secondary:
-      'bg-surface-muted/70 text-foreground hover:bg-surface-elevated border border-line hover:border-line-strong shadow-sm backdrop-blur-sm',
+      'bg-surface-elevated text-foreground hover:bg-line border border-line hover:border-line-strong',
     ghost:
-      'bg-transparent text-foreground-muted hover:text-foreground hover:bg-surface-muted/60 border border-transparent',
+      'bg-transparent text-foreground-muted hover:text-foreground hover:bg-surface-elevated border border-transparent',
     danger:
-      'bg-accent-red/12 text-accent-red hover:bg-accent-red hover:text-white border border-accent-red/25 shadow-[0_0_14px_-4px_rgba(251,95,120,0.4)]',
+      'bg-accent-red/10 text-accent-red hover:bg-accent-red hover:text-white border border-accent-red/30',
   }
 
   const sizes = {
-    sm: 'px-3.5 py-1.5 text-xs rounded-full gap-1.5 font-geist',
-    md: 'px-4 py-2 text-sm rounded-full gap-2',
-    lg: 'px-6 py-2.5 text-sm rounded-full gap-2.5',
+    sm: 'px-3 py-1.5 text-xs rounded-md gap-1.5',
+    md: 'px-4 py-2 text-sm rounded-lg gap-2',
+    lg: 'px-5 py-2.5 text-sm rounded-lg gap-2',
   }
 
   return (
