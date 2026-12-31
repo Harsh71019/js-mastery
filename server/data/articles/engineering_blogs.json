@@ -2934,5 +2934,209 @@
         "sampleAnswer": "1. Implement clear interface boundaries with strict timeouts and circuit breakers.\n2. Choose appropriate data storage models (e.g. read-heavy caching vs append-only event logs).\n3. Design for failure from day one using automated health checks, rate limiting, and graceful degradation."
       }
     ]
+  },
+  {
+    "id": "js-map-vs-weakmap-vs-flatmap-vs-object",
+    "title": "map() vs flatMap() vs Map vs WeakMap vs Plain Object — Complete Guide",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap",
+    "company": "MDN · JS Core Reference",
+    "region": "Global",
+    "tags": [
+      "JavaScript",
+      "Map",
+      "WeakMap",
+      "flatMap",
+      "Set",
+      "WeakSet",
+      "Garbage Collection",
+      "Basics"
+    ],
+    "summary": "A clear side-by-side explanation of JavaScript's most confusingly named features: array.map(), array.flatMap(), new Map(), new WeakMap(), new Set(), new WeakSet(), and plain objects — including when to use each and how garbage collection differs.",
+    "difficulty": "Intro",
+    "estimatedReadingTime": 10,
+    "status": "published",
+    "domain": "javascript-v8",
+    "takeaways": [
+      "array.map() and array.flatMap() are ARRAY methods that transform elements into a new array — they are NOT key-value data structures.",
+      "flatMap(fn) equals map(fn).flat(1) in a single pass: it maps each element to zero, one, or many items and flattens one level deep.",
+      "Map is a key-value collection that accepts ANY key type (objects, numbers, functions), preserves insertion order, tracks .size, and is iterable.",
+      "WeakMap ONLY accepts object/symbol keys, holds weak references so unused keys can be garbage-collected automatically, and is NOT iterable (no .size, no for...of).",
+      "Use plain objects ({}) for JSON/config records with string keys; use Map for dynamic lookups, non-string keys, or frequent insert/delete; use WeakMap for private metadata or caches tied to an object's lifetime."
+    ],
+    "content": "## Why Everyone Mixes These Up\n\nJavaScript reuses the word **map** for three completely different things:\n\n1. **`Array.prototype.map()` / `flatMap()`** — methods that **transform arrays** into new arrays.\n2. **`new Map()`** — a **key-value data structure** (strong references, iterable, any key type).\n3. **`new WeakMap()`** — a **key-value data structure** with **object-only keys** that lets the Garbage Collector auto-clean entries when the key object is no longer reachable.\n\n---\n\n## Quick Side-by-Side Comparison\n\n| Feature | `arr.map()` | `arr.flatMap()` | `{}` (Plain Object) | `new Map()` | `new WeakMap()` |\n|---|---|---|---|---|---|\n| **What is it?** | Array method | Array method | Key-value record | Key-value collection | Weak key-value store |\n| **Returns / Stores** | New array (same length) | New array (0..N per item, flat 1 level) | Properties | Entries `[k, v]` | Entries `[obj, v]` |\n| **Allowed Keys** | Array indices | Array indices | Strings & Symbols only | **Any value** (objects, numbers, fns, `NaN`) | **Objects** (and non-registered Symbols) only |\n| **Preserves Order?** | Yes | Yes | Mostly (integer keys sorted first) | **Yes** (strict insertion order) | Not iterable |\n| **`.size` / `.length`** | `result.length` | `result.length` | `Object.keys(o).length` | `map.size` ($O(1)$) | **No** |\n| **Iterable (`for...of`)?** | Yes | Yes | Needs `Object.entries()` | Yes | **No** |\n| **JSON-serializable?** | Yes | Yes | **Yes** | No (convert via `Object.fromEntries`) | No |\n| **Prevents GC of key?** | N/A | N/A | Yes | **Yes** (can leak if never deleted) | **No** (auto-collected!) |\n| **Prototype collisions?** | N/A | N/A | Watch `toString`, `__proto__` | **None** | **None** |\n\n---\n\n## 1. `array.map()` vs `array.flatMap()`\n\n- **`map(fn)`** always gives back an array of the **exact same length** (1 input item → 1 output item).\n- **`flatMap(fn)`** maps each item AND flattens the result **by exactly 1 level**. That lets one input item produce **0 items** (return `[]`), **1 item** (return `[x]`), or **multiple items** (return `[a, b, c]`) — combining `filter` + `map` or expanding nested lists in a single pass.\n\n```diagram\nmap(x => [x, x * 2])     : [1, 2, 3]  -->  [[1, 2], [2, 4], [3, 6]]   (nested! length 3)\nflatMap(x => [x, x * 2]) : [1, 2, 3]  -->  [1, 2, 2, 4, 3, 6]         (flat 1 level! length 6)\nflatMap(x => x > 1 ? [x] : [])        -->  [2, 3]                     (filter + map in 1 pass)\n```\n\n> **Gotcha:** `flatMap()` only flattens **1 level** deep. If your callback returns `[[1, 2]]`, the result still contains `[1, 2]`. Use `.map(...).flat(Infinity)` if you need deep flattening.\n\n---\n\n## 2. Plain Object `{}` vs `new Map()`\n\nPlain objects are great for **fixed-shape JSON data** (like `{ id: 1, name: 'Harsh' }`). `new Map()` wins when you need a **dynamic dictionary**:\n\n- **Any key type:** `Map` keeps number `1` distinct from string `'1'`, and lets you use DOM nodes or objects as keys without converting them to `\"[object Object]\"`.\n- **No prototype bugs:** A key named `'constructor'` or `'toString'` breaks naive object counters (`obj[word] = (obj[word] || 0) + 1`), while `map.get('toString')` safely returns `undefined`.\n- **Built-in order & O(1) size:** `map.size` is instant, and insertion order makes **`Map` the cleanest way to build an LRU Cache** in JavaScript.\n\n---\n\n## 3. `new Map()` vs `new WeakMap()` (Memory & Garbage Collection)\n\nIn a regular `Map`, holding a reference to an object key keeps that object **alive in memory forever** until you manually call `map.delete(key)`.\n\nIn a `WeakMap`, the key reference is **weak** — if nothing else in your program points to that object, the Garbage Collector frees both the key and its associated value automatically.\n\n```diagram\nconst map = new Map();                 const weak = new WeakMap();\nlet user = { name: 'Asha' };           let user = { name: 'Asha' };\nmap.set(user, 'metadata');             weak.set(user, 'metadata');\n\nuser = null;                           user = null;\n\nMap  --[STRONG]--> { name: 'Asha' }    WeakMap --[WEAK]--> { name: 'Asha' }\n     (STAYS IN MEMORY -> LEAK!)                             (GC RECLAIMS IT!)\n```\n\n**Why isn't `WeakMap` iterable or exposing `.size`?**  \nBecause garbage collection happens non-deterministically in the background. If you could loop over a `WeakMap` or check `.size`, your program would observe unpredictable results depending on when V8 ran GC.\n\n### Real-World Uses for `WeakMap`\n- Caching computed results for DOM nodes or request objects without causing memory leaks when those objects are removed.\n- Storing private per-instance data for objects without adding visible properties to them.\n\n---\n\n## 4. Bonus: `Set` vs `WeakSet`\n\nThe exact same strong vs weak rule applies to sets:\n\n- **`new Set()`** stores unique values of **any type**, has `.size`, and is iterable (`for...of`, `[...set]`).\n- **`new WeakSet()`** stores **only objects** with weak references — ideal for tagging objects (e.g., *\"already visited this node\"* or *\"already validated this request\"*) without leaking memory or mutating the object.\n\n---\n\n## Rule of Thumb Cheat Sheet\n\n- Transforming 1 item → 1 item in an array? → **`arr.map()`**\n- Transforming 1 item → 0, 1, or many items (flat 1 level)? → **`arr.flatMap()`**\n- Just looping for side effects (no new array needed)? → **`for...of`** or **`arr.forEach()`**\n- JSON / config record with known string keys? → **Plain Object `{}`**\n- Dynamic key-value store, non-string keys, frequent add/delete, or LRU order? → **`new Map()`**\n- Metadata or cache attached to an object's lifetime (zero memory leaks)? → **`new WeakMap()`**\n- Unique list of values? → **`new Set()`** (or **`new WeakSet()`** for object-only weak tagging)",
+    "codeSnippets": [
+      {
+        "language": "javascript",
+        "title": "flatMap: Map + Flatten 1 Level (and Filter + Map in One Pass)",
+        "code": "const sentences = ['hello world', 'js basics'];\n\nconsole.log(sentences.map((s) => s.split(' ')));\n// [['hello', 'world'], ['js', 'basics']]\n\nconsole.log(sentences.flatMap((s) => s.split(' ')));\n// ['hello', 'world', 'js', 'basics']\n\n// Return [] to skip items, [val] to keep/transform:\nconst positiveDoubled = [-2, 0, 3, 5].flatMap((n) => (n > 0 ? [n * 2] : []));\nconsole.log(positiveDoubled); // [6, 10]",
+        "explanation": "flatMap runs the callback on each element and flattens the returned arrays by 1 level. Returning [] drops an element completely."
+      },
+      {
+        "language": "javascript",
+        "title": "Map vs Plain Object: Non-String Keys & Safe Prototype Keys",
+        "code": "const obj = {};\nconst a = { id: 1 };\nconst b = { id: 2 };\nobj[a] = 'first';\nobj[b] = 'second';\nconsole.log(obj[a]); // 'second'! Both became key '[object Object]'\n\nconst map = new Map();\nmap.set(a, 'first');\nmap.set(b, 'second');\nmap.set('toString', 'safe');\nconsole.log(map.get(a), map.get(b), map.size); // 'first', 'second', 3",
+        "explanation": "Plain objects stringify every key (so different objects collide on '[object Object]'). Map compares keys by identity (SameValueZero) and has no prototype keys."
+      },
+      {
+        "language": "javascript",
+        "title": "WeakMap: Caching Tied to an Object's Lifetime",
+        "code": "const computedCache = new WeakMap();\n\nfunction getWordCount(doc) {\n  if (computedCache.has(doc)) return computedCache.get(doc);\n  const count = doc.text.trim().split(/\\s+/).length;\n  computedCache.set(doc, count);\n  return count;\n}\n\nlet article = { text: 'learn map and weakmap' };\nconsole.log(getWordCount(article)); // 4 (computed)\nconsole.log(getWordCount(article)); // 4 (cached)\narticle = null; // Cache entry can now be garbage-collected automatically!",
+        "explanation": "WeakMap keeps the cache entry alive only while `article` is referenced elsewhere in the app — preventing memory leaks on short-lived objects."
+      }
+    ],
+    "knowledgeCheck": [
+      {
+        "question": "What does `[1, 2, 3].flatMap((n) => [n, n * 10])` return?",
+        "options": [
+          "[[1, 10], [2, 20], [3, 30]]",
+          "[1, 10, 2, 20, 3, 30]",
+          "[1, 2, 3, 10, 20, 30]",
+          "TypeError: flatMap expects a number"
+        ],
+        "correctIndex": 1,
+        "explanation": "flatMap maps each element to an array and flattens the outer result by exactly 1 level."
+      },
+      {
+        "question": "Which of these is TRUE about `WeakMap`?",
+        "options": [
+          "You can iterate over it with `for (const [k, v] of weakMap)`",
+          "`weakMap.size` returns the number of live entries",
+          "Its keys must be objects (or non-registered symbols) and do not block garbage collection",
+          "It can be passed directly to `JSON.stringify()`"
+        ],
+        "correctIndex": 2,
+        "explanation": "WeakMap holds weak references to object keys only so GC can reclaim them automatically. Because GC timing is non-deterministic, WeakMap has no .size and is not iterable."
+      },
+      {
+        "question": "Why does `obj[keyA] = 1; obj[keyB] = 2;` overwrite `keyA` when `keyA` and `keyB` are two different objects?",
+        "options": [
+          "Plain objects only store one entry at a time",
+          "Plain objects coerce object keys to the string '[object Object]', causing a collision",
+          "JavaScript compares objects by JSON content automatically",
+          "Plain objects reject object values in bracket notation"
+        ],
+        "correctIndex": 1,
+        "explanation": "Object property keys must be strings or symbols; objects stringify to '[object Object]'. Use `new Map()` whenever keys are objects."
+      },
+      {
+        "question": "You want to use `flatMap()` to remove negative numbers AND double positive ones in one pass. What should the callback return for a negative number?",
+        "options": [
+          "null",
+          "undefined",
+          "[] (an empty array)",
+          "false"
+        ],
+        "correctIndex": 2,
+        "explanation": "Returning [] contributes zero elements after flattening one level, whereas null, undefined, or false stay in the resulting array."
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the difference between `Map` and `WeakMap`, and why doesn't `WeakMap` have a `.size` property?",
+        "sampleAnswer": "`Map` allows any key type, holds strong references (preventing GC until explicitly deleted), tracks `.size`, and is iterable in insertion order. `WeakMap` only allows object/non-registered symbol keys and holds weak references so unused keys can be reclaimed automatically by the Garbage Collector. It intentionally has no `.size` or iteration methods because GC runs non-deterministically, so exposing counts or keys would leak unpredictable GC timing."
+      },
+      {
+        "question": "When would you choose `flatMap()` over `map()`?",
+        "sampleAnswer": "`flatMap(fn)` performs `map(fn).flat(1)` in a single pass. Use it when each input element maps to zero, one, or multiple output elements (for example splitting sentences into words, expanding nested tag lists, or filtering and transforming in one step). Keep in mind it only flattens one level deep."
+      },
+      {
+        "question": "When should you still use a plain object `{}` instead of a `Map`?",
+        "sampleAnswer": "Use a plain object for structured records with known string keys (models, API payloads, configs) that need native `JSON.stringify`, destructuring, and object spread syntax. Use `Map` for dynamic dictionaries, non-string keys, prototype-safe key storage, frequent additions/deletions, or insertion-order-sensitive structures like LRU caches."
+      }
+    ]
+  },
+  {
+    "id": "js-slice-vs-splice-and-array-methods-guide",
+    "title": "slice() vs splice() vs toSpliced() & Essential Array / Object Methods Cheat Sheet",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+    "company": "MDN · JS Core Reference",
+    "region": "Global",
+    "tags": [
+      "JavaScript",
+      "Array Methods",
+      "slice",
+      "splice",
+      "Objects",
+      "Immutability",
+      "Basics"
+    ],
+    "summary": "A practical cheat sheet separating mutating vs non-mutating array methods (slice, splice, toSpliced, sort, toSorted, copyWithin, with), choosing between find/filter/some/every/reduce, and copying or reshaping objects safely.",
+    "difficulty": "Intro",
+    "estimatedReadingTime": 9,
+    "status": "published",
+    "domain": "javascript-v8",
+    "takeaways": [
+      "`slice(start, end)` NEVER mutates the original array and returns the extracted copy (end index is exclusive).",
+      "`splice(start, deleteCount, ...items)` MUTATES the original array in place and returns an array of the REMOVED elements.",
+      "ES2023 added safe non-mutating twins: `toSpliced()`, `toSorted()`, `toReversed()`, and `with(index, value)`.",
+      "Use `find()` for the first matching item, `filter()` for all matching items, `some()` for 'at least one?', and `every()` for 'all of them?'.",
+      "Spread `{ ...obj }` and `Object.assign({}, obj)` are SHALLOW copies — nested objects still share references unless cloned with `structuredClone()`."
+    ],
+    "content": "## 1. The Classic Confusion: `slice()` vs `splice()` vs `toSpliced()`\n\n| Method | Mutates Original? | Arguments | Return Value |\n|---|---|---|---|\n| **`arr.slice(start, end)`** | **No** (safe) | `start` (inclusive), `end` (exclusive) | Extracted subarray |\n| **`arr.splice(start, count, ...items)`** | **YES** (in-place!) | `start`, `deleteCount`, items to insert | Array of **deleted** items |\n| **`arr.toSpliced(start, count, ...items)`** | **No** (ES2023) | Same as `splice()` | **New updated array** |\n\n```diagram\nconst a = ['a', 'b', 'c', 'd'];\n\na.slice(1, 3)            --> returns ['b', 'c']    | a is still ['a', 'b', 'c', 'd']\na.splice(1, 2, 'X')      --> returns ['b', 'c']    | a is NOW   ['a', 'X', 'd']  (MUTATED!)\n['a','b','c','d'].toSpliced(1, 2, 'X')\n                         --> returns ['a', 'X', 'd'] | original untouched!\n```\n\n> **Memory trick:** **`sLice`** = *Leave original alone* (copy a slice). **`sPlice`** = *Pinch/Patch original in place*.\n\n---\n\n## 2. Mutating vs Non-Mutating Array Methods\n\nIn React, Zustand, Redux, and pure helper functions, mutating the input array causes subtle bugs. Know each pair:\n\n| Mutating (changes original) | Non-Mutating Twin (returns new array) |\n|---|---|\n| `arr.splice(...)` | `arr.toSpliced(...)` or `[...arr.slice(0, i), ...items, ...arr.slice(i + n)]` |\n| `arr.sort(cmp)` | `arr.toSorted(cmp)` or `arr.slice().sort(cmp)` |\n| `arr.reverse()` | `arr.toReversed()` or `arr.slice().reverse()` |\n| `arr[i] = val` | `arr.with(i, val)` |\n| `arr.push(x)` | `[...arr, x]` |\n| `arr.fill(v)` / `arr.copyWithin(...)` | `arr.slice().fill(v)` / `arr.slice().copyWithin(...)` |\n\n---\n\n## 3. Picking the Right Array Method\n\n| Goal | Best Method | Short-circuits? | Returns |\n|---|---|---|---|\n| First matching item | **`find()`** | Yes | Element or `undefined` |\n| Index of first match | **`findIndex()`** | Yes | Index or `-1` |\n| Check if value exists | **`includes()`** | Yes | `boolean` (handles `NaN`!) |\n| All matching items | **`filter()`** | No | New array |\n| Transform every item | **`map()`** | No | New array (same length) |\n| Transform + flatten 1 level | **`flatMap()`** | No | New array |\n| At least one matches? | **`some()`** | Yes | `boolean` |\n| Every item matches? | **`every()`** | Yes | `boolean` |\n| Fold into 1 value/object | **`reduce()`** | No | Single accumulated value |\n| Fold from right to left | **`reduceRight()`** | No | Single accumulated value |\n| Read negative index safely | **`at(-1)`** | Yes | Element or `undefined` |\n\n> **Empty-array gotcha:** `[].every(fn)` returns **`true`** (vacuous truth!), while `[].some(fn)` returns **`false`**.\n\n---\n\n## 4. Essential Object Methods Cheat Sheet\n\n- **`Object.keys(obj)`** → array of own enumerable string keys.\n- **`Object.values(obj)`** → array of own enumerable values.\n- **`Object.entries(obj)`** → array of `[key, value]` pairs (pair with `.filter()` / `.map()`!).\n- **`Object.fromEntries(pairs)`** → turns `[key, value]` pairs (or a `Map`) back into a plain object.\n- **`Object.hasOwn(obj, key)`** → modern, safer replacement for `obj.hasOwnProperty(key)` (works even on `Object.create(null)`).\n- **`Object.assign({}, a, b)`** / **`{ ...a, ...b }`** → **shallow** merge (later keys override earlier keys).\n- **`structuredClone(obj)`** → **deep** clone that handles nested objects, arrays, Dates, Maps, Sets, and circular references.\n\n### The `Object.entries` → Transform → `Object.fromEntries` Pattern\n\nBecause plain objects do not have `.map()` or `.filter()`, convert to entries, use array methods, and convert right back:\n\n```js\nconst prices = { apple: 50, banana: 20, mango: 120 };\nconst discounted = Object.fromEntries(\n  Object.entries(prices)\n    .filter(([, price]) => price >= 50)\n    .map(([item, price]) => [item, price * 0.9])\n);\n// { apple: 45, mango: 108 }\n```",
+    "codeSnippets": [
+      {
+        "language": "javascript",
+        "title": "splice() Return Value vs Mutated Array",
+        "code": "const items = ['a', 'b', 'c', 'd'];\nconst removed = items.splice(1, 2, 'X', 'Y');\n\nconsole.log(removed); // ['b', 'c']  <-- removed elements!\nconsole.log(items);   // ['a', 'X', 'Y', 'd']  <-- original mutated!",
+        "explanation": "One of the most common interview bugs is doing `return arr.splice(...)` expecting the remaining array — splice() returns the DELETED items, not the updated array."
+      },
+      {
+        "language": "javascript",
+        "title": "sort() Numeric Gotcha (Default Is Lexicographic!)",
+        "code": "console.log([10, 2, 1, 20].sort());\n// [1, 10, 2, 20]  <-- sorted as strings!\n\nconsole.log([10, 2, 1, 20].slice().sort((a, b) => a - b));\n// [1, 2, 10, 20]  <-- numeric & original untouched!",
+        "explanation": "Always pass `(a, b) => a - b` for numeric sorting, and clone with `.slice()` (or use `.toSorted()`) so you do not mutate the caller's array."
+      },
+      {
+        "language": "javascript",
+        "title": "Shallow Copy ({ ...obj }) vs Deep Copy (structuredClone)",
+        "code": "const original = { user: { name: 'Riya' }, tags: ['js'] };\nconst shallow = { ...original };\nshallow.user.name = 'Changed';\nconsole.log(original.user.name); // 'Changed' (nested ref shared!)\n\nconst deep = structuredClone(original);\ndeep.tags.push('dsa');\nconsole.log(original.tags); // ['js'] (completely independent!)",
+        "explanation": "Object spread only copies top-level properties. Nested objects and arrays keep pointing to the same memory reference unless deep-cloned."
+      }
+    ],
+    "knowledgeCheck": [
+      {
+        "question": "What does `const x = [10, 20, 30, 40].splice(1, 2);` store in `x`?",
+        "options": [
+          "[10, 40]",
+          "[20, 30]",
+          "[10, 20]",
+          "[20, 30, 40]"
+        ],
+        "correctIndex": 1,
+        "explanation": "splice(start, deleteCount) removes 2 elements starting at index 1 and RETURNS the array of removed elements ([20, 30])."
+      },
+      {
+        "question": "What does `[].every((n) => n > 100)` evaluate to in JavaScript?",
+        "options": [
+          "false",
+          "true",
+          "undefined",
+          "Throws a TypeError"
+        ],
+        "correctIndex": 1,
+        "explanation": "By vacuous truth, every element of an empty array satisfies any predicate, so [].every() returns true (while [].some() returns false)."
+      },
+      {
+        "question": "Which combination transforms a plain object's values while returning a brand-new object?",
+        "options": [
+          "obj.map(([k, v]) => ...)",
+          "Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, v * 2]))",
+          "Object.keys(obj).filter(...)",
+          "Object.assign(obj, obj)"
+        ],
+        "correctIndex": 1,
+        "explanation": "Plain objects lack .map() and .filter(). Convert with Object.entries(), transform with array methods, then rebuild with Object.fromEntries()."
+      }
+    ],
+    "interviewQuestions": [
+      {
+        "question": "What is the difference between `slice()` and `splice()`?",
+        "sampleAnswer": "`slice(start, end)` is non-mutating and returns a shallow copy from `start` (inclusive) to `end` (exclusive). `splice(start, deleteCount, ...items)` mutates the original array in place to remove/insert elements and returns an array of the removed elements."
+      },
+      {
+        "question": "What happens when you call `[10, 2, 30].sort()` without a comparator?",
+        "sampleAnswer": "JavaScript converts elements to UTF-16 strings and sorts lexicographically, producing `[10, 2, 30]`. Always supply `(a, b) => a - b` for numeric ascending order and copy first with `.slice()` or `.toSorted()` to avoid mutation."
+      }
+    ]
   }
 ]
