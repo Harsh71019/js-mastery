@@ -44,7 +44,7 @@ export const PeakWindow = (): React.JSX.Element => {
       {totalSolves < 7 ? (
         <div className="h-full flex flex-col items-center justify-center gap-3">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[220px]">
-            Syncing temporal patterns... Need 7+ data points to identify peak.
+            Solve at least 7 problems to see your most active day.
           </span>
           <div className="w-full max-w-[120px] h-1 bg-white/5 rounded-full overflow-hidden">
              <div className="h-full bg-accent-amber/40 transition-all duration-1000" style={{ width: `${(totalSolves / 7) * 100}%` }} />
@@ -55,11 +55,11 @@ export const PeakWindow = (): React.JSX.Element => {
           {bestDay && bestBlockLabel && (
             <div className="flex flex-wrap items-center gap-4 sm:gap-12 pb-4 sm:pb-6 border-b border-white/5">
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary font-geist opacity-60">Peak_Day_Active</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary font-geist opacity-60">Most Active Day</p>
                 <p className="text-xl font-bold font-geist text-accent-amber tracking-tighter">{bestDay.toUpperCase()}</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary font-geist opacity-60">Optimum_Block</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary font-geist opacity-60">Peak Time</p>
                 <p className="text-xs font-bold font-geist text-text-primary tracking-widest">{bestBlockLabel.toUpperCase()}</p>
               </div>
             </div>

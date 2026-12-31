@@ -285,7 +285,7 @@ export const MockScorecardView = ({
       <div className="rounded-2xl border border-line bg-surface-muted/35 p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted font-geist">
-            Per-Problem Telemetry Breakdown
+            Per-Problem Breakdown
           </h2>
           <span className="text-[11px] text-foreground-muted">
             Solutions &amp; hints are now unlocked for post-mortem review

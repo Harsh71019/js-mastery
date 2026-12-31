@@ -29,7 +29,7 @@ export interface CodeEditorHandle {
 const EditorSkeleton = (): React.JSX.Element => (
   <div className="w-full h-full bg-bg-primary flex items-center justify-center">
     <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
-      Initializing Buffer…
+      Loading editor…
     </span>
   </div>
 )

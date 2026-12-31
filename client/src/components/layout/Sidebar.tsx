@@ -56,7 +56,7 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
   },
   {
     id: 'knowledge',
-    label: 'Knowledge',
+    label: 'Learn',
     accent: '#9b7bff',
     items: [
       { to: '/patterns', label: 'Patterns', icon: <Tag size={15} /> },
@@ -65,12 +65,12 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
   },
   {
     id: 'telemetry',
-    label: 'Telemetry',
+    label: 'Analytics',
     accent: '#ffb347',
     items: [
       { to: '/progress', label: 'Progress', icon: <BarChart2 size={15} /> },
       { to: '/stats', label: 'Stats', icon: <LineChart size={15} /> },
-      { to: '/telemetry', label: 'Coding Lab', icon: <Activity size={15} /> },
+      { to: '/telemetry', label: 'Coding Stats', icon: <Activity size={15} /> },
     ],
   },
 ]
@@ -149,7 +149,7 @@ export const Sidebar = ({ hasTopBar = false, onCollapse }: SidebarProps): React.
         </button>
       )}
 
-      {/* Clearance Rank Card */}
+      {/* Level Card */}
       <div className="mb-3 rounded-2xl border border-line bg-surface-muted/50 px-3 py-2.5 flex flex-col gap-1.5 relative overflow-hidden group">
         <div
           className="pointer-events-none absolute top-0 right-0 -mr-10 -mt-10 h-20 w-20 rounded-full blur-2xl opacity-20 transition-opacity duration-500 group-hover:opacity-35"
@@ -159,7 +159,7 @@ export const Sidebar = ({ hasTopBar = false, onCollapse }: SidebarProps): React.
           <div className="flex items-center gap-1.5 min-w-0">
             <Shield size={12} className="shrink-0" style={{ color: rank.color }} />
             <span className="truncate font-geist text-[10px] font-bold tracking-tight text-foreground uppercase">
-              {rank.label.replace(/_/g, ' ')}
+              {rank.label}
             </span>
           </div>
           <span

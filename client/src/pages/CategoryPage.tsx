@@ -63,7 +63,7 @@ export const CategoryPage = (): React.JSX.Element => {
           </h1>
         </div>
         <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum whitespace-nowrap shrink-0">
-          <CountUp value={pagination.total} /> Nodes
+          <CountUp value={pagination.total} /> Problems
         </span>
       </div>
 

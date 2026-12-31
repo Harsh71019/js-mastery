@@ -64,14 +64,14 @@ export const ProgressPage = (): React.JSX.Element => {
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">
         <StatCard
-          label="Nodes Verified"
+          label="Solved"
           value={`${solvedCount}/${total}`}
           accentColor="#22c55e"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#a855f7" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#3b82f6" />
+        <StatCard label="Current Streak" value={`${currentStreak}D`} accentColor="#a855f7" />
+        <StatCard label="Longest Streak" value={`${longestStreak}D`} accentColor="#3b82f6" />
         <StatCard
-          label="Sector Coverage"
+          label="Categories Started"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#f59e0b"
         />
@@ -87,19 +87,19 @@ export const ProgressPage = (): React.JSX.Element => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10">
         <div className="lg:col-span-2 flex flex-col gap-10">
           <div className="flex flex-col gap-4">
-            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Temporal Activity Map</h2>
+            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Activity Heatmap</h2>
             <Card className="p-4 sm:p-6">
               <CalendarHeatmap dayData={heatmapData} />
             </Card>
           </div>
           <div className="flex flex-col gap-4">
-            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Sequence Registry</h2>
+            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Solve History</h2>
             <SolveHistory solvedProblems={solvedProblems} />
           </div>
         </div>
 
         <div className="flex flex-col gap-6">
-          <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Sector Breakdown</h2>
+          <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">By Category</h2>
           <div className="flex flex-col gap-3">
             {CATEGORIES.map((category) => {
               const categorySolved = Object.entries(solvedProblems).filter(
@@ -118,7 +118,7 @@ export const ProgressPage = (): React.JSX.Element => {
                   <span className="min-w-0 truncate text-text-primary text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent-blue transition-colors">{category.title}</span>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-accent-green text-[10px] font-bold font-geist px-2 py-0.5 rounded bg-accent-green/10 border border-accent-green/20">
-                      {categorySolved} Verified
+                      {categorySolved} Solved
                     </span>
                     <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-accent-blue transition-colors">
                       <ArrowRight size={12} className="text-text-tertiary group-hover:text-white transition-colors" />

@@ -55,7 +55,7 @@ export const PatternPage = (): React.JSX.Element => {
           {tag}
         </h1>
         <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum shrink-0">
-          <CountUp value={pagination.total} /> Nodes
+          <CountUp value={pagination.total} /> Problems
         </span>
       </div>
 

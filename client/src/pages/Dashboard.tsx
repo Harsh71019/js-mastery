@@ -64,7 +64,7 @@ export const Dashboard = (): React.JSX.Element => {
       id: 'pattern-variations',
       title: 'PATTERN VARIATIONS',
       badge: '5x Drills',
-      description: '5 variations per core archetype: Two Sum, Sliding Window, Two Pointer & more.',
+      description: '5 variations per core pattern: Two Sum, Sliding Window, Two Pointer & more.',
       color: '#ffb347',
       text: 'text-accent-amber',
     },
@@ -88,7 +88,7 @@ export const Dashboard = (): React.JSX.Element => {
       id: 'js-pro-mastery',
       title: 'JS PRO',
       badge: 'Frontend JS',
-      description: 'Deep intelligence training for JavaScript engineering & polyfills.',
+      description: 'JavaScript fundamentals, patterns, and polyfills.',
       color: '#9b7bff',
       text: 'text-accent-purple',
     },
@@ -122,15 +122,15 @@ export const Dashboard = (): React.JSX.Element => {
         <div className="glass-card flex flex-wrap items-center justify-between gap-2 border-accent-amber/30 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 relative z-10">
           <span className="text-foreground-muted text-sm font-geist flex-1 min-w-0">
             <span className="text-accent-amber font-bold mr-2 uppercase tracking-widest text-xs">
-              Security Alert:
+              Backup Reminder:
             </span>
-            Archive found: {solvedCount} solved entries.
+            You have {solvedCount} solved problems.
             <button
               type="button"
               onClick={handleExportBackup}
               className="text-accent-amber hover:text-foreground font-bold ml-2 underline underline-offset-4 cursor-pointer transition-colors"
             >
-              Initialize Local Backup
+              Download Backup
             </button>
           </span>
           <button
@@ -151,15 +151,15 @@ export const Dashboard = (): React.JSX.Element => {
         <DailyInsightWidget />
       </div>
 
-      {/* System Clusters */}
+      {/* Collections */}
       <div className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
-            System Clusters
+            Collections
           </h2>
           <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
           <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
-            Status: Online
+            {collections.length} tracks
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -215,13 +215,13 @@ export const Dashboard = (): React.JSX.Element => {
                         />
                       </div>
                       <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase tracking-wider tnum whitespace-nowrap">
-                        {totalInCol} Problem Nodes
+                        {totalInCol} Problems
                       </span>
                     </div>
                     <span
                       className={`${col.text} text-[10px] font-bold font-geist uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-1.5 shrink-0`}
                     >
-                      ACCESS_LIST <span className="text-base leading-none">→</span>
+                      View List <span className="text-base leading-none">→</span>
                     </span>
                   </div>
                 </div>
@@ -293,28 +293,28 @@ export const Dashboard = (): React.JSX.Element => {
       {/* KPI Stat Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
         <StatCard
-          label="Nodes Verified"
+          label="Solved"
           value={`${solvedCount}/${total}`}
           accentColor="#2dd4a0"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#9b7bff" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#4f8dff" />
+        <StatCard label="Current Streak" value={`${currentStreak}D`} accentColor="#9b7bff" />
+        <StatCard label="Longest Streak" value={`${longestStreak}D`} accentColor="#4f8dff" />
         <StatCard
-          label="Sector Coverage"
+          label="Categories Started"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#ffb347"
         />
       </div>
 
-      {/* Intelligence Sectors */}
+      {/* Categories */}
       <div className="flex flex-col gap-5 relative z-10">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
-            Intelligence Sectors
+            Categories
           </h2>
           <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
           <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
-            Real-time sync
+            By topic
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

@@ -40,13 +40,13 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
     { id: 'prob', label: 'Browse Problems', icon: <Code2 size={14} />, path: '/problems' },
     { id: 'study-plans', label: 'Study Plans', icon: <ListChecks size={14} />, path: '/study-plans' },
     { id: 'lists', label: 'Study Lists & Bookmarks', icon: <Bookmark size={14} />, path: '/lists' },
-    { id: 'quiz', label: 'Quiz Hub', icon: <HelpCircle size={14} />, path: '/quiz' },
+    { id: 'quiz', label: 'Quiz', icon: <HelpCircle size={14} />, path: '/quiz' },
     { id: 'rev', label: 'Review Queue', icon: <RefreshCw size={14} />, path: '/review' },
     { id: 'pat', label: 'Patterns', icon: <Tag size={14} />, path: '/patterns' },
-    { id: 'insights', label: 'Engineering Insights', icon: <BookOpen size={14} />, path: '/insights' },
-    { id: 'prog', label: 'Progress Metrics', icon: <BarChart2 size={14} />, path: '/progress' },
-    { id: 'stats', label: 'System Analytics', icon: <LineChart size={14} />, path: '/stats' },
-    { id: 'telemetry', label: 'Coding Lab Telemetry', icon: <Activity size={14} />, path: '/telemetry' },
+    { id: 'insights', label: 'Insights', icon: <BookOpen size={14} />, path: '/insights' },
+    { id: 'prog', label: 'Progress', icon: <BarChart2 size={14} />, path: '/progress' },
+    { id: 'stats', label: 'Stats', icon: <LineChart size={14} />, path: '/stats' },
+    { id: 'telemetry', label: 'Coding Stats', icon: <Activity size={14} />, path: '/telemetry' },
   ], [])
 
   const results: CommandItem[] = useMemo(() => {

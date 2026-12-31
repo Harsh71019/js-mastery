@@ -16,7 +16,7 @@ interface RecallDiffPanelProps {
 
 const DiffSkeleton = (): React.JSX.Element => (
   <div className="w-full h-full min-h-[240px] bg-bg-primary flex items-center justify-center border border-white/5 rounded-xl">
-    <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">Analyzing Neural Delta…</span>
+    <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">Comparing your code…</span>
   </div>
 )
 
@@ -49,10 +49,10 @@ export const RecallDiffPanel = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-text-primary text-base sm:text-lg font-bold font-geist tracking-tight uppercase">
-                {isGaveUp ? 'Recall Skipped' : 'Sequence Recalled'}
+                {isGaveUp ? 'Review Skipped' : 'Review Complete'}
               </h2>
               <p className="text-text-tertiary text-[9px] sm:text-[10px] font-bold uppercase tracking-widest opacity-60">
-                {isGaveUp ? 'Comparing Buffer with Stored Log' : 'Neural Pathway Re-established'}
+                {isGaveUp ? 'Comparing your attempt with saved solution' : 'Great job recalling this problem'}
               </p>
             </div>
           </div>
@@ -68,8 +68,8 @@ export const RecallDiffPanel = ({
 
         <div className="flex-1 min-h-0 relative">
           <div className="hidden md:flex absolute top-4 left-6 z-10 items-center gap-6">
-             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5">Local_Buffer</span>
-             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5 ml-[42%]">Stored_Log</span>
+             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5">Your Code</span>
+             <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-[0.2em] bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5 ml-[42%]">Saved Solution</span>
           </div>
           
           <Suspense fallback={<DiffSkeleton />}>
@@ -114,8 +114,8 @@ export const RecallDiffPanel = ({
         <div className="shrink-0 p-4 sm:p-6 bg-white/[0.01] border-t border-white/5 flex items-center justify-between">
            <p className="text-text-tertiary text-[10px] font-medium leading-relaxed max-w-2xl uppercase tracking-wider">
              {isGaveUp 
-               ? "The sequence has been revealed. No interval increase will be applied to this recalibration pass."
-               : "Generation effect verified. Neural stability has been extended via high-fidelity active retrieval."}
+               ? "The saved solution was shown. Your next review interval will stay the same."
+               : "Nice work recalling this from memory. Your next review has been pushed further out."}
            </p>
         </div>
       </Card>

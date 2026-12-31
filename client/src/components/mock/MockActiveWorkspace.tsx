@@ -935,7 +935,7 @@ export const MockActiveWorkspace = ({
                   fallback={
                     <div className="flex-1 w-full h-full bg-[#050505] flex items-center justify-center">
                       <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
-                        Initializing Mobile Editor…
+                        Loading mobile editor…
                       </span>
                     </div>
                   }

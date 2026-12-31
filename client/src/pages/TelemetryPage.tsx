@@ -65,7 +65,7 @@ export const TelemetryPage = (): React.JSX.Element => {
         <div className="h-64 flex flex-col items-center justify-center gap-4">
           <div className="w-8 h-8 border-2 border-dashed border-accent-blue/30 border-t-accent-blue rounded-full animate-spin" />
           <span className="font-geist text-[10px] font-bold uppercase tracking-[0.22em] text-text-tertiary animate-pulse">
-            Aggregating Coding Telemetry...
+            Loading coding stats...
           </span>
         </div>
       </PageContainer>
@@ -77,7 +77,7 @@ export const TelemetryPage = (): React.JSX.Element => {
       <PageContainer className="flex flex-col gap-6 pb-24">
         <Card className="p-8 flex flex-col items-center justify-center gap-4 text-center">
           <AlertTriangle size={28} className="text-accent-red" />
-          <p className="text-sm text-text-primary font-semibold">Could not load telemetry dashboard</p>
+          <p className="text-sm text-text-primary font-semibold">Could not load coding stats</p>
           <p className="text-xs text-text-tertiary">{error ?? 'Unknown error'}</p>
           <Button variant="secondary" size="sm" onClick={refetch} className="flex items-center gap-1.5">
             <RefreshCw size={13} />
@@ -166,11 +166,11 @@ export const TelemetryPage = (): React.JSX.Element => {
         <Card className="p-6 border-accent-blue/20 bg-accent-blue/[0.03] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-bold uppercase tracking-wider text-accent-blue font-geist">
-              Telemetry Collector Ready
+              No Sessions Yet
             </span>
             <p className="text-xs text-text-secondary max-w-2xl">
-              Open any coding problem and write code — YeetCode now automatically records active coding time,
-              think-to-code latency, keystrokes, hints, solution peeks, error DNA, and post-solve confidence.
+              Open any coding problem and start writing code — YeetCode tracks your coding time,
+              time to first keystroke, keystrokes, hints, solution views, common errors, and confidence.
             </p>
           </div>
           <Button variant="primary" size="sm" onClick={() => navigate('/problems')}>
@@ -184,9 +184,9 @@ export const TelemetryPage = (): React.JSX.Element => {
         <section className="xl:col-span-2 flex flex-col gap-4">
           <SectionHeader
             icon={<Target size={16} />}
-            title="Weakness & Blindspot Detector"
+            title="Weakest Patterns"
             accent="amber"
-            meta="Ranked by Struggle Score"
+            meta="Sorted by difficulty"
           />
           <Card className="p-3 sm:p-5 flex flex-col gap-3">
             {patternBreakdown.length === 0 ? (
@@ -369,9 +369,9 @@ export const TelemetryPage = (): React.JSX.Element => {
         <section className="flex flex-col gap-4">
           <SectionHeader
             icon={<Bug size={16} />}
-            title="Error DNA"
+            title="Common Errors"
             accent="purple"
-            meta="Most frequent failure modes"
+            meta="Most frequent errors"
           />
           <Card className="p-5 flex flex-col gap-3">
             {errorDna.length === 0 ? (
@@ -403,9 +403,9 @@ export const TelemetryPage = (): React.JSX.Element => {
         <section className="flex flex-col gap-4">
           <SectionHeader
             icon={<Keyboard size={16} />}
-            title="Editor & Focus Telemetry"
+            title="Editor Activity"
             accent="blue"
-            meta="Deep behavioral signals"
+            meta="Keystrokes, runs & focus"
           />
           <Card className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-line flex flex-col gap-1">
@@ -465,14 +465,14 @@ export const TelemetryPage = (): React.JSX.Element => {
         <section className="flex flex-col gap-4">
           <SectionHeader
             icon={<TrendingUp size={16} />}
-            title="Daily Active Coding Minutes"
+            title="Daily Coding Time"
             accent="green"
             meta="Last 14 active days"
           />
           <Card className="p-4 sm:p-5">
             {dailyTrend.length === 0 ? (
               <div className="py-10 text-center text-xs text-text-tertiary font-geist">
-                Daily coding velocity appears once sessions are logged.
+                Daily coding time appears once sessions are logged.
               </div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -532,7 +532,7 @@ export const TelemetryPage = (): React.JSX.Element => {
         <section className="flex flex-col gap-4">
           <SectionHeader
             icon={<Flame size={16} />}
-            title="24h Performance Clock"
+            title="Activity by Hour"
             accent="amber"
             meta={peakHour ? `Peak: ${String(peakHour.hour).padStart(2, '0')}:00 (${peakHour.acceptanceRate}% AC)` : 'Hourly distribution'}
           />
