@@ -1011,7 +1011,7 @@ export const CodingProblemView = ({
           <div
             className={`flex-col min-h-0 min-w-0 border-r border-line relative bg-surface ${
               mobileTab === 'problem' ? 'flex flex-1 w-full' : 'hidden'
-            } lg:flex`}
+            } lg:flex lg:flex-none lg:shrink-0`}
             style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
@@ -1422,7 +1422,7 @@ export const CodingProblemView = ({
           className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-surface ${
             mobileTab !== 'problem' ? 'flex w-full' : 'hidden'
           } lg:flex`}
-          style={isMobile ? { width: '100%' } : { width: `${100 - leftRatio}%` }}
+          style={isMobile ? { width: '100%' } : undefined}
         >
           {isFocusMode && (
             <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-10">
@@ -1471,7 +1471,7 @@ export const CodingProblemView = ({
                 </span>
               )}
             </div>
-            <div className="ml-auto flex min-w-0 items-center gap-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar lg:flex-wrap lg:justify-end max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11 max-lg:[&>button]:px-2.5 max-lg:[&>button]:shrink-0">
+            <div className="ml-auto flex min-w-0 items-center gap-1.5 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar lg:flex-wrap lg:justify-end max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11 max-lg:[&>button]:px-2.5 max-lg:[&>button]:shrink-0">
               {isMobile && (
                 <Button
                   size="sm"
@@ -1545,7 +1545,7 @@ export const CodingProblemView = ({
                     telemetry.recordMentorOpen()
                     setIsMentorOpen(true)
                   }}
-                  className="text-accent-amber hover:text-white bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-bold uppercase tracking-wider font-geist flex items-center gap-1.5 px-2.5 sm:px-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
+                  className="text-accent-amber hover:text-foreground bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-medium flex items-center gap-1.5 px-2.5 shrink-0"
                   title="Inspect code with JavaScript Code Mentor"
                 >
                   <Sparkles size={12} className="text-accent-amber" />
@@ -1554,7 +1554,7 @@ export const CodingProblemView = ({
               )}
               {!isMobile && (
                 <>
-                  <div className="hidden @[480px]:block w-px h-4 bg-white/10" />
+                  <div className="hidden @[480px]:block w-px h-4 bg-line mx-1 shrink-0" />
                   <Button
                     variant="secondary"
                     size="sm"
@@ -1566,10 +1566,10 @@ export const CodingProblemView = ({
                     onClick={handleStressTest}
                     isLoading={isStressTesting}
                     disabled={isRunning || isSubmitting || isStressTesting || isStressLocked}
-                    className={`flex text-xs font-bold uppercase tracking-wider font-geist px-3 items-center gap-1.5 ${
+                    className={`flex text-xs font-medium px-2.5 items-center gap-1.5 shrink-0 ${
                       isStressLocked
                         ? 'opacity-55 cursor-not-allowed text-foreground-muted border-line'
-                        : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30 hover:bg-accent-purple/20 hover:text-white'
+                        : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30 hover:bg-accent-purple/20 hover:text-foreground'
                     }`}
                   >
                     {isStressLocked ? <Lock size={11} /> : <FlaskConical size={12} />}
