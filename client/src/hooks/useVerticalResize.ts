@@ -23,6 +23,16 @@ interface UseVerticalResizeResult {
   readonly handleMouseDown: (event: React.MouseEvent | React.PointerEvent) => void
   readonly handleMouseMove: (event: MouseEvent) => void
   readonly handleMouseUp: () => void
+  readonly resetHeight: () => void
+  readonly nudgeHeight: (delta: number) => void
+}
+
+const persistHeight = (value: number): void => {
+  try {
+    localStorage.setItem(TERMINAL_HEIGHT_KEY, String(value))
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export const useVerticalResize = (): UseVerticalResizeResult => {
@@ -40,11 +50,20 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
     const newHeight = bottomEdge - clientY
     const clamped = Math.min(maxAllowed, Math.max(MIN_HEIGHT, Math.round(newHeight)))
     setHeight(clamped)
-    try {
-      localStorage.setItem(TERMINAL_HEIGHT_KEY, String(clamped))
-    } catch {
-      // ignore storage errors
-    }
+    persistHeight(clamped)
+  }, [])
+
+  const resetHeight = useCallback((): void => {
+    setHeight(DEFAULT_HEIGHT)
+    persistHeight(DEFAULT_HEIGHT)
+  }, [])
+
+  const nudgeHeight = useCallback((delta: number): void => {
+    setHeight((prev) => {
+      const clamped = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Math.round(prev + delta)))
+      persistHeight(clamped)
+      return clamped
+    })
   }, [])
 
   const handleMouseDown = useCallback((event: React.MouseEvent | React.PointerEvent): void => {
@@ -96,5 +115,14 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
     }
   }, [isDragging, updateFromClientY])
 
-  return { height, isDragging, containerRef, handleMouseDown, handleMouseMove, handleMouseUp }
+  return {
+    height,
+    isDragging,
+    containerRef,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    resetHeight,
+    nudgeHeight,
+  }
 }

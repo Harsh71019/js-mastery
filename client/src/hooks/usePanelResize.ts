@@ -23,6 +23,16 @@ interface UsePanelResizeResult {
   readonly handleMouseDown: (event: React.MouseEvent | React.PointerEvent) => void
   readonly handleMouseMove: (event: React.MouseEvent) => void
   readonly handleMouseUp: () => void
+  readonly resetRatio: () => void
+  readonly nudgeRatio: (delta: number) => void
+}
+
+const persistRatio = (value: number): void => {
+  try {
+    localStorage.setItem(PANEL_RATIO_KEY, String(value))
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export const usePanelResize = (): UsePanelResizeResult => {
@@ -39,11 +49,20 @@ export const usePanelResize = (): UsePanelResizeResult => {
     const ratio = ((clientX - rect.left) / rect.width) * 100
     const clamped = Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio))
     setLeftRatio(clamped)
-    try {
-      localStorage.setItem(PANEL_RATIO_KEY, String(clamped))
-    } catch {
-      // ignore storage errors
-    }
+    persistRatio(clamped)
+  }, [])
+
+  const resetRatio = useCallback((): void => {
+    setLeftRatio(DEFAULT_LEFT_RATIO)
+    persistRatio(DEFAULT_LEFT_RATIO)
+  }, [])
+
+  const nudgeRatio = useCallback((delta: number): void => {
+    setLeftRatio((prev) => {
+      const clamped = Math.min(MAX_RATIO, Math.max(MIN_RATIO, prev + delta))
+      persistRatio(clamped)
+      return clamped
+    })
   }, [])
 
   const handleMouseDown = useCallback((event: React.MouseEvent | React.PointerEvent): void => {
@@ -95,5 +114,14 @@ export const usePanelResize = (): UsePanelResizeResult => {
     }
   }, [isDragging, updateFromClientX])
 
-  return { leftRatio, isDragging, containerRef, handleMouseDown, handleMouseMove, handleMouseUp }
+  return {
+    leftRatio,
+    isDragging,
+    containerRef,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    resetRatio,
+    nudgeRatio,
+  }
 }

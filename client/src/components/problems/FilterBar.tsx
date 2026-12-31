@@ -4,7 +4,8 @@ import type { Difficulty, CategorySlug, ProblemType } from '@/types/problem'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
 import { Select } from '@/components/ui/Select'
-import { RubberSegment } from '@/components/bits'
+import { CompanyLogo } from '@/components/ui/CompanyLogo'
+import { GlideSelect, RubberSegment, type GlideSelectOption } from '@/components/bits'
 import { useStudyListsStore } from '@/store/useStudyListsStore'
 
 type StatusFilter = 'all' | 'solved' | 'unsolved'
@@ -26,6 +27,7 @@ interface FilterBarProps {
   readonly onFiltersChange: (filters: FilterState) => void
   readonly hideCategoryFilter?: boolean
   readonly hideTypeFilter?: boolean
+  readonly itemLabel?: string
 }
 
 const DIFFICULTIES = [
@@ -46,9 +48,17 @@ const COLLECTIONS = [
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
 ]
 
-const COMPANY_OPTIONS = [
+const COMPANY_OPTIONS: GlideSelectOption[] = [
   { value: 'all', label: 'All Companies' },
-  ...COMPANIES.map((c) => ({ value: c.slug, label: c.name })),
+  ...COMPANIES.map((c) => ({
+    value: c.slug,
+    label: (
+      <span className="inline-flex items-center gap-2">
+        <CompanyLogo slug={c.slug} size={13} fallbackColor={c.accentColor} />
+        <span>{c.name}</span>
+      </span>
+    ),
+  })),
 ]
 
 const CATEGORY_OPTIONS = [
@@ -75,6 +85,7 @@ export const FilterBar = ({
   onFiltersChange,
   hideCategoryFilter = false,
   hideTypeFilter = false,
+  itemLabel = 'Problems',
 }: FilterBarProps): React.JSX.Element => {
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
   const studyLists = useStudyListsStore((state) => state.lists)
@@ -194,7 +205,7 @@ export const FilterBar = ({
         {/* Result Count Pill */}
         <div className="ml-auto flex items-center gap-2">
           <span className="text-foreground-muted text-xs font-medium px-2.5 py-1 rounded-md bg-surface-muted border border-line whitespace-nowrap tnum">
-            <span className="text-foreground font-semibold">{resultCount}</span> Problems
+            <span className="text-foreground font-semibold">{resultCount}</span> {itemLabel}
           </span>
         </div>
       </div>
@@ -223,11 +234,18 @@ export const FilterBar = ({
           />
 
           {/* Company Select */}
-          <Select
+          <GlideSelect
             value={activeCompany}
-            onChange={(event) => update({ company: event.target.value })}
+            onChange={(val) => update({ company: val })}
             options={COMPANY_OPTIONS}
-            aria-label="Filter by company"
+            ariaLabel="Filter by company"
+            size="sm"
+            radius={8}
+            menuWidth={200}
+            surfaceColor="var(--panel-base)"
+            highlightColor="var(--color-surface-elevated)"
+            accentColor="var(--color-accent)"
+            textColor="var(--color-foreground)"
             className="text-xs font-geist w-full lg:w-auto"
           />
 

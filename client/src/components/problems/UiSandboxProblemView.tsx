@@ -28,6 +28,7 @@ import type { UiProblem, LogicStep } from '@/types/problem'
 import { useLocalText } from '@/hooks/useLocalText'
 import { usePanelResize } from '@/hooks/usePanelResize'
 import { useVerticalResize } from '@/hooks/useVerticalResize'
+import { useMobileViewport } from '@/hooks/useMobileViewport'
 import { useProgressStore } from '@/store/useProgressStore'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
 import { NotesPanel } from '@/components/problems/NotesPanel'
@@ -104,31 +105,27 @@ export const UiSandboxProblemView = ({
   const editorRef = useRef<CodeEditorHandle>(null)
   const previewIframeRef = useRef<HTMLIFrameElement>(null)
 
+  const { isMobile } = useMobileViewport()
+
   const {
     leftRatio,
+    isDragging: isHorizontalDragging,
     containerRef,
     handleMouseDown: handleHorizontalMouseDown,
     handleMouseMove: handleHorizontalMouseMove,
     handleMouseUp: handleHorizontalMouseUp,
+    resetRatio,
+    nudgeRatio,
   } = usePanelResize()
 
   const {
     height: previewHeight,
     isDragging: isVerticalDragging,
+    containerRef: rightPaneRef,
     handleMouseDown: handleVerticalMouseDown,
-    handleMouseMove: handleVerticalMouseMove,
-    handleMouseUp: handleVerticalMouseUp,
+    resetHeight,
+    nudgeHeight,
   } = useVerticalResize()
-
-  useEffect(() => {
-    if (!isVerticalDragging) return
-    window.addEventListener('mousemove', handleVerticalMouseMove)
-    window.addEventListener('mouseup', handleVerticalMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleVerticalMouseMove)
-      window.removeEventListener('mouseup', handleVerticalMouseUp)
-    }
-  }, [isVerticalDragging, handleVerticalMouseMove, handleVerticalMouseUp])
 
   useEffect(() => {
     if (!autoPreview) return
@@ -263,13 +260,21 @@ export const UiSandboxProblemView = ({
       ref={containerRef}
       onMouseMove={handleHorizontalMouseMove}
       onMouseUp={handleHorizontalMouseUp}
-      onMouseLeave={handleHorizontalMouseUp}
       className="flex flex-col lg:flex-row h-[calc(100dvh-var(--app-header-height))] overflow-hidden bg-bg-primary text-foreground"
     >
+      {(isHorizontalDragging || isVerticalDragging) && (
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 z-50 select-none ${
+            isHorizontalDragging ? 'cursor-col-resize' : 'cursor-row-resize'
+          }`}
+        />
+      )}
+
       {/* Left Pane: Specification, Checks, Solution, Notes */}
       <section
-        style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `${leftRatio}%` : '100%' }}
-        className="flex flex-col h-[42vh] lg:h-full border-b lg:border-b-0 lg:border-r border-line bg-surface-muted/40 min-w-0 shrink-0"
+        style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
+        className="flex flex-col h-[42vh] lg:h-full border-b lg:border-b-0 lg:border-r border-line bg-surface-muted/40 min-w-0 lg:flex-none lg:shrink-0"
       >
         {/* Problem Header */}
         <div className="px-4 py-3 border-b border-line flex flex-col gap-2 bg-bg-secondary/60">
@@ -514,14 +519,35 @@ export const UiSandboxProblemView = ({
       <div
         role="separator"
         aria-orientation="vertical"
+        aria-label="Resize specification and sandbox panels"
+        aria-valuenow={Math.round(leftRatio)}
+        aria-valuemin={22}
+        aria-valuemax={75}
+        tabIndex={0}
+        onPointerDown={handleHorizontalMouseDown}
         onMouseDown={handleHorizontalMouseDown}
-        className="hidden lg:flex w-1.5 cursor-col-resize items-center justify-center bg-bg-secondary hover:bg-accent/25 transition-colors shrink-0"
+        onDoubleClick={resetRatio}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault()
+            nudgeRatio(-2)
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault()
+            nudgeRatio(2)
+          } else if (e.key === 'Home') {
+            e.preventDefault()
+            resetRatio()
+          }
+        }}
+        className={`hidden lg:flex touch-none w-2 cursor-col-resize items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:bg-accent/35 ${
+          isHorizontalDragging ? 'bg-accent/35' : 'bg-bg-secondary hover:bg-accent/25'
+        }`}
       >
         <div className="h-10 w-0.5 rounded-full bg-white/20" />
       </div>
 
       {/* Right Pane: Code Editor (HTML/CSS/JS) + Live Sandboxed Preview */}
-      <section className="flex-1 flex flex-col min-w-0 h-[58vh] lg:h-full overflow-hidden">
+      <section ref={rightPaneRef} className="flex-1 flex flex-col min-w-0 h-[58vh] lg:h-full overflow-hidden">
         {/* Top Half: Multi-file Editor */}
         <div className="flex-1 flex flex-col min-h-[180px] border-b border-line overflow-hidden">
           {/* Editor Toolbar */}
@@ -602,8 +628,24 @@ export const UiSandboxProblemView = ({
         <div
           role="separator"
           aria-orientation="horizontal"
+          aria-label="Resize editor and preview panels"
+          aria-valuenow={Math.round(previewHeight)}
+          aria-valuemin={120}
+          aria-valuemax={640}
+          tabIndex={0}
+          onPointerDown={handleVerticalMouseDown}
           onMouseDown={handleVerticalMouseDown}
-          className={`h-1.5 cursor-row-resize flex items-center justify-center transition-colors shrink-0 ${
+          onDoubleClick={resetHeight}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp') {
+              e.preventDefault()
+              nudgeHeight(20)
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault()
+              nudgeHeight(-20)
+            }
+          }}
+          className={`h-2 touch-none cursor-row-resize flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:bg-accent/35 ${
             isVerticalDragging ? 'bg-accent/40' : 'bg-bg-secondary hover:bg-accent/25'
           }`}
         >

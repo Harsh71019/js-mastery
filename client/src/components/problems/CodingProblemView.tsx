@@ -331,6 +331,8 @@ export const CodingProblemView = ({
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,
+    resetRatio,
+    nudgeRatio,
   } = usePanelResize()
 
   const {
@@ -338,6 +340,8 @@ export const CodingProblemView = ({
     isDragging: isResizingVertical,
     containerRef: rightPaneRef,
     handleMouseDown: handleTerminalMouseDown,
+    resetHeight,
+    nudgeHeight,
   } = useVerticalResize()
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
@@ -1247,8 +1251,14 @@ export const CodingProblemView = ({
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Performance Metrics</h2>
-                    <RunTimingGraph timings={runTimings} />
+                    <h2 className="text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Performance Metrics</h2>
+                    {runTimings.length > 0 ? (
+                      <RunTimingGraph timings={runTimings} />
+                    ) : (
+                      <p className="text-xs text-text-tertiary font-geist">
+                        Run your code to see timing history.
+                      </p>
+                    )}
                   </div>
 
                   {!isRecallMode && mentorFeaturesEnabled && (
@@ -1391,9 +1401,27 @@ export const CodingProblemView = ({
           role="separator"
           aria-orientation="vertical"
           aria-label="Resize problem and editor panels"
+          aria-valuenow={Math.round(leftRatio)}
+          aria-valuemin={22}
+          aria-valuemax={75}
+          tabIndex={0}
           onPointerDown={isFocusMode ? undefined : handleMouseDown}
           onMouseDown={isFocusMode ? undefined : handleMouseDown}
-          className={`hidden lg:flex touch-none bg-surface hover:bg-accent/25 shrink-0 active:bg-accent/35 group relative items-center justify-center transition-colors z-20 ${
+          onDoubleClick={isFocusMode ? undefined : resetRatio}
+          onKeyDown={(e) => {
+            if (isFocusMode || e.target !== e.currentTarget) return
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault()
+              nudgeRatio(-2)
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault()
+              nudgeRatio(2)
+            } else if (e.key === 'Home') {
+              e.preventDefault()
+              resetRatio()
+            }
+          }}
+          className={`hidden lg:flex touch-none bg-surface hover:bg-accent/25 shrink-0 active:bg-accent/35 focus-visible:outline-none focus-visible:bg-accent/35 group relative items-center justify-center transition-colors z-20 ${
             isFocusMode ? 'cursor-default w-0' : 'w-2 cursor-col-resize'
           }`}
         >
@@ -1452,7 +1480,7 @@ export const CodingProblemView = ({
                       ? `Personal best: ${formatSolveDuration(progress.bestSolveDurationMs)} · Last solve: ${formatSolveDuration(progress.lastSolveDurationMs)}`
                       : `Personal best solve time: ${formatSolveDuration(progress.bestSolveDurationMs)}`
                   }
-                  className="hidden @[620px]:inline-flex items-center gap-1 rounded-full border border-accent-green/25 bg-accent-green/5 px-2 py-0.5 font-mono text-[10px] text-accent-green/90 tnum"
+                  className="hidden @[760px]:inline-flex items-center gap-1 rounded-full border border-accent-green/25 bg-accent-green/5 px-2 py-0.5 font-mono text-[10px] text-accent-green/90 tnum"
                 >
                   <Timer size={10} />
                   <span>Best {formatSolveDuration(progress.bestSolveDurationMs)}</span>
@@ -1490,21 +1518,23 @@ export const CodingProblemView = ({
                   telemetry.recordFormat()
                   getActiveEditor()?.format()
                 }}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Format code"
+                aria-label="Format code"
               >
                 <AlignLeft size={12} />
-                <span className="hidden @[740px]:inline">Format</span>
+                <span className="hidden @[900px]:inline">Format</span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleCopyCode}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Copy code to clipboard"
+                aria-label={copyStatus === 'copied' ? 'Code copied' : 'Copy code'}
               >
                 {copyStatus === 'copied' ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
-                <span className="hidden @[740px]:inline">{copyStatus === 'copied' ? 'Copied' : 'Copy'}</span>
+                <span className="hidden @[900px]:inline">{copyStatus === 'copied' ? 'Copied' : 'Copy'}</span>
               </Button>
               {isRecallMode && (
                 <Button
@@ -1512,7 +1542,7 @@ export const CodingProblemView = ({
                   size="sm"
                   onClick={() => setIsGaveUp(true)}
                   disabled={isRecallSuccess || isGaveUp}
-                  className="text-accent-red text-xs font-bold uppercase tracking-wider hover:text-accent-red hover:bg-accent-red/10 font-geist border border-accent-red/20 px-2 sm:px-3"
+                  className="text-accent-red text-xs font-bold uppercase tracking-wider hover:text-accent-red hover:bg-accent-red/10 font-geist border border-accent-red/20 px-2"
                 >
                   Give Up
                 </Button>
@@ -1521,11 +1551,12 @@ export const CodingProblemView = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsResetModalOpen(true)}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Reset starter code"
+                aria-label="Reset starter code"
               >
                 <RotateCcw size={12} />
-                <span className="hidden @[620px]:inline">Reset</span>
+                <span className="hidden @[900px]:inline">Reset</span>
               </Button>
               <Button
                 variant="ghost"
@@ -1545,11 +1576,12 @@ export const CodingProblemView = ({
                     telemetry.recordMentorOpen()
                     setIsMentorOpen(true)
                   }}
-                  className="text-accent-amber hover:text-foreground bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-medium flex items-center gap-1.5 px-2.5 shrink-0"
+                  className="text-accent-amber hover:text-foreground bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-medium flex items-center gap-1.5 px-2 shrink-0"
                   title="Inspect code with JavaScript Code Mentor"
+                  aria-label="JS Mentor"
                 >
                   <Sparkles size={12} className="text-accent-amber" />
-                  <span className="hidden @[620px]:inline">JS Mentor</span>
+                  <span className="hidden @[760px]:inline">JS Mentor</span>
                 </Button>
               )}
               {!isMobile && (
@@ -1573,8 +1605,8 @@ export const CodingProblemView = ({
                     }`}
                   >
                     {isStressLocked ? <Lock size={11} /> : <FlaskConical size={12} />}
-                    <span className="hidden @[680px]:inline">Stress &amp; Edge Test</span>
-                    <span className="@[680px]:hidden">Stress</span>
+                    <span className="hidden @[900px]:inline">Stress &amp; Edge Test</span>
+                    <span className="@[900px]:hidden">Stress</span>
                   </Button>
                   <Button
                     variant="secondary"
@@ -1583,7 +1615,7 @@ export const CodingProblemView = ({
                     onClick={handleRun}
                     isLoading={isRunning}
                     disabled={isRunning || isSubmitting || isStressTesting}
-                    className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
+                    className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3 items-center gap-1.5"
                   >
                     <Play size={12} className="text-accent-blue" />
                     <span>Run</span>
@@ -1595,7 +1627,7 @@ export const CodingProblemView = ({
                     onClick={handleSubmit}
                     isLoading={isSubmitting}
                     disabled={isRunning || isSubmitting || isStressTesting}
-                    className="flex text-xs font-bold uppercase tracking-wider font-geist px-4 items-center gap-1.5"
+                    className="flex text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
                   >
                     <span>Submit</span>
                     <span className="text-[10px] opacity-70">↵</span>
@@ -1751,9 +1783,23 @@ export const CodingProblemView = ({
             role="separator"
             aria-orientation="horizontal"
             aria-label="Resize editor and results panels"
+            aria-valuenow={Math.round(terminalHeight)}
+            aria-valuemin={120}
+            aria-valuemax={640}
+            tabIndex={0}
             onPointerDown={handleTerminalMouseDown}
             onMouseDown={handleTerminalMouseDown}
-            className="hidden lg:flex touch-none items-center h-2 bg-surface hover:bg-accent/25 active:bg-accent/35 cursor-row-resize transition-colors shrink-0 group/vresizer relative z-20"
+            onDoubleClick={resetHeight}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                nudgeHeight(20)
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                nudgeHeight(-20)
+              }
+            }}
+            className="hidden lg:flex touch-none items-center h-2 bg-surface hover:bg-accent/25 active:bg-accent/35 focus-visible:outline-none focus-visible:bg-accent/35 cursor-row-resize transition-colors shrink-0 group/vresizer relative z-20"
           >
             <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-line group-hover/vresizer:bg-accent transition-colors" />
           </div>

@@ -151,6 +151,7 @@ export const QuizPage = (): React.JSX.Element => {
               resultCount={pagination.total}
               onFiltersChange={handleFiltersChange}
               hideTypeFilter
+              itemLabel="Quizzes"
             />
           </div>
           <ProblemTable

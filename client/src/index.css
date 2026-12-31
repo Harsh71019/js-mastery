@@ -112,10 +112,6 @@
   --color-accent-blue: #eab308;
 }
 
-:root[data-card-opacity] {
-  --color-panel: var(--panel-base);
-}
-
 @keyframes fade-slide-up {
   from {
     opacity: 0;
@@ -143,7 +139,6 @@ html {
 }
 
 :root {
-  --card-opacity: 100%;
   --scrollbar-thumb: #2a2a2a;
   --scrollbar-track: transparent;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -213,11 +208,6 @@ body {
   background-color: var(--color-surface-elevated);
 }
 
-.bg-grid-pattern {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
 .tnum {
   font-variant-numeric: tabular-nums;
 }
@@ -228,16 +218,6 @@ body {
 }
 .active-press:active {
   transform: scale(0.98);
-}
-
-/* Minimal status dot */
-.live-dot {
-  position: relative;
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
 }
 
 /* Brand-consistent range slider for Appearance controls */

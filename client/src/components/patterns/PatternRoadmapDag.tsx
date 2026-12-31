@@ -25,12 +25,12 @@ interface PatternRoadmapDagProps {
   readonly onStartDrill: (patternId?: PatternNodeId) => void
 }
 
-const NODE_WIDTH = 228
+const NODE_WIDTH = 200
 const NODE_HEIGHT = 114
-const COL_CENTERS = [150, 440, 730] as const
-const TIER_Y = [70, 224, 378, 532, 686, 840] as const
-const CANVAS_WIDTH = 880
-const CANVAS_HEIGHT = 924
+const COL_CENTERS = [116, 338, 560] as const
+const TIER_Y = [78, 232, 386, 540, 694, 848] as const
+const CANVAS_WIDTH = 676
+const CANVAS_HEIGHT = 932
 
 const getNodeCoords = (node: PatternRoadmapNode): { cx: number; cy: number } => ({
   cx: COL_CENTERS[node.column] ?? COL_CENTERS[1],
@@ -116,7 +116,7 @@ export const PatternRoadmapDag = ({
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_370px] gap-6 items-start">
       {/* Interactive Visual DAG Canvas */}
-      <div className="glass-card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+      <div className="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-line">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
@@ -158,7 +158,7 @@ export const PatternRoadmapDag = ({
         {/* Scrollable Graph Viewport for smaller screens */}
         <div className="overflow-x-auto custom-scrollbar pb-2">
           <div
-            className="relative mx-auto bg-grid-pattern rounded-2xl border border-line/70"
+            className="relative mx-auto bg-surface/50 rounded-2xl border border-line/70"
             style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}
           >
             {/* Tier Labels on Left Margin */}
@@ -166,8 +166,8 @@ export const PatternRoadmapDag = ({
               (label, idx) => (
                 <div
                   key={label}
-                  className="pointer-events-none absolute left-3 -translate-y-1/2 font-geist text-[9px] font-bold uppercase tracking-[0.18em] text-foreground-muted/45"
-                  style={{ top: TIER_Y[idx] }}
+                  className="pointer-events-none absolute left-4 -translate-y-1/2 font-geist text-[10px] font-bold uppercase tracking-[0.16em] text-foreground-muted/80"
+                  style={{ top: TIER_Y[idx] - NODE_HEIGHT / 2 - 11 }}
                 >
                   {label}
                 </div>
@@ -290,7 +290,7 @@ export const PatternRoadmapDag = ({
                       : undefined,
                   }}
                   className={[
-                    'absolute rounded-2xl border p-3.5 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between backdrop-blur-md',
+                    'absolute rounded-2xl border p-3 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between backdrop-blur-md',
                     isLocked
                       ? 'bg-surface-muted/80 hover:bg-surface-elevated/80'
                       : 'bg-surface-elevated/92 hover:-translate-y-0.5',
