@@ -11,7 +11,7 @@ import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { DashboardQuotaWidget } from '@/components/studyPlans/DashboardQuotaWidget'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { CATEGORIES } from '@/data/categories'
-import { COMPANIES } from '@/data/companies'
+import { GLOBAL_COMPANIES, INDIA_COMPANIES } from '@/data/companies'
 import { CompanyLogo } from '@/components/ui/CompanyLogo'
 
 const selectDismissBackupBanner = (state: ReturnType<typeof useProgressStore.getState>) =>
@@ -91,6 +91,14 @@ export const Dashboard = (): React.JSX.Element => {
       description: 'JavaScript fundamentals, patterns, and polyfills.',
       color: '#9b7bff',
       text: 'text-accent-purple',
+    },
+    {
+      id: 'oa-interview-pack',
+      title: 'OA & India Tech',
+      badge: 'Platforms + India',
+      description: 'Codility, CodeSignal, HackerRank, CoderPad, Karat & Indian tech company favorites.',
+      color: '#3b82f6',
+      text: 'text-accent-blue',
     },
   ]
 
@@ -240,7 +248,63 @@ export const Dashboard = (): React.JSX.Element => {
           </span>
         </div>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {COMPANIES.map((company) => {
+          {GLOBAL_COMPANIES.map((company) => {
+            const count = companyCounts[company.slug] ?? 0
+            return (
+              <button
+                type="button"
+                key={company.slug}
+                onClick={() => navigate(`/problems?company=${encodeURIComponent(company.slug)}`)}
+                className="w-full text-left rounded-lg border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-3.5 group/company cursor-pointer flex flex-col justify-between"
+                style={{ borderTopColor: `${company.accentColor}88`, borderTopWidth: '2px' }}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <CompanyLogo slug={company.slug} size={15} fallbackColor={company.accentColor} />
+                      <span className="text-foreground text-xs font-semibold truncate">
+                        {company.name}
+                      </span>
+                    </span>
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-line bg-surface-muted text-foreground-muted shrink-0">
+                      {company.tier}
+                    </span>
+                  </div>
+                  <p className="text-foreground-muted text-[11px] leading-relaxed line-clamp-2 mb-3">
+                    {company.focus}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-foreground-muted tnum">
+                    <span className="text-foreground font-semibold">{count}</span> problems
+                  </span>
+                  <span
+                    className="group-hover/company:translate-x-0.5 transition-transform"
+                    style={{ color: company.accentColor }}
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Indian Tech & IT Services */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-foreground text-sm font-semibold truncate">
+            Indian Tech &amp; IT Services
+          </h2>
+          <div className="h-px bg-line flex-1 mx-3 min-w-4" />
+          <span className="text-xs text-foreground-muted shrink-0">
+            Medium to enterprise
+          </span>
+        </div>
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {INDIA_COMPANIES.map((company) => {
             const count = companyCounts[company.slug] ?? 0
             return (
               <button
