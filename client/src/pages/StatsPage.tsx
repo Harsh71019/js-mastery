@@ -1,8 +1,9 @@
 import React from 'react'
-import { Activity, Clock, Zap, TrendingUp, BarChart3, LineChart, Calendar, ShieldCheck, RefreshCw, Grid, GitBranch } from 'lucide-react'
+import { Activity, Clock, Zap, TrendingUp, BarChart3, LineChart, Calendar, ShieldCheck, RefreshCw, Grid, GitBranch, Award, Gauge } from 'lucide-react'
 import { useActivityGraph } from '@/hooks/useActivityGraph'
 import { useExecutionTimes } from '@/hooks/useExecutionTimes'
 import { useProgress } from '@/hooks/useProgress'
+import { useTelemetryDashboard } from '@/hooks/useTelemetryDashboard'
 import { calculateNeuralCoverage } from '@/utils/neuralMetrics'
 import { ActivityGraph } from '@/components/stats/ActivityGraph'
 import { ExecutionTimeChart } from '@/components/stats/ExecutionTimeChart'
@@ -16,6 +17,9 @@ import { RevisitRate } from '@/components/stats/RevisitRate'
 import { FluencyGrid } from '@/components/stats/FluencyGrid'
 import { ConsistencyScore } from '@/components/stats/ConsistencyScore'
 import { CategoryTimeline } from '@/components/stats/CategoryTimeline'
+import { WeeklyProgressDigest } from '@/components/stats/WeeklyProgressDigest'
+import { DifficultyPaceBenchmarks } from '@/components/stats/DifficultyPaceBenchmarks'
+import { MockReadinessPanel } from '@/components/stats/MockReadinessPanel'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { Tabs } from '@/components/ui/Tabs'
@@ -25,6 +29,7 @@ export const StatsPage = (): React.JSX.Element => {
   const activity = useActivityGraph()
   const executionTimes = useExecutionTimes()
   const { solvedProblems } = useProgress()
+  const telemetry = useTelemetryDashboard()
   const [activeTab, setActiveTab] = React.useState<'activity' | 'performance' | 'recall'>('activity')
 
   const tabOptions = React.useMemo(() => [
@@ -73,6 +78,17 @@ export const StatsPage = (): React.JSX.Element => {
       <div className="relative z-10">
         {activeTab === 'activity' && (
           <div className="flex flex-col gap-5">
+            {/* Weekly Progress Digest */}
+            <section className="flex flex-col gap-2.5">
+              <SectionHeader
+                icon={<TrendingUp size={15} />}
+                title="Weekly Progress Digest"
+                accent="blue"
+                meta="Last 7d vs previous 7d"
+              />
+              <WeeklyProgressDigest digest={telemetry.data?.weeklyDigest} />
+            </section>
+
             {/* Activity Heatmap */}
             <section className="flex flex-col gap-2.5">
               <SectionHeader
@@ -180,6 +196,28 @@ export const StatsPage = (): React.JSX.Element => {
                 accent="green"
               />
               <FluencyGrid />
+            </section>
+
+            {/* Difficulty Pace vs Interview Benchmarks */}
+            <section className="flex flex-col gap-2.5">
+              <SectionHeader
+                icon={<Gauge size={15} />}
+                title="Difficulty Pace vs. Interview Benchmarks"
+                accent="amber"
+                meta="Target: 10m / 20m / 35m"
+              />
+              <DifficultyPaceBenchmarks rows={telemetry.data?.difficultyBreakdown} />
+            </section>
+
+            {/* Mock Interview Readiness */}
+            <section className="flex flex-col gap-2.5">
+              <SectionHeader
+                icon={<Award size={15} />}
+                title="Mock Interview Readiness"
+                accent="purple"
+                meta="Timed pressure vs casual practice"
+              />
+              <MockReadinessPanel mockReadiness={telemetry.data?.mockReadiness} />
             </section>
 
             {/* Run Times */}

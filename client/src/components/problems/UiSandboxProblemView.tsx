@@ -29,6 +29,7 @@ import { useLocalText } from '@/hooks/useLocalText'
 import { usePanelResize } from '@/hooks/usePanelResize'
 import { useVerticalResize } from '@/hooks/useVerticalResize'
 import { useMobileViewport } from '@/hooks/useMobileViewport'
+import { useLightweightTelemetry } from '@/hooks/useLightweightTelemetry'
 import { useProgressStore } from '@/store/useProgressStore'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
 import { NotesPanel } from '@/components/problems/NotesPanel'
@@ -76,6 +77,16 @@ export const UiSandboxProblemView = ({
   const markSolved = useProgressStore(selectMarkSolved)
   const incrementAttempts = useProgressStore(selectIncrementAttempts)
   const isSolved = Boolean(solvedProblems[problem.id])
+
+  const telemetry = useLightweightTelemetry({
+    problemId: problem.id,
+    problemTitle: problem.title,
+    category: problem.category,
+    difficulty: problem.difficulty,
+    patternTag: problem.patternTag,
+    problemType: 'ui',
+    mode: 'practice',
+  })
 
   const htmlStore = useLocalText(`ui-sandbox-html-${problem.id}`)
   const cssStore = useLocalText(`ui-sandbox-css-${problem.id}`)
@@ -189,6 +200,10 @@ export const UiSandboxProblemView = ({
       try {
         const summary = await runUiChecks(html, css, js, problem.uiChecks)
         setCheckSummary(summary)
+        const total = summary.results.length
+        const passed = summary.results.filter((r) => r.passed).length
+        const passPct = total > 0 ? Math.round((passed / total) * 100) : summary.allPassed ? 100 : 0
+        telemetry.recordAttempt(summary.allPassed, passPct, js)
         const meta = {
           title: problem.title,
           category: problem.category,
@@ -213,17 +228,19 @@ export const UiSandboxProblemView = ({
         setIsRunningChecks(false)
       }
     },
-    [html, css, js, problem, markSolved, incrementAttempts],
+    [html, css, js, problem, markSolved, incrementAttempts, telemetry],
   )
 
   const activeEditorValue = activeFile === 'html' ? html : activeFile === 'css' ? css : js
   const handleActiveEditorChange = useCallback(
     (val: string) => {
+      const prevLen = activeFile === 'html' ? html.length : activeFile === 'css' ? css.length : js.length
+      telemetry.recordInteraction(val.length - prevLen)
       if (activeFile === 'html') setHtml(val)
       else if (activeFile === 'css') setCss(val)
       else setJs(val)
     },
-    [activeFile, setHtml, setCss, setJs],
+    [activeFile, html.length, css.length, js.length, setHtml, setCss, setJs, telemetry],
   )
   const activeEditorLanguage = activeFile === 'html' ? 'html' : activeFile === 'css' ? 'css' : 'javascript'
 
@@ -241,6 +258,7 @@ export const UiSandboxProblemView = ({
   }, [activeSolutionCode])
 
   const handleLoadSolution = useCallback((): void => {
+    telemetry.recordSolutionPeek()
     setHtml(problem.solutionHtml)
     setCss(problem.solutionCss)
     setJs(problem.solutionJs)
@@ -251,7 +269,7 @@ export const UiSandboxProblemView = ({
     })
     setPreviewKey((k) => k + 1)
     setConfirmLoadSolution(false)
-  }, [problem.solutionHtml, problem.solutionCss, problem.solutionJs, setHtml, setCss, setJs])
+  }, [problem.solutionHtml, problem.solutionCss, problem.solutionJs, setHtml, setCss, setJs, telemetry])
 
   const errorCount = consoleEntries.filter((e) => e.level === 'error').length
 

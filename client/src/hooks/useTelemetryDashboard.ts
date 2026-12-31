@@ -1,8 +1,42 @@
 import { useState, useEffect, useCallback } from 'react'
 import { fetchWithRetry } from '@/utils/apiClient'
 
+export type TelemetryRangeFilter = '7d' | '30d' | '90d' | 'all'
+
+export interface TelemetryFilterParams {
+  readonly range?: TelemetryRangeFilter
+  readonly difficulty?: string
+  readonly pattern?: string
+  readonly mode?: string
+  readonly problemType?: string
+}
+
+export interface PhaseTimingBucket {
+  readonly sampleCount: number
+  readonly planMs: number
+  readonly draftMs: number
+  readonly debugMs: number
+  readonly planPct: number
+  readonly draftPct: number
+  readonly debugPct: number
+}
+
+export interface CoachRecommendation {
+  readonly id: string
+  readonly severity: 'high' | 'medium' | 'info'
+  readonly title: string
+  readonly detail: string
+  readonly actionLabel: string
+  readonly actionPath: string
+}
+
 export interface TelemetryDashboardData {
   readonly solvedProblemsCount: number
+  readonly availableFilters?: {
+    readonly patterns: readonly string[]
+    readonly difficulties: readonly string[]
+    readonly problemTypes: readonly string[]
+  }
   readonly overview: {
     readonly totalSessions: number
     readonly totalActiveMs: number
@@ -28,6 +62,8 @@ export interface TelemetryDashboardData {
     readonly totalMentorOpens: number
     readonly complexityAccuracyRate?: number
     readonly followUpPassRate?: number
+    readonly medianSolutionPeekMs?: number | null
+    readonly edgeCaseFailureRate?: number
   }
   readonly complexity?: {
     readonly totalGraded: number
@@ -89,6 +125,174 @@ export interface TelemetryDashboardData {
     readonly perceivedDifficulty: { readonly easy: number; readonly fair: number; readonly hard: number }
     readonly approach: { readonly optimal: number; readonly 'brute-force': number; readonly 'needed-hint': number }
   }
+  readonly phaseTiming?: {
+    readonly overall: PhaseTimingBucket
+    readonly byDifficulty: readonly (PhaseTimingBucket & { readonly difficulty: string })[]
+  }
+  readonly failureSplit?: {
+    readonly classifiedTotal: number
+    readonly coreLogicCount: number
+    readonly midTestCount: number
+    readonly edgeCaseCount: number
+    readonly coreLogicRate: number
+    readonly midTestRate: number
+    readonly edgeCaseRate: number
+    readonly avgPassedPctOnFail: number
+  }
+  readonly confidenceCalibration?: {
+    readonly totalRated: number
+    readonly falseConfidenceCount: number
+    readonly underConfidentCount: number
+    readonly calibratedCount: number
+    readonly calibrationScore: number
+    readonly byLevel: readonly {
+      readonly level: 'shaky' | 'solid' | 'mastered'
+      readonly count: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+      readonly recallSuccessRate: number | null
+    }[]
+  }
+  readonly codeChurn?: {
+    readonly avgChurnRatio: number
+    readonly avgPeakToFinalRatio: number
+    readonly avgBacktrackPct: number
+    readonly totalCharsTyped: number
+    readonly totalCharsDeleted: number
+    readonly totalUndos: number
+    readonly avgCodeLines: number
+  }
+  readonly learningAidRoi?: {
+    readonly thinkingTimeMsTotal: number
+    readonly simulationTimeMsTotal: number
+    readonly solutionTimeMsTotal: number
+    readonly pureCodingMs: number
+    readonly codingPct: number
+    readonly notesOpenedCount: number
+    readonly customTestSessionsCount: number
+    readonly firstTryRateWithCustomTests: number
+    readonly firstTryRateWithoutCustomTests: number
+  }
+  readonly practiceVsRecall?: {
+    readonly practice: {
+      readonly sessions: number
+      readonly solved: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+    }
+    readonly recall: {
+      readonly sessions: number
+      readonly solved: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+    }
+    readonly speedupPct: number | null
+  }
+  readonly difficultyBreakdown?: readonly {
+    readonly difficulty: string
+    readonly sessions: number
+    readonly solved: number
+    readonly abandoned: number
+    readonly abandonRate: number
+    readonly soloRate: number
+    readonly avgSolveMs: number | null
+    readonly targetBenchmarkMs: number
+    readonly onPace: boolean | null
+    readonly avgPersistenceMs: number | null
+  }[]
+  readonly abandonedQueue?: readonly {
+    readonly problemId: string
+    readonly problemTitle: string
+    readonly difficulty: string
+    readonly patternTag: string
+    readonly totalActiveMs: number
+    readonly attempts: number
+    readonly lastAttemptAt: string
+  }[]
+  readonly persistence?: {
+    readonly medianFirstHintMs: number | null
+    readonly medianSolutionPeekMs: number | null
+    readonly avgLongestPauseMs: number | null
+    readonly totalStalls: number
+    readonly avgErrorRecoveryMs: number | null
+  }
+  readonly convergence?: {
+    readonly oneShotCount: number
+    readonly steadyCount: number
+    readonly thrashingCount: number
+    readonly avgRunsToPass: number | null
+  }
+  readonly fatigueCurve?: readonly {
+    readonly bucket: string
+    readonly sessions: number
+    readonly solved: number
+    readonly solveRate: number
+    readonly soloRate: number
+    readonly runPassRate: number
+  }[]
+  readonly jsIdioms?: readonly { readonly idiom: string; readonly count: number }[]
+  readonly consoleLogsLeftCount?: number
+  readonly modeBreakdown?: readonly {
+    readonly problemType: string
+    readonly sessions: number
+    readonly solved: number
+    readonly soloRate: number
+    readonly activeMinutes: number
+  }[]
+  readonly mockReadiness?: {
+    readonly totalMocks: number
+    readonly completedMocks: number
+    readonly avgOverallScore: number | null
+    readonly latestRecommendation: string | null
+    readonly rubricAvg: {
+      readonly problemSolving: number
+      readonly codingExecution: number
+      readonly edgeCaseRigor: number
+      readonly independence: number
+      readonly timeManagement: number
+    }
+    readonly scoreTrend: readonly {
+      readonly sessionId: string
+      readonly date: string
+      readonly mode: string
+      readonly overallScore: number
+      readonly hireRecommendation: string
+      readonly problemsSolved: number
+      readonly totalProblems: number
+    }[]
+    readonly pressureVsPractice: {
+      readonly mockIndependenceScore: number | null
+      readonly practiceSoloRate: number
+      readonly mockAvgThinkMs: number | null
+      readonly practiceMedianThinkMs: number | null
+    }
+  }
+  readonly weeklyDigest?: {
+    readonly current: {
+      readonly sessions: number
+      readonly activeMinutes: number
+      readonly solved: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+      readonly complexityAccuracyRate: number
+    }
+    readonly previous: {
+      readonly sessions: number
+      readonly activeMinutes: number
+      readonly solved: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+      readonly complexityAccuracyRate: number
+    }
+    readonly deltas: {
+      readonly activeMinutes: number
+      readonly solved: number
+      readonly soloRate: number
+      readonly avgSolveMs: number | null
+      readonly complexityAccuracyRate: number
+    }
+  }
+  readonly nextFocusCoach?: readonly CoachRecommendation[]
   readonly recentSessions: readonly {
     readonly sessionId: string
     readonly problemId: string
@@ -96,6 +300,7 @@ export interface TelemetryDashboardData {
     readonly category: string
     readonly difficulty: string
     readonly patternTag: string
+    readonly problemType?: string
     readonly mode: string
     readonly startedAt: string
     readonly activeDurationMs: number
@@ -115,18 +320,33 @@ export interface TelemetryDashboardData {
   }[]
 }
 
-export const useTelemetryDashboard = () => {
+export const useTelemetryDashboard = (filters?: TelemetryFilterParams) => {
   const [data, setData] = useState<TelemetryDashboardData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
+
+  const range = filters?.range ?? 'all'
+  const difficulty = filters?.difficulty ?? 'all'
+  const pattern = filters?.pattern ?? 'all'
+  const mode = filters?.mode ?? 'all'
+  const problemType = filters?.problemType ?? 'all'
 
   useEffect(() => {
     const controller = new AbortController()
     setIsLoading(true)
     setError(null)
 
-    fetchWithRetry('/api/telemetry/dashboard', { signal: controller.signal })
+    const params = new URLSearchParams()
+    if (range !== 'all') params.set('range', range)
+    if (difficulty !== 'all') params.set('difficulty', difficulty)
+    if (pattern !== 'all') params.set('pattern', pattern)
+    if (mode !== 'all') params.set('mode', mode)
+    if (problemType !== 'all') params.set('problemType', problemType)
+    const qs = params.toString()
+    const url = qs ? `/api/telemetry/dashboard?${qs}` : '/api/telemetry/dashboard'
+
+    fetchWithRetry(url, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`Server error: ${res.status}`)
         return res.json() as Promise<{ success: boolean; data: TelemetryDashboardData }>
@@ -145,7 +365,7 @@ export const useTelemetryDashboard = () => {
     return () => {
       controller.abort()
     }
-  }, [tick])
+  }, [tick, range, difficulty, pattern, mode, problemType])
 
   const refetch = useCallback(() => {
     setTick((t) => t + 1)
