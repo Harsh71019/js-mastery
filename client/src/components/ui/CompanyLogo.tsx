@@ -147,6 +147,91 @@ export const CompanyLogo = ({
         </svg>
       )
 
+    case 'tcs':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#EC4899" />
+          <text x="12" y="16" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">T</text>
+        </svg>
+      )
+
+    case 'infosys':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#007CC3" />
+          <text x="12" y="16" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">In</text>
+        </svg>
+      )
+
+    case 'wipro':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="9" fill="#18181b" stroke="#A855F7" strokeWidth="1.8" />
+          <circle cx="9.2" cy="9.2" r="1.5" fill="#22C55E" />
+          <circle cx="14.8" cy="9.2" r="1.5" fill="#3B82F6" />
+          <circle cx="14.8" cy="14.8" r="1.5" fill="#F59E0B" />
+          <circle cx="9.2" cy="14.8" r="1.5" fill="#EC4899" />
+        </svg>
+      )
+
+    case 'cognizant':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#0891B2" />
+          <path d="M15.8 8.7a5 5 0 1 0 0 6.6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'zoho':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="6.5" width="9" height="11" rx="2" fill="#EF4444" />
+          <rect x="12.5" y="6.5" width="9" height="11" rx="2" fill="#22C55E" />
+          <text x="7" y="14.5" textAnchor="middle" fill="#ffffff" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">Z</text>
+          <text x="17" y="14.5" textAnchor="middle" fill="#ffffff" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">O</text>
+        </svg>
+      )
+
+    case 'flipkart':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#FACC15" />
+          <text x="12" y="16" textAnchor="middle" fill="#1D4ED8" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif">F</text>
+        </svg>
+      )
+
+    case 'swiggy':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#FC8019" />
+          <text x="12" y="16" textAnchor="middle" fill="#ffffff" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif">S</text>
+        </svg>
+      )
+
+    case 'razorpay':
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#072654" />
+          <path d="M13.8 5.5 8 13h4l-1.8 5.5L16.5 11h-4l1.3-5.5Z" fill="#3395FF" />
+        </svg>
+      )
+
+    case 'phonepe':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="9.5" fill="#5F259F" />
+          <text x="12" y="16" textAnchor="middle" fill="#ffffff" fontSize="11.5" fontWeight="700" fontFamily="system-ui, sans-serif">₹</text>
+        </svg>
+      )
+
+    case 'atlassian':
+      return (
+        <svg {...props}>
+          <path d="M8.1 11.4c-.4-.5-1.1-.4-1.4.2L3.1 19a.7.7 0 0 0 .6 1h5c.3 0 .6-.2.7-.5 1.1-2.3.4-5.9-1.3-8.1Z" fill="#2684FF" />
+          <path d="M12.6 4.4c-1.5 2.4-1.7 5.5-.5 8.1l3.3 7c.1.3.4.5.7.5h4.2a.7.7 0 0 0 .6-1L13.9 4.4c-.3-.6-1-.6-1.3 0Z" fill="#0052CC" />
+        </svg>
+      )
+
     default:
       return (
         <svg {...props}>

@@ -44,6 +44,7 @@ const COLLECTIONS = [
   { value: 'pattern-variations', label: 'Pattern Variations' },
   { value: 'blind75', label: 'Blind 75' },
   { value: 'faang-grind', label: 'FAANG Grind' },
+  { value: 'oa-interview-pack', label: 'OA & India Tech' },
   { value: 'faang-frontend-ui', label: 'FAANG UI Sandbox' },
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
 ]

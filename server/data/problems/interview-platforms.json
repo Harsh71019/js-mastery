@@ -1,0 +1,848 @@
+[
+  {
+    "id": "oa-binary-gap",
+    "title": "Longest Binary Gap",
+    "type": "coding",
+    "category": "binary",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["google", "amazon", "microsoft", "codility"],
+    "functionName": "longestBinaryGap",
+    "description": "A **binary gap** inside a positive integer `n` is any maximal sequence of consecutive `0` bits that is surrounded by `1` bits at both ends in the binary representation of `n`.\n\nReturn the length of the **longest** binary gap of `n`. Return `0` if `n` does not contain a binary gap.\n\n### Examples\n\n**Input:** `n = 1041` (`10000010001` in binary)  \n**Output:** `5`  \n*Explanation:* There are two gaps of length 5 and 3; the longest is 5.\n\n**Input:** `n = 32` (`100000` in binary)  \n**Output:** `0`  \n*Explanation:* Trailing zeros are not closed by a `1` bit on the right.",
+    "whatShouldHappen": [
+      "Iterate through the bits of n from least significant to most significant (or its binary string).",
+      "Only start counting zeros after encountering the first 1 bit so trailing zeros are ignored.",
+      "Whenever another 1 bit appears, update the maximum gap length and reset the current zero count."
+    ],
+    "starterCode": "/**\n * @param {number} n\n * @return {number}\n */\nfunction longestBinaryGap(n) {\n  // Your code here\n}",
+    "skeletonHint": "function longestBinaryGap(n) {\n  let maxGap = 0;\n  let currentGap = -1;\n  let num = n;\n  while (num > 0) {\n    if ((num & 1) === 1) {\n      if (currentGap > maxGap) maxGap = currentGap;\n      currentGap = 0;\n    } else if (currentGap !== -1) {\n      currentGap++;\n    }\n    num >>>= 1;\n  }\n  return maxGap;\n}",
+    "solution": "function longestBinaryGap(n) {\n  let maxGap = 0;\n  let currentGap = -1;\n  let num = n;\n  while (num > 0) {\n    if ((num & 1) === 1) {\n      if (currentGap > maxGap) maxGap = currentGap;\n      currentGap = 0;\n    } else if (currentGap !== -1) {\n      currentGap++;\n    }\n    num >>>= 1;\n  }\n  return maxGap;\n}",
+    "traceTable": {
+      "inputLabel": "n = 20 (binary 10100)",
+      "columns": ["num (bin)", "bit", "currentGap", "maxGap"],
+      "rows": [
+        { "num (bin)": "10100", "bit": 0, "currentGap": -1, "maxGap": 0 },
+        { "num (bin)": "1010", "bit": 0, "currentGap": -1, "maxGap": 0 },
+        { "num (bin)": "101", "bit": 1, "currentGap": 0, "maxGap": 0 },
+        { "num (bin)": "10", "bit": 0, "currentGap": 1, "maxGap": 0 },
+        { "num (bin)": "1", "bit": 1, "currentGap": 0, "maxGap": 1 }
+      ]
+    },
+    "patternTag": "Bit Scanning",
+    "patternExplanation": "Use a sentinel (-1) until the first set bit is seen so trailing zeros never count toward a gap. Unsigned right shift (>>>=) safely scans all 32-bit positive integers.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(log n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Inspects each binary bit of n exactly once (O(log n) bits) using constant extra variables (O(1) space).",
+    "tests": [
+      { "input": [1041], "expected": 5, "label": "two gaps (5 and 3)" },
+      { "input": [9], "expected": 2, "label": "binary 1001" },
+      { "input": [529], "expected": 4, "label": "binary 1000010001" },
+      { "input": [32], "expected": 0, "label": "only trailing zeros", "hidden": true },
+      { "input": [15], "expected": 0, "label": "all ones", "hidden": true },
+      { "input": [1], "expected": 0, "label": "single bit", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-tape-equilibrium",
+    "title": "Minimum Tape Split Difference",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "microsoft", "codility"],
+    "functionName": "minTapeSplitDifference",
+    "description": "Given a non-empty array of integers `arr` with length at least `2`, split it at some index `p` (`1 <= p < arr.length`) into two non-empty parts: the left prefix `arr[0..p-1]` and the right suffix `arr[p..n-1]`.\n\nReturn the **minimum possible absolute difference** between the sum of the left part and the sum of the right part.\n\n### Examples\n\n**Input:** `arr = [3, 1, 2, 4, 3]`  \n**Output:** `1`  \n*Explanation:* Splitting at `p = 3` gives `|6 - 7| = 1`, which is minimal.\n\n**Input:** `arr = [-1000, 1000]`  \n**Output:** `2000`",
+    "whatShouldHappen": [
+      "Compute the total sum of all elements in arr.",
+      "Scan p from 0 to arr.length - 2 while maintaining leftSum.",
+      "Compute rightSum = total - leftSum and track the minimum |leftSum - rightSum|."
+    ],
+    "starterCode": "/**\n * @param {number[]} arr\n * @return {number}\n */\nfunction minTapeSplitDifference(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function minTapeSplitDifference(arr) {\n  let total = 0;\n  for (let i = 0; i < arr.length; i++) total += arr[i];\n  let leftSum = 0;\n  let minDiff = Infinity;\n  for (let i = 0; i < arr.length - 1; i++) {\n    leftSum += arr[i];\n    const rightSum = total - leftSum;\n    const diff = Math.abs(leftSum - rightSum);\n    if (diff < minDiff) minDiff = diff;\n  }\n  return minDiff;\n}",
+    "solution": "function minTapeSplitDifference(arr) {\n  let total = 0;\n  for (let i = 0; i < arr.length; i++) total += arr[i];\n  let leftSum = 0;\n  let minDiff = Infinity;\n  for (let i = 0; i < arr.length - 1; i++) {\n    leftSum += arr[i];\n    const rightSum = total - leftSum;\n    const diff = Math.abs(leftSum - rightSum);\n    if (diff < minDiff) minDiff = diff;\n  }\n  return minDiff;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [3, 1, 2, 4, 3], total = 13",
+      "columns": ["i", "leftSum", "rightSum", "diff", "minDiff"],
+      "rows": [
+        { "i": 0, "leftSum": 3, "rightSum": 10, "diff": 7, "minDiff": 7 },
+        { "i": 1, "leftSum": 4, "rightSum": 9, "diff": 5, "minDiff": 5 },
+        { "i": 2, "leftSum": 6, "rightSum": 7, "diff": 1, "minDiff": 1 },
+        { "i": 3, "leftSum": 10, "rightSum": 3, "diff": 7, "minDiff": 1 }
+      ]
+    },
+    "patternTag": "Prefix Sum",
+    "patternExplanation": "Precomputing totalSum avoids recomputing the right half at every split point, turning an O(n^2) brute-force loop into two clean O(n) passes with O(1) extra space.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "One pass calculates the total sum and a second pass checks every valid split in O(1) each, yielding O(n) time and O(1) space.",
+    "tests": [
+      { "input": [[3, 1, 2, 4, 3]], "expected": 1, "label": "classic codility sample" },
+      { "input": [[-1000, 1000]], "expected": 2000, "label": "two opposite numbers" },
+      { "input": [[5, 5]], "expected": 0, "label": "equal pair" },
+      { "input": [[-3, -1, -2, -4]], "expected": 2, "label": "all negative values", "hidden": true },
+      { "input": [[1, 1, 3]], "expected": 1, "label": "three elements", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-max-counters",
+    "title": "Lazy Max Counters",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["google", "amazon", "bloomberg", "codility"],
+    "functionName": "applyMaxCounters",
+    "description": "You have `n` counters numbered `1` through `n`, all initially set to `0`. You are given an array `ops` of operations:\n\n- If `1 <= op <= n`: increment counter `op` by `1`.\n- If `op === n + 1`: set **every** counter to the current maximum value of any counter.\n\nReturn the final array of `n` counter values in `O(n + m)` time where `m = ops.length`.\n\n### Example\n\n**Input:** `n = 5, ops = [3, 4, 4, 6, 1, 4, 4]`  \n**Output:** `[3, 2, 2, 4, 2]`",
+    "whatShouldHappen": [
+      "Track both currentMax (highest counter so far) and baseFloor (last max-counter value).",
+      "When incrementing counter x, first lift it to baseFloor if it is smaller, then add 1 and update currentMax.",
+      "On op === n + 1, set baseFloor = currentMax in O(1) instead of rewriting all n counters.",
+      "After processing all ops, do one final pass raising any counter below baseFloor up to baseFloor."
+    ],
+    "starterCode": "/**\n * @param {number} n\n * @param {number[]} ops\n * @return {number[]}\n */\nfunction applyMaxCounters(n, ops) {\n  // Your code here\n}",
+    "skeletonHint": "function applyMaxCounters(n, ops) {\n  const counters = new Array(n).fill(0);\n  let currentMax = 0;\n  let baseFloor = 0;\n  for (let i = 0; i < ops.length; i++) {\n    const op = ops[i];\n    if (op === n + 1) {\n      baseFloor = currentMax;\n    } else if (op >= 1 && op <= n) {\n      const idx = op - 1;\n      if (counters[idx] < baseFloor) counters[idx] = baseFloor;\n      counters[idx]++;\n      if (counters[idx] > currentMax) currentMax = counters[idx];\n    }\n  }\n  for (let i = 0; i < n; i++) {\n    if (counters[i] < baseFloor) counters[i] = baseFloor;\n  }\n  return counters;\n}",
+    "solution": "function applyMaxCounters(n, ops) {\n  const counters = new Array(n).fill(0);\n  let currentMax = 0;\n  let baseFloor = 0;\n  for (let i = 0; i < ops.length; i++) {\n    const op = ops[i];\n    if (op === n + 1) {\n      baseFloor = currentMax;\n    } else if (op >= 1 && op <= n) {\n      const idx = op - 1;\n      if (counters[idx] < baseFloor) counters[idx] = baseFloor;\n      counters[idx]++;\n      if (counters[idx] > currentMax) currentMax = counters[idx];\n    }\n  }\n  for (let i = 0; i < n; i++) {\n    if (counters[i] < baseFloor) counters[i] = baseFloor;\n  }\n  return counters;\n}",
+    "approaches": [
+      {
+        "name": "Naive Fill on Max Counter",
+        "intuition": "Directly overwrite every element in the counters array whenever op === n + 1.",
+        "timeComplexity": "O(m * n)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "All counters stay eagerly synchronized after each operation.",
+        "code": "function applyMaxCounters(n, ops) {\n  const counters = new Array(n).fill(0);\n  let currentMax = 0;\n  for (let i = 0; i < ops.length; i++) {\n    const op = ops[i];\n    if (op === n + 1) {\n      counters.fill(currentMax);\n    } else if (op >= 1 && op <= n) {\n      counters[op - 1]++;\n      if (counters[op - 1] > currentMax) currentMax = counters[op - 1];\n    }\n  }\n  return counters;\n}"
+      },
+      {
+        "name": "Lazy Floor Propagation (Optimal)",
+        "intuition": "Record the last max-all value in a baseFloor variable and apply it lazily when a counter is touched or at the very end.",
+        "timeComplexity": "O(n + m)",
+        "spaceComplexity": "O(n)",
+        "keyInvariant": "The true value of counter i is always Math.max(counters[i], baseFloor).",
+        "code": "function applyMaxCounters(n, ops) {\n  const counters = new Array(n).fill(0);\n  let currentMax = 0;\n  let baseFloor = 0;\n  for (let i = 0; i < ops.length; i++) {\n    const op = ops[i];\n    if (op === n + 1) {\n      baseFloor = currentMax;\n    } else if (op >= 1 && op <= n) {\n      const idx = op - 1;\n      if (counters[idx] < baseFloor) counters[idx] = baseFloor;\n      counters[idx]++;\n      if (counters[idx] > currentMax) currentMax = counters[idx];\n    }\n  }\n  for (let i = 0; i < n; i++) {\n    if (counters[i] < baseFloor) counters[i] = baseFloor;\n  }\n  return counters;\n}"
+      }
+    ],
+    "traceTable": {
+      "inputLabel": "n = 5, ops = [3, 4, 4, 6, 1, 4, 4]",
+      "columns": ["op", "baseFloor", "currentMax", "counters"],
+      "rows": [
+        { "op": 3, "baseFloor": 0, "currentMax": 1, "counters": "[0,0,1,0,0]" },
+        { "op": 4, "baseFloor": 0, "currentMax": 1, "counters": "[0,0,1,1,0]" },
+        { "op": 4, "baseFloor": 0, "currentMax": 2, "counters": "[0,0,1,2,0]" },
+        { "op": 6, "baseFloor": 2, "currentMax": 2, "counters": "[0,0,1,2,0]" },
+        { "op": 1, "baseFloor": 2, "currentMax": 3, "counters": "[3,0,1,2,0]" },
+        { "op": 4, "baseFloor": 2, "currentMax": 3, "counters": "[3,0,1,3,0]" },
+        { "op": 4, "baseFloor": 2, "currentMax": 4, "counters": "[3,0,1,4,0]" }
+      ]
+    },
+    "patternTag": "Lazy Propagation",
+    "patternExplanation": "Deferring bulk updates with a watermark/floor variable eliminates repeated O(n) fills that cause timeouts on Codility performance tests.",
+    "estimatedMinutes": 15,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each operation executes in O(1) and a single final pass synchronizes the n counters, for O(n + m) time and O(n) space.",
+    "tests": [
+      { "input": [5, [3, 4, 4, 6, 1, 4, 4]], "expected": [3, 2, 2, 4, 2], "label": "standard sequence" },
+      { "input": [3, [4, 4, 4]], "expected": [0, 0, 0], "label": "only max-counter ops" },
+      { "input": [1, [1, 1, 2, 1]], "expected": [3], "label": "single counter" },
+      { "input": [4, [1, 2, 5, 3, 5, 5, 4]], "expected": [2, 2, 2, 3], "label": "multiple max-counter resets", "hidden": true },
+      { "input": [3, []], "expected": [0, 0, 0], "label": "no operations", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-passing-cars",
+    "title": "Count Passing Pairs",
+    "type": "coding",
+    "category": "prefix-suffix",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "codility", "tcs"],
+    "functionName": "countPassingPairs",
+    "description": "A non-empty binary array `cars` represents consecutive cars on a road:\n\n- `0` represents a car traveling **east**.\n- `1` represents a car traveling **west**.\n\nTwo cars `(i, j)` pass each other if `i < j`, `cars[i] === 0`, and `cars[j] === 1`. Return the total number of passing pairs, or `-1` if the count exceeds `1,000,000,000`.\n\n### Example\n\n**Input:** `cars = [0, 1, 0, 1, 1]`  \n**Output:** `5`  \n*Explanation:* Pairs are `(0,1), (0,3), (0,4), (2,3), (2,4)`.",
+    "whatShouldHappen": [
+      "Track eastboundCount as you scan from left to right.",
+      "Every time you see a 0, increment eastboundCount.",
+      "Every time you see a 1, add eastboundCount to pairs and return -1 immediately if pairs exceeds 1_000_000_000."
+    ],
+    "starterCode": "/**\n * @param {number[]} cars\n * @return {number}\n */\nfunction countPassingPairs(cars) {\n  // Your code here\n}",
+    "skeletonHint": "function countPassingPairs(cars) {\n  let eastbound = 0;\n  let pairs = 0;\n  for (let i = 0; i < cars.length; i++) {\n    if (cars[i] === 0) {\n      eastbound++;\n    } else {\n      pairs += eastbound;\n      if (pairs > 1000000000) return -1;\n    }\n  }\n  return pairs;\n}",
+    "solution": "function countPassingPairs(cars) {\n  let eastbound = 0;\n  let pairs = 0;\n  for (let i = 0; i < cars.length; i++) {\n    if (cars[i] === 0) {\n      eastbound++;\n    } else {\n      pairs += eastbound;\n      if (pairs > 1000000000) return -1;\n    }\n  }\n  return pairs;\n}",
+    "traceTable": {
+      "inputLabel": "cars = [0, 1, 0, 1, 1]",
+      "columns": ["i", "cars[i]", "eastbound", "pairs"],
+      "rows": [
+        { "i": 0, "cars[i]": 0, "eastbound": 1, "pairs": 0 },
+        { "i": 1, "cars[i]": 1, "eastbound": 1, "pairs": 1 },
+        { "i": 2, "cars[i]": 0, "eastbound": 2, "pairs": 1 },
+        { "i": 3, "cars[i]": 1, "eastbound": 2, "pairs": 3 },
+        { "i": 4, "cars[i]": 1, "eastbound": 2, "pairs": 5 }
+      ]
+    },
+    "patternTag": "Prefix Count",
+    "patternExplanation": "Each westbound car passes every eastbound car seen before it. Counting running zeros converts a quadratic pair count into a single linear pass.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each element once with two scalar counters, running in O(n) time and O(1) space.",
+    "tests": [
+      { "input": [[0, 1, 0, 1, 1]], "expected": 5, "label": "mixed directions" },
+      { "input": [[1, 1, 0, 0]], "expected": 0, "label": "no cars pass" },
+      { "input": [[0]], "expected": 0, "label": "single car" },
+      { "input": [[0, 0, 0, 1, 1]], "expected": 6, "label": "all zeros before ones", "hidden": true },
+      { "input": [[1, 0, 1, 0, 1]], "expected": 3, "label": "alternating starting with 1", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-fish-survival",
+    "title": "Upstream & Downstream Fish Survival",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "bloomberg", "codility"],
+    "functionName": "countSurvivingFish",
+    "description": "Two arrays `sizes` and `dirs` of length `n` represent fish placed along a river in order from upstream to downstream:\n\n- `sizes[i]` is the distinct size of fish `i`.\n- `dirs[i]` is `0` if fish `i` swims **upstream** (left) and `1` if it swims **downstream** (right).\n\nWhenever two fish swimming toward each other meet, the **larger** fish eats the smaller one and keeps swimming in the same direction. Return how many fish remain alive.\n\n### Example\n\n**Input:** `sizes = [4, 3, 2, 1, 5], dirs = [0, 1, 0, 0, 0]`  \n**Output:** `2`  \n*Explanation:* Fish `3` (downstream) eats `2` and `1`, then loses to `5`. Fish `4` and `5` survive.",
+    "whatShouldHappen": [
+      "Push the size of each downstream fish (dir === 1) onto a stack.",
+      "When an upstream fish (dir === 0) arrives, fight it against the top downstream fish on the stack until either the stack empties or the top downstream fish is larger.",
+      "If the stack becomes empty, increment survivors for the upstream fish.",
+      "At the end, return survivors + stack.length."
+    ],
+    "starterCode": "/**\n * @param {number[]} sizes\n * @param {number[]} dirs\n * @return {number}\n */\nfunction countSurvivingFish(sizes, dirs) {\n  // Your code here\n}",
+    "skeletonHint": "function countSurvivingFish(sizes, dirs) {\n  const downstream = [];\n  let upstreamSurvivors = 0;\n  for (let i = 0; i < sizes.length; i++) {\n    if (dirs[i] === 1) {\n      downstream.push(sizes[i]);\n    } else {\n      while (downstream.length > 0 && downstream[downstream.length - 1] < sizes[i]) {\n        downstream.pop();\n      }\n      if (downstream.length === 0) upstreamSurvivors++;\n    }\n  }\n  return upstreamSurvivors + downstream.length;\n}",
+    "solution": "function countSurvivingFish(sizes, dirs) {\n  const downstream = [];\n  let upstreamSurvivors = 0;\n  for (let i = 0; i < sizes.length; i++) {\n    if (dirs[i] === 1) {\n      downstream.push(sizes[i]);\n    } else {\n      while (downstream.length > 0 && downstream[downstream.length - 1] < sizes[i]) {\n        downstream.pop();\n      }\n      if (downstream.length === 0) upstreamSurvivors++;\n    }\n  }\n  return upstreamSurvivors + downstream.length;\n}",
+    "traceTable": {
+      "inputLabel": "sizes = [4, 3, 2, 1, 5], dirs = [0, 1, 0, 0, 0]",
+      "columns": ["i", "size / dir", "downstream stack", "upstreamSurvivors"],
+      "rows": [
+        { "i": 0, "size / dir": "4 / 0", "downstream stack": "[]", "upstreamSurvivors": 1 },
+        { "i": 1, "size / dir": "3 / 1", "downstream stack": "[3]", "upstreamSurvivors": 1 },
+        { "i": 2, "size / dir": "2 / 0", "downstream stack": "[3]", "upstreamSurvivors": 1 },
+        { "i": 3, "size / dir": "1 / 0", "downstream stack": "[3]", "upstreamSurvivors": 1 },
+        { "i": 4, "size / dir": "5 / 0", "downstream stack": "[]", "upstreamSurvivors": 2 }
+      ]
+    },
+    "patternTag": "Stack Simulation",
+    "patternExplanation": "Only downstream fish followed by upstream fish collide. A stack models the LIFO collision order so each fish is pushed and popped at most once.",
+    "estimatedMinutes": 15,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Every fish enters and leaves the stack at most once, guaranteeing O(n) time and O(n) worst-case stack space.",
+    "tests": [
+      { "input": [[4, 3, 2, 1, 5], [0, 1, 0, 0, 0]], "expected": 2, "label": "classic river collision" },
+      { "input": [[1, 2, 3], [0, 0, 1]], "expected": 3, "label": "no collisions" },
+      { "input": [[5, 4, 3, 2, 6], [1, 1, 1, 1, 0]], "expected": 1, "label": "giant upstream eats all" },
+      { "input": [[10, 2, 3], [1, 0, 0]], "expected": 1, "label": "giant downstream eats all", "hidden": true },
+      { "input": [[7], [1]], "expected": 1, "label": "single fish", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-almost-increasing",
+    "title": "Almost Strictly Increasing Sequence",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["google", "microsoft", "codesignal"],
+    "functionName": "isAlmostIncreasing",
+    "description": "Given an array of integers `seq`, return `true` if it is possible to obtain a **strictly increasing** sequence by removing **no more than one** element from the array; otherwise return `false`.\n\n### Examples\n\n**Input:** `seq = [1, 3, 2, 1]`  \n**Output:** `false`\n\n**Input:** `seq = [1, 3, 2]`  \n**Output:** `true`  \n*Explanation:* Removing `3` leaves `[1, 2]`.",
+    "whatShouldHappen": [
+      "Count violations where seq[i] <= seq[i - 1]. Return false if more than one violation occurs.",
+      "On the single violation at index i, check whether dropping seq[i - 1] works (i === 1 or seq[i] > seq[i - 2]).",
+      "Or check whether dropping seq[i] works (i === seq.length - 1 or seq[i + 1] > seq[i - 1])."
+    ],
+    "starterCode": "/**\n * @param {number[]} seq\n * @return {boolean}\n */\nfunction isAlmostIncreasing(seq) {\n  // Your code here\n}",
+    "skeletonHint": "function isAlmostIncreasing(seq) {\n  let drops = 0;\n  for (let i = 1; i < seq.length; i++) {\n    if (seq[i] <= seq[i - 1]) {\n      drops++;\n      if (drops > 1) return false;\n      const canDropPrev = i === 1 || seq[i] > seq[i - 2];\n      const canDropCurr = i === seq.length - 1 || seq[i + 1] > seq[i - 1];\n      if (!canDropPrev && !canDropCurr) return false;\n    }\n  }\n  return true;\n}",
+    "solution": "function isAlmostIncreasing(seq) {\n  let drops = 0;\n  for (let i = 1; i < seq.length; i++) {\n    if (seq[i] <= seq[i - 1]) {\n      drops++;\n      if (drops > 1) return false;\n      const canDropPrev = i === 1 || seq[i] > seq[i - 2];\n      const canDropCurr = i === seq.length - 1 || seq[i + 1] > seq[i - 1];\n      if (!canDropPrev && !canDropCurr) return false;\n    }\n  }\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "seq = [1, 2, 1, 2]",
+      "columns": ["i", "pair", "canDropPrev", "canDropCurr", "result"],
+      "rows": [
+        { "i": 1, "pair": "1 < 2", "canDropPrev": "-", "canDropCurr": "-", "result": "ok" },
+        { "i": 2, "pair": "2 >= 1", "canDropPrev": "false (1 > 1)", "canDropCurr": "false (2 > 2)", "result": "false" }
+      ]
+    },
+    "patternTag": "Single-Pass Boundary Check",
+    "patternExplanation": "At the first non-increasing pair (i-1, i), one of those two elements must be deleted. Checking both neighbors directly guarantees a valid bridge in O(1).",
+    "estimatedMinutes": 10,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a single pass over the array with constant neighbor checks, yielding O(n) time and O(1) space.",
+    "tests": [
+      { "input": [[1, 3, 2, 1]], "expected": false, "label": "two drops" },
+      { "input": [[1, 3, 2]], "expected": true, "label": "drop middle peak" },
+      { "input": [[1, 2, 1, 2]], "expected": false, "label": "cannot bridge duplicates" },
+      { "input": [[10, 1, 2, 3, 4]], "expected": true, "label": "drop first element", "hidden": true },
+      { "input": [[1, 2, 3, 4, 3]], "expected": true, "label": "drop last element", "hidden": true },
+      { "input": [[1, 2, 5, 3, 5]], "expected": true, "label": "drop peak between valid neighbors", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-sort-by-height",
+    "title": "Sort People Around Fixed Obstacles",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["uber", "airbnb", "codesignal"],
+    "functionName": "sortByHeight",
+    "description": "Some people are standing in a row between immovable trees. Trees are represented by `-1`, and people are represented by non-negative heights.\n\nReturn a new array with all people sorted in **non-descending order** of height while keeping every `-1` tree in its original index.\n\n### Example\n\n**Input:** `heights = [-1, 150, 190, 170, -1, -1, 160, 180]`  \n**Output:** `[-1, 150, 160, 170, -1, -1, 180, 190]`",
+    "whatShouldHappen": [
+      "Extract all non-(-1) heights into a separate array and sort them numerically ascending.",
+      "Build a new output array by walking the original input: keep -1 as-is, otherwise pull the next sorted height."
+    ],
+    "starterCode": "/**\n * @param {number[]} heights\n * @return {number[]}\n */\nfunction sortByHeight(heights) {\n  // Your code here\n}",
+    "skeletonHint": "function sortByHeight(heights) {\n  const people = heights.filter((h) => h !== -1).sort((a, b) => a - b);\n  let p = 0;\n  return heights.map((h) => (h === -1 ? -1 : people[p++]));\n}",
+    "solution": "function sortByHeight(heights) {\n  const people = heights.filter((h) => h !== -1).sort((a, b) => a - b);\n  let p = 0;\n  return heights.map((h) => (h === -1 ? -1 : people[p++]));\n}",
+    "traceTable": {
+      "inputLabel": "heights = [-1, 150, 190, 170, -1]",
+      "columns": ["step", "sorted people", "output"],
+      "rows": [
+        { "step": "extract & sort", "sorted people": "[150, 170, 190]", "output": "[]" },
+        { "step": "rebuild", "sorted people": "consumed in order", "output": "[-1, 150, 170, 190, -1]" }
+      ]
+    },
+    "patternTag": "Filter-Sort-Scatter",
+    "patternExplanation": "Separating movable values from pinned positions lets you reuse standard O(n log n) numeric sorting without mutating the input array.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Filtering and scattering take O(n), while sorting the extracted people dominates at O(n log n) time and O(n) space.",
+    "tests": [
+      { "input": [[-1, 150, 190, 170, -1, -1, 160, 180]], "expected": [-1, 150, 160, 170, -1, -1, 180, 190], "label": "mixed trees and people" },
+      { "input": [[-1, -1, -1]], "expected": [-1, -1, -1], "label": "only trees" },
+      { "input": [[4, 2, 9, 11, 2, 16]], "expected": [2, 2, 4, 9, 11, 16], "label": "no trees" },
+      { "input": [[23, 54, -1, 43, 1, -1, -1, 77, -1, -1, -1, 3]], "expected": [1, 3, -1, 23, 43, -1, -1, 54, -1, -1, -1, 77], "label": "multi-digit numeric sort check", "hidden": true },
+      { "input": [[]], "expected": [], "label": "empty array", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-reverse-in-parentheses",
+    "title": "Reverse Substrings Inside Nested Parentheses",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["meta", "google", "codesignal", "zoho"],
+    "functionName": "reverseInParentheses",
+    "description": "Given a string `s` containing lowercase letters and properly balanced parentheses, reverse the characters inside each pair of matching parentheses starting from the **innermost** pair and working outward.\n\nThe returned string must not contain any parentheses.\n\n### Examples\n\n**Input:** `s = \"foo(bar(baz))blim\"`  \n**Output:** `\"foobazrabblim\"`  \n*Explanation:* First reverse `baz` → `zab`, giving `foo(barzab)blim`, then reverse `barzab` → `bazrab`.",
+    "whatShouldHappen": [
+      "Use a stack of character arrays (or prefix strings) to accumulate characters at the current nesting depth.",
+      "On '(', push the current buffer onto the stack and start a fresh empty buffer.",
+      "On ')', reverse the current buffer and append it to the buffer popped from the stack."
+    ],
+    "starterCode": "/**\n * @param {string} s\n * @return {string}\n */\nfunction reverseInParentheses(s) {\n  // Your code here\n}",
+    "skeletonHint": "function reverseInParentheses(s) {\n  const stack = [];\n  let current = '';\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (ch === '(') {\n      stack.push(current);\n      current = '';\n    } else if (ch === ')') {\n      current = stack.pop() + current.split('').reverse().join('');\n    } else {\n      current += ch;\n    }\n  }\n  return current;\n}",
+    "solution": "function reverseInParentheses(s) {\n  const stack = [];\n  let current = '';\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (ch === '(') {\n      stack.push(current);\n      current = '';\n    } else if (ch === ')') {\n      current = stack.pop() + current.split('').reverse().join('');\n    } else {\n      current += ch;\n    }\n  }\n  return current;\n}",
+    "traceTable": {
+      "inputLabel": "s = \"(ab(cd))\"",
+      "columns": ["char", "stack", "current"],
+      "rows": [
+        { "char": "(", "stack": "[\"\"]", "current": "" },
+        { "char": "ab", "stack": "[\"\"]", "current": "ab" },
+        { "char": "(", "stack": "[\"\", \"ab\"]", "current": "" },
+        { "char": "cd", "stack": "[\"\", \"ab\"]", "current": "cd" },
+        { "char": ")", "stack": "[\"\"]", "current": "abdc" },
+        { "char": ")", "stack": "[]", "current": "cdba" }
+      ]
+    },
+    "patternTag": "Nested Stack",
+    "patternExplanation": "Pushing outer text on '(' and reversing on ')' naturally handles arbitrarily deep nesting from innermost pair outward.",
+    "estimatedMinutes": 12,
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Nested reversals can re-reverse inner segments up to depth times, giving O(n^2) worst-case time and O(n) stack space.",
+    "tests": [
+      { "input": ["(bar)"], "expected": "rab", "label": "single pair" },
+      { "input": ["foo(bar)baz(blim)"], "expected": "foorabbazmilb", "label": "multiple sibling pairs" },
+      { "input": ["foo(bar(baz))blim"], "expected": "foobazrabblim", "label": "nested pairs" },
+      { "input": ["()"], "expected": "", "label": "empty parens", "hidden": true },
+      { "input": ["abc"], "expected": "abc", "label": "no parentheses", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-avoid-obstacles",
+    "title": "Minimum Jump Length to Avoid Obstacles",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["codesignal", "wipro", "cognizant"],
+    "functionName": "minJumpToAvoidObstacles",
+    "description": "You are standing at coordinate `0` on a number line with obstacles at the positive integer positions listed in `obstacles`. You can only make jumps of a **fixed integer length** `k >= 1` (landing on `0, k, 2k, 3k, ...`).\n\nReturn the **smallest** jump length `k` that never lands on any obstacle.\n\n### Example\n\n**Input:** `obstacles = [5, 3, 6, 7, 9]`  \n**Output:** `4`  \n*Explanation:* Multiples of `4` are `4, 8, 12, ...`, which completely miss every obstacle.",
+    "whatShouldHappen": [
+      "Test candidate jump lengths k starting from 2 (or 1 if obstacles could be empty).",
+      "A jump length k succeeds if and only if no obstacle coordinate is evenly divisible by k (pos % k !== 0).",
+      "Return the first valid k found."
+    ],
+    "starterCode": "/**\n * @param {number[]} obstacles\n * @return {number}\n */\nfunction minJumpToAvoidObstacles(obstacles) {\n  // Your code here\n}",
+    "skeletonHint": "function minJumpToAvoidObstacles(obstacles) {\n  if (obstacles.length === 0) return 1;\n  let jump = 2;\n  while (obstacles.some((pos) => pos % jump === 0)) {\n    jump++;\n  }\n  return jump;\n}",
+    "solution": "function minJumpToAvoidObstacles(obstacles) {\n  if (obstacles.length === 0) return 1;\n  let jump = 2;\n  while (obstacles.some((pos) => pos % jump === 0)) {\n    jump++;\n  }\n  return jump;\n}",
+    "traceTable": {
+      "inputLabel": "obstacles = [5, 3, 6, 7, 9]",
+      "columns": ["jump", "first hit", "valid?"],
+      "rows": [
+        { "jump": 2, "first hit": "6 % 2 === 0", "valid?": "no" },
+        { "jump": 3, "first hit": "3 % 3 === 0", "valid?": "no" },
+        { "jump": 4, "first hit": "none", "valid?": "yes" }
+      ]
+    },
+    "patternTag": "Divisibility Search",
+    "patternExplanation": "Jumping by k visits all multiples of k. Checking pos % k === 0 replaces simulating individual hops with an exact divisibility test.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n * k)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Tests candidate step sizes k against the n obstacle coordinates until the first non-divisor is found, using O(1) extra space.",
+    "tests": [
+      { "input": [[5, 3, 6, 7, 9]], "expected": 4, "label": "classic sample" },
+      { "input": [[2, 3]], "expected": 4, "label": "consecutive small obstacles" },
+      { "input": [[1, 4, 10, 6, 2]], "expected": 7, "label": "skips multiple small factors" },
+      { "input": [[]], "expected": 1, "label": "no obstacles", "hidden": true },
+      { "input": [[1000, 999]], "expected": 6, "label": "large positions", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-new-year-chaos",
+    "title": "Count Minimum Queue Bribes",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "flipkart", "hackerrank"],
+    "functionName": "minimumQueueBribes",
+    "description": "People numbered `1` through `n` start in a queue in sorted order `[1, 2, ..., n]`. Any person can bribe the person directly in front of them to swap positions, at most **2 times**.\n\nGiven the final queue array `queue`, return the **minimum total number of bribes** that produced it, or `\"Too chaotic\"` if anyone moved forward more than 2 positions.\n\n### Examples\n\n**Input:** `queue = [2, 1, 5, 3, 4]`  \n**Output:** `3`\n\n**Input:** `queue = [2, 5, 1, 3, 4]`  \n**Output:** `\"Too chaotic\"`  \n*Explanation:* Person `5` moved 3 places ahead of their original spot.",
+    "whatShouldHappen": [
+      "Track the next three expected people in the queue: p1 = 1, p2 = 2, p3 = 3.",
+      "For each person in queue from left to right: matching p1 costs 0 bribes, matching p2 costs 1 bribe, matching p3 costs 2 bribes.",
+      "If the current person matches none of p1, p2, or p3, someone moved more than 2 spots forward — return 'Too chaotic'.",
+      "Slide the matched expected slot forward and increment p3."
+    ],
+    "starterCode": "/**\n * @param {number[]} queue\n * @return {number | string}\n */\nfunction minimumQueueBribes(queue) {\n  // Your code here\n}",
+    "skeletonHint": "function minimumQueueBribes(queue) {\n  let bribes = 0;\n  let p1 = 1;\n  let p2 = 2;\n  let p3 = 3;\n  for (let i = 0; i < queue.length; i++) {\n    if (queue[i] === p1) {\n      p1 = p2;\n      p2 = p3;\n      p3++;\n    } else if (queue[i] === p2) {\n      bribes += 1;\n      p2 = p3;\n      p3++;\n    } else if (queue[i] === p3) {\n      bribes += 2;\n      p3++;\n    } else {\n      return 'Too chaotic';\n    }\n  }\n  return bribes;\n}",
+    "solution": "function minimumQueueBribes(queue) {\n  let bribes = 0;\n  let p1 = 1;\n  let p2 = 2;\n  let p3 = 3;\n  for (let i = 0; i < queue.length; i++) {\n    if (queue[i] === p1) {\n      p1 = p2;\n      p2 = p3;\n      p3++;\n    } else if (queue[i] === p2) {\n      bribes += 1;\n      p2 = p3;\n      p3++;\n    } else if (queue[i] === p3) {\n      bribes += 2;\n      p3++;\n    } else {\n      return 'Too chaotic';\n    }\n  }\n  return bribes;\n}",
+    "traceTable": {
+      "inputLabel": "queue = [2, 1, 5, 3, 4]",
+      "columns": ["i", "person", "expected (p1,p2,p3)", "bribes"],
+      "rows": [
+        { "i": 0, "person": 2, "expected (p1,p2,p3)": "(1,2,3) → match p2", "bribes": 1 },
+        { "i": 1, "person": 1, "expected (p1,p2,p3)": "(1,3,4) → match p1", "bribes": 1 },
+        { "i": 2, "person": 5, "expected (p1,p2,p3)": "(3,4,5) → match p3", "bribes": 3 },
+        { "i": 3, "person": 3, "expected (p1,p2,p3)": "(3,4,6) → match p1", "bribes": 3 },
+        { "i": 4, "person": 4, "expected (p1,p2,p3)": "(4,6,7) → match p1", "bribes": 3 }
+      ]
+    },
+    "patternTag": "Expected-Slot Window",
+    "patternExplanation": "Because each person can overtake at most 2 spots, the next person in line must always be one of the next three unplaced labels (p1, p2, p3).",
+    "estimatedMinutes": 15,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Processes each queue position once against three scalar slots, achieving strict O(n) time and O(1) space.",
+    "tests": [
+      { "input": [[2, 1, 5, 3, 4]], "expected": 3, "label": "valid queue" },
+      { "input": [[2, 5, 1, 3, 4]], "expected": "Too chaotic", "label": "person moved 3 ahead" },
+      { "input": [[1, 2, 5, 3, 7, 8, 6, 4]], "expected": 7, "label": "tricky overtake chain" },
+      { "input": [[1, 2, 3, 4]], "expected": 0, "label": "already sorted", "hidden": true },
+      { "input": [[1, 2, 5, 3, 4, 7, 8, 6]], "expected": 4, "label": "multiple local swaps", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-sherlock-valid-string",
+    "title": "Valid String After One Deletion",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "google", "hackerrank", "freshworks"],
+    "functionName": "isValidAfterOneDeletion",
+    "description": "A string `s` is considered **valid** if all characters that appear in `s` occur the exact same number of times. It is also valid if you can remove **exactly one** character occurrence at one index so the remaining characters all have the same frequency.\n\nReturn `true` if `s` is valid, otherwise `false`.\n\n### Examples\n\n**Input:** `s = \"aabbcd\"`  \n**Output:** `false`\n\n**Input:** `s = \"abcdefghhgfedecba\"`  \n**Output:** `true`  \n*Explanation:* Only `'e'` appears 3 times; all other letters appear 2 times.",
+    "whatShouldHappen": [
+      "Count the frequency of every character in s.",
+      "Group those frequencies into a frequency-of-frequencies Map.",
+      "If there is only 1 distinct frequency, return true.",
+      "If there are exactly 2 distinct frequencies (f1 < f2), return true only when (f1 === 1 and count(f1) === 1) OR (f2 === f1 + 1 and count(f2) === 1)."
+    ],
+    "starterCode": "/**\n * @param {string} s\n * @return {boolean}\n */\nfunction isValidAfterOneDeletion(s) {\n  // Your code here\n}",
+    "skeletonHint": "function isValidAfterOneDeletion(s) {\n  if (s.length <= 1) return true;\n  const charFreq = new Map();\n  for (const ch of s) charFreq.set(ch, (charFreq.get(ch) || 0) + 1);\n  const freqCounts = new Map();\n  for (const f of charFreq.values()) freqCounts.set(f, (freqCounts.get(f) || 0) + 1);\n  if (freqCounts.size === 1) return true;\n  if (freqCounts.size > 2) return false;\n  const entries = Array.from(freqCounts.entries()).sort((a, b) => a[0] - b[0]);\n  const [lowFreq, lowCount] = entries[0];\n  const [highFreq, highCount] = entries[1];\n  if (lowFreq === 1 && lowCount === 1) return true;\n  if (highFreq === lowFreq + 1 && highCount === 1) return true;\n  return false;\n}",
+    "solution": "function isValidAfterOneDeletion(s) {\n  if (s.length <= 1) return true;\n  const charFreq = new Map();\n  for (const ch of s) charFreq.set(ch, (charFreq.get(ch) || 0) + 1);\n  const freqCounts = new Map();\n  for (const f of charFreq.values()) freqCounts.set(f, (freqCounts.get(f) || 0) + 1);\n  if (freqCounts.size === 1) return true;\n  if (freqCounts.size > 2) return false;\n  const entries = Array.from(freqCounts.entries()).sort((a, b) => a[0] - b[0]);\n  const [lowFreq, lowCount] = entries[0];\n  const [highFreq, highCount] = entries[1];\n  if (lowFreq === 1 && lowCount === 1) return true;\n  if (highFreq === lowFreq + 1 && highCount === 1) return true;\n  return false;\n}",
+    "traceTable": {
+      "inputLabel": "s = \"aabbc\"",
+      "columns": ["charFreq", "freqCounts", "condition matched", "result"],
+      "rows": [
+        { "charFreq": "{a:2, b:2, c:1}", "freqCounts": "{2:2, 1:1}", "condition matched": "lowFreq === 1 && lowCount === 1", "result": "true" }
+      ]
+    },
+    "patternTag": "Frequency of Frequencies",
+    "patternExplanation": "Collapsing character counts into a second histogram exposes the exact two valid one-deletion cases without trying every character removal.",
+    "estimatedMinutes": 12,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Single pass builds character counts and at most 26 (alphabet-bounded) entries enter the frequency map.",
+    "tests": [
+      { "input": ["abc"], "expected": true, "label": "already equal frequencies" },
+      { "input": ["abcc"], "expected": true, "label": "reduce one high freq by 1" },
+      { "input": ["aabbc"], "expected": true, "label": "remove single singleton char" },
+      { "input": ["aabbcd"], "expected": false, "label": "two singletons cannot be fixed", "hidden": true },
+      { "input": ["aabbccddeefghi"], "expected": false, "label": "three singletons", "hidden": true },
+      { "input": ["aaabbbcccc"], "expected": true, "label": "one freq exceeds by 1", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-minimum-swaps-sort",
+    "title": "Minimum Swaps to Sort 1..N",
+    "type": "coding",
+    "category": "arrays",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "flipkart", "hackerrank", "walmart"],
+    "functionName": "minSwapsToSort",
+    "description": "You are given an unordered permutation `arr` containing every integer from `1` to `n` without duplicates. You may swap any two elements in a single operation.\n\nReturn the **minimum number of swaps** required to sort the array in ascending order.\n\n### Example\n\n**Input:** `arr = [4, 3, 1, 2]`  \n**Output:** `3`  \n*Explanation:* Swap `(4,2)` → `[2,3,1,4]`, swap `(2,3)` → `[3,2,1,4]`, swap `(3,1)` → `[1,2,3,4]`.",
+    "whatShouldHappen": [
+      "Copy arr so you do not mutate the caller's input.",
+      "Walk index i from 0 to n - 1: while copy[i] !== i + 1, swap copy[i] directly into its home index copy[i] - 1 and increment swaps.",
+      "Return the total swap count."
+    ],
+    "starterCode": "/**\n * @param {number[]} arr\n * @return {number}\n */\nfunction minSwapsToSort(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function minSwapsToSort(arr) {\n  const a = arr.slice();\n  let swaps = 0;\n  for (let i = 0; i < a.length; i++) {\n    while (a[i] !== i + 1) {\n      const target = a[i] - 1;\n      const tmp = a[i];\n      a[i] = a[target];\n      a[target] = tmp;\n      swaps++;\n    }\n  }\n  return swaps;\n}",
+    "solution": "function minSwapsToSort(arr) {\n  const a = arr.slice();\n  let swaps = 0;\n  for (let i = 0; i < a.length; i++) {\n    while (a[i] !== i + 1) {\n      const target = a[i] - 1;\n      const tmp = a[i];\n      a[i] = a[target];\n      a[target] = tmp;\n      swaps++;\n    }\n  }\n  return swaps;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [4, 3, 1, 2]",
+      "columns": ["i", "swap", "array after swap", "swaps"],
+      "rows": [
+        { "i": 0, "swap": "a[0]=4 ↔ a[3]=2", "array after swap": "[2,3,1,4]", "swaps": 1 },
+        { "i": 0, "swap": "a[0]=2 ↔ a[1]=3", "array after swap": "[3,2,1,4]", "swaps": 2 },
+        { "i": 0, "swap": "a[0]=3 ↔ a[2]=1", "array after swap": "[1,2,3,4]", "swaps": 3 }
+      ]
+    },
+    "patternTag": "Cycle Placement",
+    "patternExplanation": "Every swap puts at least one element into its final home index i = val - 1, decomposing each permutation cycle of length c into exactly c - 1 swaps.",
+    "estimatedMinutes": 10,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each element is placed into its correct slot at most once (O(n) swaps total); copying the array uses O(n) space.",
+    "tests": [
+      { "input": [[4, 3, 1, 2]], "expected": 3, "label": "single 4-cycle" },
+      { "input": [[2, 3, 4, 1, 5]], "expected": 3, "label": "5 is already home" },
+      { "input": [[1, 3, 5, 2, 4, 6, 7]], "expected": 3, "label": "cycle in middle" },
+      { "input": [[1, 2, 3, 4]], "expected": 0, "label": "already sorted", "hidden": true },
+      { "input": [[2, 1, 4, 3]], "expected": 2, "label": "two disjoint 2-cycles", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-counting-valleys",
+    "title": "Count Valleys Along a Hike",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["hackerrank", "tcs", "infosys", "cognizant"],
+    "functionName": "countValleys",
+    "description": "A hiker starts at sea level (`altitude = 0`) and records each step in a string `path` containing `'U'` (up 1 unit) and `'D'` (down 1 unit).\n\nA **valley** is a contiguous sequence of steps strictly below sea level, starting with a step down from sea level and ending with a step up back to sea level. Return the total number of valleys completed.\n\n### Example\n\n**Input:** `path = \"UDDDUDUU\"`  \n**Output:** `1`",
+    "whatShouldHappen": [
+      "Track current altitude starting at 0.",
+      "For each step: increment on 'U' and decrement on 'D'.",
+      "A valley finishes exactly when an 'U' step brings altitude back to 0."
+    ],
+    "starterCode": "/**\n * @param {string} path\n * @return {number}\n */\nfunction countValleys(path) {\n  // Your code here\n}",
+    "skeletonHint": "function countValleys(path) {\n  let altitude = 0;\n  let valleys = 0;\n  for (let i = 0; i < path.length; i++) {\n    if (path[i] === 'U') {\n      altitude++;\n      if (altitude === 0) valleys++;\n    } else if (path[i] === 'D') {\n      altitude--;\n    }\n  }\n  return valleys;\n}",
+    "solution": "function countValleys(path) {\n  let altitude = 0;\n  let valleys = 0;\n  for (let i = 0; i < path.length; i++) {\n    if (path[i] === 'U') {\n      altitude++;\n      if (altitude === 0) valleys++;\n    } else if (path[i] === 'D') {\n      altitude--;\n    }\n  }\n  return valleys;\n}",
+    "traceTable": {
+      "inputLabel": "path = \"UDDDUDUU\"",
+      "columns": ["step", "altitude", "valleys"],
+      "rows": [
+        { "step": "U", "altitude": 1, "valleys": 0 },
+        { "step": "D", "altitude": 0, "valleys": 0 },
+        { "step": "D", "altitude": -1, "valleys": 0 },
+        { "step": "D", "altitude": -2, "valleys": 0 },
+        { "step": "U", "altitude": -1, "valleys": 0 },
+        { "step": "D", "altitude": -2, "valleys": 0 },
+        { "step": "U", "altitude": -1, "valleys": 0 },
+        { "step": "U", "altitude": 0, "valleys": 1 }
+      ]
+    },
+    "patternTag": "Running Altitude State",
+    "patternExplanation": "Detecting the exact upward crossing into altitude 0 counts each completed valley once without storing history.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Single scan over the path string with two integer variables: O(n) time and O(1) space.",
+    "tests": [
+      { "input": ["UDDDUDUU"], "expected": 1, "label": "one valley" },
+      { "input": ["DDUUDDUDUUUD"], "expected": 2, "label": "two valleys" },
+      { "input": ["UUUUDDDD"], "expected": 0, "label": "only a mountain" },
+      { "input": ["DUDUDU"], "expected": 3, "label": "three shallow valleys", "hidden": true },
+      { "input": [""], "expected": 0, "label": "empty path", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-lru-cache",
+    "title": "Implement an LRU Cache",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["amazon", "google", "meta", "microsoft", "atlassian", "razorpay", "phonepe", "paytm", "freshworks", "coderpad"],
+    "functionName": "createLRUCache",
+    "description": "Design a **Least Recently Used (LRU) Cache** factory `createLRUCache(capacity)` that returns an object with two methods:\n\n- `get(key)`: Return the cached value for `key` if it exists (marking it as most recently used), otherwise return `-1`.\n- `put(key, value)`: Insert or update `key` with `value` and mark it as most recently used. If the cache exceeds `capacity`, evict the **least recently used** key.\n\nBoth operations must run in `O(1)` time.\n\n### Example\n\n```js\nconst cache = createLRUCache(2);\ncache.put(1, 10);\ncache.put(2, 20);\ncache.get(1);      // 10 (key 2 is now LRU)\ncache.put(3, 30);  // evicts key 2\ncache.get(2);      // -1\n```",
+    "whatShouldHappen": [
+      "Store entries in a JavaScript Map, which preserves insertion order from oldest (first key) to newest (last key).",
+      "On get(key), if missing return -1; otherwise delete and re-insert key to move it to the newest end.",
+      "On put(key, value), delete if present, set at the newest end, and if map.size > capacity delete map.keys().next().value."
+    ],
+    "starterCode": "/**\n * @param {number} capacity\n * @return {{ get(key: any): any, put(key: any, value: any): void }}\n */\nfunction createLRUCache(capacity) {\n  // Your code here\n}",
+    "skeletonHint": "function createLRUCache(capacity) {\n  const map = new Map();\n  return {\n    get(key) {\n      if (!map.has(key)) return -1;\n      const val = map.get(key);\n      map.delete(key);\n      map.set(key, val);\n      return val;\n    },\n    put(key, value) {\n      if (map.has(key)) map.delete(key);\n      map.set(key, value);\n      if (map.size > capacity) {\n        const oldestKey = map.keys().next().value;\n        map.delete(oldestKey);\n      }\n    },\n  };\n}",
+    "solution": "function createLRUCache(capacity) {\n  const map = new Map();\n  return {\n    get(key) {\n      if (!map.has(key)) return -1;\n      const val = map.get(key);\n      map.delete(key);\n      map.set(key, val);\n      return val;\n    },\n    put(key, value) {\n      if (map.has(key)) map.delete(key);\n      map.set(key, value);\n      if (map.size > capacity) {\n        const oldestKey = map.keys().next().value;\n        map.delete(oldestKey);\n      }\n    },\n  };\n}",
+    "testRunnerWrapper": "function runner(fn, input) {\n  const [capacity, ops] = input;\n  const cache = fn(capacity);\n  const out = [];\n  for (const op of ops) {\n    if (op[0] === 'get') out.push(cache.get(op[1]));\n    else { cache.put(op[1], op[2]); out.push(null); }\n  }\n  return out;\n}",
+    "traceTable": {
+      "inputLabel": "capacity = 2, put(1,1), put(2,2), get(1), put(3,3), get(2)",
+      "columns": ["op", "map order (LRU → MRU)", "return"],
+      "rows": [
+        { "op": "put(1,1)", "map order (LRU → MRU)": "[1:1]", "return": "null" },
+        { "op": "put(2,2)", "map order (LRU → MRU)": "[1:1, 2:2]", "return": "null" },
+        { "op": "get(1)", "map order (LRU → MRU)": "[2:2, 1:1]", "return": 1 },
+        { "op": "put(3,3)", "map order (LRU → MRU)": "[1:1, 3:3]", "return": "null" },
+        { "op": "get(2)", "map order (LRU → MRU)": "[1:1, 3:3]", "return": -1 }
+      ]
+    },
+    "patternTag": "Ordered Map Eviction",
+    "patternExplanation": "ES6 Map combines hash lookup with insertion-order tracking (backed by an internal doubly-linked structure), giving O(1) get, put, refresh, and LRU eviction.",
+    "estimatedMinutes": 15,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each get and put performs constant-time Map operations while storing up to capacity entries (O(n) space).",
+    "tests": [
+      {
+        "input": [2, [["put", 1, 1], ["put", 2, 2], ["get", 1], ["put", 3, 3], ["get", 2], ["put", 4, 4], ["get", 1], ["get", 3], ["get", 4]]],
+        "expected": [null, null, 1, null, -1, null, -1, 3, 4],
+        "label": "classic eviction sequence"
+      },
+      {
+        "input": [2, [["put", 1, 10], ["put", 2, 20], ["put", 1, 99], ["put", 3, 30], ["get", 1], ["get", 2]]],
+        "expected": [null, null, null, null, 99, -1],
+        "label": "update refreshes recency"
+      },
+      {
+        "input": [1, [["put", "a", 1], ["get", "a"], ["put", "b", 2], ["get", "a"], ["get", "b"]]],
+        "expected": [null, 1, null, -1, 2],
+        "label": "capacity one"
+      },
+      {
+        "input": [2, [["get", 99], ["put", 1, 0], ["get", 1]]],
+        "expected": [-1, null, 0],
+        "label": "falsy zero value stored safely",
+        "hidden": true
+      },
+      {
+        "input": [0, [["put", 1, 1], ["get", 1]]],
+        "expected": [null, -1],
+        "label": "zero capacity never retains entries",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "oa-ip-validator",
+    "title": "Validate IPv4 and IPv6 Addresses",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["microsoft", "amazon", "stripe", "coderpad", "hackerrank"],
+    "functionName": "classifyIPAddress",
+    "description": "Given a string `queryIP`, return:\n\n- `\"IPv4\"` if it is a valid IPv4 address: four decimal octets separated by `.`, each in `0..255` with **no leading zeros** (except `\"0\"` itself) and only ASCII digits.\n- `\"IPv6\"` if it is a valid uncompressed IPv6 address: eight groups separated by `:`, each having `1` to `4` hexadecimal characters (`0-9`, `a-f`, `A-F`).\n- `\"Neither\"` otherwise.\n\n### Examples\n\n**Input:** `queryIP = \"172.16.254.1\"` → `\"IPv4\"`\n\n**Input:** `queryIP = \"2001:0db8:85a3:0:0:8A2E:0370:7334\"` → `\"IPv6\"`\n\n**Input:** `queryIP = \"256.256.256.256\"` → `\"Neither\"`",
+    "whatShouldHappen": [
+      "If queryIP contains '.', split on '.' and verify exactly 4 parts, each matching digits only with no leading zeros and numeric value 0..255.",
+      "Else if queryIP contains ':', split on ':' and verify exactly 8 parts, each 1..4 hex characters.",
+      "Otherwise return 'Neither'."
+    ],
+    "starterCode": "/**\n * @param {string} queryIP\n * @return {'IPv4' | 'IPv6' | 'Neither'}\n */\nfunction classifyIPAddress(queryIP) {\n  // Your code here\n}",
+    "skeletonHint": "function classifyIPAddress(queryIP) {\n  if (queryIP.includes('.')) {\n    const parts = queryIP.split('.');\n    if (parts.length !== 4) return 'Neither';\n    const ipv4Part = /^(0|[1-9]\\d{0,2})$/;\n    for (const p of parts) {\n      if (!ipv4Part.test(p) || Number(p) > 255) return 'Neither';\n    }\n    return 'IPv4';\n  }\n  if (queryIP.includes(':')) {\n    const parts = queryIP.split(':');\n    if (parts.length !== 8) return 'Neither';\n    const ipv6Part = /^[0-9a-fA-F]{1,4}$/;\n    for (const p of parts) {\n      if (!ipv6Part.test(p)) return 'Neither';\n    }\n    return 'IPv6';\n  }\n  return 'Neither';\n}",
+    "solution": "function classifyIPAddress(queryIP) {\n  if (queryIP.includes('.')) {\n    const parts = queryIP.split('.');\n    if (parts.length !== 4) return 'Neither';\n    const ipv4Part = /^(0|[1-9]\\d{0,2})$/;\n    for (const p of parts) {\n      if (!ipv4Part.test(p) || Number(p) > 255) return 'Neither';\n    }\n    return 'IPv4';\n  }\n  if (queryIP.includes(':')) {\n    const parts = queryIP.split(':');\n    if (parts.length !== 8) return 'Neither';\n    const ipv6Part = /^[0-9a-fA-F]{1,4}$/;\n    for (const p of parts) {\n      if (!ipv6Part.test(p)) return 'Neither';\n    }\n    return 'IPv6';\n  }\n  return 'Neither';\n}",
+    "traceTable": {
+      "inputLabel": "queryIP = \"192.01.1.1\"",
+      "columns": ["octet", "matches rule?", "result"],
+      "rows": [
+        { "octet": "192", "matches rule?": "yes", "result": "continue" },
+        { "octet": "01", "matches rule?": "no (leading zero)", "result": "Neither" }
+      ]
+    },
+    "patternTag": "Strict Format Parsing",
+    "patternExplanation": "Validating segment count plus per-segment regex rules catches leading zeros, empty parts, signs, whitespace, and out-of-range values cleanly.",
+    "estimatedMinutes": 12,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Splits and checks each character of the input string once: O(n) time and O(n) space for the segments.",
+    "tests": [
+      { "input": ["172.16.254.1"], "expected": "IPv4", "label": "valid IPv4" },
+      { "input": ["2001:0db8:85a3:0:0:8A2E:0370:7334"], "expected": "IPv6", "label": "valid IPv6" },
+      { "input": ["192.168.01.1"], "expected": "Neither", "label": "leading zero in IPv4" },
+      { "input": ["256.256.256.256"], "expected": "Neither", "label": "octet above 255", "hidden": true },
+      { "input": ["2001:db8:85a3:0:0:8A2E:0370:7334:"], "expected": "Neither", "label": "trailing colon", "hidden": true },
+      { "input": ["0.0.0.0"], "expected": "IPv4", "label": "all zero octets", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-log-session-spans",
+    "title": "Aggregate User Access Logs",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["stripe", "karat", "coderpad", "amazon"],
+    "functionName": "getUserSessionSpans",
+    "description": "You are given an unsorted list of access logs where each entry is `[timestamp, userId, resource]` (`timestamp` is an integer, `userId` and `resource` are strings).\n\nReturn an object mapping each `userId` to `[earliestTimestamp, latestTimestamp]` across all their requests.\n\n### Example\n\n**Input:** `logs = [[\"58523\", \"user_1\", \"/a\"], [\"62314\", \"user_2\", \"/b\"], [\"54001\", \"user_1\", \"/c\"]]`  \n**Output:** `{ user_1: [54001, 58523], user_2: [62314, 62314] }`\n\n*(Timestamps may arrive as numeric strings or numbers — convert them with `Number()`.)*",
+    "whatShouldHappen": [
+      "Create an empty result object.",
+      "For each log entry, convert the timestamp with Number() and check whether userId already exists in result.",
+      "If new, store [ts, ts]; otherwise update span[0] = Math.min(span[0], ts) and span[1] = Math.max(span[1], ts)."
+    ],
+    "starterCode": "/**\n * @param {Array<[number | string, string, string]>} logs\n * @return {Record<string, [number, number]>}\n */\nfunction getUserSessionSpans(logs) {\n  // Your code here\n}",
+    "skeletonHint": "function getUserSessionSpans(logs) {\n  const spans = {};\n  for (const [rawTs, userId] of logs) {\n    const ts = Number(rawTs);\n    if (!Object.prototype.hasOwnProperty.call(spans, userId)) {\n      spans[userId] = [ts, ts];\n    } else {\n      if (ts < spans[userId][0]) spans[userId][0] = ts;\n      if (ts > spans[userId][1]) spans[userId][1] = ts;\n    }\n  }\n  return spans;\n}",
+    "solution": "function getUserSessionSpans(logs) {\n  const spans = {};\n  for (const [rawTs, userId] of logs) {\n    const ts = Number(rawTs);\n    if (!Object.prototype.hasOwnProperty.call(spans, userId)) {\n      spans[userId] = [ts, ts];\n    } else {\n      if (ts < spans[userId][0]) spans[userId][0] = ts;\n      if (ts > spans[userId][1]) spans[userId][1] = ts;\n    }\n  }\n  return spans;\n}",
+    "traceTable": {
+      "inputLabel": "logs = [[300,'u1','/a'], [100,'u2','/b'], [200,'u1','/c']]",
+      "columns": ["entry", "userId", "ts", "spans[userId]"],
+      "rows": [
+        { "entry": 0, "userId": "u1", "ts": 300, "spans[userId]": "[300, 300]" },
+        { "entry": 1, "userId": "u2", "ts": 100, "spans[userId]": "[100, 100]" },
+        { "entry": 2, "userId": "u1", "ts": 200, "spans[userId]": "[200, 300]" }
+      ]
+    },
+    "patternTag": "Log Aggregation",
+    "patternExplanation": "Tracking min and max per key in a single pass avoids sorting the entire log array while safely guarding against prototype keys with hasOwnProperty.",
+    "estimatedMinutes": 10,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each of n log entries once in O(1) amortized time, storing at most one [min, max] pair per unique user.",
+    "tests": [
+      {
+        "input": [[["58523", "user_1", "/a"], ["62314", "user_2", "/b"], ["54001", "user_1", "/c"]]],
+        "expected": { "user_1": [54001, 58523], "user_2": [62314, 62314] },
+        "label": "numeric string timestamps"
+      },
+      {
+        "input": [[[100, "u1", "/home"], [50, "u1", "/login"], [250, "u1", "/logout"]]],
+        "expected": { "u1": [50, 250] },
+        "label": "single user unsorted"
+      },
+      {
+        "input": [[]],
+        "expected": {},
+        "label": "empty log list"
+      },
+      {
+        "input": [[[0, "u1", "/a"], [0, "u1", "/b"]]],
+        "expected": { "u1": [0, 0] },
+        "label": "zero timestamps",
+        "hidden": true
+      },
+      {
+        "input": [[[10, "a", "/"], [500, "b", "/"], [5, "a", "/"], [200, "b", "/"], [1000, "a", "/"]]],
+        "expected": { "a": [5, 1000], "b": [200, 500] },
+        "label": "interleaved users",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "oa-matrix-elements-sum",
+    "title": "Haunted Rooms Matrix Sum",
+    "type": "coding",
+    "category": "matrix",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["codesignal", "tcs", "infosys"],
+    "functionName": "sumUnhauntedRooms",
+    "description": "A rectangular matrix `grid` represents room prices across floors (top row = top floor). Any room with value `0` is **haunted**, and every room **strictly below** a haunted room in the same column is also unsuitable.\n\nReturn the sum of prices for all suitable rooms.\n\n### Example\n\n**Input:**\n```\n[\n  [0, 1, 1, 2],\n  [0, 5, 0, 0],\n  [2, 0, 3, 3]\n]\n```\n**Output:** `9`  \n*Explanation:* Suitable rooms are `1 + 1 + 2 + 5 = 9`.",
+    "whatShouldHappen": [
+      "Iterate column by column from left to right.",
+      "Within each column, walk from top row downward and add values to total.",
+      "As soon as you hit a 0, break out of the inner row loop so nothing below it in that column is added."
+    ],
+    "starterCode": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction sumUnhauntedRooms(grid) {\n  // Your code here\n}",
+    "skeletonHint": "function sumUnhauntedRooms(grid) {\n  if (grid.length === 0 || grid[0].length === 0) return 0;\n  let total = 0;\n  for (let col = 0; col < grid[0].length; col++) {\n    for (let row = 0; row < grid.length; row++) {\n      if (grid[row][col] === 0) break;\n      total += grid[row][col];\n    }\n  }\n  return total;\n}",
+    "solution": "function sumUnhauntedRooms(grid) {\n  if (grid.length === 0 || grid[0].length === 0) return 0;\n  let total = 0;\n  for (let col = 0; col < grid[0].length; col++) {\n    for (let row = 0; row < grid.length; row++) {\n      if (grid[row][col] === 0) break;\n      total += grid[row][col];\n    }\n  }\n  return total;\n}",
+    "traceTable": {
+      "inputLabel": "grid = [[0,1,1,2],[0,5,0,0],[2,0,3,3]]",
+      "columns": ["col", "added values", "stop reason", "total"],
+      "rows": [
+        { "col": 0, "added values": "none", "stop reason": "row 0 is 0", "total": 0 },
+        { "col": 1, "added values": "1, 5", "stop reason": "row 2 is 0", "total": 6 },
+        { "col": 2, "added values": "1", "stop reason": "row 1 is 0", "total": 7 },
+        { "col": 3, "added values": "2", "stop reason": "row 1 is 0", "total": 9 }
+      ]
+    },
+    "patternTag": "Column-Major Matrix Scan",
+    "patternExplanation": "Scanning columns top-to-bottom lets a single break replace maintaining a separate boolean array of haunted columns.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(m * n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Visits each cell at most once (often fewer due to early breaks) using only O(1) extra space.",
+    "tests": [
+      { "input": [[[0, 1, 1, 2], [0, 5, 0, 0], [2, 0, 3, 3]]], "expected": 9, "label": "standard haunted grid" },
+      { "input": [[[1, 1, 1, 0], [0, 5, 0, 1], [2, 1, 3, 10]]], "expected": 9, "label": "top-right zero blocks column" },
+      { "input": [[[0, 0], [5, 5]]], "expected": 0, "label": "entire top row haunted" },
+      { "input": [[[1, 2], [3, 4]]], "expected": 10, "label": "no zeros", "hidden": true },
+      { "input": [[]], "expected": 0, "label": "empty grid", "hidden": true }
+    ]
+  },
+  {
+    "id": "oa-compare-semver",
+    "title": "Compare Semantic Version Strings",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Easy",
+    "collectionId": "oa-interview-pack",
+    "status": "published",
+    "companies": ["apple", "microsoft", "stripe", "coderpad", "karat"],
+    "functionName": "compareVersions",
+    "description": "Given two version strings `v1` and `v2` consisting of numeric revisions separated by dots (`.`), compare them numerically from left to right.\n\nTreat missing trailing revisions as `0` and ignore leading zeros inside a revision. Return:\n\n- `-1` if `v1 < v2`\n- `1` if `v1 > v2`\n- `0` if `v1 === v2`\n\n### Examples\n\n**Input:** `v1 = \"1.01\", v2 = \"1.001\"` → `0`\n\n**Input:** `v1 = \"1.0\", v2 = \"1.0.0\"` → `0`\n\n**Input:** `v1 = \"1.2\", v2 = \"1.10\"` → `-1`",
+    "whatShouldHappen": [
+      "Split both strings on '.' into revision arrays.",
+      "Loop i from 0 to Math.max(parts1.length, parts2.length) - 1.",
+      "Convert missing revisions to 0, compare numerically, and return -1 or 1 on the first difference.",
+      "Return 0 if all revisions match."
+    ],
+    "starterCode": "/**\n * @param {string} v1\n * @param {string} v2\n * @return {-1 | 0 | 1}\n */\nfunction compareVersions(v1, v2) {\n  // Your code here\n}",
+    "skeletonHint": "function compareVersions(v1, v2) {\n  const a = v1.split('.');\n  const b = v2.split('.');\n  const maxLen = Math.max(a.length, b.length);\n  for (let i = 0; i < maxLen; i++) {\n    const n1 = i < a.length ? Number(a[i]) : 0;\n    const n2 = i < b.length ? Number(b[i]) : 0;\n    if (n1 < n2) return -1;\n    if (n1 > n2) return 1;\n  }\n  return 0;\n}",
+    "solution": "function compareVersions(v1, v2) {\n  const a = v1.split('.');\n  const b = v2.split('.');\n  const maxLen = Math.max(a.length, b.length);\n  for (let i = 0; i < maxLen; i++) {\n    const n1 = i < a.length ? Number(a[i]) : 0;\n    const n2 = i < b.length ? Number(b[i]) : 0;\n    if (n1 < n2) return -1;\n    if (n1 > n2) return 1;\n  }\n  return 0;\n}",
+    "traceTable": {
+      "inputLabel": "v1 = \"1.0.2\", v2 = \"1.0\"",
+      "columns": ["i", "n1", "n2", "action"],
+      "rows": [
+        { "i": 0, "n1": 1, "n2": 1, "action": "continue" },
+        { "i": 1, "n1": 0, "n2": 0, "action": "continue" },
+        { "i": 2, "n1": 2, "n2": 0, "action": "return 1" }
+      ]
+    },
+    "patternTag": "Synchronized Token Scan",
+    "patternExplanation": "Comparing parsed integer tokens up to the longer version length automatically handles both leading zeros and omitted trailing '.0' segments.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Splits both version strings of lengths n and m into token arrays and compares each segment once.",
+    "tests": [
+      { "input": ["1.01", "1.001"], "expected": 0, "label": "leading zeros equal" },
+      { "input": ["1.0", "1.0.0"], "expected": 0, "label": "trailing zero revision" },
+      { "input": ["1.2", "1.10"], "expected": -1, "label": "numeric not lexicographic" },
+      { "input": ["2.0.1", "2.0.0"], "expected": 1, "label": "patch bump", "hidden": true },
+      { "input": ["0.1", "1.1"], "expected": -1, "label": "major difference", "hidden": true }
+    ]
+  }
+]

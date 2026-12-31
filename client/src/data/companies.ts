@@ -2,7 +2,7 @@ export interface CompanyMeta {
   readonly slug: string
   readonly name: string
   readonly accentColor: string
-  readonly tier: 'FAANG' | 'Big Tech'
+  readonly tier: 'FAANG' | 'Big Tech' | 'India Tech' | 'IT Services'
   readonly focus: string
 }
 
@@ -77,7 +77,85 @@ export const COMPANIES: readonly CompanyMeta[] = [
     tier: 'Big Tech',
     focus: 'Intervals, linked lists, heaps & event-driven logic',
   },
+  {
+    slug: 'tcs',
+    name: 'TCS',
+    accentColor: '#ec4899',
+    tier: 'IT Services',
+    focus: 'TCS NQT arrays, strings, number logic & edge cases',
+  },
+  {
+    slug: 'infosys',
+    name: 'Infosys',
+    accentColor: '#007cc3',
+    tier: 'IT Services',
+    focus: 'HackWithInfy greedy, DP, strings & matrices',
+  },
+  {
+    slug: 'wipro',
+    name: 'Wipro',
+    accentColor: '#a855f7',
+    tier: 'IT Services',
+    focus: 'NLTH prefix sums, sliding window & array logic',
+  },
+  {
+    slug: 'cognizant',
+    name: 'Cognizant',
+    accentColor: '#06b6d4',
+    tier: 'IT Services',
+    focus: 'GenC sorting, majority voting & string transforms',
+  },
+  {
+    slug: 'zoho',
+    name: 'Zoho',
+    accentColor: '#ef4444',
+    tier: 'India Tech',
+    focus: 'Matrix patterns, decoding, brackets & custom logic',
+  },
+  {
+    slug: 'flipkart',
+    name: 'Flipkart',
+    accentColor: '#facc15',
+    tier: 'India Tech',
+    focus: 'Intervals, heaps, supply-chain DSA & machine coding',
+  },
+  {
+    slug: 'swiggy',
+    name: 'Swiggy',
+    accentColor: '#fc8019',
+    tier: 'India Tech',
+    focus: 'Scheduling, balance simplification & logistics',
+  },
+  {
+    slug: 'razorpay',
+    name: 'Razorpay',
+    accentColor: '#3395ff',
+    tier: 'India Tech',
+    focus: 'Rate limiters, LRU cache & fintech data structures',
+  },
+  {
+    slug: 'phonepe',
+    name: 'PhonePe',
+    accentColor: '#7c3aed',
+    tier: 'India Tech',
+    focus: 'Caching, ledger settlement & reliable systems',
+  },
+  {
+    slug: 'atlassian',
+    name: 'Atlassian',
+    accentColor: '#2684ff',
+    tier: 'India Tech',
+    focus: 'Clean extensible code, voting, rate limits & sets',
+  },
 ] as const
+
+export const GLOBAL_COMPANIES: readonly CompanyMeta[] = COMPANIES.filter(
+  (c) => c.tier === 'FAANG' || c.tier === 'Big Tech',
+)
+
+export const INDIA_COMPANIES: readonly CompanyMeta[] = COMPANIES.filter(
+  (c) => c.tier === 'India Tech' || c.tier === 'IT Services',
+)
 
 const COMPANY_MAP = new Map<string, CompanyMeta>(COMPANIES.map((c) => [c.slug, c]))
 
