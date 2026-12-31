@@ -324,24 +324,21 @@ export const CodingProblemView = ({
       setUnlockedStage((prev) => Math.max(prev, targetUnlocked))
     }
   }, [isSolved, followUps.length, completedFollowUpSet.size])
-  const { leftRatio, containerRef, handleMouseDown, handleMouseMove, handleMouseUp } =
-    usePanelResize()
+  const {
+    leftRatio,
+    isDragging: isResizingHorizontal,
+    containerRef,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+  } = usePanelResize()
 
-  const { 
-    height: terminalHeight, 
-    handleMouseDown: handleTerminalMouseDown, 
-    handleMouseMove: handleTerminalMouseMove, 
-    handleMouseUp: handleTerminalMouseUp 
+  const {
+    height: terminalHeight,
+    isDragging: isResizingVertical,
+    containerRef: rightPaneRef,
+    handleMouseDown: handleTerminalMouseDown,
   } = useVerticalResize()
-
-  useEffect(() => {
-    window.addEventListener('mousemove', handleTerminalMouseMove)
-    window.addEventListener('mouseup', handleTerminalMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleTerminalMouseMove)
-      window.removeEventListener('mouseup', handleTerminalMouseUp)
-    }
-  }, [handleTerminalMouseMove, handleTerminalMouseUp])
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
   const debugDiff = useMemo(
@@ -995,12 +992,20 @@ export const CodingProblemView = ({
         </button>
       </div>
 
+      {(isResizingHorizontal || isResizingVertical) && (
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 z-50 select-none ${
+            isResizingHorizontal ? 'cursor-col-resize' : 'cursor-row-resize'
+          }`}
+        />
+      )}
+
       <div
         ref={containerRef}
         className="flex flex-col lg:flex-row min-h-0 flex-1 overflow-hidden"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
       >
         {!isFocusMode && (
           <div
@@ -1010,11 +1015,11 @@ export const CodingProblemView = ({
             style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
-            <div className="flex items-center px-3 py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 gap-1 overflow-x-auto no-scrollbar">
+            <div className="flex items-center px-2.5 py-1.5 border-b border-line bg-surface-muted shrink-0 gap-1 overflow-x-auto no-scrollbar">
               {isMobile && (
                 <select
                   aria-label="Problem section"
-                  className="min-h-11 w-full rounded-full border border-line bg-surface-elevated/80 px-3 text-sm text-foreground"
+                  className="min-h-10 w-full rounded-md border border-line bg-surface-elevated px-3 text-sm text-foreground"
                   value={activeLeftTab}
                   onChange={event => handleLeftTabChange(event.target.value as typeof activeLeftTab)}
                 >
@@ -1030,19 +1035,19 @@ export const CodingProblemView = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleLeftTabChange(tab.id as typeof activeLeftTab)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
+                  className={`px-2 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer border shrink-0 ${
                     activeLeftTab === tab.id
-                      ? 'text-foreground border-accent/35 bg-surface-elevated shadow-glow-sm'
-                      : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/50'
+                      ? 'text-foreground border-line-strong bg-surface-elevated'
+                      : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
                   }`}
                 >
                   <span className={activeLeftTab === tab.id ? 'text-accent' : ''}>{tab.icon}</span>
                   <span>{tab.label}</span>
                   {'hasIndicator' in tab && tab.hasIndicator && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-glow-sm" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                   )}
                   {'count' in tab && tab.count !== undefined && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-surface-muted border border-line text-foreground-muted">{tab.count}</span>
+                    <span className="text-[10px] px-1 rounded bg-surface border border-line text-foreground-muted tnum">{tab.count}</span>
                   )}
                 </button>
               ))}
@@ -1383,25 +1388,38 @@ export const CodingProblemView = ({
 
         {/* Panel Resizer (Desktop Only) */}
         <div
-          onMouseDown={handleMouseDown}
-          className={`hidden lg:flex w-1.5 bg-[#0a0a0a] hover:bg-accent-blue/30 cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize problem and editor panels"
+          onPointerDown={isFocusMode ? undefined : handleMouseDown}
+          onMouseDown={isFocusMode ? undefined : handleMouseDown}
+          className={`hidden lg:flex touch-none bg-surface hover:bg-accent/25 shrink-0 active:bg-accent/35 group relative items-center justify-center transition-colors z-20 ${
+            isFocusMode ? 'cursor-default w-0' : 'w-2 cursor-col-resize'
+          }`}
         >
           {!isFocusMode && (
-            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/10 group-hover:bg-accent-blue/50 transition-colors" />
+            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-line group-hover:bg-accent transition-colors" />
           )}
 
           <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             onClick={() => setIsFocusMode(!isFocusMode)}
-            className={`absolute z-20 w-6 h-9 bg-[#111111] border border-white/10 rounded-full flex items-center justify-center text-text-tertiary hover:text-white hover:border-white/30 transition-all duration-200 shadow-xl ${isFocusMode ? 'left-4 rotate-180' : '-translate-x-1/2'}`}
+            className={`absolute z-30 w-5 h-8 bg-surface-elevated border border-line rounded-md flex items-center justify-center text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer ${
+              isFocusMode ? 'left-3 rotate-180' : '-translate-x-1/2'
+            }`}
             title={isFocusMode ? 'Show Description' : 'Focus Mode'}
+            aria-label={isFocusMode ? 'Show description panel' : 'Expand editor'}
           >
-            <ChevronLeft size={13} />
+            <ChevronLeft size={12} />
           </button>
         </div>
 
         {/* Right Panel: Editor & Results */}
         <div
-          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-[#050505] ${
+          ref={rightPaneRef}
+          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-surface ${
             mobileTab !== 'problem' ? 'flex w-full' : 'hidden'
           } lg:flex`}
           style={isMobile ? { width: '100%' } : { width: `${100 - leftRatio}%` }}
@@ -1413,7 +1431,7 @@ export const CodingProblemView = ({
           )}
 
           {/* Top Bar for Code */}
-          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} items-center gap-2 px-2.5 @lg:px-3.5 whitespace-nowrap ${isMobile && keyboardOpen ? 'py-1' : 'py-2'} border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 z-10 lg:flex-wrap`}>
+          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} items-center gap-2 px-3 whitespace-nowrap ${isMobile && keyboardOpen ? 'py-1' : 'py-1.5'} border-b border-line bg-surface-muted shrink-0 z-10 lg:flex-wrap`}>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-foreground-muted text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-accent shadow-glow-sm" />
@@ -1729,17 +1747,21 @@ export const CodingProblemView = ({
           )}
 
           {/* Desktop Vertical Resizer */}
-          <div 
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize editor and results panels"
+            onPointerDown={handleTerminalMouseDown}
             onMouseDown={handleTerminalMouseDown}
-            className="hidden lg:block h-1 bg-bg-secondary hover:bg-accent-blue/40 cursor-row-resize transition-all duration-300 shrink-0 border-t border-white/5 group/vresizer relative z-20"
+            className="hidden lg:flex touch-none items-center h-2 bg-surface hover:bg-accent/25 active:bg-accent/35 cursor-row-resize transition-colors shrink-0 group/vresizer relative z-20"
           >
-            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/5 group-hover/vresizer:bg-accent-blue/40 transition-colors shadow-glow-sm" />
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-line group-hover/vresizer:bg-accent transition-colors" />
           </div>
 
           {/* Results Panel Container */}
           <div
-            className={`border-t border-white/5 flex-col min-h-0 shrink-0 z-10 ${
-              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden' : 'hidden') : 'flex max-h-[65%]'
+            className={`flex-col min-h-0 shrink-0 z-10 bg-surface ${
+              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden' : 'hidden') : 'flex max-h-[72%]'
             }`}
             style={isMobile ? undefined : { height: `${terminalHeight}px` }}
           >

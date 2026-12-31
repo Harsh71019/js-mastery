@@ -39,12 +39,12 @@ const loadRadioChecklist = (): string[] => {
 
 const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
   { value: '', label: 'All Domains' },
-  { value: 'javascript-v8', label: '⚡ JS & V8 Internals' },
-  { value: 'distributed-systems', label: '🌐 Distributed Systems' },
-  { value: 'frontend-performance', label: '🚀 Frontend & Web Perf' },
-  { value: 'architecture-design', label: '🏗️ System Architecture' },
-  { value: 'databases-caching', label: '💾 Databases & Caching' },
-  { value: 'reliability-security', label: '🛡️ Reliability & Security' },
+  { value: 'javascript-v8', label: 'JS & V8 Internals' },
+  { value: 'distributed-systems', label: 'Distributed Systems' },
+  { value: 'frontend-performance', label: 'Frontend & Web Perf' },
+  { value: 'architecture-design', label: 'System Architecture' },
+  { value: 'databases-caching', label: 'Databases & Caching' },
+  { value: 'reliability-security', label: 'Reliability & Security' },
 ]
 
 export const InsightsPage: React.FC = () => {

@@ -94,23 +94,13 @@ const stringifyPretty = (value: unknown): string => {
 const LoadingSpinner = ({ action }: { action: 'run' | 'submit' | null }): React.JSX.Element => {
   const isSubmit = action === 'submit'
   const spinColor = isSubmit ? 'border-t-accent-amber' : 'border-t-accent-blue'
-  const glowColor = isSubmit ? 'border-accent-amber/20' : 'border-accent-blue/20'
   const textColor = isSubmit ? 'text-accent-amber' : 'text-accent-blue'
-  const label = isSubmit
-    ? 'Profiling Subroutines & Submitting...'
-    : 'Executing Code & Profiling Telemetry...'
+  const label = isSubmit ? 'Submitting...' : 'Running tests...'
 
   return (
-    <div className="h-full flex flex-col items-center justify-center text-text-tertiary text-sm gap-4 bg-[#0a0a0a]">
-      <div className="relative">
-        <div className={`w-9 h-9 border-2 border-white/5 ${spinColor} rounded-full animate-spin`} />
-        <div
-          className={`absolute inset-0 w-9 h-9 border ${glowColor} rounded-full blur-sm animate-pulse`}
-        />
-      </div>
-      <span
-        className={`font-geist text-[10px] font-bold uppercase tracking-[0.2em] animate-pulse ${textColor}`}
-      >
+    <div className="h-full flex flex-col items-center justify-center text-foreground-muted text-sm gap-3 bg-surface">
+      <div className={`w-6 h-6 border-2 border-line ${spinColor} rounded-full animate-spin`} />
+      <span className={`text-xs font-medium ${textColor}`}>
         {label}
       </span>
     </div>
