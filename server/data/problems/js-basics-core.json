@@ -1,0 +1,3994 @@
+[
+  {
+    "id": "jsb-core-safe-nested-city",
+    "title": "JS Basics: Safe Nested Property Lookup",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "getCityName",
+    "description": "Given a `user` object (which may be `null`, `undefined`, or missing nested fields), return `user.address.city` safely using optional chaining (`?.`) and nullish coalescing (`??`).\n\nIf `user`, `address`, or `city` is `null` or `undefined`, return `\"Unknown\"`. Keep an empty string `\"\"` if `city` is explicitly set to `\"\"`.\n\n**Example:**\n```js\ngetCityName({ address: { city: \"Austin\" } }) // \"Austin\"\ngetCityName({}) // \"Unknown\"\ngetCityName(null) // \"Unknown\"\n```",
+    "whatShouldHappen": [
+      "Safely read user?.address?.city using optional chaining.",
+      "Use nullish coalescing (??) to fall back to \"Unknown\" only for null or undefined.",
+      "Return the resulting string without throwing errors."
+    ],
+    "starterCode": "function getCityName(user) {\n  // Your code here\n}",
+    "skeletonHint": "function getCityName(user) {\n  return user?.address?.____ ?? \"____\";\n}",
+    "solution": "function getCityName(user) {\n  return user?.address?.city ?? \"Unknown\";\n}",
+    "traceTable": {
+      "inputLabel": "user = { address: { city: \"\" } }",
+      "columns": [
+        "expression",
+        "value",
+        "result"
+      ],
+      "rows": [
+        {
+          "expression": "user?.address?.city",
+          "value": "\"\"",
+          "result": "not nullish"
+        },
+        {
+          "expression": "\"\" ?? \"Unknown\"",
+          "value": "\"\"",
+          "result": "\"\""
+        }
+      ]
+    },
+    "patternTag": "Optional Chaining",
+    "patternExplanation": "Combining optional chaining (?.) with nullish coalescing (??) prevents runtime TypeErrors on missing nested objects while preserving valid falsy values like \"\".",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a fixed number of property lookups in constant time and space.",
+    "tests": [
+      {
+        "input": [
+          {
+            "name": "Maya",
+            "address": {
+              "city": "Austin"
+            }
+          }
+        ],
+        "expected": "Austin",
+        "label": "nested city present"
+      },
+      {
+        "input": [
+          {
+            "name": "Leo",
+            "address": {}
+          }
+        ],
+        "expected": "Unknown",
+        "label": "city missing"
+      },
+      {
+        "input": [
+          {
+            "name": "Zoe"
+          }
+        ],
+        "expected": "Unknown",
+        "label": "address missing"
+      },
+      {
+        "input": [
+          null
+        ],
+        "expected": "Unknown",
+        "label": "null user",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "address": {
+              "city": ""
+            }
+          }
+        ],
+        "expected": "",
+        "label": "preserves empty string city",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-unpack-first-and-rest",
+    "title": "JS Basics: Split Head and Tail with Rest",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "splitHeadAndTail",
+    "description": "Given an array `items`, use array destructuring with the rest syntax (`[head, ...tail]`) to return an object `{ head, tail }`.\n\nIf `items` is empty, return `{ head: null, tail: [] }`. Preserve falsy head values like `0`, `false`, or `\"\"`.\n\n**Example:**\n```js\nsplitHeadAndTail([10, 20, 30]) // { head: 10, tail: [20, 30] }\nsplitHeadAndTail([]) // { head: null, tail: [] }\n```",
+    "whatShouldHappen": [
+      "Destructure items into [head = null, ...tail].",
+      "If the first element is literally null or undefined, keep head as null via nullish coalescing.",
+      "Return { head, tail } without mutating items."
+    ],
+    "starterCode": "function splitHeadAndTail(items) {\n  // Your code here\n}",
+    "skeletonHint": "function splitHeadAndTail(items) {\n  const [head, ...tail] = ____;\n  return { head: head ?? null, tail };\n}",
+    "solution": "function splitHeadAndTail(items) {\n  const [head, ...tail] = items;\n  return { head: head ?? null, tail };\n}",
+    "traceTable": {
+      "inputLabel": "items = [0, 1, 2]",
+      "columns": [
+        "step",
+        "head",
+        "tail"
+      ],
+      "rows": [
+        {
+          "step": "destructure",
+          "head": "0",
+          "tail": "[1, 2]"
+        },
+        {
+          "step": "head ?? null",
+          "head": "0",
+          "tail": "[1, 2]"
+        }
+      ]
+    },
+    "patternTag": "Array Destructuring",
+    "patternExplanation": "The rest element (...tail) collects all remaining items into a fresh shallow array copy, leaving the caller array untouched.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies the remaining n - 1 elements into the new tail array.",
+    "tests": [
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": {
+          "head": 10,
+          "tail": [
+            20,
+            30
+          ]
+        },
+        "label": "normal array"
+      },
+      {
+        "input": [
+          [
+            "only"
+          ]
+        ],
+        "expected": {
+          "head": "only",
+          "tail": []
+        },
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": {
+          "head": null,
+          "tail": []
+        },
+        "label": "empty array"
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": {
+          "head": 0,
+          "tail": [
+            1,
+            2
+          ]
+        },
+        "label": "falsy zero head",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "",
+            false,
+            true
+          ]
+        ],
+        "expected": {
+          "head": "",
+          "tail": [
+            false,
+            true
+          ]
+        },
+        "label": "falsy empty string head",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-merge-user-defaults",
+    "title": "JS Basics: Apply Profile Defaults Safely",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "applyProfileDefaults",
+    "description": "Given an `overrides` object (possibly empty or containing `null`/`undefined` values), return a new profile object with these defaults:\n- `theme`: `\"dark\"`\n- `fontSize`: `14`\n- `notifications`: `true`\n- `bio`: `\"\"`\n\nOnly fall back to the default when a property is `null` or `undefined`. Preserve explicit falsy values such as `0`, `false`, or `\"\"`.\n\n**Example:**\n```js\napplyProfileDefaults({ fontSize: 0, notifications: false })\n// { theme: \"dark\", fontSize: 0, notifications: false, bio: \"\" }\n```",
+    "whatShouldHappen": [
+      "Read each property from overrides safely using optional chaining.",
+      "Apply each default using nullish coalescing (??) instead of logical OR (||).",
+      "Return a brand-new object without mutating overrides."
+    ],
+    "starterCode": "function applyProfileDefaults(overrides) {\n  // Your code here\n}",
+    "skeletonHint": "function applyProfileDefaults(overrides) {\n  return {\n    theme: overrides?.theme ?? \"____\",\n    fontSize: overrides?.fontSize ?? ____,\n    notifications: overrides?.notifications ?? true,\n    bio: overrides?.bio ?? \"\"\n  };\n}",
+    "solution": "function applyProfileDefaults(overrides) {\n  return {\n    theme: overrides?.theme ?? \"dark\",\n    fontSize: overrides?.fontSize ?? 14,\n    notifications: overrides?.notifications ?? true,\n    bio: overrides?.bio ?? \"\"\n  };\n}",
+    "traceTable": {
+      "inputLabel": "overrides = { theme: null, fontSize: 0 }",
+      "columns": [
+        "key",
+        "raw value",
+        "final value"
+      ],
+      "rows": [
+        {
+          "key": "theme",
+          "raw value": "null",
+          "final value": "\"dark\""
+        },
+        {
+          "key": "fontSize",
+          "raw value": "0",
+          "final value": "0"
+        },
+        {
+          "key": "notifications",
+          "raw value": "undefined",
+          "final value": "true"
+        },
+        {
+          "key": "bio",
+          "raw value": "undefined",
+          "final value": "\"\""
+        }
+      ]
+    },
+    "patternTag": "Nullish Coalescing",
+    "patternExplanation": "Unlike ||, the ?? operator only triggers on null or undefined, making it safe for numeric 0, boolean false, and empty string \"\" settings.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Checks a fixed set of four properties and constructs a four-key object.",
+    "tests": [
+      {
+        "input": [
+          {}
+        ],
+        "expected": {
+          "theme": "dark",
+          "fontSize": 14,
+          "notifications": true,
+          "bio": ""
+        },
+        "label": "all defaults"
+      },
+      {
+        "input": [
+          {
+            "theme": "light",
+            "fontSize": 18
+          }
+        ],
+        "expected": {
+          "theme": "light",
+          "fontSize": 18,
+          "notifications": true,
+          "bio": ""
+        },
+        "label": "partial overrides"
+      },
+      {
+        "input": [
+          {
+            "fontSize": 0,
+            "notifications": false,
+            "bio": ""
+          }
+        ],
+        "expected": {
+          "theme": "dark",
+          "fontSize": 0,
+          "notifications": false,
+          "bio": ""
+        },
+        "label": "preserves falsy values"
+      },
+      {
+        "input": [
+          {
+            "theme": null,
+            "fontSize": null,
+            "notifications": null,
+            "bio": null
+          }
+        ],
+        "expected": {
+          "theme": "dark",
+          "fontSize": 14,
+          "notifications": true,
+          "bio": ""
+        },
+        "label": "null values use defaults",
+        "hidden": true
+      },
+      {
+        "input": [
+          null
+        ],
+        "expected": {
+          "theme": "dark",
+          "fontSize": 14,
+          "notifications": true,
+          "bio": ""
+        },
+        "label": "null overrides object",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-pick-with-alias",
+    "title": "JS Basics: Destructure and Rename Record Fields",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "extractContactCard",
+    "description": "Given a `profile` object of shape `{ fullName, contact: { email, country } }`, use nested destructuring with renaming and safe fallbacks to return:\n`{ displayName, contactEmail, country }`.\n\nDefaults: `displayName = \"Anonymous\"`, `contactEmail = \"\"`, `country = \"Unknown\"`.\n\n**Example:**\n```js\nextractContactCard({ fullName: \"Ada\", contact: { email: \"ada@dev.io\", country: \"UK\" } })\n// { displayName: \"Ada\", contactEmail: \"ada@dev.io\", country: \"UK\" }\n```",
+    "whatShouldHappen": [
+      "Safely destructure fullName as displayName and nested contact fields email/country.",
+      "Default missing contact object to {} so destructuring never throws.",
+      "Use nullish coalescing to apply fallback strings when any field is null or undefined."
+    ],
+    "starterCode": "function extractContactCard(profile) {\n  // Your code here\n}",
+    "skeletonHint": "function extractContactCard(profile) {\n  const { fullName: displayName, contact } = profile ?? {};\n  const { email: contactEmail, country } = contact ?? {};\n  return {\n    displayName: displayName ?? \"____\",\n    contactEmail: contactEmail ?? \"\",\n    country: country ?? \"____\"\n  };\n}",
+    "solution": "function extractContactCard(profile) {\n  const { fullName: displayName, contact } = profile ?? {};\n  const { email: contactEmail, country } = contact ?? {};\n  return {\n    displayName: displayName ?? \"Anonymous\",\n    contactEmail: contactEmail ?? \"\",\n    country: country ?? \"Unknown\"\n  };\n}",
+    "traceTable": {
+      "inputLabel": "profile = { fullName: \"Ada\", contact: { country: \"UK\" } }",
+      "columns": [
+        "source key",
+        "alias",
+        "output"
+      ],
+      "rows": [
+        {
+          "source key": "fullName",
+          "alias": "displayName",
+          "output": "\"Ada\""
+        },
+        {
+          "source key": "contact.email",
+          "alias": "contactEmail",
+          "output": "\"\""
+        },
+        {
+          "source key": "contact.country",
+          "alias": "country",
+          "output": "\"UK\""
+        }
+      ]
+    },
+    "patternTag": "Nested Destructuring",
+    "patternExplanation": "Aliased destructuring ({ source: target }) reshapes API payloads cleanly while guarding each nesting level with ?? {} avoids null dereference errors.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Extracts three fixed fields and allocates a three-property object.",
+    "tests": [
+      {
+        "input": [
+          {
+            "fullName": "Ada",
+            "contact": {
+              "email": "ada@dev.io",
+              "country": "UK"
+            }
+          }
+        ],
+        "expected": {
+          "displayName": "Ada",
+          "contactEmail": "ada@dev.io",
+          "country": "UK"
+        },
+        "label": "full profile"
+      },
+      {
+        "input": [
+          {
+            "fullName": "Lin",
+            "contact": {
+              "email": "lin@dev.io"
+            }
+          }
+        ],
+        "expected": {
+          "displayName": "Lin",
+          "contactEmail": "lin@dev.io",
+          "country": "Unknown"
+        },
+        "label": "missing country"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {
+          "displayName": "Anonymous",
+          "contactEmail": "",
+          "country": "Unknown"
+        },
+        "label": "empty profile"
+      },
+      {
+        "input": [
+          {
+            "fullName": null,
+            "contact": null
+          }
+        ],
+        "expected": {
+          "displayName": "Anonymous",
+          "contactEmail": "",
+          "country": "Unknown"
+        },
+        "label": "null fields",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "fullName": "",
+            "contact": {
+              "email": "",
+              "country": ""
+            }
+          }
+        ],
+        "expected": {
+          "displayName": "",
+          "contactEmail": "",
+          "country": ""
+        },
+        "label": "preserves empty strings",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-sum-variadic-scores",
+    "title": "JS Basics: Combine Base Score with Rest Arguments",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "totalScoreWithBonus",
+    "description": "Write a function `totalScoreWithBonus(multiplier, ...scores)` that collects any number of score arguments using rest syntax, sums them with a `for...of` loop, and returns the sum multiplied by `multiplier`.\n\nIf `multiplier` is `null` or `undefined`, default it to `1`. If no scores are passed, return `0`.\n\n**Example:**\n```js\ntotalScoreWithBonus(2, 10, 5, 5) // 40\ntotalScoreWithBonus(3) // 0\n```",
+    "whatShouldHappen": [
+      "Capture variable score arguments with ...scores.",
+      "Use multiplier ?? 1 so 0 is preserved as a valid multiplier.",
+      "Sum all scores with for...of and return sum * factor."
+    ],
+    "starterCode": "function totalScoreWithBonus(multiplier, ...scores) {\n  // Your code here\n}",
+    "skeletonHint": "function totalScoreWithBonus(multiplier, ...scores) {\n  const factor = multiplier ?? 1;\n  let sum = 0;\n  for (const score of scores) {\n    sum += ____;\n  }\n  return sum * ____;\n}",
+    "solution": "function totalScoreWithBonus(multiplier, ...scores) {\n  const factor = multiplier ?? 1;\n  let sum = 0;\n  for (const score of scores) {\n    sum += score;\n  }\n  return sum * factor;\n}",
+    "traceTable": {
+      "inputLabel": "multiplier = 2, scores = [10, 5, 5]",
+      "columns": [
+        "score",
+        "running sum",
+        "final"
+      ],
+      "rows": [
+        {
+          "score": 10,
+          "running sum": 10,
+          "final": "-"
+        },
+        {
+          "score": 5,
+          "running sum": 15,
+          "final": "-"
+        },
+        {
+          "score": 5,
+          "running sum": 20,
+          "final": "20 * 2 = 40"
+        }
+      ]
+    },
+    "patternTag": "Rest Parameters",
+    "patternExplanation": "Rest parameters (...scores) pack trailing call arguments into a real Array, letting you iterate cleanly with for...of.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Loops once over the n captured score arguments.",
+    "tests": [
+      {
+        "input": [
+          2,
+          10,
+          5,
+          5
+        ],
+        "expected": 40,
+        "label": "multiple scores with multiplier"
+      },
+      {
+        "input": [
+          3
+        ],
+        "expected": 0,
+        "label": "no scores passed"
+      },
+      {
+        "input": [
+          null,
+          4,
+          6
+        ],
+        "expected": 10,
+        "label": "null multiplier defaults to 1"
+      },
+      {
+        "input": [
+          0,
+          10,
+          20
+        ],
+        "expected": 0,
+        "label": "zero multiplier preserved",
+        "hidden": true
+      },
+      {
+        "input": [
+          2,
+          -3,
+          8,
+          -5
+        ],
+        "expected": 0,
+        "label": "negative scores canceling out",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-deep-patch-config",
+    "title": "JS Basics: Immutable Nested Config Update",
+    "type": "coding",
+    "category": "basic-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "patchAppConfig",
+    "description": "Given an app `config` object containing top-level keys plus nested `theme` and `limits` objects, and a partial `patch` object, return a **new** config object with `patch` applied immutably.\n\n- Keep untouched top-level keys.\n- Shallow-merge `config.theme` with `patch.theme` (if provided).\n- Shallow-merge `config.limits` with `patch.limits` (if provided).\n- Do not mutate `config`, `patch`, or their nested objects.\n- Ignore `null`/`undefined` nested sections in `patch`.\n\n**Example:**\n```js\npatchAppConfig(\n  { app: \"Demo\", theme: { mode: \"dark\", accent: \"blue\" }, limits: { retries: 3 } },\n  { limits: { retries: 0 } }\n)\n// { app: \"Demo\", theme: { mode: \"dark\", accent: \"blue\" }, limits: { retries: 0 } }\n```",
+    "whatShouldHappen": [
+      "Spread top-level keys from config and patch (excluding undefined/null theme or limits overrides).",
+      "Merge nested theme objects into a brand-new object using spread syntax.",
+      "Merge nested limits objects into a brand-new object using spread syntax."
+    ],
+    "starterCode": "function patchAppConfig(config, patch) {\n  // Your code here\n}",
+    "skeletonHint": "function patchAppConfig(config, patch) {\n  const safePatch = patch ?? {};\n  return {\n    ...config,\n    ...safePatch,\n    theme: { ...(config?.theme ?? {}), ...(safePatch.theme ?? {}) },\n    limits: { ...(config?.limits ?? {}), ...(safePatch.limits ?? {}) }\n  };\n}",
+    "solution": "function patchAppConfig(config, patch) {\n  const safePatch = patch ?? {};\n  return {\n    ...config,\n    ...safePatch,\n    theme: { ...(config?.theme ?? {}), ...(safePatch.theme ?? {}) },\n    limits: { ...(config?.limits ?? {}), ...(safePatch.limits ?? {}) }\n  };\n}",
+    "traceTable": {
+      "inputLabel": "patch = { limits: { retries: 0 } }",
+      "columns": [
+        "section",
+        "merged result"
+      ],
+      "rows": [
+        {
+          "section": "top-level",
+          "merged result": "{ app: \"Demo\", ... }"
+        },
+        {
+          "section": "theme",
+          "merged result": "{ mode: \"dark\", accent: \"blue\" }"
+        },
+        {
+          "section": "limits",
+          "merged result": "{ retries: 0 }"
+        }
+      ]
+    },
+    "patternTag": "Immutable Spread Update",
+    "patternExplanation": "Spreading at each nested level avoids shared mutable references while keeping untouched sibling properties intact.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(k)",
+    "optimalSpaceComplexity": "O(k)",
+    "complexityExplanation": "Copies each key across the top level, theme, and limits objects once (k total keys).",
+    "tests": [
+      {
+        "input": [
+          {
+            "app": "Demo",
+            "theme": {
+              "mode": "dark",
+              "accent": "blue"
+            },
+            "limits": {
+              "retries": 3,
+              "timeout": 5000
+            }
+          },
+          {
+            "limits": {
+              "retries": 0
+            }
+          }
+        ],
+        "expected": {
+          "app": "Demo",
+          "theme": {
+            "mode": "dark",
+            "accent": "blue"
+          },
+          "limits": {
+            "retries": 0,
+            "timeout": 5000
+          }
+        },
+        "label": "partial nested limits update with 0"
+      },
+      {
+        "input": [
+          {
+            "app": "Demo",
+            "theme": {
+              "mode": "dark",
+              "accent": "blue"
+            },
+            "limits": {
+              "retries": 3
+            }
+          },
+          {
+            "app": "Studio",
+            "theme": {
+              "accent": "green"
+            }
+          }
+        ],
+        "expected": {
+          "app": "Studio",
+          "theme": {
+            "mode": "dark",
+            "accent": "green"
+          },
+          "limits": {
+            "retries": 3
+          }
+        },
+        "label": "top-level and nested theme patch"
+      },
+      {
+        "input": [
+          {
+            "app": "Demo",
+            "theme": {
+              "mode": "dark"
+            },
+            "limits": {
+              "retries": 2
+            }
+          },
+          {}
+        ],
+        "expected": {
+          "app": "Demo",
+          "theme": {
+            "mode": "dark"
+          },
+          "limits": {
+            "retries": 2
+          }
+        },
+        "label": "empty patch preserves config"
+      },
+      {
+        "input": [
+          {
+            "app": "Demo",
+            "theme": {
+              "mode": "light"
+            },
+            "limits": {
+              "retries": 2
+            }
+          },
+          {
+            "theme": null
+          }
+        ],
+        "expected": {
+          "app": "Demo",
+          "theme": {
+            "mode": "light"
+          },
+          "limits": {
+            "retries": 2
+          }
+        },
+        "label": "null or omitted nested sections ignored",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "app": "App",
+            "theme": {},
+            "limits": {
+              "active": true
+            }
+          },
+          {
+            "theme": {
+              "mode": ""
+            },
+            "limits": {
+              "active": false
+            }
+          }
+        ],
+        "expected": {
+          "app": "App",
+          "theme": {
+            "mode": ""
+          },
+          "limits": {
+            "active": false
+          }
+        },
+        "label": "falsy empty string and false applied",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-sum-object-by-prefix",
+    "title": "JS Basics: Sum Numeric Fields by Key Prefix",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sumKeysWithPrefix",
+    "description": "Given a plain object `obj` and a string `prefix`, iterate over `obj` with `for...in` and sum the values of all own properties whose key starts with `prefix` and whose value is a finite number (`typeof val === \"number\" && Number.isFinite(val)`).\n\n**Example:**\n```js\nsumKeysWithPrefix({ fee_tax: 5, fee_ship: 10, price: 40 }, \"fee_\") // 15\n```",
+    "whatShouldHappen": [
+      "Initialize total = 0 and loop over keys with for (const key in obj).",
+      "Check Object.hasOwn(obj, key) and key.startsWith(prefix).",
+      "Add obj[key] only if it is a finite number, then return total."
+    ],
+    "starterCode": "function sumKeysWithPrefix(obj, prefix) {\n  // Your code here\n}",
+    "skeletonHint": "function sumKeysWithPrefix(obj, prefix) {\n  let total = 0;\n  for (const key in obj) {\n    if (Object.hasOwn(obj, key) && key.startsWith(____)) {\n      if (typeof obj[key] === \"number\" && Number.isFinite(obj[key])) {\n        total += obj[key];\n      }\n    }\n  }\n  return total;\n}",
+    "solution": "function sumKeysWithPrefix(obj, prefix) {\n  let total = 0;\n  for (const key in obj) {\n    if (Object.hasOwn(obj, key) && key.startsWith(prefix)) {\n      if (typeof obj[key] === \"number\" && Number.isFinite(obj[key])) {\n        total += obj[key];\n      }\n    }\n  }\n  return total;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { fee_a: 5, fee_note: \"free\", price: 20 }, prefix = \"fee_\"",
+      "columns": [
+        "key",
+        "matches prefix?",
+        "finite number?",
+        "total"
+      ],
+      "rows": [
+        {
+          "key": "fee_a",
+          "matches prefix?": "yes",
+          "finite number?": "yes (5)",
+          "total": 5
+        },
+        {
+          "key": "fee_note",
+          "matches prefix?": "yes",
+          "finite number?": "no (\"free\")",
+          "total": 5
+        },
+        {
+          "key": "price",
+          "matches prefix?": "no",
+          "finite number?": "-",
+          "total": 5
+        }
+      ]
+    },
+    "patternTag": "for...in Guard",
+    "patternExplanation": "Always pair for...in with Object.hasOwn(obj, key) to avoid accidentally iterating inherited prototype properties.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Inspects each own enumerable key once using constant extra memory.",
+    "tests": [
+      {
+        "input": [
+          {
+            "fee_tax": 5,
+            "fee_ship": 10,
+            "price": 40
+          },
+          "fee_"
+        ],
+        "expected": 15,
+        "label": "sums matching numeric keys"
+      },
+      {
+        "input": [
+          {
+            "fee_tax": "5",
+            "fee_note": "ok",
+            "fee_real": 7
+          },
+          "fee_"
+        ],
+        "expected": 7,
+        "label": "ignores string numbers"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          "z_"
+        ],
+        "expected": 0,
+        "label": "no matching prefix"
+      },
+      {
+        "input": [
+          {},
+          "fee_"
+        ],
+        "expected": 0,
+        "label": "empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": -3,
+            "c": 5
+          },
+          ""
+        ],
+        "expected": 2,
+        "label": "empty prefix matches all",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-count-passing-scores",
+    "title": "JS Basics: Count Values Above Threshold with for...of",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "countAtLeast",
+    "description": "Given an array of numbers `values` and a threshold `minVal`, use a `for...of` loop to count how many elements are greater than or equal to `minVal`.\n\n**Example:**\n```js\ncountAtLeast([50, 75, 80, 40], 75) // 2\n```",
+    "whatShouldHappen": [
+      "Initialize count = 0.",
+      "Loop over each number with for (const value of values).",
+      "Increment count when value >= minVal and return count."
+    ],
+    "starterCode": "function countAtLeast(values, minVal) {\n  // Your code here\n}",
+    "skeletonHint": "function countAtLeast(values, minVal) {\n  let count = 0;\n  for (const value of values) {\n    if (value >= ____) {\n      count += 1;\n    }\n  }\n  return count;\n}",
+    "solution": "function countAtLeast(values, minVal) {\n  let count = 0;\n  for (const value of values) {\n    if (value >= minVal) {\n      count += 1;\n    }\n  }\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "values = [50, 75, 80], minVal = 75",
+      "columns": [
+        "value",
+        "value >= 75",
+        "count"
+      ],
+      "rows": [
+        {
+          "value": 50,
+          "value >= 75": "false",
+          "count": 0
+        },
+        {
+          "value": 75,
+          "value >= 75": "true",
+          "count": 1
+        },
+        {
+          "value": 80,
+          "value >= 75": "true",
+          "count": 2
+        }
+      ]
+    },
+    "patternTag": "for...of Counting",
+    "patternExplanation": "for...of iterates directly over array values without index boilerplate, making threshold counting readable and bug-free.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Visits each element once while maintaining only a single counter.",
+    "tests": [
+      {
+        "input": [
+          [
+            50,
+            75,
+            80,
+            40
+          ],
+          75
+        ],
+        "expected": 2,
+        "label": "mixed scores"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          50
+        ],
+        "expected": 0,
+        "label": "none meet threshold"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          10
+        ],
+        "expected": 3,
+        "label": "all meet threshold"
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0,
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            -5,
+            0,
+            0,
+            -1
+          ],
+          0
+        ],
+        "expected": 2,
+        "label": "handles zero and negatives",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-collect-boolean-flags",
+    "title": "JS Basics: Collect Enabled Feature Flags",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "getEnabledFlags",
+    "description": "Given a `flags` object mapping feature names to values, return an array of own property names whose value is **strictly** `true`.\n\nIgnore truthy non-booleans like `1` or `\"true\"`.\n\n**Example:**\n```js\ngetEnabledFlags({ darkMode: true, beta: false, legacy: 1, search: true })\n// [\"darkMode\", \"search\"]\n```",
+    "whatShouldHappen": [
+      "Initialize an empty result array.",
+      "Loop over flags with for...in and guard with Object.hasOwn.",
+      "Push key to result only when flags[key] === true."
+    ],
+    "starterCode": "function getEnabledFlags(flags) {\n  // Your code here\n}",
+    "skeletonHint": "function getEnabledFlags(flags) {\n  const enabled = [];\n  for (const key in flags) {\n    if (Object.hasOwn(flags, key) && flags[key] === ____) {\n      enabled.push(key);\n    }\n  }\n  return enabled;\n}",
+    "solution": "function getEnabledFlags(flags) {\n  const enabled = [];\n  for (const key in flags) {\n    if (Object.hasOwn(flags, key) && flags[key] === true) {\n      enabled.push(key);\n    }\n  }\n  return enabled;\n}",
+    "traceTable": {
+      "inputLabel": "flags = { dark: true, count: 1, beta: false }",
+      "columns": [
+        "key",
+        "value",
+        "=== true?",
+        "enabled"
+      ],
+      "rows": [
+        {
+          "key": "dark",
+          "value": "true",
+          "=== true?": "yes",
+          "enabled": "[\"dark\"]"
+        },
+        {
+          "key": "count",
+          "value": "1",
+          "=== true?": "no",
+          "enabled": "[\"dark\"]"
+        },
+        {
+          "key": "beta",
+          "value": "false",
+          "=== true?": "no",
+          "enabled": "[\"dark\"]"
+        }
+      ]
+    },
+    "patternTag": "Strict Filtering",
+    "patternExplanation": "Checking === true prevents truthy non-boolean values (like 1 or non-empty strings) from sneaking into feature flag checks.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Scans all n keys once and stores up to n enabled flag names.",
+    "tests": [
+      {
+        "input": [
+          {
+            "darkMode": true,
+            "beta": false,
+            "legacy": 1,
+            "search": true
+          }
+        ],
+        "expected": [
+          "darkMode",
+          "search"
+        ],
+        "label": "ignores truthy non-booleans"
+      },
+      {
+        "input": [
+          {
+            "a": false,
+            "b": null,
+            "c": ""
+          }
+        ],
+        "expected": [],
+        "label": "no enabled flags"
+      },
+      {
+        "input": [
+          {
+            "flagA": true
+          }
+        ],
+        "expected": [
+          "flagA"
+        ],
+        "label": "single enabled flag"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": [],
+        "label": "empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "str": "true",
+            "num": 1,
+            "real": true
+          }
+        ],
+        "expected": [
+          "real"
+        ],
+        "label": "strict boolean check",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-describe-string-chars",
+    "title": "JS Basics: Tally Character Categories",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "tallyCharTypes",
+    "description": "Given a string `text`, iterate through its characters with `for...of` and return an object counting four categories:\n`{ letters, digits, spaces, other }`.\n\n- `letters`: ASCII `a-z` or `A-Z`\n- `digits`: ASCII `0-9`\n- `spaces`: `\" \"` (space character)\n- `other`: everything else\n\n**Example:**\n```js\ntallyCharTypes(\"Hi 42!\") // { letters: 2, digits: 2, spaces: 1, other: 1 }\n```",
+    "whatShouldHappen": [
+      "Initialize { letters: 0, digits: 0, spaces: 0, other: 0 }.",
+      "Loop over each character with for (const ch of text).",
+      "Classify each character with if / else if checks and increment the matching bucket."
+    ],
+    "starterCode": "function tallyCharTypes(text) {\n  // Your code here\n}",
+    "skeletonHint": "function tallyCharTypes(text) {\n  const counts = { letters: 0, digits: 0, spaces: 0, other: 0 };\n  for (const ch of text) {\n    if (/[a-zA-Z]/.test(ch)) counts.letters++;\n    else if (/[0-9]/.test(ch)) counts.digits++;\n    else if (ch === \" \") counts.spaces++;\n    else counts.other++;\n  }\n  return counts;\n}",
+    "solution": "function tallyCharTypes(text) {\n  const counts = { letters: 0, digits: 0, spaces: 0, other: 0 };\n  for (const ch of text) {\n    if (/[a-zA-Z]/.test(ch)) {\n      counts.letters += 1;\n    } else if (/[0-9]/.test(ch)) {\n      counts.digits += 1;\n    } else if (ch === \" \") {\n      counts.spaces += 1;\n    } else {\n      counts.other += 1;\n    }\n  }\n  return counts;\n}",
+    "traceTable": {
+      "inputLabel": "text = \"A 9!\"",
+      "columns": [
+        "ch",
+        "category",
+        "counts"
+      ],
+      "rows": [
+        {
+          "ch": "\"A\"",
+          "category": "letters",
+          "counts": "{1,0,0,0}"
+        },
+        {
+          "ch": "\" \"",
+          "category": "spaces",
+          "counts": "{1,0,1,0}"
+        },
+        {
+          "ch": "\"9\"",
+          "category": "digits",
+          "counts": "{1,1,1,0}"
+        },
+        {
+          "ch": "\"!\"",
+          "category": "other",
+          "counts": "{1,1,1,1}"
+        }
+      ]
+    },
+    "patternTag": "Character Tally",
+    "patternExplanation": "Iterating with for...of over a string respects Unicode code points cleanly while classifying each character into fixed counters.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Visits each of the n characters once and updates a fixed four-key object.",
+    "tests": [
+      {
+        "input": [
+          "Hi 42!"
+        ],
+        "expected": {
+          "letters": 2,
+          "digits": 2,
+          "spaces": 1,
+          "other": 1
+        },
+        "label": "mixed string"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": {
+          "letters": 0,
+          "digits": 0,
+          "spaces": 0,
+          "other": 0
+        },
+        "label": "empty string"
+      },
+      {
+        "input": [
+          "2026"
+        ],
+        "expected": {
+          "letters": 0,
+          "digits": 4,
+          "spaces": 0,
+          "other": 0
+        },
+        "label": "digits only"
+      },
+      {
+        "input": [
+          "   "
+        ],
+        "expected": {
+          "letters": 0,
+          "digits": 0,
+          "spaces": 3,
+          "other": 0
+        },
+        "label": "spaces only",
+        "hidden": true
+      },
+      {
+        "input": [
+          "a-b_c?"
+        ],
+        "expected": {
+          "letters": 3,
+          "digits": 0,
+          "spaces": 0,
+          "other": 3
+        },
+        "label": "punctuation counted as other",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-rename-object-keys",
+    "title": "JS Basics: Remap Object Keys with Lookup",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "remapKeys",
+    "description": "Given an object `obj` and a `keyMap` object describing old-to-new key names, return a new object where any key present as an own property of `keyMap` is renamed to `keyMap[key]`. Keys not listed in `keyMap` keep their original name.\n\nDo not mutate `obj` or `keyMap`.\n\n**Example:**\n```js\nremapKeys({ fn: \"Ada\", ln: \"Lovelace\", age: 36 }, { fn: \"firstName\", ln: \"lastName\" })\n// { firstName: \"Ada\", lastName: \"Lovelace\", age: 36 }\n```",
+    "whatShouldHappen": [
+      "Create an empty result object.",
+      "Loop over obj with for...in and guard with Object.hasOwn(obj, key).",
+      "Set nextKey = Object.hasOwn(keyMap, key) ? keyMap[key] : key and assign result[nextKey] = obj[key]."
+    ],
+    "starterCode": "function remapKeys(obj, keyMap) {\n  // Your code here\n}",
+    "skeletonHint": "function remapKeys(obj, keyMap) {\n  const result = {};\n  for (const key in obj) {\n    if (Object.hasOwn(obj, key)) {\n      const nextKey = Object.hasOwn(keyMap, key) ? keyMap[key] : ____;\n      result[nextKey] = obj[key];\n    }\n  }\n  return result;\n}",
+    "solution": "function remapKeys(obj, keyMap) {\n  const result = {};\n  for (const key in obj) {\n    if (Object.hasOwn(obj, key)) {\n      const nextKey = Object.hasOwn(keyMap, key) ? keyMap[key] : key;\n      result[nextKey] = obj[key];\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: 0, b: 2 }, keyMap = { a: \"alpha\" }",
+      "columns": [
+        "key",
+        "nextKey",
+        "obj[key]"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "nextKey": "alpha",
+          "obj[key]": 0
+        },
+        {
+          "key": "b",
+          "nextKey": "b",
+          "obj[key]": 2
+        }
+      ]
+    },
+    "patternTag": "Key Remapping",
+    "patternExplanation": "Using Object.hasOwn on both the source object and key map ensures prototype names like \"toString\" or \"constructor\" never collide with remapping.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Iterates once over the n own properties of obj and populates a new object.",
+    "tests": [
+      {
+        "input": [
+          {
+            "fn": "Ada",
+            "ln": "Lovelace",
+            "age": 36
+          },
+          {
+            "fn": "firstName",
+            "ln": "lastName"
+          }
+        ],
+        "expected": {
+          "firstName": "Ada",
+          "lastName": "Lovelace",
+          "age": 36
+        },
+        "label": "renames mapped keys"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {}
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty keyMap"
+      },
+      {
+        "input": [
+          {},
+          {
+            "a": "x"
+          }
+        ],
+        "expected": {},
+        "label": "empty source object"
+      },
+      {
+        "input": [
+          {
+            "count": 0,
+            "note": ""
+          },
+          {
+            "count": "total"
+          }
+        ],
+        "expected": {
+          "total": 0,
+          "note": ""
+        },
+        "label": "preserves falsy values",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": false
+          },
+          {
+            "b": "beta"
+          }
+        ],
+        "expected": {
+          "a": false
+        },
+        "label": "ignores unused map entries",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-diff-flat-records",
+    "title": "JS Basics: Compare Two Flat Objects for Changes",
+    "type": "coding",
+    "category": "for-in-for-of",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "diffFlatRecords",
+    "description": "Given two flat objects `prev` and `next`, return `{ added, removed, changed }` where each field is a **sorted** array of key names:\n- `added`: own keys in `next` not in `prev`\n- `removed`: own keys in `prev` not in `next`\n- `changed`: own keys present in both whose values differ using strict inequality (`!==`)\n\nHandle falsy values like `0`, `\"\"`, and `false` accurately.\n\n**Example:**\n```js\ndiffFlatRecords({ a: 1, b: 2 }, { b: 3, c: 4 })\n// { added: [\"c\"], removed: [\"a\"], changed: [\"b\"] }\n```",
+    "whatShouldHappen": [
+      "Loop over prev with for...in: keys missing from next go into removed; keys with different values go into changed.",
+      "Loop over next with for...in: keys missing from prev go into added.",
+      "Sort all three arrays lexicographically before returning."
+    ],
+    "starterCode": "function diffFlatRecords(prev, next) {\n  // Your code here\n}",
+    "skeletonHint": "function diffFlatRecords(prev, next) {\n  const added = [];\n  const removed = [];\n  const changed = [];\n  for (const key in prev) {\n    if (!Object.hasOwn(prev, key)) continue;\n    if (!Object.hasOwn(next, key)) removed.push(key);\n    else if (prev[key] !== next[key]) changed.push(key);\n  }\n  for (const key in next) {\n    if (Object.hasOwn(next, key) && !Object.hasOwn(prev, key)) added.push(key);\n  }\n  return { added: added.sort(), removed: removed.sort(), changed: changed.sort() };\n}",
+    "solution": "function diffFlatRecords(prev, next) {\n  const added = [];\n  const removed = [];\n  const changed = [];\n  for (const key in prev) {\n    if (!Object.hasOwn(prev, key)) continue;\n    if (!Object.hasOwn(next, key)) {\n      removed.push(key);\n    } else if (prev[key] !== next[key]) {\n      changed.push(key);\n    }\n  }\n  for (const key in next) {\n    if (Object.hasOwn(next, key) && !Object.hasOwn(prev, key)) {\n      added.push(key);\n    }\n  }\n  added.sort();\n  removed.sort();\n  changed.sort();\n  return { added, removed, changed };\n}",
+    "traceTable": {
+      "inputLabel": "prev = { a: 1, b: 0 }, next = { b: false, c: \"\" }",
+      "columns": [
+        "key",
+        "in prev",
+        "in next",
+        "bucket"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "in prev": "yes",
+          "in next": "no",
+          "bucket": "removed"
+        },
+        {
+          "key": "b",
+          "in prev": "0",
+          "in next": "false",
+          "bucket": "changed"
+        },
+        {
+          "key": "c",
+          "in prev": "no",
+          "in next": "\"\"",
+          "bucket": "added"
+        }
+      ]
+    },
+    "patternTag": "Object Diffing",
+    "patternExplanation": "Two guarded for...in passes partition keys cleanly into added, removed, and changed without confusing missing keys with falsy values.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O((n + m) log(n + m))",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Scans both objects in linear time and sorts the resulting key lists.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "b": 3,
+            "c": 4
+          }
+        ],
+        "expected": {
+          "added": [
+            "c"
+          ],
+          "removed": [
+            "a"
+          ],
+          "changed": [
+            "b"
+          ]
+        },
+        "label": "add remove and change"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 1,
+            "b": 2
+          }
+        ],
+        "expected": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "label": "identical objects"
+      },
+      {
+        "input": [
+          {},
+          {
+            "z": 1,
+            "a": 2
+          }
+        ],
+        "expected": {
+          "added": [
+            "a",
+            "z"
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "label": "all keys added and sorted"
+      },
+      {
+        "input": [
+          {
+            "x": 0,
+            "y": ""
+          },
+          {
+            "x": false,
+            "y": ""
+          }
+        ],
+        "expected": {
+          "added": [],
+          "removed": [],
+          "changed": [
+            "x"
+          ]
+        },
+        "label": "distinguishes 0 from false",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "b": 1,
+            "a": 2
+          },
+          {}
+        ],
+        "expected": {
+          "added": [],
+          "removed": [
+            "a",
+            "b"
+          ],
+          "changed": []
+        },
+        "label": "all keys removed and sorted",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-set-union-ordered",
+    "title": "JS Basics: Deduplicated Union of Two Lists",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "uniqueUnion",
+    "description": "Given two arrays `listA` and `listB`, return a single array containing all unique elements from both arrays in order of first appearance.\n\nDo not mutate either input array.\n\n**Example:**\n```js\nuniqueUnion([\"a\", \"b\", \"a\"], [\"b\", \"c\"]) // [\"a\", \"b\", \"c\"]\n```",
+    "whatShouldHappen": [
+      "Construct a new Set from spreading listA and listB.",
+      "Convert the Set back to a plain array using Array.from or spread syntax.",
+      "Return the deduplicated array."
+    ],
+    "starterCode": "function uniqueUnion(listA, listB) {\n  // Your code here\n}",
+    "skeletonHint": "function uniqueUnion(listA, listB) {\n  return [...new Set([...____, ...____])];\n}",
+    "solution": "function uniqueUnion(listA, listB) {\n  return [...new Set([...listA, ...listB])];\n}",
+    "traceTable": {
+      "inputLabel": "listA = [\"a\", \"b\"], listB = [\"b\", \"c\"]",
+      "columns": [
+        "step",
+        "Set contents"
+      ],
+      "rows": [
+        {
+          "step": "add listA",
+          "Set contents": "{\"a\", \"b\"}"
+        },
+        {
+          "step": "add listB",
+          "Set contents": "{\"a\", \"b\", \"c\"}"
+        },
+        {
+          "step": "spread to array",
+          "Set contents": "[\"a\", \"b\", \"c\"]"
+        }
+      ]
+    },
+    "patternTag": "Set Union",
+    "patternExplanation": "JavaScript Sets preserve insertion order while enforcing uniqueness, making [...new Set([...a, ...b])] a clean O(n + m) union.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Inserts each element from both arrays into a Set once and copies unique values out.",
+    "tests": [
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "merges and dedupes strings"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "label": "disjoint numeric arrays"
+      },
+      {
+        "input": [
+          [],
+          [
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ],
+        "label": "one empty array with duplicates"
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            0,
+            "",
+            false
+          ],
+          [
+            false,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          "",
+          false,
+          1
+        ],
+        "label": "handles falsy primitives",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-set-difference-ordered",
+    "title": "JS Basics: Elements in First List Missing from Second",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "uniqueDifference",
+    "description": "Given two arrays `listA` and `listB`, return an array of unique values that appear in `listA` but **not** in `listB`, preserving their order of first appearance in `listA`.\n\n**Example:**\n```js\nuniqueDifference([1, 2, 2, 3, 4], [2, 4]) // [1, 3]\n```",
+    "whatShouldHappen": [
+      "Put listB elements into a Set called blocked for O(1) lookup.",
+      "Use a Set called seen to avoid adding duplicate values from listA.",
+      "Loop over listA and push values not in blocked and not in seen."
+    ],
+    "starterCode": "function uniqueDifference(listA, listB) {\n  // Your code here\n}",
+    "skeletonHint": "function uniqueDifference(listA, listB) {\n  const blocked = new Set(listB);\n  const seen = new Set();\n  const result = [];\n  for (const item of listA) {\n    if (!blocked.has(item) && !seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "solution": "function uniqueDifference(listA, listB) {\n  const blocked = new Set(listB);\n  const seen = new Set();\n  const result = [];\n  for (const item of listA) {\n    if (!blocked.has(item) && !seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "listA = [1, 2, 2, 3], listB = [2]",
+      "columns": [
+        "item",
+        "in blocked?",
+        "in seen?",
+        "result"
+      ],
+      "rows": [
+        {
+          "item": 1,
+          "in blocked?": "no",
+          "in seen?": "no",
+          "result": "[1]"
+        },
+        {
+          "item": 2,
+          "in blocked?": "yes",
+          "in seen?": "-",
+          "result": "[1]"
+        },
+        {
+          "item": 3,
+          "in blocked?": "no",
+          "in seen?": "no",
+          "result": "[1, 3]"
+        }
+      ]
+    },
+    "patternTag": "Set Difference",
+    "patternExplanation": "Preloading listB into a Set turns every exclusion test into an O(1) lookup instead of an O(m) linear scan.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Builds sets for lookup and deduplication while traversing each array once.",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ],
+        "label": "basic difference with duplicates"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [],
+        "label": "all elements excluded"
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "x"
+          ],
+          []
+        ],
+        "expected": [
+          "x",
+          "y"
+        ],
+        "label": "empty second list"
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [],
+        "label": "empty first list",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            0,
+            "",
+            0,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          ""
+        ],
+        "label": "handles falsy values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-set-intersection-unique",
+    "title": "JS Basics: Unique Common Items Between Lists",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "uniqueIntersection",
+    "description": "Given two arrays `listA` and `listB`, return an array of unique elements that exist in **both** arrays, ordered by their first appearance in `listA`.\n\n**Example:**\n```js\nuniqueIntersection([4, 2, 2, 3, 1], [1, 2, 5, 2]) // [2, 1]\n```",
+    "whatShouldHappen": [
+      "Build a Set from listB for O(1) membership checks.",
+      "Track emitted elements in a seen Set to eliminate duplicates.",
+      "Iterate listA with for...of and collect items present in listB."
+    ],
+    "starterCode": "function uniqueIntersection(listA, listB) {\n  // Your code here\n}",
+    "skeletonHint": "function uniqueIntersection(listA, listB) {\n  const inB = new Set(listB);\n  const seen = new Set();\n  const result = [];\n  for (const item of listA) {\n    if (inB.has(item) && !seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "solution": "function uniqueIntersection(listA, listB) {\n  const inB = new Set(listB);\n  const seen = new Set();\n  const result = [];\n  for (const item of listA) {\n    if (inB.has(item) && !seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "listA = [4, 2, 2, 1], listB = [1, 2]",
+      "columns": [
+        "item",
+        "in B?",
+        "already seen?",
+        "result"
+      ],
+      "rows": [
+        {
+          "item": 4,
+          "in B?": "no",
+          "already seen?": "-",
+          "result": "[]"
+        },
+        {
+          "item": 2,
+          "in B?": "yes",
+          "already seen?": "no",
+          "result": "[2]"
+        },
+        {
+          "item": 2,
+          "in B?": "yes",
+          "already seen?": "yes",
+          "result": "[2]"
+        },
+        {
+          "item": 1,
+          "in B?": "yes",
+          "already seen?": "no",
+          "result": "[2, 1]"
+        }
+      ]
+    },
+    "patternTag": "Set Intersection",
+    "patternExplanation": "Combining a lookup Set with a seen Set guarantees unique intersection elements in exact order of appearance in O(n + m) time.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Processes listB once into a Set and iterates listA once.",
+    "tests": [
+      {
+        "input": [
+          [
+            4,
+            2,
+            2,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            5,
+            2
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ],
+        "label": "preserves listA order and dedupes"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "expected": [],
+        "label": "disjoint lists"
+      },
+      {
+        "input": [
+          [
+            "only"
+          ],
+          [
+            "only",
+            "only"
+          ]
+        ],
+        "expected": [
+          "only"
+        ],
+        "label": "single match"
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [],
+        "label": "empty input list",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            0,
+            "",
+            false,
+            0
+          ],
+          [
+            false,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          false
+        ],
+        "label": "falsy elements matched accurately",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-dedupe-objects-by-key",
+    "title": "JS Basics: Deduplicate Objects by Key",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "dedupeByKey",
+    "description": "Given an array of objects `items` and a property name `key`, return a new array keeping only the **first** object seen for each unique value of `item[key]`.\n\nHandle falsy key values such as `0` or `\"\"` properly.\n\n**Example:**\n```js\ndedupeByKey(\n  [{ id: 1, name: \"A\" }, { id: 2, name: \"B\" }, { id: 1, name: \"C\" }],\n  \"id\"\n)\n// [{ id: 1, name: \"A\" }, { id: 2, name: \"B\" }]\n```",
+    "whatShouldHappen": [
+      "Create a Set called seen to track encountered item[key] values.",
+      "Loop over items with for...of.",
+      "If !seen.has(item[key]), add it to seen and push item to result."
+    ],
+    "starterCode": "function dedupeByKey(items, key) {\n  // Your code here\n}",
+    "skeletonHint": "function dedupeByKey(items, key) {\n  const seen = new Set();\n  const result = [];\n  for (const item of items) {\n    const val = item[key];\n    if (!seen.has(val)) {\n      seen.add(val);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "solution": "function dedupeByKey(items, key) {\n  const seen = new Set();\n  const result = [];\n  for (const item of items) {\n    const val = item[key];\n    if (!seen.has(val)) {\n      seen.add(val);\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "items = [{id:0,n:\"A\"},{id:0,n:\"B\"},{id:1,n:\"C\"}], key = \"id\"",
+      "columns": [
+        "val",
+        "seen before?",
+        "action"
+      ],
+      "rows": [
+        {
+          "val": 0,
+          "seen before?": "no",
+          "action": "keep {id:0,n:\"A\"}"
+        },
+        {
+          "val": 0,
+          "seen before?": "yes",
+          "action": "skip"
+        },
+        {
+          "val": 1,
+          "seen before?": "no",
+          "action": "keep {id:1,n:\"C\"}"
+        }
+      ]
+    },
+    "patternTag": "Set Deduplication",
+    "patternExplanation": "Tracking a derived key inside a Set removes duplicate objects in one linear pass while preserving the first occurrence.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each object once with O(1) Set operations per item.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "A"
+            },
+            {
+              "id": 2,
+              "name": "B"
+            },
+            {
+              "id": 1,
+              "name": "C"
+            }
+          ],
+          "id"
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "A"
+          },
+          {
+            "id": 2,
+            "name": "B"
+          }
+        ],
+        "label": "keeps first occurrence by id"
+      },
+      {
+        "input": [
+          [
+            {
+              "email": "a@x.com"
+            },
+            {
+              "email": "a@x.com"
+            }
+          ],
+          "email"
+        ],
+        "expected": [
+          {
+            "email": "a@x.com"
+          }
+        ],
+        "label": "all duplicates collapse to one"
+      },
+      {
+        "input": [
+          [],
+          "id"
+        ],
+        "expected": [],
+        "label": "empty list"
+      },
+      {
+        "input": [
+          [
+            {
+              "code": 0,
+              "label": "zero"
+            },
+            {
+              "code": "",
+              "label": "empty"
+            },
+            {
+              "code": 0,
+              "label": "dup"
+            }
+          ],
+          "code"
+        ],
+        "expected": [
+          {
+            "code": 0,
+            "label": "zero"
+          },
+          {
+            "code": "",
+            "label": "empty"
+          }
+        ],
+        "label": "falsy key values handled",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "id": 5,
+              "v": 1
+            }
+          ],
+          "id"
+        ],
+        "expected": [
+          {
+            "id": 5,
+            "v": 1
+          }
+        ],
+        "label": "single item unchanged",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-build-lookup-from-pairs",
+    "title": "JS Basics: Translate Tokens Using Lookup Map",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "translateWithMap",
+    "description": "Given an array of `tokens`, an array of `[key, value]` `entries` (if a key appears multiple times, the last entry wins), and a `fallback` value, build a `Map` from `entries` and return a new array translating each token.\n\nIf a token exists in the `Map` (even if its mapped value is `0`, `false`, or `\"\"`), return the mapped value; otherwise return `fallback`.\n\n**Example:**\n```js\ntranslateWithMap([\"ok\", \"warn\", \"miss\"], [[\"ok\", 1], [\"warn\", 0]], -1)\n// [1, 0, -1]\n```",
+    "whatShouldHappen": [
+      "Construct const lookup = new Map(entries).",
+      "Iterate over tokens with for...of.",
+      "Use lookup.has(token) to decide between lookup.get(token) and fallback."
+    ],
+    "starterCode": "function translateWithMap(tokens, entries, fallback) {\n  // Your code here\n}",
+    "skeletonHint": "function translateWithMap(tokens, entries, fallback) {\n  const lookup = new Map(entries);\n  const result = [];\n  for (const token of tokens) {\n    result.push(lookup.has(token) ? lookup.get(token) : ____);\n  }\n  return result;\n}",
+    "solution": "function translateWithMap(tokens, entries, fallback) {\n  const lookup = new Map(entries);\n  const result = [];\n  for (const token of tokens) {\n    result.push(lookup.has(token) ? lookup.get(token) : fallback);\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "tokens = [\"ok\", \"warn\", \"miss\"], entries = [[\"ok\",1],[\"warn\",0]], fallback = -1",
+      "columns": [
+        "token",
+        "lookup.has",
+        "mapped"
+      ],
+      "rows": [
+        {
+          "token": "\"ok\"",
+          "lookup.has": "true",
+          "mapped": 1
+        },
+        {
+          "token": "\"warn\"",
+          "lookup.has": "true",
+          "mapped": 0
+        },
+        {
+          "token": "\"miss\"",
+          "lookup.has": "false",
+          "mapped": -1
+        }
+      ]
+    },
+    "patternTag": "Map Lookup Table",
+    "patternExplanation": "Using Map.has() before Map.get() guarantees falsy mapped values like 0, false, or \"\" are never mistaken for missing keys.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Builds a Map from m entries and translates n tokens in O(1) each.",
+    "tests": [
+      {
+        "input": [
+          [
+            "ok",
+            "warn",
+            "miss"
+          ],
+          [
+            [
+              "ok",
+              1
+            ],
+            [
+              "warn",
+              0
+            ]
+          ],
+          -1
+        ],
+        "expected": [
+          1,
+          0,
+          -1
+        ],
+        "label": "preserves falsy 0 value"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            [
+              "a",
+              "alpha"
+            ],
+            [
+              "a",
+              "updated"
+            ]
+          ],
+          "N/A"
+        ],
+        "expected": [
+          "updated",
+          "N/A"
+        ],
+        "label": "last entry wins for duplicate keys"
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            [
+              "x",
+              ""
+            ],
+            [
+              "y",
+              false
+            ]
+          ],
+          "missing"
+        ],
+        "expected": [
+          "",
+          false
+        ],
+        "label": "preserves empty string and false"
+      },
+      {
+        "input": [
+          [],
+          [
+            [
+              "a",
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": [],
+        "label": "empty tokens array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          "none"
+        ],
+        "expected": [
+          "none",
+          "none"
+        ],
+        "label": "empty entries uses fallback",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-bidirectional-code-map",
+    "title": "JS Basics: Bi-Directional Code Lookup Queries",
+    "type": "coding",
+    "category": "maps-and-sets",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "queryBiMap",
+    "description": "Given an array of `[code, label]` `pairs` and an array of `queries`, build a bi-directional lookup using two `Map`s (`forward`: code → label, and `reverse`: label → code).\n\nFor each query string in `queries`, return:\n- `forward.get(query)` if found in `forward`\n- otherwise `reverse.get(query)` if found in `reverse`\n- otherwise `null`\n\n**Example:**\n```js\nqueryBiMap([[\"US\", \"United States\"], [\"JP\", \"Japan\"]], [\"US\", \"Japan\", \"FR\"])\n// [\"United States\", \"JP\", null]\n```",
+    "whatShouldHappen": [
+      "Initialize forward and reverse Maps and populate both from pairs.",
+      "For each query in queries, check forward.has(query) first, then reverse.has(query).",
+      "Push the matching string or null into the output array."
+    ],
+    "starterCode": "function queryBiMap(pairs, queries) {\n  // Your code here\n}",
+    "skeletonHint": "function queryBiMap(pairs, queries) {\n  const forward = new Map();\n  const reverse = new Map();\n  for (const [code, label] of pairs) {\n    forward.set(code, label);\n    reverse.set(label, code);\n  }\n  const results = [];\n  for (const q of queries) {\n    if (forward.has(q)) results.push(forward.get(q));\n    else if (reverse.has(q)) results.push(reverse.get(q));\n    else results.push(null);\n  }\n  return results;\n}",
+    "solution": "function queryBiMap(pairs, queries) {\n  const forward = new Map();\n  const reverse = new Map();\n  for (const [code, label] of pairs) {\n    forward.set(code, label);\n    reverse.set(label, code);\n  }\n  const results = [];\n  for (const q of queries) {\n    if (forward.has(q)) {\n      results.push(forward.get(q));\n    } else if (reverse.has(q)) {\n      results.push(reverse.get(q));\n    } else {\n      results.push(null);\n    }\n  }\n  return results;\n}",
+    "traceTable": {
+      "inputLabel": "pairs = [[\"US\",\"United States\"]], queries = [\"US\",\"United States\",\"FR\"]",
+      "columns": [
+        "query",
+        "map matched",
+        "output"
+      ],
+      "rows": [
+        {
+          "query": "\"US\"",
+          "map matched": "forward",
+          "output": "\"United States\""
+        },
+        {
+          "query": "\"United States\"",
+          "map matched": "reverse",
+          "output": "\"US\""
+        },
+        {
+          "query": "\"FR\"",
+          "map matched": "none",
+          "output": "null"
+        }
+      ]
+    },
+    "patternTag": "Bi-Directional Map",
+    "patternExplanation": "Pairing a forward Map with a reverse Map enables O(1) lookups in both directions without scanning all entries on each query.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n + q)",
+    "optimalSpaceComplexity": "O(n + q)",
+    "complexityExplanation": "Indexes n pairs into two Maps and answers q queries in constant time each.",
+    "tests": [
+      {
+        "input": [
+          [
+            [
+              "US",
+              "United States"
+            ],
+            [
+              "JP",
+              "Japan"
+            ]
+          ],
+          [
+            "US",
+            "Japan",
+            "FR"
+          ]
+        ],
+        "expected": [
+          "United States",
+          "JP",
+          null
+        ],
+        "label": "forward, reverse, and missing"
+      },
+      {
+        "input": [
+          [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          [
+            "B"
+          ]
+        ],
+        "expected": [
+          "C"
+        ],
+        "label": "forward takes precedence"
+      },
+      {
+        "input": [
+          [],
+          [
+            "US"
+          ]
+        ],
+        "expected": [
+          null
+        ],
+        "label": "empty pairs"
+      },
+      {
+        "input": [
+          [
+            [
+              "US",
+              "United States"
+            ]
+          ],
+          []
+        ],
+        "expected": [],
+        "label": "empty queries",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              "0",
+              "Zero"
+            ],
+            [
+              "",
+              "Blank"
+            ]
+          ],
+          [
+            "Zero",
+            ""
+          ]
+        ],
+        "expected": [
+          "0",
+          "Blank"
+        ],
+        "label": "handles empty string and zero string keys",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-extract-initials",
+    "title": "JS Basics: Format Name Initials",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "getInitials",
+    "description": "Given a `fullName` string, return its uppercase initials concatenated with no spaces.\n\nTrim leading/trailing whitespace and collapse multiple spaces between words. Return `\"\"` for empty or whitespace-only strings.\n\n**Example:**\n```js\ngetInitials(\"  ada   lovelace \") // \"AL\"\ngetInitials(\"Cher\") // \"C\"\ngetInitials(\"   \") // \"\"\n```",
+    "whatShouldHappen": [
+      "Trim fullName and return \"\" immediately if it is empty.",
+      "Split on /\\s+/ to handle single or repeated spaces.",
+      "Take each word's first character, uppercase it, and join into one string."
+    ],
+    "starterCode": "function getInitials(fullName) {\n  // Your code here\n}",
+    "skeletonHint": "function getInitials(fullName) {\n  const cleaned = fullName.trim();\n  if (!cleaned) return \"\";\n  return cleaned\n    .split(/\\s+/)\n    .map((word) => word[0].toUpperCase())\n    .join(\"____\");\n}",
+    "solution": "function getInitials(fullName) {\n  const cleaned = fullName.trim();\n  if (!cleaned) return \"\";\n  return cleaned\n    .split(/\\s+/)\n    .map((word) => word[0].toUpperCase())\n    .join(\"\");\n}",
+    "traceTable": {
+      "inputLabel": "fullName = \"  ada   lovelace \"",
+      "columns": [
+        "step",
+        "value"
+      ],
+      "rows": [
+        {
+          "step": "trim()",
+          "value": "\"ada   lovelace\""
+        },
+        {
+          "step": "split(/\\s+/)",
+          "value": "[\"ada\", \"lovelace\"]"
+        },
+        {
+          "step": "first chars upper + join",
+          "value": "\"AL\""
+        }
+      ]
+    },
+    "patternTag": "String Formatting",
+    "patternExplanation": "Trimming before splitting on /\\s+/ avoids empty word tokens caused by leading, trailing, or consecutive spaces.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Scans and splits the string once proportional to its length.",
+    "tests": [
+      {
+        "input": [
+          "  ada   lovelace "
+        ],
+        "expected": "AL",
+        "label": "extra spaces"
+      },
+      {
+        "input": [
+          "Grace Brewster Hopper"
+        ],
+        "expected": "GBH",
+        "label": "three words"
+      },
+      {
+        "input": [
+          "Cher"
+        ],
+        "expected": "C",
+        "label": "single word"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      },
+      {
+        "input": [
+          "    \t  "
+        ],
+        "expected": "",
+        "label": "whitespace only",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-mask-phone-digits",
+    "title": "JS Basics: Mask Phone Number Except Last Four",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "maskPhoneNumber",
+    "description": "Given a string `digits`, mask every character before the last 4 characters with `\"*\"` using `slice` and `padStart`.\n\nIf `digits.length <= 4`, return `digits` unchanged.\n\n**Example:**\n```js\nmaskPhoneNumber(\"5551234567\") // \"******4567\"\nmaskPhoneNumber(\"1234\") // \"1234\"\n```",
+    "whatShouldHappen": [
+      "If digits.length <= 4, return digits as-is.",
+      "Extract the last 4 characters with digits.slice(-4).",
+      "Pad the left side with \"*\" up to digits.length using padStart."
+    ],
+    "starterCode": "function maskPhoneNumber(digits) {\n  // Your code here\n}",
+    "skeletonHint": "function maskPhoneNumber(digits) {\n  if (digits.length <= 4) return digits;\n  return digits.slice(-4).padStart(digits.length, \"____\");\n}",
+    "solution": "function maskPhoneNumber(digits) {\n  if (digits.length <= 4) return digits;\n  return digits.slice(-4).padStart(digits.length, \"*\");\n}",
+    "traceTable": {
+      "inputLabel": "digits = \"5551234567\"",
+      "columns": [
+        "step",
+        "value"
+      ],
+      "rows": [
+        {
+          "step": "slice(-4)",
+          "value": "\"4567\""
+        },
+        {
+          "step": "padStart(10, \"*\")",
+          "value": "\"******4567\""
+        }
+      ]
+    },
+    "patternTag": "String Masking",
+    "patternExplanation": "Pairing slice(-4) with padStart(str.length, \"*\") masks variable-length sensitive identifiers in a single readable expression.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Builds a new masked string of the same length n.",
+    "tests": [
+      {
+        "input": [
+          "5551234567"
+        ],
+        "expected": "******4567",
+        "label": "10-digit number"
+      },
+      {
+        "input": [
+          "1234"
+        ],
+        "expected": "1234",
+        "label": "exactly 4 characters"
+      },
+      {
+        "input": [
+          "99"
+        ],
+        "expected": "99",
+        "label": "shorter than 4 characters"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      },
+      {
+        "input": [
+          "12345"
+        ],
+        "expected": "*2345",
+        "label": "single masked character",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-pad-invoice-code",
+    "title": "JS Basics: Format Zero-Padded Invoice Code",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "formatInvoiceCode",
+    "description": "Given a string `prefix`, a non-negative integer `num`, and a minimum digit `width`, return an uppercase invoice code formatted as `<PREFIX>-<PADDED_NUM>`.\n\nUse `String(num).padStart(width, \"0\")` to zero-pad `num`.\n\n**Example:**\n```js\nformatInvoiceCode(\"inv\", 42, 5) // \"INV-00042\"\nformatInvoiceCode(\"ord\", 1234, 3) // \"ORD-1234\"\n```",
+    "whatShouldHappen": [
+      "Convert prefix to uppercase (trimming any outer whitespace).",
+      "Convert num to a string and zero-pad it to width with padStart.",
+      "Combine with a hyphen using a template literal."
+    ],
+    "starterCode": "function formatInvoiceCode(prefix, num, width) {\n  // Your code here\n}",
+    "skeletonHint": "function formatInvoiceCode(prefix, num, width) {\n  const padded = String(num).padStart(width, \"____\");\n  return `${prefix.trim().toUpperCase()}-${padded}`;\n}",
+    "solution": "function formatInvoiceCode(prefix, num, width) {\n  const padded = String(num).padStart(width, \"0\");\n  return `${prefix.trim().toUpperCase()}-${padded}`;\n}",
+    "traceTable": {
+      "inputLabel": "prefix = \"inv\", num = 42, width = 5",
+      "columns": [
+        "step",
+        "value"
+      ],
+      "rows": [
+        {
+          "step": "prefix.trim().toUpperCase()",
+          "value": "\"INV\""
+        },
+        {
+          "step": "String(42).padStart(5, \"0\")",
+          "value": "\"00042\""
+        },
+        {
+          "step": "template literal",
+          "value": "\"INV-00042\""
+        }
+      ]
+    },
+    "patternTag": "Template Formatting",
+    "patternExplanation": "padStart only adds characters when the string is shorter than width, so larger IDs are never truncated.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Constructs a string whose length is proportional to prefix length plus max(digits, width).",
+    "tests": [
+      {
+        "input": [
+          "inv",
+          42,
+          5
+        ],
+        "expected": "INV-00042",
+        "label": "pads with leading zeros"
+      },
+      {
+        "input": [
+          "ord",
+          1234,
+          3
+        ],
+        "expected": "ORD-1234",
+        "label": "does not truncate longer number"
+      },
+      {
+        "input": [
+          "  bill ",
+          0,
+          4
+        ],
+        "expected": "BILL-0000",
+        "label": "handles zero and whitespace prefix"
+      },
+      {
+        "input": [
+          "tx",
+          7,
+          1
+        ],
+        "expected": "TX-7",
+        "label": "width 1 single digit",
+        "hidden": true
+      },
+      {
+        "input": [
+          "id",
+          5,
+          0
+        ],
+        "expected": "ID-5",
+        "label": "zero width keeps number",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-slugify-heading",
+    "title": "JS Basics: Format Title Slug",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "formatTitleSlug",
+    "description": "Convert a heading string `title` into a URL-friendly slug:\n1. Trim outer whitespace and convert to lowercase.\n2. Replace any sequence of non-alphanumeric characters (`[^a-z0-9]+`) with a single hyphen `\"-\"`.\n3. Remove any leading or trailing hyphens.\n\n**Example:**\n```js\nformatTitleSlug(\"  Hello, World! 2026  \") // \"hello-world-2026\"\nformatTitleSlug(\"A -- B\") // \"a-b\"\n```",
+    "whatShouldHappen": [
+      "Lowercase and trim the input string.",
+      "Replace runs of non-alphanumeric characters with a single \"-\".",
+      "Strip leading and trailing \"-\" characters and return the slug."
+    ],
+    "starterCode": "function formatTitleSlug(title) {\n  // Your code here\n}",
+    "skeletonHint": "function formatTitleSlug(title) {\n  return title\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"____\");\n}",
+    "solution": "function formatTitleSlug(title) {\n  return title\n    .trim()\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"\");\n}",
+    "traceTable": {
+      "inputLabel": "title = \"  Hi, JS!  \"",
+      "columns": [
+        "step",
+        "value"
+      ],
+      "rows": [
+        {
+          "step": "trim().toLowerCase()",
+          "value": "\"hi, js!\""
+        },
+        {
+          "step": "replace(/[^a-z0-9]+/g, \"-\")",
+          "value": "\"hi-js-\""
+        },
+        {
+          "step": "strip edge hyphens",
+          "value": "\"hi-js\""
+        }
+      ]
+    },
+    "patternTag": "String Normalization",
+    "patternExplanation": "Chaining case normalization with targeted regex replacements turns arbitrary headings into clean, predictable URL slugs.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each string transformation runs in linear time over the input length.",
+    "tests": [
+      {
+        "input": [
+          "  Hello, World! 2026  "
+        ],
+        "expected": "hello-world-2026",
+        "label": "punctuation and spaces"
+      },
+      {
+        "input": [
+          "A -- B___C"
+        ],
+        "expected": "a-b-c",
+        "label": "collapses repeated separators"
+      },
+      {
+        "input": [
+          "JavaScript"
+        ],
+        "expected": "javascript",
+        "label": "single word"
+      },
+      {
+        "input": [
+          "!!!...???"
+        ],
+        "expected": "",
+        "label": "only symbols becomes empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-truncate-with-ellipsis",
+    "title": "JS Basics: Truncate Text with Ellipsis",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "truncateText",
+    "description": "Given a string `text` and a maximum length `maxLen`:\n- If `text.length <= maxLen`, return `text` unchanged.\n- If `maxLen <= 0`, return `\"\"`.\n- If `maxLen <= 3`, return `\".\"` repeated `maxLen` times.\n- Otherwise, return the first `maxLen - 3` characters followed by `\"...\"` (so total length equals `maxLen`).\n\n**Example:**\n```js\ntruncateText(\"Hello World\", 8) // \"Hello...\"\ntruncateText(\"Hi\", 5) // \"Hi\"\n```",
+    "whatShouldHappen": [
+      "Return text directly if it already fits within maxLen.",
+      "Guard small maxLen values (<= 0 returns \"\", 1..3 returns dots).",
+      "Otherwise slice(0, maxLen - 3) and append \"...\"."
+    ],
+    "starterCode": "function truncateText(text, maxLen) {\n  // Your code here\n}",
+    "skeletonHint": "function truncateText(text, maxLen) {\n  if (maxLen <= 0) return \"\";\n  if (text.length <= maxLen) return text;\n  if (maxLen <= 3) return \".\".repeat(maxLen);\n  return text.slice(0, ____) + \"...\";\n}",
+    "solution": "function truncateText(text, maxLen) {\n  if (maxLen <= 0) return \"\";\n  if (text.length <= maxLen) return text;\n  if (maxLen <= 3) return \".\".repeat(maxLen);\n  return text.slice(0, maxLen - 3) + \"...\";\n}",
+    "traceTable": {
+      "inputLabel": "text = \"Hello World\", maxLen = 8",
+      "columns": [
+        "check",
+        "result"
+      ],
+      "rows": [
+        {
+          "check": "11 <= 8?",
+          "result": "false"
+        },
+        {
+          "check": "8 <= 3?",
+          "result": "false"
+        },
+        {
+          "check": "slice(0, 5) + \"...\"",
+          "result": "\"Hello...\""
+        }
+      ]
+    },
+    "patternTag": "Boundary Guarding",
+    "patternExplanation": "Handling tiny maxLen edge cases before slicing ensures the returned string never exceeds the target width.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Slices at most maxLen characters to build the output string.",
+    "tests": [
+      {
+        "input": [
+          "Hello World",
+          8
+        ],
+        "expected": "Hello...",
+        "label": "truncates with ellipsis"
+      },
+      {
+        "input": [
+          "Hi",
+          5
+        ],
+        "expected": "Hi",
+        "label": "fits without truncating"
+      },
+      {
+        "input": [
+          "Exact",
+          5
+        ],
+        "expected": "Exact",
+        "label": "exact length boundary"
+      },
+      {
+        "input": [
+          "abcdef",
+          2
+        ],
+        "expected": "..",
+        "label": "maxLen <= 3 returns dots",
+        "hidden": true
+      },
+      {
+        "input": [
+          "abcdef",
+          0
+        ],
+        "expected": "",
+        "label": "zero maxLen returns empty",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-build-csv-row",
+    "title": "JS Basics: Build Escaped CSV Row",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildCsvRow",
+    "description": "Given an array of cell `values`, format them into a single RFC-4180 style CSV row string:\n- Convert `null` or `undefined` to `\"\"`; convert other values with `String(val)`.\n- If the cell string contains `,`, `\"`, or `\\n`, escape every internal `\"` as `\"\"` and wrap the cell in double quotes.\n- Join all formatted cells with `\",\"`.\n\n**Example:**\n```js\nbuildCsvRow([\"Ada\", \"London, UK\", 'Said \"hi\"'])\n// 'Ada,\"London, UK\",\"Said \"\"hi\"\"\"'\n```",
+    "whatShouldHappen": [
+      "Convert each cell to a string (using ?? \"\" first for null/undefined).",
+      "Detect special CSV characters (, or \" or \\n).",
+      "Escape quotes with replaceAll and wrap in quotes when needed, then join with \",\"."
+    ],
+    "starterCode": "function buildCsvRow(values) {\n  // Your code here\n}",
+    "skeletonHint": "function buildCsvRow(values) {\n  return values\n    .map((val) => {\n      const str = String(val ?? \"\");\n      if (str.includes(\",\") || str.includes('\"') || str.includes(\"\\n\")) {\n        return `\"${str.replaceAll('\"', '\"\"')}\"`;\n      }\n      return str;\n    })\n    .join(\",\");\n}",
+    "solution": "function buildCsvRow(values) {\n  return values\n    .map((val) => {\n      const str = String(val ?? \"\");\n      if (str.includes(\",\") || str.includes('\"') || str.includes(\"\\n\")) {\n        return `\"${str.replaceAll('\"', '\"\"')}\"`;\n      }\n      return str;\n    })\n    .join(\",\");\n}",
+    "traceTable": {
+      "inputLabel": "values = [\"A\", \"B,C\", 0]",
+      "columns": [
+        "raw",
+        "needs quotes?",
+        "encoded"
+      ],
+      "rows": [
+        {
+          "raw": "\"A\"",
+          "needs quotes?": "no",
+          "encoded": "A"
+        },
+        {
+          "raw": "\"B,C\"",
+          "needs quotes?": "yes",
+          "encoded": "\"B,C\""
+        },
+        {
+          "raw": "0",
+          "needs quotes?": "no",
+          "encoded": "0"
+        }
+      ]
+    },
+    "patternTag": "CSV Escaping",
+    "patternExplanation": "Using replaceAll('\"', '\"\"') before wrapping fields that contain delimiters or newlines prevents broken columns when CSV files are parsed.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes every character across all cells once to produce the output CSV line.",
+    "tests": [
+      {
+        "input": [
+          [
+            "Ada",
+            "London, UK",
+            "Said \"hi\""
+          ]
+        ],
+        "expected": "Ada,\"London, UK\",\"Said \"\"hi\"\"\"",
+        "label": "escapes comma and quotes"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": "a,b,c",
+        "label": "plain row"
+      },
+      {
+        "input": [
+          [
+            0,
+            false,
+            null,
+            ""
+          ]
+        ],
+        "expected": "0,false,,",
+        "label": "preserves 0 and false, nulls become empty"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": "",
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "line1\nline2",
+            "ok"
+          ]
+        ],
+        "expected": "\"line1\nline2\",ok",
+        "label": "quotes newline field",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-render-template-placeholders",
+    "title": "JS Basics: Render Template Placeholders",
+    "type": "coding",
+    "category": "strings",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "renderTemplate",
+    "description": "Given a `template` string containing placeholders like `{{name}}` (optional whitespace inside braces is allowed, e.g. `{{ name }}`) and a `data` object, replace each placeholder whose key is an own property of `data` with `String(data[key] ?? \"\")`.\n\nIf a placeholder key is not an own property of `data`, leave the original placeholder untouched.\n\n**Example:**\n```js\nrenderTemplate(\"Hi {{ name }}, score: {{score}} ({{missing}})\", { name: \"Kai\", score: 0 })\n// \"Hi Kai, score: 0 ({{missing}})\"\n```",
+    "whatShouldHappen": [
+      "Use template.replace with a global regex matching /\\{\\{\\s*(\\w+)\\s*\\}\\}/g.",
+      "Check Object.hasOwn(data, key) inside the replacer callback.",
+      "Return String(data[key] ?? \"\") when present (preserving 0 and false), otherwise return the full match unchanged."
+    ],
+    "starterCode": "function renderTemplate(template, data) {\n  // Your code here\n}",
+    "skeletonHint": "function renderTemplate(template, data) {\n  return template.replace(/\\{\\{\\s*(\\w+)\\s*\\}\\}/g, (match, key) => {\n    if (Object.hasOwn(data, key)) {\n      return String(data[key] ?? \"\");\n    }\n    return ____;\n  });\n}",
+    "solution": "function renderTemplate(template, data) {\n  return template.replace(/\\{\\{\\s*(\\w+)\\s*\\}\\}/g, (match, key) => {\n    if (Object.hasOwn(data, key)) {\n      return String(data[key] ?? \"\");\n    }\n    return match;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "template = \"{{ a }}-{{b}}\", data = { a: 0 }",
+      "columns": [
+        "match",
+        "key",
+        "hasOwn?",
+        "replacement"
+      ],
+      "rows": [
+        {
+          "match": "{{ a }}",
+          "key": "a",
+          "hasOwn?": "true",
+          "replacement": "\"0\""
+        },
+        {
+          "match": "{{b}}",
+          "key": "b",
+          "hasOwn?": "false",
+          "replacement": "\"{{b}}\""
+        }
+      ]
+    },
+    "patternTag": "Template Interpolation",
+    "patternExplanation": "Passing a callback function to String.prototype.replace safely looks up each captured key without triggering special replacement patterns like $&.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Scans the template once and builds the interpolated string in linear time.",
+    "tests": [
+      {
+        "input": [
+          "Hi {{ name }}, score: {{score}} ({{missing}})",
+          {
+            "name": "Kai",
+            "score": 0
+          }
+        ],
+        "expected": "Hi Kai, score: 0 ({{missing}})",
+        "label": "replaces with spaces, zero, leaves missing"
+      },
+      {
+        "input": [
+          "{{a}} {{a}} {{b}}",
+          {
+            "a": "go",
+            "b": false
+          }
+        ],
+        "expected": "go go false",
+        "label": "repeated key and boolean false"
+      },
+      {
+        "input": [
+          "No placeholders here",
+          {
+            "a": 1
+          }
+        ],
+        "expected": "No placeholders here",
+        "label": "no placeholders"
+      },
+      {
+        "input": [
+          "Value: {{empty}}",
+          {
+            "empty": ""
+          }
+        ],
+        "expected": "Value: ",
+        "label": "empty string replacement",
+        "hidden": true
+      },
+      {
+        "input": [
+          "Null: {{n}} | {{toString}}",
+          {
+            "n": null
+          }
+        ],
+        "expected": "Null:  | {{toString}}",
+        "label": "null becomes empty and ignores prototype key",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-repeat-value-array",
+    "title": "JS Basics: Repeat Value Into Fixed Array",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "repeatValue",
+    "description": "Given a primitive `value` and an integer `count`, return a new array containing `value` repeated `count` times.\n\nIf `count <= 0`, return `[]`.\n\n**Example:**\n```js\nrepeatValue(\"x\", 3) // [\"x\", \"x\", \"x\"]\nrepeatValue(0, 2) // [0, 0]\nrepeatValue(\"a\", 0) // []\n```",
+    "whatShouldHappen": [
+      "Initialize an empty result array.",
+      "Loop from 0 while i < count, pushing value each time.",
+      "Return result (naturally [] when count <= 0)."
+    ],
+    "starterCode": "function repeatValue(value, count) {\n  // Your code here\n}",
+    "skeletonHint": "function repeatValue(value, count) {\n  const result = [];\n  for (let i = 0; i < ____; i++) {\n    result.push(value);\n  }\n  return result;\n}",
+    "solution": "function repeatValue(value, count) {\n  const result = [];\n  for (let i = 0; i < count; i++) {\n    result.push(value);\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "value = 0, count = 3",
+      "columns": [
+        "i",
+        "result"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "result": "[0]"
+        },
+        {
+          "i": 1,
+          "result": "[0, 0]"
+        },
+        {
+          "i": 2,
+          "result": "[0, 0, 0]"
+        }
+      ]
+    },
+    "patternTag": "Array Construction",
+    "patternExplanation": "A simple bounded for loop constructs a fixed-length array cleanly while automatically returning [] for zero or negative counts.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Pushes count items into the output array once.",
+    "tests": [
+      {
+        "input": [
+          "x",
+          3
+        ],
+        "expected": [
+          "x",
+          "x",
+          "x"
+        ],
+        "label": "repeats string 3 times"
+      },
+      {
+        "input": [
+          0,
+          2
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "label": "repeats falsy zero"
+      },
+      {
+        "input": [
+          "a",
+          0
+        ],
+        "expected": [],
+        "label": "zero count"
+      },
+      {
+        "input": [
+          false,
+          -3
+        ],
+        "expected": [],
+        "label": "negative count returns empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          "",
+          1
+        ],
+        "expected": [
+          ""
+        ],
+        "label": "single empty string",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-range-with-step",
+    "title": "JS Basics: Build Numeric Range with Step",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildRange",
+    "description": "Given `start`, `end`, and an optional `step` (defaulting to `1` when omitted or nullish), build an inclusive array of numbers moving from `start` toward `end` by `step`.\n\n- If `step === 0`, return `[]`.\n- If `step > 0` and `start > end`, return `[]`.\n- If `step < 0` and `start < end`, return `[]`.\n\n**Example:**\n```js\nbuildRange(0, 10, 3) // [0, 3, 6, 9]\nbuildRange(5, 1, -2) // [5, 3, 1]\n```",
+    "whatShouldHappen": [
+      "Default step to 1 using nullish coalescing and guard step === 0.",
+      "Loop upward when step > 0 (i <= end) or downward when step < 0 (i >= end).",
+      "Push each value into result and return it."
+    ],
+    "starterCode": "function buildRange(start, end, step = 1) {\n  // Your code here\n}",
+    "skeletonHint": "function buildRange(start, end, step = 1) {\n  const delta = step ?? 1;\n  if (delta === 0) return [];\n  const result = [];\n  if (delta > 0) {\n    for (let i = start; i <= end; i += delta) result.push(i);\n  } else {\n    for (let i = start; i >= end; i += delta) result.push(i);\n  }\n  return result;\n}",
+    "solution": "function buildRange(start, end, step = 1) {\n  const delta = step ?? 1;\n  if (delta === 0) return [];\n  const result = [];\n  if (delta > 0) {\n    for (let i = start; i <= end; i += delta) {\n      result.push(i);\n    }\n  } else {\n    for (let i = start; i >= end; i += delta) {\n      result.push(i);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "start = 5, end = 1, step = -2",
+      "columns": [
+        "i",
+        "i >= 1?",
+        "result"
+      ],
+      "rows": [
+        {
+          "i": 5,
+          "i >= 1?": "true",
+          "result": "[5]"
+        },
+        {
+          "i": 3,
+          "i >= 1?": "true",
+          "result": "[5, 3]"
+        },
+        {
+          "i": 1,
+          "i >= 1?": "true",
+          "result": "[5, 3, 1]"
+        },
+        {
+          "i": -1,
+          "i >= 1?": "false",
+          "result": "stop"
+        }
+      ]
+    },
+    "patternTag": "Range Generation",
+    "patternExplanation": "Guarding step === 0 and separating ascending from descending conditions prevents infinite loops.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates n elements directly into the output array where n = floor(|end - start| / |step|) + 1.",
+    "tests": [
+      {
+        "input": [
+          0,
+          10,
+          3
+        ],
+        "expected": [
+          0,
+          3,
+          6,
+          9
+        ],
+        "label": "ascending with step 3"
+      },
+      {
+        "input": [
+          5,
+          1,
+          -2
+        ],
+        "expected": [
+          5,
+          3,
+          1
+        ],
+        "label": "descending with negative step"
+      },
+      {
+        "input": [
+          2,
+          5
+        ],
+        "expected": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "label": "default step of 1"
+      },
+      {
+        "input": [
+          1,
+          5,
+          0
+        ],
+        "expected": [],
+        "label": "zero step returns empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          5,
+          1,
+          2
+        ],
+        "expected": [],
+        "label": "mismatched direction returns empty",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-zip-two-arrays",
+    "title": "JS Basics: Zip Two Arrays into Pairs",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "zipArrays",
+    "description": "Given two arrays `left` and `right`, combine elements at matching indices into an array of `[left[i], right[i]]` pairs.\n\nStop at the length of the shorter array.\n\n**Example:**\n```js\nzipArrays([\"a\", \"b\", \"c\"], [1, 2]) // [[\"a\", 1], [\"b\", 2]]\n```",
+    "whatShouldHappen": [
+      "Compute len = Math.min(left.length, right.length).",
+      "Loop i from 0 to len - 1.",
+      "Push [left[i], right[i]] into the result array."
+    ],
+    "starterCode": "function zipArrays(left, right) {\n  // Your code here\n}",
+    "skeletonHint": "function zipArrays(left, right) {\n  const len = Math.min(left.length, right.length);\n  const pairs = [];\n  for (let i = 0; i < len; i++) {\n    pairs.push([left[i], ____]);\n  }\n  return pairs;\n}",
+    "solution": "function zipArrays(left, right) {\n  const len = Math.min(left.length, right.length);\n  const pairs = [];\n  for (let i = 0; i < len; i++) {\n    pairs.push([left[i], right[i]]);\n  }\n  return pairs;\n}",
+    "traceTable": {
+      "inputLabel": "left = [\"a\", \"b\", \"c\"], right = [1, 2]",
+      "columns": [
+        "i",
+        "pair",
+        "pairs"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "pair": "[\"a\", 1]",
+          "pairs": "[[\"a\", 1]]"
+        },
+        {
+          "i": 1,
+          "pair": "[\"b\", 2]",
+          "pairs": "[[\"a\", 1], [\"b\", 2]]"
+        }
+      ]
+    },
+    "patternTag": "Array Zipping",
+    "patternExplanation": "Bounding the index with Math.min(left.length, right.length) safely pairs arrays of unequal length without trailing undefined entries.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(min(n, m))",
+    "optimalSpaceComplexity": "O(min(n, m))",
+    "complexityExplanation": "Loops once over the shorter input length to create pairs.",
+    "tests": [
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ]
+        ],
+        "label": "stops at shorter array"
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "label": "equal lengths"
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [],
+        "label": "empty left array"
+      },
+      {
+        "input": [
+          [
+            0,
+            ""
+          ],
+          [
+            false,
+            9
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            false
+          ],
+          [
+            "",
+            9
+          ]
+        ],
+        "label": "falsy elements preserved",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            "only"
+          ],
+          [
+            "one"
+          ]
+        ],
+        "expected": [
+          [
+            "only",
+            "one"
+          ]
+        ],
+        "label": "single element each",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-unzip-pairs",
+    "title": "JS Basics: Unzip Pairs into Two Arrays",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "unzipPairs",
+    "description": "Given an array of two-element tuples `pairs`, split them into `[firsts, seconds]` using array destructuring inside a `for...of` loop.\n\nIf `pairs` is empty, return `[[], []]`.\n\n**Example:**\n```js\nunzipPairs([[\"a\", 1], [\"b\", 2]]) // [[\"a\", \"b\"], [1, 2]]\n```",
+    "whatShouldHappen": [
+      "Initialize two empty arrays: firsts and seconds.",
+      "Loop over pairs with for (const [first, second] of pairs).",
+      "Push into firsts and seconds, then return [firsts, seconds]."
+    ],
+    "starterCode": "function unzipPairs(pairs) {\n  // Your code here\n}",
+    "skeletonHint": "function unzipPairs(pairs) {\n  const firsts = [];\n  const seconds = [];\n  for (const [first, second] of pairs) {\n    firsts.push(first);\n    seconds.push(____);\n  }\n  return [firsts, seconds];\n}",
+    "solution": "function unzipPairs(pairs) {\n  const firsts = [];\n  const seconds = [];\n  for (const [first, second] of pairs) {\n    firsts.push(first);\n    seconds.push(second);\n  }\n  return [firsts, seconds];\n}",
+    "traceTable": {
+      "inputLabel": "pairs = [[\"a\", 1], [\"b\", 2]]",
+      "columns": [
+        "pair",
+        "firsts",
+        "seconds"
+      ],
+      "rows": [
+        {
+          "pair": "[\"a\", 1]",
+          "firsts": "[\"a\"]",
+          "seconds": "[1]"
+        },
+        {
+          "pair": "[\"b\", 2]",
+          "firsts": "[\"a\", \"b\"]",
+          "seconds": "[1, 2]"
+        }
+      ]
+    },
+    "patternTag": "Array Unzipping",
+    "patternExplanation": "Destructuring each tuple inside for...of avoids manual [0] and [1] indexing while splitting paired data in a single pass.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits each of the n pairs once and distributes elements into two arrays.",
+    "tests": [
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "label": "basic pairs"
+      },
+      {
+        "input": [
+          [
+            [
+              "only",
+              99
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "only"
+          ],
+          [
+            99
+          ]
+        ],
+        "label": "single pair"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [
+          [],
+          []
+        ],
+        "label": "empty pairs array"
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              false
+            ],
+            [
+              "",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            ""
+          ],
+          [
+            false,
+            1
+          ]
+        ],
+        "label": "falsy values preserved",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "label": "duplicate pairs preserved",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-pairwise-deltas",
+    "title": "JS Basics: Compute Pairwise Consecutive Differences",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "pairwiseDeltas",
+    "description": "Given an array of numbers `nums`, return a new array containing the difference between each consecutive pair: `nums[i] - nums[i - 1]` for every `i >= 1`.\n\nReturn `[]` when `nums` has fewer than 2 elements.\n\n**Example:**\n```js\npairwiseDeltas([10, 15, 12, 20]) // [5, -3, 8]\npairwiseDeltas([7]) // []\n```",
+    "whatShouldHappen": [
+      "Initialize an empty deltas array.",
+      "Loop i from 1 to nums.length - 1.",
+      "Push nums[i] - nums[i - 1] into deltas and return it."
+    ],
+    "starterCode": "function pairwiseDeltas(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function pairwiseDeltas(nums) {\n  const deltas = [];\n  for (let i = 1; i < nums.length; i++) {\n    deltas.push(nums[i] - nums[____]);\n  }\n  return deltas;\n}",
+    "solution": "function pairwiseDeltas(nums) {\n  const deltas = [];\n  for (let i = 1; i < nums.length; i++) {\n    deltas.push(nums[i] - nums[i - 1]);\n  }\n  return deltas;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [10, 15, 12, 20]",
+      "columns": [
+        "i",
+        "nums[i] - nums[i-1]",
+        "deltas"
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "nums[i] - nums[i-1]": "15 - 10 = 5",
+          "deltas": "[5]"
+        },
+        {
+          "i": 2,
+          "nums[i] - nums[i-1]": "12 - 15 = -3",
+          "deltas": "[5, -3]"
+        },
+        {
+          "i": 3,
+          "nums[i] - nums[i-1]": "20 - 12 = 8",
+          "deltas": "[5, -3, 8]"
+        }
+      ]
+    },
+    "patternTag": "Adjacent Comparison",
+    "patternExplanation": "Starting the loop at index 1 guarantees i - 1 is always valid and naturally returns [] for arrays of length 0 or 1.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Computes n - 1 adjacent differences in a single linear pass.",
+    "tests": [
+      {
+        "input": [
+          [
+            10,
+            15,
+            12,
+            20
+          ]
+        ],
+        "expected": [
+          5,
+          -3,
+          8
+        ],
+        "label": "mixed increases and decreases"
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": [],
+        "label": "single element"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty array"
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "label": "all zeros",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            -10,
+            -4,
+            -10
+          ]
+        ],
+        "expected": [
+          6,
+          -6
+        ],
+        "label": "negative numbers",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-interleave-arrays",
+    "title": "JS Basics: Interleave Two Arrays Evenly",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "interleaveArrays",
+    "description": "Given two arrays `a` and `b`, return a new array that alternates elements from `a` and `b` (`a[0], b[0], a[1], b[1], ...`).\n\nWhen one array is longer, append its remaining elements at the end in order.\n\n**Example:**\n```js\ninterleaveArrays([1, 2, 3], [\"a\", \"b\"]) // [1, \"a\", 2, \"b\", 3]\n```",
+    "whatShouldHappen": [
+      "Compute maxLen = Math.max(a.length, b.length).",
+      "Loop i from 0 while i < maxLen.",
+      "If i < a.length push a[i]; if i < b.length push b[i]."
+    ],
+    "starterCode": "function interleaveArrays(a, b) {\n  // Your code here\n}",
+    "skeletonHint": "function interleaveArrays(a, b) {\n  const result = [];\n  const maxLen = Math.max(a.length, b.length);\n  for (let i = 0; i < maxLen; i++) {\n    if (i < a.length) result.push(a[i]);\n    if (i < b.length) result.push(____);\n  }\n  return result;\n}",
+    "solution": "function interleaveArrays(a, b) {\n  const result = [];\n  const maxLen = Math.max(a.length, b.length);\n  for (let i = 0; i < maxLen; i++) {\n    if (i < a.length) result.push(a[i]);\n    if (i < b.length) result.push(b[i]);\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "a = [1, 2, 3], b = [\"a\", \"b\"]",
+      "columns": [
+        "i",
+        "added",
+        "result"
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "added": "1, \"a\"",
+          "result": "[1, \"a\"]"
+        },
+        {
+          "i": 1,
+          "added": "2, \"b\"",
+          "result": "[1, \"a\", 2, \"b\"]"
+        },
+        {
+          "i": 2,
+          "added": "3",
+          "result": "[1, \"a\", 2, \"b\", 3]"
+        }
+      ]
+    },
+    "patternTag": "Array Interleaving",
+    "patternExplanation": "Looping up to Math.max(a.length, b.length) with bounds checks avoids a separate tail-copying loop and preserves falsy values.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Visits every element from both arrays once to construct the interleaved result.",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          1,
+          "a",
+          2,
+          "b",
+          3
+        ],
+        "label": "first array longer"
+      },
+      {
+        "input": [
+          [
+            "x"
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          "x",
+          1,
+          2,
+          3
+        ],
+        "label": "second array longer"
+      },
+      {
+        "input": [
+          [],
+          [
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          4,
+          5
+        ],
+        "label": "empty first array"
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            0,
+            false
+          ],
+          [
+            "",
+            null
+          ]
+        ],
+        "expected": [
+          0,
+          "",
+          false,
+          null
+        ],
+        "label": "preserves falsy values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-core-upsert-record-by-id",
+    "title": "JS Basics: Upsert Record by ID",
+    "type": "coding",
+    "category": "array-building",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "upsertRecordById",
+    "description": "Given an array of `records` (each having an `id` property) and an incoming `item` object with an `id`, return a **new** array:\n- If a record with `record.id === item.id` already exists, replace it **at the same index** with a shallow merge `{ ...record, ...item }`.\n- Otherwise, append `{ ...item }` to the end of the new array.\n\nDo not mutate `records`, any existing record object, or `item`.\n\n**Example:**\n```js\nupsertRecordById(\n  [{ id: 1, name: \"Ada\", role: \"dev\" }, { id: 2, name: \"Bob\", role: \"pm\" }],\n  { id: 1, role: \"lead\" }\n)\n// [{ id: 1, name: \"Ada\", role: \"lead\" }, { id: 2, name: \"Bob\", role: \"pm\" }]\n```",
+    "whatShouldHappen": [
+      "Iterate records while tracking a boolean found = false.",
+      "When record.id === item.id, push { ...record, ...item } and set found = true; otherwise push { ...record }.",
+      "After the loop, if !found, push { ...item } and return the new array."
+    ],
+    "starterCode": "function upsertRecordById(records, item) {\n  // Your code here\n}",
+    "skeletonHint": "function upsertRecordById(records, item) {\n  let found = false;\n  const next = [];\n  for (const record of records) {\n    if (record.id === item.id) {\n      next.push({ ...record, ...item });\n      found = true;\n    } else {\n      next.push({ ...record });\n    }\n  }\n  if (!found) next.push({ ...item });\n  return next;\n}",
+    "solution": "function upsertRecordById(records, item) {\n  let found = false;\n  const next = [];\n  for (const record of records) {\n    if (record.id === item.id) {\n      next.push({ ...record, ...item });\n      found = true;\n    } else {\n      next.push({ ...record });\n    }\n  }\n  if (!found) {\n    next.push({ ...item });\n  }\n  return next;\n}",
+    "traceTable": {
+      "inputLabel": "records = [{id:0,a:1},{id:2,a:3}], item = {id:0,a:9}",
+      "columns": [
+        "record.id",
+        "matches item.id?",
+        "pushed"
+      ],
+      "rows": [
+        {
+          "record.id": 0,
+          "matches item.id?": "yes",
+          "pushed": "{id:0,a:9}"
+        },
+        {
+          "record.id": 2,
+          "matches item.id?": "no",
+          "pushed": "{id:2,a:3}"
+        }
+      ]
+    },
+    "patternTag": "Immutable CRUD",
+    "patternExplanation": "Tracking a found flag lets you merge updates in-place inside a single immutable pass while cleanly appending brand-new records.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies each record once into a new array in a single linear pass.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "Ada",
+              "role": "dev"
+            },
+            {
+              "id": 2,
+              "name": "Bob",
+              "role": "pm"
+            }
+          ],
+          {
+            "id": 1,
+            "role": "lead"
+          }
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "role": "lead"
+          },
+          {
+            "id": 2,
+            "name": "Bob",
+            "role": "pm"
+          }
+        ],
+        "label": "updates existing record in place"
+      },
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "Ada"
+            }
+          ],
+          {
+            "id": 2,
+            "name": "Grace"
+          }
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "Ada"
+          },
+          {
+            "id": 2,
+            "name": "Grace"
+          }
+        ],
+        "label": "appends new record"
+      },
+      {
+        "input": [
+          [],
+          {
+            "id": 1,
+            "name": "First"
+          }
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "First"
+          }
+        ],
+        "label": "inserts into empty list"
+      },
+      {
+        "input": [
+          [
+            {
+              "id": 0,
+              "count": 5,
+              "label": "zero"
+            }
+          ],
+          {
+            "id": 0,
+            "count": 0
+          }
+        ],
+        "expected": [
+          {
+            "id": 0,
+            "count": 0,
+            "label": "zero"
+          }
+        ],
+        "label": "falsy id 0 and falsy update value 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "id": "",
+              "active": true
+            }
+          ],
+          {
+            "id": "",
+            "active": false
+          }
+        ],
+        "expected": [
+          {
+            "id": "",
+            "active": false
+          }
+        ],
+        "label": "falsy empty string id and boolean false",
+        "hidden": true
+      }
+    ]
+  }
+]

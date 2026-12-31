@@ -1,0 +1,4393 @@
+[
+  {
+    "id": "jsb-obj-list-keys-sorted",
+    "title": "Objects: List Keys Sorted",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "listSortedKeys",
+    "description": "Given a plain object `obj`, return a new array containing all of its own enumerable property keys sorted in ascending lexicographical (alphabetical) order.\n\n**Example:**\n- Input: `{ zebra: 1, apple: 2, mango: 3 }`\n- Output: `[\"apple\", \"mango\", \"zebra\"]`",
+    "whatShouldHappen": [
+      "Extract own enumerable keys with Object.keys(obj).",
+      "Sort the returned array alphabetically using .sort().",
+      "Return the sorted array of keys."
+    ],
+    "starterCode": "function listSortedKeys(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function listSortedKeys(obj) {\n  return Object.______(obj).______();\n}",
+    "solution": "function listSortedKeys(obj) {\n  return Object.keys(obj).sort();\n}",
+    "traceTable": {
+      "inputLabel": "obj = { zebra: 1, apple: 2, mango: 3 }",
+      "columns": [
+        "step",
+        "result"
+      ],
+      "rows": [
+        {
+          "step": "Object.keys(obj)",
+          "result": "[\"zebra\", \"apple\", \"mango\"]"
+        },
+        {
+          "step": ".sort()",
+          "result": "[\"apple\", \"mango\", \"zebra\"]"
+        }
+      ]
+    },
+    "patternTag": "Object.keys Pipeline",
+    "patternExplanation": "Object.keys() produces a fresh array of an object's own enumerable string keys, which can be safely sorted without mutating the original object.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Extracting n keys takes O(n) space and sorting them takes O(n log n) time.",
+    "tests": [
+      {
+        "input": [
+          {
+            "zebra": 1,
+            "apple": 2,
+            "mango": 3
+          }
+        ],
+        "expected": [
+          "apple",
+          "mango",
+          "zebra"
+        ],
+        "label": "unsorted string keys"
+      },
+      {
+        "input": [
+          {
+            "a": 10,
+            "b": 20
+          }
+        ],
+        "expected": [
+          "a",
+          "b"
+        ],
+        "label": "already sorted keys"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": [],
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "c": null,
+            "a": 0,
+            "b": false
+          }
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "falsy values still include keys",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "beta": 1,
+            "Apple": 2,
+            "alpha": 3
+          }
+        ],
+        "expected": [
+          "Apple",
+          "alpha",
+          "beta"
+        ],
+        "label": "UTF-16 case ordering",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-count-matching-values",
+    "title": "Objects: Count Exact Value Matches",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "countMatchingValues",
+    "description": "Given an object `obj` and a `target` value, return how many own enumerable properties of `obj` have a value strictly equal (`===`) to `target`.\n\n**Example:**\n- Input: `{ a: \"ok\", b: \"fail\", c: \"ok\" }, \"ok\"`\n- Output: `2`",
+    "whatShouldHappen": [
+      "Initialize a counter to 0.",
+      "Iterate over Object.values(obj).",
+      "Increment the counter whenever value === target.",
+      "Return the final count."
+    ],
+    "starterCode": "function countMatchingValues(obj, target) {\n  // Your code here\n}",
+    "skeletonHint": "function countMatchingValues(obj, target) {\n  let count = 0;\n  for (const val of Object.______(obj)) {\n    if (val === ______) count++;\n  }\n  return count;\n}",
+    "solution": "function countMatchingValues(obj, target) {\n  let count = 0;\n  for (const value of Object.values(obj)) {\n    if (value === target) {\n      count++;\n    }\n  }\n  return count;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: \"ok\", b: \"fail\", c: \"ok\" }, target = \"ok\"",
+      "columns": [
+        "value",
+        "matches?",
+        "count"
+      ],
+      "rows": [
+        {
+          "value": "\"ok\"",
+          "matches?": "yes",
+          "count": 1
+        },
+        {
+          "value": "\"fail\"",
+          "matches?": "no",
+          "count": 1
+        },
+        {
+          "value": "\"ok\"",
+          "matches?": "yes",
+          "count": 2
+        }
+      ]
+    },
+    "patternTag": "Object.values Filter Count",
+    "patternExplanation": "Object.values() turns own enumerable property values into an array so you can scan them with strict equality without checking keys.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Object.values allocates an array of length n and checks each value once in O(n) time.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": "ok",
+            "b": "fail",
+            "c": "ok"
+          },
+          "ok"
+        ],
+        "expected": 2,
+        "label": "multiple string matches"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false,
+            "c": "",
+            "d": 0
+          },
+          0
+        ],
+        "expected": 2,
+        "label": "strict equality distinguishes 0 from false and empty string"
+      },
+      {
+        "input": [
+          {},
+          1
+        ],
+        "expected": 0,
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "a": null,
+            "b": 1,
+            "c": null
+          },
+          null
+        ],
+        "expected": 2,
+        "label": "counts null values accurately",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "x": "1",
+            "y": 1,
+            "z": true
+          },
+          1
+        ],
+        "expected": 1,
+        "label": "does not coerce string or boolean to number",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-has-all-own-keys",
+    "title": "Objects: Has All Own Keys",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "hasAllOwnKeys",
+    "description": "Given an object `obj` and an array of property names `keys`, return `true` if `obj` has **every** key in `keys` as an **own** property (not inherited from the prototype), even if its value is falsy (`0`, `false`, `\"\"`, `null`). Otherwise return `false`.\n\n**Example:**\n- Input: `{ name: \"Ada\", active: false }, [\"name\", \"active\"]`\n- Output: `true`",
+    "whatShouldHappen": [
+      "Loop over each key in the keys array.",
+      "Check ownership with Object.prototype.hasOwnProperty.call(obj, key).",
+      "Return false immediately if any key is missing; return true after the loop."
+    ],
+    "starterCode": "function hasAllOwnKeys(obj, keys) {\n  // Your code here\n}",
+    "skeletonHint": "function hasAllOwnKeys(obj, keys) {\n  return keys.every((key) => Object.prototype.hasOwnProperty.______(obj, key));\n}",
+    "solution": "function hasAllOwnKeys(obj, keys) {\n  for (const key of keys) {\n    if (!Object.prototype.hasOwnProperty.call(obj, key)) {\n      return false;\n    }\n  }\n  return true;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { id: 0, ok: false }, keys = [\"id\", \"ok\", \"toString\"]",
+      "columns": [
+        "key",
+        "hasOwnProperty?",
+        "action"
+      ],
+      "rows": [
+        {
+          "key": "\"id\"",
+          "hasOwnProperty?": "true",
+          "action": "continue"
+        },
+        {
+          "key": "\"ok\"",
+          "hasOwnProperty?": "true",
+          "action": "continue"
+        },
+        {
+          "key": "\"toString\"",
+          "hasOwnProperty?": "false",
+          "action": "return false"
+        }
+      ]
+    },
+    "patternTag": "Safe Own-Property Check",
+    "patternExplanation": "Calling Object.prototype.hasOwnProperty.call() avoids both prototype-chain false positives (like \"toString\") and crashes on null-prototype objects.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(k)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Checks each of the k requested keys in O(1) average hash lookup time using constant extra space.",
+    "tests": [
+      {
+        "input": [
+          {
+            "name": "Ada",
+            "active": false
+          },
+          [
+            "name",
+            "active"
+          ]
+        ],
+        "expected": true,
+        "label": "all keys present including false value"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": ""
+          },
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": false,
+        "label": "one key missing"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          [
+            "a",
+            "toString"
+          ]
+        ],
+        "expected": false,
+        "label": "inherited prototype property does not count"
+      },
+      {
+        "input": [
+          {},
+          []
+        ],
+        "expected": true,
+        "label": "empty required keys array",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "score": null,
+            "empty": ""
+          },
+          [
+            "score",
+            "empty"
+          ]
+        ],
+        "expected": true,
+        "label": "null and empty string own properties return true",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-clone-with-override",
+    "title": "Objects: Clone and Override Single Key",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "cloneWithOverride",
+    "description": "Given a plain object `obj`, a string `key`, and a `value`, return a **new** shallow-copied object with `key` set to `value`, leaving the original `obj` unchanged.\n\n**Example:**\n- Input: `{ theme: \"dark\", fontSize: 14 }, \"fontSize\", 16`\n- Output: `{ theme: \"dark\", fontSize: 16 }`",
+    "whatShouldHappen": [
+      "Create a new empty target object.",
+      "Copy all own enumerable properties from obj into the target using Object.assign.",
+      "Set target[key] = value and return the new object."
+    ],
+    "starterCode": "function cloneWithOverride(obj, key, value) {\n  // Your code here\n}",
+    "skeletonHint": "function cloneWithOverride(obj, key, value) {\n  return Object.______({}, obj, { [key]: ______ });\n}",
+    "solution": "function cloneWithOverride(obj, key, value) {\n  return Object.assign({}, obj, { [key]: value });\n}",
+    "traceTable": {
+      "inputLabel": "obj = { theme: \"dark\", fontSize: 14 }, key = \"fontSize\", value = 16",
+      "columns": [
+        "step",
+        "object"
+      ],
+      "rows": [
+        {
+          "step": "copy obj",
+          "object": "{ theme: \"dark\", fontSize: 14 }"
+        },
+        {
+          "step": "override fontSize",
+          "object": "{ theme: \"dark\", fontSize: 16 }"
+        }
+      ]
+    },
+    "patternTag": "Immutable Shallow Update",
+    "patternExplanation": "Object.assign({}, obj, { [key]: value }) creates a fresh object with a computed property override so callers never suffer accidental mutations.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies all n own enumerable properties of obj into a newly allocated object.",
+    "tests": [
+      {
+        "input": [
+          {
+            "theme": "dark",
+            "fontSize": 14
+          },
+          "fontSize",
+          16
+        ],
+        "expected": {
+          "theme": "dark",
+          "fontSize": 16
+        },
+        "label": "overrides existing key"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "b",
+          2
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "adds new key if absent"
+      },
+      {
+        "input": [
+          {},
+          "first",
+          null
+        ],
+        "expected": {
+          "first": null
+        },
+        "label": "sets key on empty object to null"
+      },
+      {
+        "input": [
+          {
+            "flag": true,
+            "count": 5
+          },
+          "flag",
+          false
+        ],
+        "expected": {
+          "flag": false,
+          "count": 5
+        },
+        "label": "overrides truthy value with false",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          "a",
+          99
+        ],
+        "expected": true,
+        "label": "does not mutate original object",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const orig = input[0]; const copy = Object.assign({}, orig); const res = fn(orig, input[1], input[2]); return res !== orig && orig.a === copy.a && orig.b === copy.b && res.a === 99 && res.b === 2; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-entries-to-labeled-strings",
+    "title": "Objects: Format Entries as Key-Value Labels",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "formatEntriesAsLabels",
+    "description": "Given an object `obj` and a `separator` string, return an array of strings where each element is formatted as `key + separator + value` in `Object.entries()` order.\n\n**Example:**\n- Input: `{ host: \"localhost\", port: 3000 }, \": \"`\n- Output: `[\"host: localhost\", \"port: 3000\"]`",
+    "whatShouldHappen": [
+      "Call Object.entries(obj) to get [key, value] pairs.",
+      "Map each pair to `${key}${separator}${value}`.",
+      "Return the resulting array of strings."
+    ],
+    "starterCode": "function formatEntriesAsLabels(obj, separator) {\n  // Your code here\n}",
+    "skeletonHint": "function formatEntriesAsLabels(obj, separator) {\n  return Object.entries(obj).map(([key, value]) => `${key}${______}${value}`);\n}",
+    "solution": "function formatEntriesAsLabels(obj, separator) {\n  return Object.entries(obj).map(([key, value]) => `${key}${separator}${value}`);\n}",
+    "traceTable": {
+      "inputLabel": "obj = { host: \"localhost\", port: 3000 }, separator = \": \"",
+      "columns": [
+        "[key, value]",
+        "formatted"
+      ],
+      "rows": [
+        {
+          "[key, value]": "[\"host\", \"localhost\"]",
+          "formatted": "\"host: localhost\""
+        },
+        {
+          "[key, value]": "[\"port\", 3000]",
+          "formatted": "\"port: 3000\""
+        }
+      ]
+    },
+    "patternTag": "Entries Pipeline",
+    "patternExplanation": "Destructuring [key, value] inside Object.entries().map() cleanly turns structured objects into display strings or serialization records.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits each of the n entries once and constructs an output array of n formatted strings.",
+    "tests": [
+      {
+        "input": [
+          {
+            "host": "localhost",
+            "port": 3000
+          },
+          ": "
+        ],
+        "expected": [
+          "host: localhost",
+          "port: 3000"
+        ],
+        "label": "colon-space separator"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          "="
+        ],
+        "expected": [
+          "a=1",
+          "b=2"
+        ],
+        "label": "equals separator"
+      },
+      {
+        "input": [
+          {},
+          " -> "
+        ],
+        "expected": [],
+        "label": "empty object returns empty array"
+      },
+      {
+        "input": [
+          {
+            "zero": 0,
+            "off": false,
+            "empty": ""
+          },
+          ":"
+        ],
+        "expected": [
+          "zero:0",
+          "off:false",
+          "empty:"
+        ],
+        "label": "formats falsy values without skipping",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "nullable": null
+          },
+          " is "
+        ],
+        "expected": [
+          "nullable is null"
+        ],
+        "label": "formats null value cleanly",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-pairs-with-prefix",
+    "title": "Objects: Build Object from Prefixed Pairs",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildPrefixedObject",
+    "description": "Given an array of `[key, value]` pairs and a string `prefix`, construct and return a new object where every key has `prefix` prepended to it. If duplicate keys appear later, the later pair wins.\n\n**Example:**\n- Input: `[[\"id\", 7], [\"role\", \"admin\"]], \"user_\"`\n- Output: `{ user_id: 7, user_role: \"admin\" }`",
+    "whatShouldHappen": [
+      "Map each [key, value] pair to [prefix + key, value].",
+      "Pass the mapped pairs to Object.fromEntries().",
+      "Return the newly constructed object."
+    ],
+    "starterCode": "function buildPrefixedObject(pairs, prefix) {\n  // Your code here\n}",
+    "skeletonHint": "function buildPrefixedObject(pairs, prefix) {\n  return Object.fromEntries(pairs.map(([k, v]) => [______ + k, v]));\n}",
+    "solution": "function buildPrefixedObject(pairs, prefix) {\n  return Object.fromEntries(\n    pairs.map(([key, value]) => [prefix + key, value])\n  );\n}",
+    "traceTable": {
+      "inputLabel": "pairs = [[\"id\", 7], [\"role\", \"admin\"]], prefix = \"user_\"",
+      "columns": [
+        "input pair",
+        "prefixed pair"
+      ],
+      "rows": [
+        {
+          "input pair": "[\"id\", 7]",
+          "prefixed pair": "[\"user_id\", 7]"
+        },
+        {
+          "input pair": "[\"role\", \"admin\"]",
+          "prefixed pair": "[\"user_role\", \"admin\"]"
+        }
+      ]
+    },
+    "patternTag": "Object.fromEntries",
+    "patternExplanation": "Transforming [key, value] tuples with .map() and assembling them via Object.fromEntries() is the idiomatic way to build dynamic objects.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Transforms n tuples and inserts them into a new object in linear time and space.",
+    "tests": [
+      {
+        "input": [
+          [
+            [
+              "id",
+              7
+            ],
+            [
+              "role",
+              "admin"
+            ]
+          ],
+          "user_"
+        ],
+        "expected": {
+          "user_id": 7,
+          "user_role": "admin"
+        },
+        "label": "prefixes string keys"
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ],
+          ""
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty prefix leaves keys unchanged"
+      },
+      {
+        "input": [
+          [],
+          "app_"
+        ],
+        "expected": {},
+        "label": "empty pairs array"
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "x",
+              2
+            ]
+          ],
+          "k_"
+        ],
+        "expected": {
+          "k_x": 2
+        },
+        "label": "later duplicate key wins",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              "n",
+              0
+            ],
+            [
+              "b",
+              false
+            ],
+            [
+              "e",
+              null
+            ]
+          ],
+          "p_"
+        ],
+        "expected": {
+          "p_n": 0,
+          "p_b": false,
+          "p_e": null
+        },
+        "label": "preserves falsy values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-pluck-single-field",
+    "title": "Objects: Pluck Field with Default",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "pluckFieldWithDefault",
+    "description": "Given an array of objects `items`, a property name `key`, and a `fallback` value, return a new array containing each object's own `key` value, or `fallback` if the object does not have that own property or its value is `null`/`undefined`.\n\n**Example:**\n- Input: `[{ name: \"Ada\" }, { name: null }, {}], \"name\", \"Unknown\"`\n- Output: `[\"Ada\", \"Unknown\", \"Unknown\"]`",
+    "whatShouldHappen": [
+      "Iterate over items with .map().",
+      "Check if item has own property key using hasOwnProperty.call.",
+      "Return item[key] when present and not nullish; otherwise return fallback."
+    ],
+    "starterCode": "function pluckFieldWithDefault(items, key, fallback) {\n  // Your code here\n}",
+    "skeletonHint": "function pluckFieldWithDefault(items, key, fallback) {\n  return items.map((item) => {\n    if (Object.prototype.hasOwnProperty.call(item, key) && item[key] !== null && item[key] !== undefined) {\n      return item[key];\n    }\n    return ______;\n  });\n}",
+    "solution": "function pluckFieldWithDefault(items, key, fallback) {\n  return items.map((item) => {\n    const hasOwn = Object.prototype.hasOwnProperty.call(item, key);\n    return hasOwn && item[key] !== null && item[key] !== undefined\n      ? item[key]\n      : fallback;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "items = [{ name: \"Ada\" }, { name: null }, {}], key = \"name\", fallback = \"Unknown\"",
+      "columns": [
+        "item",
+        "hasOwn & non-nullish?",
+        "output"
+      ],
+      "rows": [
+        {
+          "item": "{ name: \"Ada\" }",
+          "hasOwn & non-nullish?": "true",
+          "output": "\"Ada\""
+        },
+        {
+          "item": "{ name: null }",
+          "hasOwn & non-nullish?": "false",
+          "output": "\"Unknown\""
+        },
+        {
+          "item": "{}",
+          "hasOwn & non-nullish?": "false",
+          "output": "\"Unknown\""
+        }
+      ]
+    },
+    "patternTag": "Safe Field Plucking",
+    "patternExplanation": "Combining an own-property check with a strict nullish guard prevents falsy values like 0, false, or \"\" from being accidentally overwritten by defaults.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each of the n objects once and returns a new array of length n.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "name": "Ada"
+            },
+            {
+              "name": null
+            },
+            {}
+          ],
+          "name",
+          "Unknown"
+        ],
+        "expected": [
+          "Ada",
+          "Unknown",
+          "Unknown"
+        ],
+        "label": "missing and null replaced with fallback"
+      },
+      {
+        "input": [
+          [
+            {
+              "score": 0
+            },
+            {
+              "active": false
+            },
+            {
+              "score": 10
+            }
+          ],
+          "score",
+          -1
+        ],
+        "expected": [
+          0,
+          -1,
+          10
+        ],
+        "label": "preserves numeric zero"
+      },
+      {
+        "input": [
+          [],
+          "id",
+          0
+        ],
+        "expected": [],
+        "label": "empty array input"
+      },
+      {
+        "input": [
+          [
+            {
+              "flag": false
+            },
+            {
+              "flag": ""
+            },
+            {
+              "flag": null
+            }
+          ],
+          "flag",
+          true
+        ],
+        "expected": [
+          false,
+          "",
+          true
+        ],
+        "label": "preserves false and empty string",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "a": 1
+            },
+            {
+              "a": 2
+            }
+          ],
+          "toString",
+          "missing"
+        ],
+        "expected": [
+          "missing",
+          "missing"
+        ],
+        "label": "ignores inherited prototype properties",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-sum-selected-keys",
+    "title": "Objects: Sum Numeric Values for Keys",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sumSelectedKeys",
+    "description": "Given an object `obj` and an array of property names `keys`, return the sum of the values for the keys that exist as own properties of `obj` and have a finite number value (`typeof value === \"number\" && Number.isFinite(value)`). Missing or non-numeric keys are skipped.\n\n**Example:**\n- Input: `{ a: 10, b: \"5\", c: 20, d: 100 }, [\"a\", \"b\", \"c\", \"missing\"]`\n- Output: `30`",
+    "whatShouldHappen": [
+      "Initialize total to 0.",
+      "Loop through each key in keys.",
+      "If obj has own property key and its value is a finite number, add it to total.",
+      "Return total."
+    ],
+    "starterCode": "function sumSelectedKeys(obj, keys) {\n  // Your code here\n}",
+    "skeletonHint": "function sumSelectedKeys(obj, keys) {\n  let total = 0;\n  for (const key of keys) {\n    if (Object.prototype.hasOwnProperty.call(obj, key)) {\n      const val = obj[key];\n      if (typeof val === \"number\" && Number.isFinite(val)) total += val;\n    }\n  }\n  return total;\n}",
+    "solution": "function sumSelectedKeys(obj, keys) {\n  let total = 0;\n  for (const key of keys) {\n    if (Object.prototype.hasOwnProperty.call(obj, key)) {\n      const value = obj[key];\n      if (typeof value === \"number\" && Number.isFinite(value)) {\n        total += value;\n      }\n    }\n  }\n  return total;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: 10, b: \"5\", c: 20 }, keys = [\"a\", \"b\", \"c\", \"x\"]",
+      "columns": [
+        "key",
+        "value",
+        "added?",
+        "total"
+      ],
+      "rows": [
+        {
+          "key": "\"a\"",
+          "value": 10,
+          "added?": "yes",
+          "total": 10
+        },
+        {
+          "key": "\"b\"",
+          "value": "\"5\"",
+          "added?": "no (string)",
+          "total": 10
+        },
+        {
+          "key": "\"c\"",
+          "value": 20,
+          "added?": "yes",
+          "total": 30
+        },
+        {
+          "key": "\"x\"",
+          "value": "(missing)",
+          "added?": "no",
+          "total": 30
+        }
+      ]
+    },
+    "patternTag": "Guarded Aggregation",
+    "patternExplanation": "Combining an own-property check with a strict finite-number guard lets you safely total specific fields from loosely typed objects.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(k)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Iterates through the k requested keys once with constant extra memory.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 10,
+            "b": "5",
+            "c": 20,
+            "d": 100
+          },
+          [
+            "a",
+            "b",
+            "c",
+            "missing"
+          ]
+        ],
+        "expected": 30,
+        "label": "skips string and missing keys"
+      },
+      {
+        "input": [
+          {
+            "x": -4,
+            "y": 12,
+            "z": 0
+          },
+          [
+            "x",
+            "y",
+            "z"
+          ]
+        ],
+        "expected": 8,
+        "label": "handles negative numbers and zero"
+      },
+      {
+        "input": [
+          {},
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": 0,
+        "label": "empty object returns 0"
+      },
+      {
+        "input": [
+          {
+            "a": 5,
+            "b": null,
+            "c": true,
+            "d": false
+          },
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        ],
+        "expected": 5,
+        "label": "ignores null and booleans",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          [
+            "a",
+            "a"
+          ]
+        ],
+        "expected": 4,
+        "label": "sums duplicate keys in list each time requested",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-compact-nullish",
+    "title": "Objects: Compact Nullish Properties",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "compactNullish",
+    "description": "Given an object `obj`, return a **new** object containing only the own enumerable properties whose values are **not** `null` or `undefined`. Preserve falsy non-nullish values like `0`, `false`, and `\"\"`.\n\n**Example:**\n- Input: `{ a: 1, b: null, c: 0, d: false, e: \"\" }`\n- Output: `{ a: 1, c: 0, d: false, e: \"\" }`",
+    "whatShouldHappen": [
+      "Use Object.entries(obj) to iterate over [key, value] pairs.",
+      "Keep pairs where value !== null && value !== undefined.",
+      "Rebuild and return a new object with Object.fromEntries()."
+    ],
+    "starterCode": "function compactNullish(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function compactNullish(obj) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([, value]) => value !== null && ______)\n  );\n}",
+    "solution": "function compactNullish(obj) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([, value]) => value !== null && value !== undefined)\n  );\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: 1, b: null, c: 0, d: \"\" }",
+      "columns": [
+        "key",
+        "value",
+        "kept?"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "value": 1,
+          "kept?": "yes"
+        },
+        {
+          "key": "b",
+          "value": null,
+          "kept?": "no (null)"
+        },
+        {
+          "key": "c",
+          "value": 0,
+          "kept?": "yes (falsy but valid)"
+        },
+        {
+          "key": "d",
+          "value": "\"\"",
+          "kept?": "yes (falsy but valid)"
+        }
+      ]
+    },
+    "patternTag": "Entries Filter Pipeline",
+    "patternExplanation": "Filtering Object.entries() with an explicit nullish check avoids the classic bug of dropping legitimate 0, false, or empty-string values.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Scans all n entries once and constructs a new object with up to n properties.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": null,
+            "c": 0,
+            "d": false,
+            "e": ""
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "c": 0,
+          "d": false,
+          "e": ""
+        },
+        "label": "removes null while keeping 0, false, empty string"
+      },
+      {
+        "input": [
+          {
+            "x": null,
+            "y": null
+          }
+        ],
+        "expected": {},
+        "label": "all null values produce empty object"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "nested": {
+              "a": null
+            },
+            "top": null
+          }
+        ],
+        "expected": {
+          "nested": {
+            "a": null
+          }
+        },
+        "label": "shallow compact keeps nested object untouched",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": null,
+            "b": 2
+          }
+        ],
+        "expected": {
+          "b": 2
+        },
+        "label": "does not mutate input object",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const orig = input[0]; const res = fn(orig); return res !== orig && Object.prototype.hasOwnProperty.call(orig, \"a\") ? res : null; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-rename-keys-map",
+    "title": "Objects: Rename Keys Using Mapping",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "renameKeys",
+    "description": "Given an object `obj` and a `keyMap` object (`{ oldKey: newKey }`), return a **new** object with matching own keys renamed according to `keyMap`. Keys not listed in `keyMap` are kept unchanged.\n\n**Example:**\n- Input: `{ first_name: \"Ada\", age: 36 }, { first_name: \"firstName\" }`\n- Output: `{ firstName: \"Ada\", age: 36 }`",
+    "whatShouldHappen": [
+      "Create an empty result object.",
+      "For each [key, value] in Object.entries(obj), check if key is an own property of keyMap.",
+      "Assign result[newKey] = value (or result[key] = value if unmapped).",
+      "Return the result object."
+    ],
+    "starterCode": "function renameKeys(obj, keyMap) {\n  // Your code here\n}",
+    "skeletonHint": "function renameKeys(obj, keyMap) {\n  const result = {};\n  for (const [key, value] of Object.entries(obj)) {\n    const nextKey = Object.prototype.hasOwnProperty.call(keyMap, key) ? keyMap[key] : ______;\n    result[nextKey] = value;\n  }\n  return result;\n}",
+    "solution": "function renameKeys(obj, keyMap) {\n  const result = {};\n  for (const [key, value] of Object.entries(obj)) {\n    const hasMapping = Object.prototype.hasOwnProperty.call(keyMap, key);\n    const nextKey = hasMapping ? keyMap[key] : key;\n    result[nextKey] = value;\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { first_name: \"Ada\", age: 36 }, keyMap = { first_name: \"firstName\" }",
+      "columns": [
+        "key",
+        "nextKey",
+        "value"
+      ],
+      "rows": [
+        {
+          "key": "first_name",
+          "nextKey": "firstName",
+          "value": "\"Ada\""
+        },
+        {
+          "key": "age",
+          "nextKey": "age",
+          "value": 36
+        }
+      ]
+    },
+    "patternTag": "Key Remapping",
+    "patternExplanation": "Mapping keys through an explicit own-property lookup transforms API payload shapes cleanly without mutating the source object or accidentally hitting prototype keys.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Iterates through all n entries of obj once, performing O(1) lookup per key in keyMap.",
+    "tests": [
+      {
+        "input": [
+          {
+            "first_name": "Ada",
+            "age": 36
+          },
+          {
+            "first_name": "firstName"
+          }
+        ],
+        "expected": {
+          "firstName": "Ada",
+          "age": 36
+        },
+        "label": "renames mapped key and preserves others"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {}
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty mapping keeps original keys"
+      },
+      {
+        "input": [
+          {},
+          {
+            "a": "x"
+          }
+        ],
+        "expected": {},
+        "label": "empty source object"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false,
+            "c": null
+          },
+          {
+            "a": "alpha",
+            "c": "gamma"
+          }
+        ],
+        "expected": {
+          "alpha": 0,
+          "b": false,
+          "gamma": null
+        },
+        "label": "preserves falsy and null values",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "toString": "val",
+            "x": 1
+          },
+          {
+            "x": "y"
+          }
+        ],
+        "expected": {
+          "toString": "val",
+          "y": 1
+        },
+        "label": "ignores inherited prototype mapping",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-prefix-keys-selective",
+    "title": "Objects: Prefix Selected Keys",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "prefixSelectedKeys",
+    "description": "Given an object `obj`, a string `prefix`, and an array `keys`, return a **new** object where any own key present in `keys` is prefixed with `prefix`, while all other keys remain unchanged.\n\n**Example:**\n- Input: `{ id: 1, name: \"JS\", role: \"dev\" }, \"user_\", [\"id\", \"role\"]`\n- Output: `{ user_id: 1, name: \"JS\", user_role: \"dev\" }`",
+    "whatShouldHappen": [
+      "Convert keys array into a Set for O(1) lookup.",
+      "Loop over Object.entries(obj).",
+      "Use prefix + key when targetSet.has(key); otherwise keep key unchanged.",
+      "Return the newly constructed object."
+    ],
+    "starterCode": "function prefixSelectedKeys(obj, prefix, keys) {\n  // Your code here\n}",
+    "skeletonHint": "function prefixSelectedKeys(obj, prefix, keys) {\n  const selected = new Set(keys);\n  return Object.fromEntries(\n    Object.entries(obj).map(([k, v]) => [selected.has(k) ? prefix + k : k, v])\n  );\n}",
+    "solution": "function prefixSelectedKeys(obj, prefix, keys) {\n  const selected = new Set(keys);\n  return Object.fromEntries(\n    Object.entries(obj).map(([key, value]) => [\n      selected.has(key) ? prefix + key : key,\n      value,\n    ])\n  );\n}",
+    "traceTable": {
+      "inputLabel": "obj = { id: 1, name: \"JS\" }, prefix = \"u_\", keys = [\"id\"]",
+      "columns": [
+        "key",
+        "in Set?",
+        "output key"
+      ],
+      "rows": [
+        {
+          "key": "id",
+          "in Set?": "yes",
+          "output key": "u_id"
+        },
+        {
+          "key": "name",
+          "in Set?": "no",
+          "output key": "name"
+        }
+      ]
+    },
+    "patternTag": "Selective Key Transform",
+    "patternExplanation": "Indexing the allowed key list into a Set keeps membership checks O(1) while Object.entries() and Object.fromEntries() rebuild the object immutably.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n + k)",
+    "optimalSpaceComplexity": "O(n + k)",
+    "complexityExplanation": "Building the Set costs O(k) and mapping all n entries takes O(n) time and space.",
+    "tests": [
+      {
+        "input": [
+          {
+            "id": 1,
+            "name": "JS",
+            "role": "dev"
+          },
+          "user_",
+          [
+            "id",
+            "role"
+          ]
+        ],
+        "expected": {
+          "user_id": 1,
+          "name": "JS",
+          "user_role": "dev"
+        },
+        "label": "prefixes only listed keys"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          "pre_",
+          []
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty keys list leaves object unchanged"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "pre_",
+          [
+            "missing"
+          ]
+        ],
+        "expected": {
+          "a": 1
+        },
+        "label": "ignores missing keys in list"
+      },
+      {
+        "input": [
+          {},
+          "pre_",
+          [
+            "a"
+          ]
+        ],
+        "expected": {},
+        "label": "empty object returns empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": null,
+            "c": ""
+          },
+          "x_",
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": {
+          "x_a": 0,
+          "x_b": null,
+          "c": ""
+        },
+        "label": "preserves falsy and null values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-map-values-numeric",
+    "title": "Objects: Transform Values by Multiplier and Offset",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "transformNumericValues",
+    "description": "Given an object `obj`, a multiplier `factor`, and an `offset`, return a **new** object where every own property with a finite numeric value is replaced by `value * factor + offset`, while non-numeric properties are copied unchanged.\n\n**Example:**\n- Input: `{ temp: 20, label: \"C\", count: 5 }, 2, 1`\n- Output: `{ temp: 41, label: \"C\", count: 11 }`",
+    "whatShouldHappen": [
+      "Iterate over Object.entries(obj).",
+      "If a value is a finite number, compute value * factor + offset.",
+      "Otherwise keep the original value, then rebuild the object with Object.fromEntries()."
+    ],
+    "starterCode": "function transformNumericValues(obj, factor, offset) {\n  // Your code here\n}",
+    "skeletonHint": "function transformNumericValues(obj, factor, offset) {\n  return Object.fromEntries(\n    Object.entries(obj).map(([k, v]) => [\n      k,\n      typeof v === \"number\" && Number.isFinite(v) ? v * ______ + ______ : v,\n    ])\n  );\n}",
+    "solution": "function transformNumericValues(obj, factor, offset) {\n  return Object.fromEntries(\n    Object.entries(obj).map(([key, value]) => [\n      key,\n      typeof value === \"number\" && Number.isFinite(value)\n        ? value * factor + offset\n        : value,\n    ])\n  );\n}",
+    "traceTable": {
+      "inputLabel": "obj = { temp: 20, label: \"C\" }, factor = 2, offset = 1",
+      "columns": [
+        "key",
+        "value",
+        "is numeric?",
+        "new value"
+      ],
+      "rows": [
+        {
+          "key": "temp",
+          "value": 20,
+          "is numeric?": "yes",
+          "new value": 41
+        },
+        {
+          "key": "label",
+          "value": "\"C\"",
+          "is numeric?": "no",
+          "new value": "\"C\""
+        }
+      ]
+    },
+    "patternTag": "Conditional Value Mapping",
+    "patternExplanation": "Mapping values selectively inside an entries pipeline lets you apply math to numeric fields while leaving metadata strings, booleans, and nulls untouched.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Transforms each of the n entries once into a new object of size n.",
+    "tests": [
+      {
+        "input": [
+          {
+            "temp": 20,
+            "label": "C",
+            "count": 5
+          },
+          2,
+          1
+        ],
+        "expected": {
+          "temp": 41,
+          "label": "C",
+          "count": 11
+        },
+        "label": "scales and shifts numeric values only"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": -3,
+            "c": false,
+            "d": null
+          },
+          10,
+          5
+        ],
+        "expected": {
+          "a": 5,
+          "b": -25,
+          "c": false,
+          "d": null
+        },
+        "label": "handles zero, negative, false, and null"
+      },
+      {
+        "input": [
+          {},
+          3,
+          2
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "x": "4",
+            "y": "",
+            "z": 10
+          },
+          0,
+          7
+        ],
+        "expected": {
+          "x": "4",
+          "y": "",
+          "z": 7
+        },
+        "label": "does not coerce numeric strings",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "c": 0,
+            "boiling": 100
+          },
+          1.8,
+          32
+        ],
+        "expected": {
+          "c": 32,
+          "boiling": 212
+        },
+        "label": "Celsius to Fahrenheit conversion",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-filter-keys-by-prefix",
+    "title": "Objects: Filter Entries by Key Prefix",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "filterByKeyPrefix",
+    "description": "Given an object `obj` and a `prefix` string, return a **new** object containing only the own enumerable properties whose key starts with `prefix`.\n\n**Example:**\n- Input: `{ env_port: 3000, env_host: \"0.0.0.0\", debug: true }, \"env_\"`\n- Output: `{ env_port: 3000, env_host: \"0.0.0.0\" }`",
+    "whatShouldHappen": [
+      "Convert obj to [key, value] entries with Object.entries(obj).",
+      "Filter entries where key.startsWith(prefix).",
+      "Return Object.fromEntries(filtered)."
+    ],
+    "starterCode": "function filterByKeyPrefix(obj, prefix) {\n  // Your code here\n}",
+    "skeletonHint": "function filterByKeyPrefix(obj, prefix) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([key]) => key.______(prefix))\n  );\n}",
+    "solution": "function filterByKeyPrefix(obj, prefix) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([key]) => key.startsWith(prefix))\n  );\n}",
+    "traceTable": {
+      "inputLabel": "obj = { env_port: 3000, debug: true }, prefix = \"env_\"",
+      "columns": [
+        "key",
+        "startsWith(\"env_\")?",
+        "kept?"
+      ],
+      "rows": [
+        {
+          "key": "env_port",
+          "startsWith(\"env_\")?": "true",
+          "kept?": "yes"
+        },
+        {
+          "key": "debug",
+          "startsWith(\"env_\")?": "false",
+          "kept?": "no"
+        }
+      ]
+    },
+    "patternTag": "Entries Filter Pipeline",
+    "patternExplanation": "Combining key.startsWith() with Object.entries() and Object.fromEntries() cleanly extracts namespaced subsets like environment variables or data attributes.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n * p)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Checks prefix of length p against each of the n keys and builds a new object for matches.",
+    "tests": [
+      {
+        "input": [
+          {
+            "env_port": 3000,
+            "env_host": "0.0.0.0",
+            "debug": true
+          },
+          "env_"
+        ],
+        "expected": {
+          "env_port": 3000,
+          "env_host": "0.0.0.0"
+        },
+        "label": "keeps keys with matching prefix"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          "z_"
+        ],
+        "expected": {},
+        "label": "no keys match prefix"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          ""
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty prefix matches all keys"
+      },
+      {
+        "input": [
+          {
+            "data_id": 0,
+            "data_ok": false,
+            "data_note": null,
+            "id": 9
+          },
+          "data_"
+        ],
+        "expected": {
+          "data_id": 0,
+          "data_ok": false,
+          "data_note": null
+        },
+        "label": "preserves falsy and null values",
+        "hidden": true
+      },
+      {
+        "input": [
+          {},
+          "app_"
+        ],
+        "expected": {},
+        "label": "empty object input",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-omit-falsy-except-zero",
+    "title": "Objects: Compact Empty Strings and Nullish",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "omitBlankAndNullish",
+    "description": "Given a form record object `obj`, return a **new** object with all properties removed whose value is `null`, `undefined`, or a string containing only whitespace (`value.trim() === \"\"`). Keep `0`, `false`, and all other non-blank values.\n\n**Example:**\n- Input: `{ name: \"Ada\", bio: \"   \", age: 0, active: false, note: null }`\n- Output: `{ name: \"Ada\", age: 0, active: false }`",
+    "whatShouldHappen": [
+      "Iterate over Object.entries(obj).",
+      "Skip entries where value is null or undefined.",
+      "Skip entries where typeof value === \"string\" and value.trim() === \"\".",
+      "Return the remaining entries as a new object."
+    ],
+    "starterCode": "function omitBlankAndNullish(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function omitBlankAndNullish(obj) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([, value]) => {\n      if (value === null || value === undefined) return false;\n      if (typeof value === \"string\" && value.______() === \"\") return false;\n      return true;\n    })\n  );\n}",
+    "solution": "function omitBlankAndNullish(obj) {\n  return Object.fromEntries(\n    Object.entries(obj).filter(([, value]) => {\n      if (value === null || value === undefined) return false;\n      if (typeof value === \"string\" && value.trim() === \"\") return false;\n      return true;\n    })\n  );\n}",
+    "traceTable": {
+      "inputLabel": "obj = { name: \"Ada\", bio: \"   \", age: 0, note: null }",
+      "columns": [
+        "key",
+        "value",
+        "kept?"
+      ],
+      "rows": [
+        {
+          "key": "name",
+          "value": "\"Ada\"",
+          "kept?": "yes"
+        },
+        {
+          "key": "bio",
+          "value": "\"   \"",
+          "kept?": "no (blank string)"
+        },
+        {
+          "key": "age",
+          "value": 0,
+          "kept?": "yes"
+        },
+        {
+          "key": "note",
+          "value": null,
+          "kept?": "no (null)"
+        }
+      ]
+    },
+    "patternTag": "Record Sanitization",
+    "patternExplanation": "When cleaning form payloads before an API request, removing nullish and whitespace-only strings while preserving 0 and false prevents silent data loss.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Inspects each entry once and builds a new sanitized object in linear space.",
+    "tests": [
+      {
+        "input": [
+          {
+            "name": "Ada",
+            "bio": "   ",
+            "age": 0,
+            "active": false,
+            "note": null
+          }
+        ],
+        "expected": {
+          "name": "Ada",
+          "age": 0,
+          "active": false
+        },
+        "label": "removes whitespace string and null, keeps 0 and false"
+      },
+      {
+        "input": [
+          {
+            "a": "",
+            "b": "\t\n",
+            "c": null
+          }
+        ],
+        "expected": {},
+        "label": "all blank or null returns empty object"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "text": " hi ",
+            "count": 0,
+            "flag": false
+          }
+        ],
+        "expected": {
+          "text": " hi ",
+          "count": 0,
+          "flag": false
+        },
+        "label": "preserves non-blank strings without modifying them",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "list": [],
+            "obj": {}
+          }
+        ],
+        "expected": {
+          "list": [],
+          "obj": {}
+        },
+        "label": "keeps empty array and empty object",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-pick-with-defaults",
+    "title": "Objects: Pick Keys with Fallback Value",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "pickWithDefaults",
+    "description": "Given an object `obj`, an array of `keys`, and a `fallback` value, return a new object containing **only** the requested `keys`. If a key is missing as an own property or its value is `null`/`undefined`, assign `fallback`.\n\n**Example:**\n- Input: `{ a: 1, b: null, extra: 9 }, [\"a\", \"b\", \"c\"], 0`\n- Output: `{ a: 1, b: 0, c: 0 }`",
+    "whatShouldHappen": [
+      "Initialize an empty result object.",
+      "Loop through each key in keys.",
+      "If obj has own property key and obj[key] is neither null nor undefined, copy it; otherwise set fallback.",
+      "Return result."
+    ],
+    "starterCode": "function pickWithDefaults(obj, keys, fallback) {\n  // Your code here\n}",
+    "skeletonHint": "function pickWithDefaults(obj, keys, fallback) {\n  const result = {};\n  for (const key of keys) {\n    const hasOwn = Object.prototype.hasOwnProperty.call(obj, key);\n    result[key] = hasOwn && obj[key] !== null && obj[key] !== undefined ? obj[key] : ______;\n  }\n  return result;\n}",
+    "solution": "function pickWithDefaults(obj, keys, fallback) {\n  const result = {};\n  for (const key of keys) {\n    const hasOwn = Object.prototype.hasOwnProperty.call(obj, key);\n    result[key] =\n      hasOwn && obj[key] !== null && obj[key] !== undefined\n        ? obj[key]\n        : fallback;\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: 1, b: null, extra: 9 }, keys = [\"a\", \"b\", \"c\"], fallback = 0",
+      "columns": [
+        "key",
+        "source value",
+        "result[key]"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "source value": 1,
+          "result[key]": 1
+        },
+        {
+          "key": "b",
+          "source value": null,
+          "result[key]": 0
+        },
+        {
+          "key": "c",
+          "source value": "(missing)",
+          "result[key]": 0
+        }
+      ]
+    },
+    "patternTag": "Pick + Defaulting",
+    "patternExplanation": "Iterating over the requested schema keys guarantees a fixed output shape while safe ownership checks keep falsy values like 0, false, and \"\" intact.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(k)",
+    "optimalSpaceComplexity": "O(k)",
+    "complexityExplanation": "Processes each of the k requested keys once and constructs an object with at most k keys.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": null,
+            "extra": 9
+          },
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          0
+        ],
+        "expected": {
+          "a": 1,
+          "b": 0,
+          "c": 0
+        },
+        "label": "picks present key and defaults null or missing"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false,
+            "c": ""
+          },
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "fallback"
+        ],
+        "expected": {
+          "a": 0,
+          "b": false,
+          "c": ""
+        },
+        "label": "keeps falsy non-nullish values"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          [],
+          "none"
+        ],
+        "expected": {},
+        "label": "empty keys array returns empty object"
+      },
+      {
+        "input": [
+          {},
+          [
+            "x",
+            "y"
+          ],
+          null
+        ],
+        "expected": {
+          "x": null,
+          "y": null
+        },
+        "label": "empty object fills with null fallback",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          [
+            "toString",
+            "a"
+          ],
+          "missing"
+        ],
+        "expected": {
+          "toString": "missing",
+          "a": 1
+        },
+        "label": "does not leak inherited prototype properties",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-sort-keys-alpha",
+    "title": "Objects: Sort Keys Alphabetically",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sortObjectKeys",
+    "description": "Given an object `obj`, return a **new** object containing the same own enumerable key-value pairs inserted in ascending alphabetical key order (so `Object.keys(result)` is sorted).\n\n**Example:**\n- Input: `{ c: 3, a: 1, b: 2 }`\n- Output: `{ a: 1, b: 2, c: 3 }` (with `Object.keys(result)` equal to `[\"a\", \"b\", \"c\"]`)",
+    "whatShouldHappen": [
+      "Sort Object.entries(obj) by comparing entry keys.",
+      "Reconstruct a new object using Object.fromEntries() to preserve insertion order.",
+      "Return the newly sorted object."
+    ],
+    "starterCode": "function sortObjectKeys(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function sortObjectKeys(obj) {\n  const sorted = Object.entries(obj).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));\n  return Object.______(sorted);\n}",
+    "solution": "function sortObjectKeys(obj) {\n  const sortedEntries = Object.entries(obj).sort(([a], [b]) =>\n    a < b ? -1 : a > b ? 1 : 0\n  );\n  return Object.fromEntries(sortedEntries);\n}",
+    "traceTable": {
+      "inputLabel": "obj = { c: 3, a: 1, b: 2 }",
+      "columns": [
+        "step",
+        "result"
+      ],
+      "rows": [
+        {
+          "step": "Object.entries(obj)",
+          "result": "[[\"c\", 3], [\"a\", 1], [\"b\", 2]]"
+        },
+        {
+          "step": "sort by key",
+          "result": "[[\"a\", 1], [\"b\", 2], [\"c\", 3]]"
+        },
+        {
+          "step": "Object.fromEntries",
+          "result": "{ a: 1, b: 2, c: 3 }"
+        }
+      ]
+    },
+    "patternTag": "Canonical Key Ordering",
+    "patternExplanation": "Sorting Object.entries() by key and rebuilding with Object.fromEntries() guarantees deterministic key insertion order for snapshots, caches, and JSON serialization.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Sorting n entries takes O(n log n) time and allocating the new object takes O(n) space.",
+    "tests": [
+      {
+        "input": [
+          {
+            "c": 3,
+            "a": 1,
+            "b": 2
+          }
+        ],
+        "expected": [
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            3
+          ]
+        ],
+        "label": "sorts keys in ascending order",
+        "testRunnerWrapper": "function runner(fn, input) { return Object.entries(fn(input[0])); }"
+      },
+      {
+        "input": [
+          {
+            "z": null,
+            "m": 0,
+            "a": false,
+            "d": ""
+          }
+        ],
+        "expected": [
+          [
+            "a",
+            false
+          ],
+          [
+            "d",
+            ""
+          ],
+          [
+            "m",
+            0
+          ],
+          [
+            "z",
+            null
+          ]
+        ],
+        "label": "preserves falsy and null values in sorted order",
+        "testRunnerWrapper": "function runner(fn, input) { return Object.entries(fn(input[0])); }"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": [],
+        "label": "empty object",
+        "testRunnerWrapper": "function runner(fn, input) { return Object.entries(fn(input[0])); }"
+      },
+      {
+        "input": [
+          {
+            "beta": 2,
+            "alpha": 1,
+            "gamma": 3
+          }
+        ],
+        "expected": [
+          [
+            "alpha",
+            1
+          ],
+          [
+            "beta",
+            2
+          ],
+          [
+            "gamma",
+            3
+          ]
+        ],
+        "label": "multi-character word keys",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { return Object.entries(fn(input[0])); }"
+      },
+      {
+        "input": [
+          {
+            "b": 2,
+            "a": 1
+          }
+        ],
+        "expected": [
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        "label": "does not mutate input key order",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const orig = input[0]; const res = fn(orig); return res !== orig ? Object.entries(orig) : []; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-apply-defaults-non-null",
+    "title": "Objects: Merge Defaults Ignoring Nullish",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "mergeDefaults",
+    "description": "Given a `target` config object and a `defaults` object, return a **new** object containing all keys from both. When a key exists in `target` with a value that is **not** `null` or `undefined`, keep `target`'s value (including `0`, `false`, and `\"\"`). Otherwise use `defaults`'s value.\n\n**Example:**\n- Input: `{ retries: 0, host: null }, { retries: 3, host: \"localhost\", port: 8080 }`\n- Output: `{ retries: 0, host: \"localhost\", port: 8080 }`",
+    "whatShouldHappen": [
+      "Start with a shallow copy of defaults using Object.assign({}, defaults).",
+      "Loop through Object.entries(target).",
+      "Only overwrite result[key] when value !== null && value !== undefined (or when key is absent in result).",
+      "Return result."
+    ],
+    "starterCode": "function mergeDefaults(target, defaults) {\n  // Your code here\n}",
+    "skeletonHint": "function mergeDefaults(target, defaults) {\n  const result = Object.assign({}, defaults);\n  for (const [key, value] of Object.entries(target)) {\n    if (value !== null && value !== undefined || !Object.prototype.hasOwnProperty.call(result, key)) {\n      result[key] = ______;\n    }\n  }\n  return result;\n}",
+    "solution": "function mergeDefaults(target, defaults) {\n  const result = Object.assign({}, defaults);\n  for (const [key, value] of Object.entries(target)) {\n    const hasDefault = Object.prototype.hasOwnProperty.call(result, key);\n    if ((value !== null && value !== undefined) || !hasDefault) {\n      result[key] = value;\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "target = { retries: 0, host: null }, defaults = { retries: 3, host: \"localhost\", port: 8080 }",
+      "columns": [
+        "key",
+        "target",
+        "default",
+        "result"
+      ],
+      "rows": [
+        {
+          "key": "retries",
+          "target": 0,
+          "default": 3,
+          "result": 0
+        },
+        {
+          "key": "host",
+          "target": null,
+          "default": "\"localhost\"",
+          "result": "\"localhost\""
+        },
+        {
+          "key": "port",
+          "target": "(missing)",
+          "default": 8080,
+          "result": 8080
+        }
+      ]
+    },
+    "patternTag": "Nullish-Safe Defaults",
+    "patternExplanation": "Unlike plain Object.assign({}, defaults, target), checking for nullish values ensures explicit null placeholders fall back to defaults while 0, false, and \"\" stay respected.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Copies m default properties and merges n target properties in a single pass each.",
+    "tests": [
+      {
+        "input": [
+          {
+            "retries": 0,
+            "host": null
+          },
+          {
+            "retries": 3,
+            "host": "localhost",
+            "port": 8080
+          }
+        ],
+        "expected": {
+          "retries": 0,
+          "host": "localhost",
+          "port": 8080
+        },
+        "label": "keeps 0 and replaces null with default"
+      },
+      {
+        "input": [
+          {
+            "enabled": false,
+            "prefix": ""
+          },
+          {
+            "enabled": true,
+            "prefix": "api"
+          }
+        ],
+        "expected": {
+          "enabled": false,
+          "prefix": ""
+        },
+        "label": "keeps false and empty string over defaults"
+      },
+      {
+        "input": [
+          {},
+          {
+            "a": 1,
+            "b": 2
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        },
+        "label": "empty target gets all defaults"
+      },
+      {
+        "input": [
+          {
+            "extra": null
+          },
+          {
+            "a": 1
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "extra": null
+        },
+        "label": "keeps target null key when no default exists",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 5
+          },
+          {}
+        ],
+        "expected": {
+          "a": 5
+        },
+        "label": "empty defaults returns shallow clone of target",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-index-by-key",
+    "title": "Objects: Index Records by Property",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "indexByKey",
+    "description": "Given an array of objects `items` and a property name `key`, return a lookup object mapping each item's `item[key]` value to that item. Skip items that do not have `key` as an own property or whose key value is `null`/`undefined`. If multiple items share the same key value, the last one wins.\n\n**Example:**\n- Input: `[{ id: \"u1\", name: \"Ada\" }, { id: \"u2\", name: \"Bob\" }], \"id\"`\n- Output: `{ u1: { id: \"u1\", name: \"Ada\" }, u2: { id: \"u2\", name: \"Bob\" } }`",
+    "whatShouldHappen": [
+      "Create an empty lookup object.",
+      "Loop over each item in items.",
+      "If item has own property key and item[key] is not null/undefined, store result[item[key]] = item.",
+      "Return the lookup object."
+    ],
+    "starterCode": "function indexByKey(items, key) {\n  // Your code here\n}",
+    "skeletonHint": "function indexByKey(items, key) {\n  const lookup = {};\n  for (const item of items) {\n    if (Object.prototype.hasOwnProperty.call(item, key) && item[key] !== null && item[key] !== undefined) {\n      lookup[item[key]] = ______;\n    }\n  }\n  return lookup;\n}",
+    "solution": "function indexByKey(items, key) {\n  const lookup = {};\n  for (const item of items) {\n    if (\n      Object.prototype.hasOwnProperty.call(item, key) &&\n      item[key] !== null &&\n      item[key] !== undefined\n    ) {\n      lookup[item[key]] = item;\n    }\n  }\n  return lookup;\n}",
+    "traceTable": {
+      "inputLabel": "items = [{ id: \"u1\", name: \"Ada\" }, { id: \"u2\", name: \"Bob\" }], key = \"id\"",
+      "columns": [
+        "item[key]",
+        "lookup keys"
+      ],
+      "rows": [
+        {
+          "item[key]": "\"u1\"",
+          "lookup keys": "[\"u1\"]"
+        },
+        {
+          "item[key]": "\"u2\"",
+          "lookup keys": "[\"u1\", \"u2\"]"
+        }
+      ]
+    },
+    "patternTag": "Dictionary Indexing",
+    "patternExplanation": "Converting an array of records into an object keyed by ID turns repeated O(n) scans into O(1) lookups.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Inserts each of the n items once into a dictionary object.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "id": "u1",
+              "name": "Ada"
+            },
+            {
+              "id": "u2",
+              "name": "Bob"
+            }
+          ],
+          "id"
+        ],
+        "expected": {
+          "u1": {
+            "id": "u1",
+            "name": "Ada"
+          },
+          "u2": {
+            "id": "u2",
+            "name": "Bob"
+          }
+        },
+        "label": "indexes objects by string id"
+      },
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "v": "old"
+            },
+            {
+              "id": 1,
+              "v": "new"
+            }
+          ],
+          "id"
+        ],
+        "expected": {
+          "1": {
+            "id": 1,
+            "v": "new"
+          }
+        },
+        "label": "last item wins on duplicate key"
+      },
+      {
+        "input": [
+          [
+            {
+              "name": "noId"
+            },
+            {
+              "id": null,
+              "name": "nullId"
+            },
+            {
+              "id": 0,
+              "name": "zero"
+            }
+          ],
+          "id"
+        ],
+        "expected": {
+          "0": {
+            "id": 0,
+            "name": "zero"
+          }
+        },
+        "label": "skips missing/null key while keeping numeric 0 key"
+      },
+      {
+        "input": [
+          [],
+          "id"
+        ],
+        "expected": {},
+        "label": "empty array returns empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "active": false,
+              "name": "a"
+            },
+            {
+              "active": true,
+              "name": "b"
+            }
+          ],
+          "active"
+        ],
+        "expected": {
+          "false": {
+            "active": false,
+            "name": "a"
+          },
+          "true": {
+            "active": true,
+            "name": "b"
+          }
+        },
+        "label": "indexes by boolean property values",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-frequency-by-field",
+    "title": "Objects: Count Records by Field Value",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "countByField",
+    "description": "Given an array of objects `items` and a property name `key`, return a frequency object counting how many times each value of `item[key]` appears. Skip items missing own property `key` or where `item[key]` is `null`/`undefined`.\n\n**Example:**\n- Input: `[{ role: \"dev\" }, { role: \"pm\" }, { role: \"dev\" }], \"role\"`\n- Output: `{ dev: 2, pm: 1 }`",
+    "whatShouldHappen": [
+      "Initialize an empty counts object.",
+      "Loop over each item and read val = item[key] if it is an own non-nullish property.",
+      "Increment counts[val] safely using hasOwnProperty.",
+      "Return counts."
+    ],
+    "starterCode": "function countByField(items, key) {\n  // Your code here\n}",
+    "skeletonHint": "function countByField(items, key) {\n  const counts = {};\n  for (const item of items) {\n    if (Object.prototype.hasOwnProperty.call(item, key) && item[key] !== null && item[key] !== undefined) {\n      const val = item[key];\n      counts[val] = (Object.prototype.hasOwnProperty.call(counts, val) ? counts[val] : 0) + ______;\n    }\n  }\n  return counts;\n}",
+    "solution": "function countByField(items, key) {\n  const counts = {};\n  for (const item of items) {\n    if (\n      Object.prototype.hasOwnProperty.call(item, key) &&\n      item[key] !== null &&\n      item[key] !== undefined\n    ) {\n      const val = String(item[key]);\n      const current = Object.prototype.hasOwnProperty.call(counts, val)\n        ? counts[val]\n        : 0;\n      counts[val] = current + 1;\n    }\n  }\n  return counts;\n}",
+    "traceTable": {
+      "inputLabel": "items = [{ role: \"dev\" }, { role: \"pm\" }, { role: \"dev\" }], key = \"role\"",
+      "columns": [
+        "item.role",
+        "counts"
+      ],
+      "rows": [
+        {
+          "item.role": "\"dev\"",
+          "counts": "{ dev: 1 }"
+        },
+        {
+          "item.role": "\"pm\"",
+          "counts": "{ dev: 1, pm: 1 }"
+        },
+        {
+          "item.role": "\"dev\"",
+          "counts": "{ dev: 2, pm: 1 }"
+        }
+      ]
+    },
+    "patternTag": "Frequency Counting",
+    "patternExplanation": "Guarding the accumulator with hasOwnProperty ensures field values like \"toString\" or \"constructor\" count properly instead of colliding with inherited methods.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(k)",
+    "complexityExplanation": "Scans n records once and stores counts for k distinct field values.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "role": "dev"
+            },
+            {
+              "role": "pm"
+            },
+            {
+              "role": "dev"
+            }
+          ],
+          "role"
+        ],
+        "expected": {
+          "dev": 2,
+          "pm": 1
+        },
+        "label": "counts repeated string values"
+      },
+      {
+        "input": [
+          [
+            {
+              "ok": false
+            },
+            {
+              "ok": true
+            },
+            {
+              "ok": false
+            }
+          ],
+          "ok"
+        ],
+        "expected": {
+          "false": 2,
+          "true": 1
+        },
+        "label": "counts boolean field values"
+      },
+      {
+        "input": [
+          [
+            {},
+            {
+              "role": null
+            },
+            {
+              "role": "qa"
+            }
+          ],
+          "role"
+        ],
+        "expected": {
+          "qa": 1
+        },
+        "label": "skips missing and null values"
+      },
+      {
+        "input": [
+          [],
+          "role"
+        ],
+        "expected": {},
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "name": "toString"
+            },
+            {
+              "name": "toString"
+            },
+            {
+              "name": "a"
+            }
+          ],
+          "name"
+        ],
+        "expected": {
+          "toString": 2,
+          "a": 1
+        },
+        "label": "safely counts prototype property name",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-invert-with-grouping",
+    "title": "Objects: Invert Values Grouping Duplicates",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "invertGroupDuplicates",
+    "description": "Given an object `obj` whose values may repeat, return a **new** object that swaps keys and values by grouping all original keys that share the same value into an array (preserving `Object.entries()` order).\n\n**Example:**\n- Input: `{ a: \"fruit\", b: \"veg\", c: \"fruit\" }`\n- Output: `{ fruit: [\"a\", \"c\"], veg: [\"b\"] }`",
+    "whatShouldHappen": [
+      "Initialize an empty result object.",
+      "Loop over [key, value] from Object.entries(obj).",
+      "If result does not own String(value), initialize result[String(value)] = [].",
+      "Push key into result[String(value)] and return result."
+    ],
+    "starterCode": "function invertGroupDuplicates(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function invertGroupDuplicates(obj) {\n  const result = {};\n  for (const [key, value] of Object.entries(obj)) {\n    const bucket = String(value);\n    if (!Object.prototype.hasOwnProperty.call(result, bucket)) {\n      result[bucket] = [];\n    }\n    result[bucket].push(______);\n  }\n  return result;\n}",
+    "solution": "function invertGroupDuplicates(obj) {\n  const result = {};\n  for (const [key, value] of Object.entries(obj)) {\n    const bucket = String(value);\n    if (!Object.prototype.hasOwnProperty.call(result, bucket)) {\n      result[bucket] = [];\n    }\n    result[bucket].push(key);\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: \"fruit\", b: \"veg\", c: \"fruit\" }",
+      "columns": [
+        "[key, value]",
+        "result"
+      ],
+      "rows": [
+        {
+          "[key, value]": "[\"a\", \"fruit\"]",
+          "result": "{ fruit: [\"a\"] }"
+        },
+        {
+          "[key, value]": "[\"b\", \"veg\"]",
+          "result": "{ fruit: [\"a\"], veg: [\"b\"] }"
+        },
+        {
+          "[key, value]": "[\"c\", \"fruit\"]",
+          "result": "{ fruit: [\"a\", \"c\"], veg: [\"b\"] }"
+        }
+      ]
+    },
+    "patternTag": "Lossless Object Inversion",
+    "patternExplanation": "Unlike plain inversion that overwrites colliding keys, grouping into bucket arrays preserves every original key that mapped to a repeated value.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits each of the n entries once and stores each key in exactly one output array.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": "fruit",
+            "b": "veg",
+            "c": "fruit"
+          }
+        ],
+        "expected": {
+          "fruit": [
+            "a",
+            "c"
+          ],
+          "veg": [
+            "b"
+          ]
+        },
+        "label": "groups duplicate string values"
+      },
+      {
+        "input": [
+          {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          }
+        ],
+        "expected": {
+          "1": [
+            "x",
+            "z"
+          ],
+          "2": [
+            "y"
+          ]
+        },
+        "label": "groups duplicate numeric values"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "a": false,
+            "b": 0,
+            "c": false,
+            "d": null
+          }
+        ],
+        "expected": {
+          "0": [
+            "b"
+          ],
+          "false": [
+            "a",
+            "c"
+          ],
+          "null": [
+            "d"
+          ]
+        },
+        "label": "handles falsy and null values",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "first": "toString",
+            "second": "toString"
+          }
+        ],
+        "expected": {
+          "toString": [
+            "first",
+            "second"
+          ]
+        },
+        "label": "safe when value matches prototype key",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-shallow-changed-keys",
+    "title": "Objects: Find Changed Keys Between Objects",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "findChangedKeys",
+    "description": "Given two flat objects `before` and `after`, return a **sorted** array of all own property keys that were added, removed, or changed value between `before` and `after`. Use `Object.is` for value comparison (so `NaN` equals `NaN` and `-0` differs from `+0`).\n\n**Example:**\n- Input: `{ a: 1, b: 2, c: 3 }, { a: 1, b: 20, d: 4 }`\n- Output: `[\"b\", \"c\", \"d\"]`",
+    "whatShouldHappen": [
+      "Collect all unique own keys from both before and after into a Set.",
+      "Keep a key if it is only in one object, or if !Object.is(before[key], after[key]).",
+      "Return the changed keys sorted alphabetically."
+    ],
+    "starterCode": "function findChangedKeys(before, after) {\n  // Your code here\n}",
+    "skeletonHint": "function findChangedKeys(before, after) {\n  const allKeys = new Set([...Object.keys(before), ...Object.keys(after)]);\n  const changed = [];\n  for (const key of allKeys) {\n    const inA = Object.prototype.hasOwnProperty.call(before, key);\n    const inB = Object.prototype.hasOwnProperty.call(after, key);\n    if (inA !== inB || !Object.is(before[key], after[key])) changed.push(key);\n  }\n  return changed.sort();\n}",
+    "solution": "function findChangedKeys(before, after) {\n  const allKeys = new Set([...Object.keys(before), ...Object.keys(after)]);\n  const changed = [];\n  for (const key of allKeys) {\n    const inBefore = Object.prototype.hasOwnProperty.call(before, key);\n    const inAfter = Object.prototype.hasOwnProperty.call(after, key);\n    if (inBefore !== inAfter || !Object.is(before[key], after[key])) {\n      changed.push(key);\n    }\n  }\n  return changed.sort();\n}",
+    "traceTable": {
+      "inputLabel": "before = { a: 1, b: 2, c: 3 }, after = { a: 1, b: 20, d: 4 }",
+      "columns": [
+        "key",
+        "inBefore / inAfter",
+        "changed?"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "inBefore / inAfter": "both (1 vs 1)",
+          "changed?": "no"
+        },
+        {
+          "key": "b",
+          "inBefore / inAfter": "both (2 vs 20)",
+          "changed?": "yes"
+        },
+        {
+          "key": "c",
+          "inBefore / inAfter": "only before",
+          "changed?": "yes"
+        },
+        {
+          "key": "d",
+          "inBefore / inAfter": "only after",
+          "changed?": "yes"
+        }
+      ]
+    },
+    "patternTag": "Shallow Diff",
+    "patternExplanation": "Taking the union of Object.keys() from both objects and checking presence plus Object.is() equality catches additions, deletions, and value updates in one pass.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O((n + m) log(n + m))",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Collecting unique keys takes O(n + m) time and space, and sorting up to n + m changed keys dominates time.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2,
+            "c": 3
+          },
+          {
+            "a": 1,
+            "b": 20,
+            "d": 4
+          }
+        ],
+        "expected": [
+          "b",
+          "c",
+          "d"
+        ],
+        "label": "detects updated, removed, and added keys"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": "x"
+          },
+          {
+            "b": "x",
+            "a": 1
+          }
+        ],
+        "expected": [],
+        "label": "identical objects with different key order"
+      },
+      {
+        "input": [
+          {},
+          {}
+        ],
+        "expected": [],
+        "label": "two empty objects"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false,
+            "c": null
+          },
+          {
+            "a": false,
+            "b": 0,
+            "c": ""
+          }
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "strictly distinguishes falsy values",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "keep": true
+          },
+          {
+            "keep": true,
+            "added": null
+          }
+        ],
+        "expected": [
+          "added"
+        ],
+        "label": "key added with null value counts as changed",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-object-values-min-max",
+    "title": "Objects: Find Min and Max Value Keys",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "findMinMaxKeys",
+    "description": "Given an object `obj` mapping string keys to numeric values, return `{ minKey, maxKey }` for the smallest and largest values. If `obj` is empty, return `null`. On ties, keep the first key encountered in `Object.entries()` order.\n\n**Example:**\n- Input: `{ math: 88, art: 95, bio: 72 }`\n- Output: `{ minKey: \"bio\", maxKey: \"art\" }`",
+    "whatShouldHappen": [
+      "Read entries with Object.entries(obj) and return null if empty.",
+      "Seed minKey, minVal, maxKey, maxVal with the first entry.",
+      "Loop over remaining entries and update min/max on strict < or >.",
+      "Return { minKey, maxKey }."
+    ],
+    "starterCode": "function findMinMaxKeys(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function findMinMaxKeys(obj) {\n  const entries = Object.entries(obj);\n  if (entries.length === 0) return null;\n  let [minKey, minVal] = entries[0];\n  let [maxKey, maxVal] = entries[0];\n  for (let i = 1; i < entries.length; i++) {\n    const [key, val] = entries[i];\n    if (val < minVal) { minKey = key; minVal = val; }\n    if (val > maxVal) { maxKey = key; maxVal = val; }\n  }\n  return { minKey, maxKey };\n}",
+    "solution": "function findMinMaxKeys(obj) {\n  const entries = Object.entries(obj);\n  if (entries.length === 0) return null;\n  let [minKey, minVal] = entries[0];\n  let [maxKey, maxVal] = entries[0];\n  for (let i = 1; i < entries.length; i++) {\n    const [key, val] = entries[i];\n    if (val < minVal) {\n      minKey = key;\n      minVal = val;\n    }\n    if (val > maxVal) {\n      maxKey = key;\n      maxVal = val;\n    }\n  }\n  return { minKey, maxKey };\n}",
+    "traceTable": {
+      "inputLabel": "obj = { math: 88, art: 95, bio: 72 }",
+      "columns": [
+        "[key, val]",
+        "minKey",
+        "maxKey"
+      ],
+      "rows": [
+        {
+          "[key, val]": "[\"math\", 88]",
+          "minKey": "math",
+          "maxKey": "math"
+        },
+        {
+          "[key, val]": "[\"art\", 95]",
+          "minKey": "math",
+          "maxKey": "art"
+        },
+        {
+          "[key, val]": "[\"bio\", 72]",
+          "minKey": "bio",
+          "maxKey": "art"
+        }
+      ]
+    },
+    "patternTag": "Entries Extrema Scan",
+    "patternExplanation": "Seeding both extrema from the first entry handles negative numbers, zeros, and single-key objects accurately in one pass.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Object.entries creates an array of n pairs and a single loop tracks min and max keys.",
+    "tests": [
+      {
+        "input": [
+          {
+            "math": 88,
+            "art": 95,
+            "bio": 72
+          }
+        ],
+        "expected": {
+          "minKey": "bio",
+          "maxKey": "art"
+        },
+        "label": "finds lowest and highest value keys"
+      },
+      {
+        "input": [
+          {
+            "only": -5
+          }
+        ],
+        "expected": {
+          "minKey": "only",
+          "maxKey": "only"
+        },
+        "label": "single entry is both min and max"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": null,
+        "label": "empty object returns null"
+      },
+      {
+        "input": [
+          {
+            "a": 10,
+            "b": 10,
+            "c": 2,
+            "d": 2
+          }
+        ],
+        "expected": {
+          "minKey": "c",
+          "maxKey": "a"
+        },
+        "label": "keeps first key on ties",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "low": -100,
+            "mid": -10,
+            "zero": 0
+          }
+        ],
+        "expected": {
+          "minKey": "low",
+          "maxKey": "zero"
+        },
+        "label": "handles negative numbers and zero",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-group-records-by-key",
+    "title": "Objects: Group Records by Field",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "groupRecordsBy",
+    "description": "Given an array of objects `items` and a property name `key`, return an object that groups the items into arrays keyed by `String(item[key])` (preserving input order within each group). Do **not** use `Object.groupBy`. Items missing own property `key` or with `null`/`undefined` values should be placed under `\"other\"`.\n\n**Example:**\n- Input: `[{ name: \"Ada\", team: \"core\" }, { name: \"Bob\", team: \"ui\" }, { name: \"Eve\" }], \"team\"`\n- Output: `{ core: [{ name: \"Ada\", team: \"core\" }], ui: [{ name: \"Bob\", team: \"ui\" }], other: [{ name: \"Eve\" }] }`",
+    "whatShouldHappen": [
+      "Initialize an empty groups object.",
+      "For each item, compute groupKey from item[key] if present and non-nullish, otherwise \"other\".",
+      "Create groups[groupKey] = [] if not yet owned, then push item.",
+      "Return groups."
+    ],
+    "starterCode": "function groupRecordsBy(items, key) {\n  // Your code here\n}",
+    "skeletonHint": "function groupRecordsBy(items, key) {\n  const groups = {};\n  for (const item of items) {\n    const hasOwn = Object.prototype.hasOwnProperty.call(item, key);\n    const groupKey = hasOwn && item[key] !== null && item[key] !== undefined ? String(item[key]) : \"other\";\n    if (!Object.prototype.hasOwnProperty.call(groups, groupKey)) groups[groupKey] = [];\n    groups[groupKey].push(item);\n  }\n  return groups;\n}",
+    "solution": "function groupRecordsBy(items, key) {\n  const groups = {};\n  for (const item of items) {\n    const hasOwn = Object.prototype.hasOwnProperty.call(item, key);\n    const groupKey =\n      hasOwn && item[key] !== null && item[key] !== undefined\n        ? String(item[key])\n        : \"other\";\n    if (!Object.prototype.hasOwnProperty.call(groups, groupKey)) {\n      groups[groupKey] = [];\n    }\n    groups[groupKey].push(item);\n  }\n  return groups;\n}",
+    "traceTable": {
+      "inputLabel": "items = [{ name: \"Ada\", team: \"core\" }, { name: \"Eve\" }], key = \"team\"",
+      "columns": [
+        "item.name",
+        "groupKey",
+        "groups keys"
+      ],
+      "rows": [
+        {
+          "item.name": "\"Ada\"",
+          "groupKey": "\"core\"",
+          "groups keys": "[\"core\"]"
+        },
+        {
+          "item.name": "\"Eve\"",
+          "groupKey": "\"other\"",
+          "groups keys": "[\"core\", \"other\"]"
+        }
+      ]
+    },
+    "patternTag": "Bucket Grouping",
+    "patternExplanation": "Manually bucketing with hasOwnProperty checks works in all JS runtimes and safely routes missing/nullish fields into an explicit fallback bucket.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits each of the n records once and stores each reference in exactly one group array.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "name": "Ada",
+              "team": "core"
+            },
+            {
+              "name": "Bob",
+              "team": "ui"
+            },
+            {
+              "name": "Eve"
+            }
+          ],
+          "team"
+        ],
+        "expected": {
+          "core": [
+            {
+              "name": "Ada",
+              "team": "core"
+            }
+          ],
+          "ui": [
+            {
+              "name": "Bob",
+              "team": "ui"
+            }
+          ],
+          "other": [
+            {
+              "name": "Eve"
+            }
+          ]
+        },
+        "label": "groups records and routes missing key to other"
+      },
+      {
+        "input": [
+          [
+            {
+              "v": 0
+            },
+            {
+              "v": false
+            },
+            {
+              "v": null
+            },
+            {
+              "v": 0
+            }
+          ],
+          "v"
+        ],
+        "expected": {
+          "0": [
+            {
+              "v": 0
+            },
+            {
+              "v": 0
+            }
+          ],
+          "false": [
+            {
+              "v": false
+            }
+          ],
+          "other": [
+            {
+              "v": null
+            }
+          ]
+        },
+        "label": "keeps 0 and false buckets, routes null to other"
+      },
+      {
+        "input": [
+          [],
+          "team"
+        ],
+        "expected": {},
+        "label": "empty array returns empty object"
+      },
+      {
+        "input": [
+          [
+            {
+              "k": "constructor",
+              "id": 1
+            },
+            {
+              "k": "constructor",
+              "id": 2
+            }
+          ],
+          "k"
+        ],
+        "expected": {
+          "constructor": [
+            {
+              "k": "constructor",
+              "id": 1
+            },
+            {
+              "k": "constructor",
+              "id": 2
+            }
+          ]
+        },
+        "label": "safely handles Object.prototype key name",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "a": 1
+            },
+            {
+              "a": 2
+            }
+          ],
+          "toString"
+        ],
+        "expected": {
+          "other": [
+            {
+              "a": 1
+            },
+            {
+              "a": 2
+            }
+          ]
+        },
+        "label": "does not read inherited property as group key",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-pluck-multiple-fields",
+    "title": "Objects: Pluck Multiple Fields from Records",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "pluckFields",
+    "description": "Given an array of objects `items` and an array of property names `keys`, return a **new** array of **new** objects where each object contains only the requested own properties that exist on the corresponding item (omitting missing keys).\n\n**Example:**\n- Input: `[{ id: 1, name: \"Ada\", secret: \"x\" }, { id: 2, secret: \"y\" }], [\"id\", \"name\"]`\n- Output: `[{ id: 1, name: \"Ada\" }, { id: 2 }]`",
+    "whatShouldHappen": [
+      "Map each item in items to a brand-new picked object.",
+      "For each key in keys, check Object.prototype.hasOwnProperty.call(item, key).",
+      "Copy picked[key] = item[key] only when present.",
+      "Return the array of projected objects."
+    ],
+    "starterCode": "function pluckFields(items, keys) {\n  // Your code here\n}",
+    "skeletonHint": "function pluckFields(items, keys) {\n  return items.map((item) => {\n    const picked = {};\n    for (const key of keys) {\n      if (Object.prototype.hasOwnProperty.call(item, key)) {\n        picked[key] = item[key];\n      }\n    }\n    return picked;\n  });\n}",
+    "solution": "function pluckFields(items, keys) {\n  return items.map((item) => {\n    const picked = {};\n    for (const key of keys) {\n      if (Object.prototype.hasOwnProperty.call(item, key)) {\n        picked[key] = item[key];\n      }\n    }\n    return picked;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "items = [{ id: 1, name: \"Ada\", secret: \"x\" }, { id: 2 }], keys = [\"id\", \"name\"]",
+      "columns": [
+        "index",
+        "picked"
+      ],
+      "rows": [
+        {
+          "index": 0,
+          "picked": "{ id: 1, name: \"Ada\" }"
+        },
+        {
+          "index": 1,
+          "picked": "{ id: 2 }"
+        }
+      ]
+    },
+    "patternTag": "Batch Projection",
+    "patternExplanation": "Projecting records down to an allow-list of own properties is a core API serialization pattern for stripping sensitive or unused fields.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n * k)",
+    "optimalSpaceComplexity": "O(n * k)",
+    "complexityExplanation": "Iterates through k requested keys for each of the n records and builds n new projected objects.",
+    "tests": [
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "name": "Ada",
+              "secret": "x"
+            },
+            {
+              "id": 2,
+              "secret": "y"
+            }
+          ],
+          [
+            "id",
+            "name"
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "Ada"
+          },
+          {
+            "id": 2
+          }
+        ],
+        "label": "picks only existing own fields"
+      },
+      {
+        "input": [
+          [
+            {
+              "a": 0,
+              "b": false,
+              "c": null,
+              "d": ""
+            }
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        ],
+        "expected": [
+          {
+            "a": 0,
+            "b": false,
+            "c": null,
+            "d": ""
+          }
+        ],
+        "label": "preserves falsy and null values"
+      },
+      {
+        "input": [
+          [
+            {
+              "a": 1
+            },
+            {
+              "b": 2
+            }
+          ],
+          [
+            "c"
+          ]
+        ],
+        "expected": [
+          {},
+          {}
+        ],
+        "label": "missing keys produce empty objects"
+      },
+      {
+        "input": [
+          [],
+          [
+            "id"
+          ]
+        ],
+        "expected": [],
+        "label": "empty items array",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            {
+              "id": 1,
+              "secret": "s"
+            }
+          ],
+          [
+            "id",
+            "toString"
+          ]
+        ],
+        "expected": [
+          {
+            "id": 1
+          }
+        ],
+        "label": "does not pluck inherited prototype properties",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-get-dot-path",
+    "title": "Objects: Get Nested Value by Dot Path",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "getByPath",
+    "description": "Given an object `obj`, a dot-separated `path` string (e.g. `\"user.address.city\"` or `\"items.0.name\"`), and a `fallback` value, safely traverse `obj` and return the value at `path`. If any intermediate segment is missing or not a traversable object/array, or the final value is `null`/`undefined`, return `fallback`. Preserve `0`, `false`, and `\"\"`.\n\n**Example:**\n- Input: `{ user: { scores: [0, 10] } }, \"user.scores.0\", -1`\n- Output: `0`",
+    "whatShouldHappen": [
+      "If path is empty, return fallback.",
+      "Split path on \".\" into segments and start current = obj.",
+      "For each segment, verify current is non-null object and owns segment, then step current = current[segment].",
+      "Return current if it is not null/undefined; otherwise return fallback."
+    ],
+    "starterCode": "function getByPath(obj, path, fallback) {\n  // Your code here\n}",
+    "skeletonHint": "function getByPath(obj, path, fallback) {\n  if (!path) return fallback;\n  let current = obj;\n  for (const part of path.split(\".\")) {\n    if (current === null || typeof current !== \"object\" || !Object.prototype.hasOwnProperty.call(current, part)) {\n      return fallback;\n    }\n    current = current[part];\n  }\n  return current === null || current === undefined ? ______ : current;\n}",
+    "solution": "function getByPath(obj, path, fallback) {\n  if (!path) return fallback;\n  let current = obj;\n  for (const part of path.split(\".\")) {\n    if (\n      current === null ||\n      typeof current !== \"object\" ||\n      !Object.prototype.hasOwnProperty.call(current, part)\n    ) {\n      return fallback;\n    }\n    current = current[part];\n  }\n  return current === null || current === undefined ? fallback : current;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { user: { scores: [0, 10] } }, path = \"user.scores.0\", fallback = -1",
+      "columns": [
+        "segment",
+        "current"
+      ],
+      "rows": [
+        {
+          "segment": "\"user\"",
+          "current": "{ scores: [0, 10] }"
+        },
+        {
+          "segment": "\"scores\"",
+          "current": "[0, 10]"
+        },
+        {
+          "segment": "\"0\"",
+          "current": "0 (returned)"
+        }
+      ]
+    },
+    "patternTag": "Dot-Path Traversal",
+    "patternExplanation": "Walking split path segments with own-property and object checks lets you dynamically query nested JSON structures without crashing on missing branches.",
+    "estimatedMinutes": 9,
+    "optimalTimeComplexity": "O(d)",
+    "optimalSpaceComplexity": "O(d)",
+    "complexityExplanation": "Splits a path of depth d and performs d constant-time property lookups.",
+    "tests": [
+      {
+        "input": [
+          {
+            "user": {
+              "address": {
+                "city": "Pune"
+              }
+            }
+          },
+          "user.address.city",
+          "N/A"
+        ],
+        "expected": "Pune",
+        "label": "reads nested object value"
+      },
+      {
+        "input": [
+          {
+            "user": {
+              "scores": [
+                0,
+                10
+              ]
+            }
+          },
+          "user.scores.0",
+          -1
+        ],
+        "expected": 0,
+        "label": "indexes nested array and preserves 0"
+      },
+      {
+        "input": [
+          {
+            "user": null
+          },
+          "user.name",
+          "Guest"
+        ],
+        "expected": "Guest",
+        "label": "stops safely at null intermediate"
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "b": false,
+              "c": ""
+            }
+          },
+          "a.b",
+          true
+        ],
+        "expected": false,
+        "label": "preserves false at leaf",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "b": null
+            }
+          },
+          "a.b",
+          "default"
+        ],
+        "expected": "default",
+        "label": "returns fallback when leaf is null",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "",
+          "empty"
+        ],
+        "expected": "empty",
+        "label": "empty path returns fallback",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-set-dot-path-immutable",
+    "title": "Objects: Set Nested Value Immutably",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "setByPath",
+    "description": "Given a plain object `obj`, a non-empty dot-separated `path` string, and a `value`, return a **new** object with the value at `path` updated, creating intermediate plain objects where missing or non-object. Never mutate `obj` or any nested object along the path.\n\n**Example:**\n- Input: `{ user: { name: \"Ada\", role: \"dev\" } }, \"user.role\", \"lead\"`\n- Output: `{ user: { name: \"Ada\", role: \"lead\" } }`",
+    "whatShouldHappen": [
+      "Split path on \".\" into an array of keys.",
+      "Use a recursive helper (obj, index) that clones the current object level.",
+      "At the last segment set copy[key] = value; otherwise recurse on the existing nested plain object (or {}).",
+      "Return the newly constructed root object."
+    ],
+    "starterCode": "function setByPath(obj, path, value) {\n  // Your code here\n}",
+    "skeletonHint": "function setByPath(obj, path, value) {\n  const parts = path.split(\".\");\n  function helper(node, idx) {\n    const key = parts[idx];\n    const base = node && typeof node === \"object\" && !Array.isArray(node) ? node : {};\n    if (idx === parts.length - 1) {\n      return Object.assign({}, base, { [key]: value });\n    }\n    const next = Object.prototype.hasOwnProperty.call(base, key) ? base[key] : {};\n    return Object.assign({}, base, { [key]: helper(next, idx + 1) });\n  }\n  return helper(obj, 0);\n}",
+    "solution": "function setByPath(obj, path, value) {\n  const parts = path.split(\".\");\n  function isPlainObject(val) {\n    return val !== null && typeof val === \"object\" && !Array.isArray(val);\n  }\n  function update(node, index) {\n    const base = isPlainObject(node) ? node : {};\n    const key = parts[index];\n    if (index === parts.length - 1) {\n      return Object.assign({}, base, { [key]: value });\n    }\n    const child = Object.prototype.hasOwnProperty.call(base, key)\n      ? base[key]\n      : {};\n    return Object.assign({}, base, { [key]: update(child, index + 1) });\n  }\n  return update(obj, 0);\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: { b: 1, c: 2 } }, path = \"a.b\", value = 9",
+      "columns": [
+        "depth",
+        "key",
+        "cloned level"
+      ],
+      "rows": [
+        {
+          "depth": 1,
+          "key": "\"b\"",
+          "cloned level": "{ b: 9, c: 2 }"
+        },
+        {
+          "depth": 0,
+          "key": "\"a\"",
+          "cloned level": "{ a: { b: 9, c: 2 } }"
+        }
+      ]
+    },
+    "patternTag": "Immutable Nested Update",
+    "patternExplanation": "Cloning only the objects along the updated path (structural sharing) keeps updates pure for state managers without deep-cloning unrelated branches.",
+    "estimatedMinutes": 12,
+    "optimalTimeComplexity": "O(d + k)",
+    "optimalSpaceComplexity": "O(d + k)",
+    "complexityExplanation": "Clones the objects along a path of depth d, copying k total sibling properties on that path.",
+    "tests": [
+      {
+        "input": [
+          {
+            "user": {
+              "name": "Ada",
+              "role": "dev"
+            }
+          },
+          "user.role",
+          "lead"
+        ],
+        "expected": {
+          "user": {
+            "name": "Ada",
+            "role": "lead"
+          }
+        },
+        "label": "updates existing nested property"
+      },
+      {
+        "input": [
+          {},
+          "a.b.c",
+          42
+        ],
+        "expected": {
+          "a": {
+            "b": {
+              "c": 42
+            }
+          }
+        },
+        "label": "creates missing intermediate objects"
+      },
+      {
+        "input": [
+          {
+            "a": null
+          },
+          "a.b",
+          false
+        ],
+        "expected": {
+          "a": {
+            "b": false
+          }
+        },
+        "label": "replaces null intermediate with object and sets false"
+      },
+      {
+        "input": [
+          {
+            "a": 1
+          },
+          "b",
+          0
+        ],
+        "expected": {
+          "a": 1,
+          "b": 0
+        },
+        "label": "single-segment top-level set with 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "user": {
+              "name": "Ada",
+              "meta": {
+                "level": 1
+              }
+            }
+          },
+          "user.meta.level",
+          2
+        ],
+        "expected": true,
+        "label": "does not mutate original or nested objects",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const orig = input[0]; const res = fn(orig, input[1], input[2]); return res !== orig && res.user !== orig.user && res.user.meta !== orig.user.meta && orig.user.meta.level === 1 && res.user.meta.level === 2; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-immutable-nested-update",
+    "title": "Objects: Increment Nested Counter Immutably",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "incrementNestedCounter",
+    "description": "Given an object `obj`, a non-empty array of string keys `path`, and a number `delta`, return a **new** object where the numeric counter at `path` is incremented by `delta`. If any segment along `path` is missing or non-object, create it. If the leaf is missing or not a finite number, treat its starting value as `0`. Never mutate `obj`.\n\n**Example:**\n- Input: `{ stats: { views: 10, likes: 2 } }, [\"stats\", \"views\"], 5`\n- Output: `{ stats: { views: 15, likes: 2 } }`",
+    "whatShouldHappen": [
+      "Recurse through the keys of path from index 0 to path.length - 1.",
+      "Clone each object level along the path using Object.assign({}, base, ...).",
+      "At the final key, read current value (defaulting to 0 if not a finite number) and set current + delta.",
+      "Return the updated root copy."
+    ],
+    "starterCode": "function incrementNestedCounter(obj, path, delta) {\n  // Your code here\n}",
+    "skeletonHint": "function incrementNestedCounter(obj, path, delta) {\n  function isPlain(v) { return v !== null && typeof v === \"object\" && !Array.isArray(v); }\n  function step(node, i) {\n    const base = isPlain(node) ? node : {};\n    const key = path[i];\n    const hasOwn = Object.prototype.hasOwnProperty.call(base, key);\n    if (i === path.length - 1) {\n      const cur = hasOwn && typeof base[key] === \"number\" && Number.isFinite(base[key]) ? base[key] : 0;\n      return Object.assign({}, base, { [key]: cur + delta });\n    }\n    return Object.assign({}, base, { [key]: step(hasOwn ? base[key] : {}, i + 1) });\n  }\n  return step(obj, 0);\n}",
+    "solution": "function incrementNestedCounter(obj, path, delta) {\n  function isPlainObject(val) {\n    return val !== null && typeof val === \"object\" && !Array.isArray(val);\n  }\n  function step(node, index) {\n    const base = isPlainObject(node) ? node : {};\n    const key = path[index];\n    const hasOwn = Object.prototype.hasOwnProperty.call(base, key);\n    if (index === path.length - 1) {\n      const existing = hasOwn ? base[key] : 0;\n      const current =\n        typeof existing === \"number\" && Number.isFinite(existing) ? existing : 0;\n      return Object.assign({}, base, { [key]: current + delta });\n    }\n    const child = hasOwn ? base[key] : {};\n    return Object.assign({}, base, { [key]: step(child, index + 1) });\n  }\n  return step(obj, 0);\n}",
+    "traceTable": {
+      "inputLabel": "obj = { stats: { views: 10 } }, path = [\"stats\", \"views\"], delta = 5",
+      "columns": [
+        "index",
+        "key",
+        "action"
+      ],
+      "rows": [
+        {
+          "index": 0,
+          "key": "\"stats\"",
+          "action": "clone obj, recurse into stats"
+        },
+        {
+          "index": 1,
+          "key": "\"views\"",
+          "action": "clone stats, set views = 10 + 5 = 15"
+        }
+      ]
+    },
+    "patternTag": "Immutable Nested Update",
+    "patternExplanation": "Accepting a key array instead of a dot string supports keys that literally contain dots while maintaining pure structural sharing.",
+    "estimatedMinutes": 11,
+    "optimalTimeComplexity": "O(d + k)",
+    "optimalSpaceComplexity": "O(d + k)",
+    "complexityExplanation": "Copies only objects on the path of length d, touching k total sibling keys.",
+    "tests": [
+      {
+        "input": [
+          {
+            "stats": {
+              "views": 10,
+              "likes": 2
+            }
+          },
+          [
+            "stats",
+            "views"
+          ],
+          5
+        ],
+        "expected": {
+          "stats": {
+            "views": 15,
+            "likes": 2
+          }
+        },
+        "label": "increments existing nested counter"
+      },
+      {
+        "input": [
+          {},
+          [
+            "a",
+            "b",
+            "hits"
+          ],
+          3
+        ],
+        "expected": {
+          "a": {
+            "b": {
+              "hits": 3
+            }
+          }
+        },
+        "label": "creates missing nested path starting from 0"
+      },
+      {
+        "input": [
+          {
+            "metrics": {
+              "count": 4
+            }
+          },
+          [
+            "metrics",
+            "count"
+          ],
+          -4
+        ],
+        "expected": {
+          "metrics": {
+            "count": 0
+          }
+        },
+        "label": "supports negative delta down to zero"
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "b": "not-a-number"
+            }
+          },
+          [
+            "a",
+            "b"
+          ],
+          7
+        ],
+        "expected": {
+          "a": {
+            "b": 7
+          }
+        },
+        "label": "treats non-numeric leaf as 0",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "x": {
+              "y": 1
+            }
+          },
+          [
+            "x",
+            "y"
+          ],
+          2
+        ],
+        "expected": true,
+        "label": "leaves original nested object unmutated",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const orig = input[0]; const res = fn(orig, input[1], input[2]); return res !== orig && res.x !== orig.x && orig.x.y === 1 && res.x.y === 3; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-flatten-nested-depth",
+    "title": "Objects: Flatten Object Up to Depth",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "flattenToDepth",
+    "description": "Given a nested plain object `obj` and a non-negative integer `maxDepth`, flatten nested plain objects into dot-separated keys up to `maxDepth` levels deep. Arrays, `null`, primitives, and empty plain objects `{}` are kept as leaf values.\n\n- At `maxDepth = 0`, return a shallow clone of `obj`.\n- At `maxDepth = 1`, flatten one level of nested objects.\n\n**Example:**\n- Input: `{ a: { b: { c: 1 }, d: 2 }, e: 3 }, 1`\n- Output: `{ \"a.b\": { c: 1 }, \"a.d\": 2, e: 3 }`",
+    "whatShouldHappen": [
+      "Write a recursive helper receiving (currentObj, prefix, depthLeft).",
+      "For each [key, value] in Object.entries(currentObj), compute fullKey.",
+      "If depthLeft > 0 and value is a non-empty plain object, recurse with depthLeft - 1.",
+      "Otherwise assign result[fullKey] = value."
+    ],
+    "starterCode": "function flattenToDepth(obj, maxDepth) {\n  // Your code here\n}",
+    "skeletonHint": "function flattenToDepth(obj, maxDepth) {\n  const result = {};\n  function isPlain(v) { return v !== null && typeof v === \"object\" && !Array.isArray(v); }\n  function walk(node, prefix, depthLeft) {\n    for (const [key, value] of Object.entries(node)) {\n      const fullKey = prefix ? `${prefix}.${key}` : key;\n      if (depthLeft > 0 && isPlain(value) && Object.keys(value).length > 0) {\n        walk(value, fullKey, depthLeft - 1);\n      } else {\n        result[fullKey] = value;\n      }\n    }\n  }\n  walk(obj, \"\", maxDepth);\n  return result;\n}",
+    "solution": "function flattenToDepth(obj, maxDepth) {\n  const result = {};\n  function isPlainObject(val) {\n    return val !== null && typeof val === \"object\" && !Array.isArray(val);\n  }\n  function walk(node, prefix, depthLeft) {\n    for (const [key, value] of Object.entries(node)) {\n      const fullKey = prefix ? `${prefix}.${key}` : key;\n      if (depthLeft > 0 && isPlainObject(value) && Object.keys(value).length > 0) {\n        walk(value, fullKey, depthLeft - 1);\n      } else {\n        result[fullKey] = value;\n      }\n    }\n  }\n  walk(obj, \"\", maxDepth);\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { a: { b: { c: 1 }, d: 2 }, e: 3 }, maxDepth = 1",
+      "columns": [
+        "fullKey",
+        "depthLeft",
+        "action"
+      ],
+      "rows": [
+        {
+          "fullKey": "\"a\"",
+          "depthLeft": 1,
+          "action": "recurse into a (depthLeft=0)"
+        },
+        {
+          "fullKey": "\"a.b\"",
+          "depthLeft": 0,
+          "action": "store { c: 1 }"
+        },
+        {
+          "fullKey": "\"a.d\"",
+          "depthLeft": 0,
+          "action": "store 2"
+        },
+        {
+          "fullKey": "\"e\"",
+          "depthLeft": 1,
+          "action": "store 3"
+        }
+      ]
+    },
+    "patternTag": "Bounded Recursive Flatten",
+    "patternExplanation": "Tracking remaining recursion depth lets you flatten only the top levels of a config tree while preserving deeper sub-objects, arrays, and empty objects intact.",
+    "estimatedMinutes": 12,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits each key-value node within maxDepth once and stores leaf entries in a flat output object.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": {
+              "b": {
+                "c": 1
+              },
+              "d": 2
+            },
+            "e": 3
+          },
+          1
+        ],
+        "expected": {
+          "a.b": {
+            "c": 1
+          },
+          "a.d": 2,
+          "e": 3
+        },
+        "label": "flattens exactly one level"
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "b": {
+                "c": 1
+              }
+            }
+          },
+          0
+        ],
+        "expected": {
+          "a": {
+            "b": {
+              "c": 1
+            }
+          }
+        },
+        "label": "depth 0 returns shallow copy"
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "b": {
+                "c": 1
+              }
+            }
+          },
+          5
+        ],
+        "expected": {
+          "a.b.c": 1
+        },
+        "label": "depth larger than nesting flattens completely"
+      },
+      {
+        "input": [
+          {
+            "arr": [
+              1,
+              2
+            ],
+            "empty": {},
+            "nil": null,
+            "flag": false
+          },
+          2
+        ],
+        "expected": {
+          "arr": [
+            1,
+            2
+          ],
+          "empty": {},
+          "nil": null,
+          "flag": false
+        },
+        "label": "keeps arrays, empty objects, null, and false as leaves",
+        "hidden": true
+      },
+      {
+        "input": [
+          {},
+          3
+        ],
+        "expected": {},
+        "label": "empty root object",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-unflatten-dot-object",
+    "title": "Objects: Expand Dotted Keys to Nested Object",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "expandDotKeys",
+    "description": "Given a flat object `obj` whose keys may contain dots (e.g. `\"user.profile.name\"`), return a **new** nested object expanding each dotted key into nested plain objects. Plain keys without dots are copied at the root. Preserve falsy values (`0`, `false`, `\"\"`, `null`).\n\n**Example:**\n- Input: `{ \"user.name\": \"Ada\", \"user.age\": 36, active: false }`\n- Output: `{ user: { name: \"Ada\", age: 36 }, active: false }`",
+    "whatShouldHappen": [
+      "Initialize an empty result object.",
+      "For each [flatKey, value] in Object.entries(obj), split flatKey on \".\".",
+      "Walk segments creating nested plain objects when absent or non-object.",
+      "Assign value at the final segment and return result."
+    ],
+    "starterCode": "function expandDotKeys(obj) {\n  // Your code here\n}",
+    "skeletonHint": "function expandDotKeys(obj) {\n  const result = {};\n  for (const [flatKey, value] of Object.entries(obj)) {\n    const parts = flatKey.split(\".\");\n    let cursor = result;\n    for (let i = 0; i < parts.length - 1; i++) {\n      const part = parts[i];\n      if (!Object.prototype.hasOwnProperty.call(cursor, part) || typeof cursor[part] !== \"object\" || cursor[part] === null) {\n        cursor[part] = {};\n      }\n      cursor = cursor[part];\n    }\n    cursor[parts[parts.length - 1]] = value;\n  }\n  return result;\n}",
+    "solution": "function expandDotKeys(obj) {\n  const result = {};\n  for (const [flatKey, value] of Object.entries(obj)) {\n    const parts = flatKey.split(\".\");\n    let cursor = result;\n    for (let i = 0; i < parts.length - 1; i++) {\n      const part = parts[i];\n      if (\n        !Object.prototype.hasOwnProperty.call(cursor, part) ||\n        cursor[part] === null ||\n        typeof cursor[part] !== \"object\" ||\n        Array.isArray(cursor[part])\n      ) {\n        cursor[part] = {};\n      }\n      cursor = cursor[part];\n    }\n    cursor[parts[parts.length - 1]] = value;\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "obj = { \"user.name\": \"Ada\", \"user.age\": 36, active: false }",
+      "columns": [
+        "flatKey",
+        "parts",
+        "result updated"
+      ],
+      "rows": [
+        {
+          "flatKey": "\"user.name\"",
+          "parts": "[\"user\", \"name\"]",
+          "result updated": "{ user: { name: \"Ada\" } }"
+        },
+        {
+          "flatKey": "\"user.age\"",
+          "parts": "[\"user\", \"age\"]",
+          "result updated": "{ user: { name: \"Ada\", age: 36 } }"
+        },
+        {
+          "flatKey": "\"active\"",
+          "parts": "[\"active\"]",
+          "result updated": "+ active: false"
+        }
+      ]
+    },
+    "patternTag": "Dot-Path Expansion",
+    "patternExplanation": "Walking a cursor pointer through split path segments while guarding with hasOwnProperty rebuilds nested configuration trees cleanly from flat key-value maps.",
+    "estimatedMinutes": 11,
+    "optimalTimeComplexity": "O(n * d)",
+    "optimalSpaceComplexity": "O(n * d)",
+    "complexityExplanation": "Processes each of the n keys along its average path depth d, creating intermediate objects as needed.",
+    "tests": [
+      {
+        "input": [
+          {
+            "user.name": "Ada",
+            "user.age": 36,
+            "active": false
+          }
+        ],
+        "expected": {
+          "user": {
+            "name": "Ada",
+            "age": 36
+          },
+          "active": false
+        },
+        "label": "expands shared nested branch and root key"
+      },
+      {
+        "input": [
+          {
+            "a.b.c": 0,
+            "a.b.d": "",
+            "a.e": null
+          }
+        ],
+        "expected": {
+          "a": {
+            "b": {
+              "c": 0,
+              "d": ""
+            },
+            "e": null
+          }
+        },
+        "label": "preserves 0, empty string, and null"
+      },
+      {
+        "input": [
+          {}
+        ],
+        "expected": {},
+        "label": "empty object"
+      },
+      {
+        "input": [
+          {
+            "simple": 1,
+            "another": 2
+          }
+        ],
+        "expected": {
+          "simple": 1,
+          "another": 2
+        },
+        "label": "keys without dots stay flat",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "a.b": 2
+          }
+        ],
+        "expected": {
+          "a": {
+            "b": 2
+          }
+        },
+        "label": "later deeper path replaces scalar intermediate with object",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-deep-merge-objects",
+    "title": "Objects: Deep Merge Plain Objects",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "deepMergeObjects",
+    "description": "Given two plain objects `base` and `override`, return a **new** object obtained by recursively merging own enumerable properties. When both objects have a plain object at the same key, merge them recursively. Otherwise, `override`'s value wins (arrays and primitives are replaced, and arrays are shallow-copied so callers remain isolated). Ignore dangerous keys `\"__proto__\"`, `\"constructor\"`, and `\"prototype\"`.\n\n**Example:**\n- Input: `{ a: 1, cfg: { host: \"a\", port: 80 } }, { cfg: { port: 443, ssl: true } }`\n- Output: `{ a: 1, cfg: { host: \"a\", port: 443, ssl: true } }`",
+    "whatShouldHappen": [
+      "Create a fresh result object and clone own keys from base.",
+      "Loop over Object.entries(override), skipping unsafe prototype keys.",
+      "If both result[key] and override[key] are plain objects, recurse.",
+      "Otherwise assign override[key] (shallow-cloning arrays/objects) and return result."
+    ],
+    "starterCode": "function deepMergeObjects(base, override) {\n  // Your code here\n}",
+    "skeletonHint": "function deepMergeObjects(base, override) {\n  const result = {};\n  const isPlain = (v) => v !== null && typeof v === \"object\" && !Array.isArray(v);\n  const cloneVal = (v) => Array.isArray(v) ? v.slice() : isPlain(v) ? deepMergeObjects({}, v) : v;\n  for (const [k, v] of Object.entries(base)) result[k] = cloneVal(v);\n  for (const [k, v] of Object.entries(override)) {\n    if (k === \"__proto__\" || k === \"constructor\" || k === \"prototype\") continue;\n    if (Object.prototype.hasOwnProperty.call(result, k) && isPlain(result[k]) && isPlain(v)) {\n      result[k] = deepMergeObjects(result[k], v);\n    } else {\n      result[k] = cloneVal(v);\n    }\n  }\n  return result;\n}",
+    "solution": "function deepMergeObjects(base, override) {\n  function isPlainObject(val) {\n    return val !== null && typeof val === \"object\" && !Array.isArray(val);\n  }\n  function cloneValue(val) {\n    if (Array.isArray(val)) return val.map(cloneValue);\n    if (isPlainObject(val)) return deepMergeObjects({}, val);\n    return val;\n  }\n  const UNSAFE = new Set([\"__proto__\", \"constructor\", \"prototype\"]);\n  const result = {};\n  for (const [key, value] of Object.entries(base)) {\n    if (UNSAFE.has(key)) continue;\n    result[key] = cloneValue(value);\n  }\n  for (const [key, value] of Object.entries(override)) {\n    if (UNSAFE.has(key)) continue;\n    if (\n      Object.prototype.hasOwnProperty.call(result, key) &&\n      isPlainObject(result[key]) &&\n      isPlainObject(value)\n    ) {\n      result[key] = deepMergeObjects(result[key], value);\n    } else {\n      result[key] = cloneValue(value);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "base = { a: 1, cfg: { port: 80 } }, override = { cfg: { port: 443, ssl: true } }",
+      "columns": [
+        "key",
+        "both plain?",
+        "result[key]"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "both plain?": "only base",
+          "result[key]": "1"
+        },
+        {
+          "key": "cfg",
+          "both plain?": "yes (recurse)",
+          "result[key]": "{ port: 443, ssl: true }"
+        }
+      ]
+    },
+    "patternTag": "Recursive Deep Merge",
+    "patternExplanation": "Recursively merging plain objects while cloning arrays and blocking prototype-pollution keys produces a safe, immutable config merger.",
+    "estimatedMinutes": 14,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Visits and copies every property node across both input trees once.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "cfg": {
+              "host": "a",
+              "port": 80
+            }
+          },
+          {
+            "cfg": {
+              "port": 443,
+              "ssl": true
+            }
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "cfg": {
+            "host": "a",
+            "port": 443,
+            "ssl": true
+          }
+        },
+        "label": "merges nested plain objects recursively"
+      },
+      {
+        "input": [
+          {
+            "tags": [
+              "a",
+              "b"
+            ],
+            "flag": true,
+            "count": 5
+          },
+          {
+            "tags": [
+              "c"
+            ],
+            "flag": false,
+            "count": 0
+          }
+        ],
+        "expected": {
+          "tags": [
+            "c"
+          ],
+          "flag": false,
+          "count": 0
+        },
+        "label": "replaces arrays and overrides with falsy values"
+      },
+      {
+        "input": [
+          {
+            "nested": {
+              "a": 1
+            }
+          },
+          {
+            "nested": null
+          }
+        ],
+        "expected": {
+          "nested": null
+        },
+        "label": "null in override replaces nested object"
+      },
+      {
+        "input": [
+          {},
+          {}
+        ],
+        "expected": {},
+        "label": "two empty objects",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "cfg": {
+              "nested": {
+                "x": 1
+              }
+            }
+          },
+          {
+            "cfg": {
+              "nested": {
+                "y": 2
+              }
+            }
+          }
+        ],
+        "expected": true,
+        "label": "does not mutate either input object",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { const a = input[0], b = input[1]; const res = fn(a, b); return res.cfg !== a.cfg && res.cfg !== b.cfg && a.cfg.nested.y === undefined && b.cfg.nested.x === undefined && res.cfg.nested.x === 1 && res.cfg.nested.y === 2; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-deep-diff-status",
+    "title": "Objects: Diff Two Objects into Changes",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "diffObjects",
+    "description": "Given two plain objects `prev` and `next`, return a structured diff object `{ added, removed, updated }`:\n- `added`: keys only in `next`, mapped to their values in `next`.\n- `removed`: keys only in `prev`, mapped to their values in `prev`.\n- `updated`: keys in both whose values differ. If both values are plain objects, store the recursive diff (only if non-empty); otherwise store `{ from: prevVal, to: nextVal }`.\n\n**Example:**\n- Input: `{ a: 1, b: 2 }, { a: 1, b: 3, c: 4 }`\n- Output: `{ added: { c: 4 }, removed: {}, updated: { b: { from: 2, to: 3 } } }`",
+    "whatShouldHappen": [
+      "Initialize added = {}, removed = {}, updated = {}.",
+      "Check keys in prev: missing in next goes to removed; both plain objects recurse into updated only if non-empty; differing non-objects go to updated as { from, to }.",
+      "Check keys in next missing in prev and place them in added.",
+      "Return { added, removed, updated }."
+    ],
+    "starterCode": "function diffObjects(prev, next) {\n  // Your code here\n}",
+    "skeletonHint": "function diffObjects(prev, next) {\n  const added = {}, removed = {}, updated = {};\n  const isPlain = (v) => v !== null && typeof v === \"object\" && !Array.isArray(v);\n  for (const key of Object.keys(prev)) {\n    if (!Object.prototype.hasOwnProperty.call(next, key)) {\n      removed[key] = prev[key];\n    } else if (isPlain(prev[key]) && isPlain(next[key])) {\n      const sub = diffObjects(prev[key], next[key]);\n      if (Object.keys(sub.added).length || Object.keys(sub.removed).length || Object.keys(sub.updated).length) {\n        updated[key] = sub;\n      }\n    } else if (!Object.is(prev[key], next[key])) {\n      updated[key] = { from: prev[key], to: next[key] };\n    }\n  }\n  for (const key of Object.keys(next)) {\n    if (!Object.prototype.hasOwnProperty.call(prev, key)) added[key] = next[key];\n  }\n  return { added, removed, updated };\n}",
+    "solution": "function diffObjects(prev, next) {\n  function isPlainObject(val) {\n    return val !== null && typeof val === \"object\" && !Array.isArray(val);\n  }\n  function isEqual(a, b) {\n    if (Object.is(a, b)) return true;\n    if (Array.isArray(a) && Array.isArray(b)) {\n      if (a.length !== b.length) return false;\n      for (let i = 0; i < a.length; i++) {\n        if (!isEqual(a[i], b[i])) return false;\n      }\n      return true;\n    }\n    return false;\n  }\n  const added = {};\n  const removed = {};\n  const updated = {};\n  for (const key of Object.keys(prev)) {\n    if (!Object.prototype.hasOwnProperty.call(next, key)) {\n      removed[key] = prev[key];\n    } else if (isPlainObject(prev[key]) && isPlainObject(next[key])) {\n      const sub = diffObjects(prev[key], next[key]);\n      if (\n        Object.keys(sub.added).length > 0 ||\n        Object.keys(sub.removed).length > 0 ||\n        Object.keys(sub.updated).length > 0\n      ) {\n        updated[key] = sub;\n      }\n    } else if (!isEqual(prev[key], next[key])) {\n      updated[key] = { from: prev[key], to: next[key] };\n    }\n  }\n  for (const key of Object.keys(next)) {\n    if (!Object.prototype.hasOwnProperty.call(prev, key)) {\n      added[key] = next[key];\n    }\n  }\n  return { added, removed, updated };\n}",
+    "traceTable": {
+      "inputLabel": "prev = { a: 1, b: 2 }, next = { a: 1, b: 3, c: 4 }",
+      "columns": [
+        "key",
+        "bucket",
+        "entry"
+      ],
+      "rows": [
+        {
+          "key": "a",
+          "bucket": "(unchanged)",
+          "entry": "skipped"
+        },
+        {
+          "key": "b",
+          "bucket": "updated",
+          "entry": "{ from: 2, to: 3 }"
+        },
+        {
+          "key": "c",
+          "bucket": "added",
+          "entry": "4"
+        }
+      ]
+    },
+    "patternTag": "Structured Recursive Diff",
+    "patternExplanation": "Separating changes into added, removed, and updated buckets makes audit logs, state patches, and sync engines straightforward to inspect and apply.",
+    "estimatedMinutes": 15,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Traverses every key node across prev and next once and builds a diff proportional to the changed nodes.",
+    "tests": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 1,
+            "b": 3,
+            "c": 4
+          }
+        ],
+        "expected": {
+          "added": {
+            "c": 4
+          },
+          "removed": {},
+          "updated": {
+            "b": {
+              "from": 2,
+              "to": 3
+            }
+          }
+        },
+        "label": "tracks added and updated keys"
+      },
+      {
+        "input": [
+          {
+            "user": {
+              "name": "Ada",
+              "age": 30
+            },
+            "old": true
+          },
+          {
+            "user": {
+              "name": "Ada",
+              "age": 31
+            }
+          }
+        ],
+        "expected": {
+          "added": {},
+          "removed": {
+            "old": true
+          },
+          "updated": {
+            "user": {
+              "added": {},
+              "removed": {},
+              "updated": {
+                "age": {
+                  "from": 30,
+                  "to": 31
+                }
+              }
+            }
+          }
+        },
+        "label": "recursively diffs nested plain objects"
+      },
+      {
+        "input": [
+          {
+            "a": {
+              "x": 1
+            },
+            "b": [
+              1,
+              2
+            ]
+          },
+          {
+            "a": {
+              "x": 1
+            },
+            "b": [
+              1,
+              2
+            ]
+          }
+        ],
+        "expected": {
+          "added": {},
+          "removed": {},
+          "updated": {}
+        },
+        "label": "equal nested object and array produce empty diff"
+      },
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": false
+          },
+          {
+            "a": false,
+            "b": 0,
+            "c": null
+          }
+        ],
+        "expected": {
+          "added": {
+            "c": null
+          },
+          "removed": {},
+          "updated": {
+            "a": {
+              "from": 0,
+              "to": false
+            },
+            "b": {
+              "from": false,
+              "to": 0
+            }
+          }
+        },
+        "label": "handles falsy and null differences strictly",
+        "hidden": true
+      },
+      {
+        "input": [
+          {},
+          {}
+        ],
+        "expected": {
+          "added": {},
+          "removed": {},
+          "updated": {}
+        },
+        "label": "two empty objects",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-obj-sanitize-record-schema",
+    "title": "Objects: Sanitize Record Against Schema",
+    "type": "coding",
+    "category": "object-loops",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sanitizeRecord",
+    "description": "Given an untrusted `record` object and a `defaults` schema object, return a **new** object containing **only** the own keys defined in `defaults`:\n- If a key is missing in `record` or its value is `null`/`undefined` or has a different `typeof` than `defaults[key]`, use `defaults[key]`.\n- If the value is a string, trim surrounding whitespace; if the trimmed string is `\"\"`, use `defaults[key]`.\n- Otherwise keep the value (preserving `0` and `false`).\n\n**Example:**\n- Input: `{ name: \"  Ada  \", age: \"25\", active: false, hack: 1 }, { name: \"Anon\", age: 0, active: true }`\n- Output: `{ name: \"Ada\", age: 0, active: false }`",
+    "whatShouldHappen": [
+      "Iterate over Object.entries(defaults) so extra untrusted keys are automatically dropped.",
+      "Check if record owns key; validate non-nullish and matching typeof with defaultValue.",
+      "For strings, trim and fall back to defaultValue if empty.",
+      "Store validated value in result and return it."
+    ],
+    "starterCode": "function sanitizeRecord(record, defaults) {\n  // Your code here\n}",
+    "skeletonHint": "function sanitizeRecord(record, defaults) {\n  const result = {};\n  for (const [key, fallback] of Object.entries(defaults)) {\n    if (!Object.prototype.hasOwnProperty.call(record, key)) {\n      result[key] = fallback;\n      continue;\n    }\n    const val = record[key];\n    if (val === null || val === undefined || typeof val !== typeof fallback) {\n      result[key] = fallback;\n    } else if (typeof val === \"string\") {\n      const trimmed = val.trim();\n      result[key] = trimmed === \"\" ? fallback : trimmed;\n    } else {\n      result[key] = val;\n    }\n  }\n  return result;\n}",
+    "solution": "function sanitizeRecord(record, defaults) {\n  const result = {};\n  for (const [key, fallback] of Object.entries(defaults)) {\n    if (!Object.prototype.hasOwnProperty.call(record, key)) {\n      result[key] = fallback;\n      continue;\n    }\n    const val = record[key];\n    if (val === null || val === undefined || typeof val !== typeof fallback) {\n      result[key] = fallback;\n    } else if (typeof val === \"string\") {\n      const trimmed = val.trim();\n      result[key] = trimmed === \"\" ? fallback : trimmed;\n    } else {\n      result[key] = val;\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "record = { name: \"  Ada  \", age: \"25\", hack: 1 }, defaults = { name: \"Anon\", age: 0 }",
+      "columns": [
+        "default key",
+        "record value",
+        "sanitized"
+      ],
+      "rows": [
+        {
+          "default key": "name",
+          "record value": "\"  Ada  \"",
+          "sanitized": "\"Ada\""
+        },
+        {
+          "default key": "age",
+          "record value": "\"25\" (type mismatch)",
+          "sanitized": "0"
+        },
+        {
+          "default key": "hack",
+          "record value": "(not in defaults)",
+          "sanitized": "dropped"
+        }
+      ]
+    },
+    "patternTag": "Schema Sanitization",
+    "patternExplanation": "Driving sanitization from the defaults schema simultaneously whitelists keys, trims strings, rejects type mismatches, and fills missing fields in one linear pass.",
+    "estimatedMinutes": 10,
+    "optimalTimeComplexity": "O(m)",
+    "optimalSpaceComplexity": "O(m)",
+    "complexityExplanation": "Iterates only over the m keys defined in defaults, ignoring extra keys on the untrusted record.",
+    "tests": [
+      {
+        "input": [
+          {
+            "name": "  Ada  ",
+            "age": "25",
+            "active": false,
+            "hack": 1
+          },
+          {
+            "name": "Anon",
+            "age": 0,
+            "active": true
+          }
+        ],
+        "expected": {
+          "name": "Ada",
+          "age": 0,
+          "active": false
+        },
+        "label": "trims string, drops extra key, falls back on type mismatch, keeps false"
+      },
+      {
+        "input": [
+          {
+            "title": "   ",
+            "count": 0,
+            "score": null
+          },
+          {
+            "title": "Untitled",
+            "count": 10,
+            "score": 50
+          }
+        ],
+        "expected": {
+          "title": "Untitled",
+          "count": 0,
+          "score": 50
+        },
+        "label": "blank string and null fall back while 0 is kept"
+      },
+      {
+        "input": [
+          {},
+          {
+            "name": "Guest",
+            "role": "viewer"
+          }
+        ],
+        "expected": {
+          "name": "Guest",
+          "role": "viewer"
+        },
+        "label": "empty record gets full defaults"
+      },
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {}
+        ],
+        "expected": {},
+        "label": "empty schema returns empty object",
+        "hidden": true
+      },
+      {
+        "input": [
+          {
+            "bio": "  hello  ",
+            "verified": false,
+            "points": 0
+          },
+          {
+            "bio": "n/a",
+            "verified": true,
+            "points": 1,
+            "role": "user"
+          }
+        ],
+        "expected": {
+          "bio": "hello",
+          "verified": false,
+          "points": 0,
+          "role": "user"
+        },
+        "label": "mix of trimmed, falsy, and missing default fields",
+        "hidden": true
+      }
+    ]
+  }
+]

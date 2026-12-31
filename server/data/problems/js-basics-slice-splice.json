@@ -1,0 +1,2182 @@
+[
+  {
+    "id": "jsb-ss-drop-last-n",
+    "title": "Slice: Drop Last N Items",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "dropLastN",
+    "description": "Write a function `dropLastN(arr, n)` that returns a **new array** containing all elements of `arr` except the last `n` elements, without mutating `arr`.\n\n**Watch out for `n = 0`!** Calling `arr.slice(0, -0)` evaluates to `arr.slice(0, 0)` and returns `[]` instead of a copy.\n\n**Example:**\n- `dropLastN([1, 2, 3, 4], 2)` → `[1, 2]`\n- `dropLastN([1, 2, 3], 0)` → `[1, 2, 3]`",
+    "whatShouldHappen": [
+      "If n is less than or equal to 0, return a shallow copy using arr.slice().",
+      "If n is greater than or equal to arr.length, return an empty array [].",
+      "Otherwise, return arr.slice(0, -n)."
+    ],
+    "starterCode": "function dropLastN(arr, n) {\n  // Your code here\n}",
+    "skeletonHint": "function dropLastN(arr, n) {\n  if (n <= 0) return arr.slice();\n  if (n >= arr.length) return [];\n  return arr.slice(0, ____);\n}",
+    "solution": "function dropLastN(arr, n) {\n  if (n <= 0) return arr.slice();\n  if (n >= arr.length) return [];\n  return arr.slice(0, -n);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4], n = 2",
+      "columns": ["n", "sliceArgs", "result"],
+      "rows": [
+        { "n": 2, "sliceArgs": "(0, -2)", "result": "[1, 2]" },
+        { "n": 0, "sliceArgs": "()", "result": "[1, 2, 3, 4]" },
+        { "n": 5, "sliceArgs": "guard", "result": "[]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Guarding `n <= 0` prevents the classic `slice(0, -0)` bug where `-0` becomes `0` and drops the entire array.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies up to n elements into a newly allocated array without modifying the original.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4], 2],
+        "expected": [1, 2],
+        "label": "drop last 2 elements"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [1, 2, 3],
+        "label": "n is zero (avoid -0 gotcha)"
+      },
+      {
+        "input": [[1, 2], 5],
+        "expected": [],
+        "label": "n exceeds length"
+      },
+      {
+        "input": [[], 2],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [[10, 20, 30], -2],
+        "expected": [10, 20, 30],
+        "label": "negative n returns copy",
+        "hidden": true
+      },
+      {
+        "input": [[10, 20, 30], 1],
+        "expected": { "result": [10, 20], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-get-second-half",
+    "title": "Slice: Get Second Half",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "getSecondHalf",
+    "description": "Write a function `getSecondHalf(arr)` that returns a new array containing the second half of `arr`, starting at index `Math.ceil(arr.length / 2)`.\n\nWhen `arr` has an odd length, the middle element belongs to the first half so the two halves do not overlap.\n\n**Example:**\n- `getSecondHalf([1, 2, 3, 4])` → `[3, 4]`\n- `getSecondHalf([1, 2, 3, 4, 5])` → `[4, 5]`",
+    "whatShouldHappen": [
+      "Compute start = Math.ceil(arr.length / 2).",
+      "Call arr.slice(start) to extract from start to the end.",
+      "Return the new array."
+    ],
+    "starterCode": "function getSecondHalf(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function getSecondHalf(arr) {\n  return arr.slice(Math.ceil(____ / 2));\n}",
+    "solution": "function getSecondHalf(arr) {\n  return arr.slice(Math.ceil(arr.length / 2));\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5]",
+      "columns": ["length", "start", "result"],
+      "rows": [
+        { "length": 4, "start": 2, "result": "[3, 4]" },
+        { "length": 5, "start": 3, "result": "[4, 5]" },
+        { "length": 1, "start": 1, "result": "[]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Calling `.slice(start)` with a single argument copies everything from `start` through the end of the array.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Allocates and copies half of the input array elements into a new array.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4]],
+        "expected": [3, 4],
+        "label": "even length array"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5]],
+        "expected": [4, 5],
+        "label": "odd length array"
+      },
+      {
+        "input": [[10, 20]],
+        "expected": [20],
+        "label": "two elements"
+      },
+      {
+        "input": [[42]],
+        "expected": [],
+        "label": "single element",
+        "hidden": true
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-trim-both-ends",
+    "title": "Slice: Trim K From Both Ends",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "trimBothEnds",
+    "description": "Write a function `trimBothEnds(arr, k)` that returns a **new array** with `k` elements removed from the beginning and `k` elements removed from the end of `arr`.\n\nIf `k <= 0`, return a shallow copy. If `2 * k >= arr.length`, return `[]`.\n\n**Example:**\n- `trimBothEnds([1, 2, 3, 4, 5], 1)` → `[2, 3, 4]`\n- `trimBothEnds([1, 2, 3, 4], 2)` → `[]`",
+    "whatShouldHappen": [
+      "Return arr.slice() if k is less than or equal to 0.",
+      "Return [] if 2 * k is greater than or equal to arr.length.",
+      "Otherwise return arr.slice(k, -k)."
+    ],
+    "starterCode": "function trimBothEnds(arr, k) {\n  // Your code here\n}",
+    "skeletonHint": "function trimBothEnds(arr, k) {\n  if (k <= 0) return arr.slice();\n  if (k * 2 >= arr.length) return [];\n  return arr.slice(____, ____);\n}",
+    "solution": "function trimBothEnds(arr, k) {\n  if (k <= 0) return arr.slice();\n  if (k * 2 >= arr.length) return [];\n  return arr.slice(k, -k);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5, 6], k = 2",
+      "columns": ["k", "sliceRange", "result"],
+      "rows": [
+        { "k": 1, "sliceRange": "(1, -1)", "result": "[2, 3, 4, 5]" },
+        { "k": 2, "sliceRange": "(2, -2)", "result": "[3, 4]" },
+        { "k": 3, "sliceRange": "guard", "result": "[]" }
+      ]
+    },
+    "patternTag": "Negative Indexing",
+    "patternExplanation": "Pairing a positive start index with a negative end index symmetrically trims elements from both sides in one `.slice()` call.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies the remaining middle subarray of length n - 2k into a new array.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 1],
+        "expected": [2, 3, 4],
+        "label": "trim 1 from each end"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5, 6], 2],
+        "expected": [3, 4],
+        "label": "trim 2 from each end"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [1, 2, 3],
+        "label": "k is zero"
+      },
+      {
+        "input": [[1, 2, 3, 4], 2],
+        "expected": [],
+        "label": "exact full trim",
+        "hidden": true
+      },
+      {
+        "input": [[], 1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3, 4], 1],
+        "expected": { "result": [2, 3], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-single-item-from-end",
+    "title": "Slice: Single Item From End",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "nthFromEnd",
+    "description": "Write a function `nthFromEnd(arr, offset)` that uses `.slice()` with a negative index to return the element that is `offset` positions from the end (`1` = last element, `2` = second-to-last, etc.).\n\nReturn `null` if `offset <= 0` or `offset > arr.length`.\n\n**Example:**\n- `nthFromEnd(['a', 'b', 'c', 'd'], 1)` → `'d'`\n- `nthFromEnd(['a', 'b', 'c', 'd'], 3)` → `'b'`\n- `nthFromEnd([10, 20], 3)` → `null`",
+    "whatShouldHappen": [
+      "Guard against out-of-bounds offsets (offset <= 0 or offset > arr.length) and return null.",
+      "Call arr.slice(-offset) to grab the tail starting at the target element.",
+      "Return index [0] of that sliced array."
+    ],
+    "starterCode": "function nthFromEnd(arr, offset) {\n  // Your code here\n}",
+    "skeletonHint": "function nthFromEnd(arr, offset) {\n  if (offset <= 0 || offset > arr.length) return null;\n  return arr.slice(____)[0];\n}",
+    "solution": "function nthFromEnd(arr, offset) {\n  if (offset <= 0 || offset > arr.length) return null;\n  return arr.slice(-offset)[0];\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], offset = 2",
+      "columns": ["offset", "arr.slice(-offset)", "result"],
+      "rows": [
+        { "offset": 1, "arr.slice(-offset)": "['d']", "result": "'d'" },
+        { "offset": 2, "arr.slice(-offset)": "['c', 'd']", "result": "'c'" },
+        { "offset": 5, "arr.slice(-offset)": "guard", "result": "null" }
+      ]
+    },
+    "patternTag": "Negative Indexing",
+    "patternExplanation": "Negative offsets in `.slice()` count backward from `arr.length`, returning the target item at index `0` of the sliced tail.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Because `.slice(-offset)` copies `offset` elements, worst-case time and space are O(n) when `offset === arr.length`.",
+    "tests": [
+      {
+        "input": [["a", "b", "c", "d"], 1],
+        "expected": "d",
+        "label": "last element"
+      },
+      {
+        "input": [["a", "b", "c", "d"], 3],
+        "expected": "b",
+        "label": "third from end"
+      },
+      {
+        "input": [[10, 20], 2],
+        "expected": 10,
+        "label": "offset equals length"
+      },
+      {
+        "input": [[10, 20], 3],
+        "expected": null,
+        "label": "offset exceeds length",
+        "hidden": true
+      },
+      {
+        "input": [[10, 20], 0],
+        "expected": null,
+        "label": "offset is zero",
+        "hidden": true
+      },
+      {
+        "input": [[], 1],
+        "expected": null,
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-tail-from-index",
+    "title": "Slice: Extract From Index to End",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "tailFromIndex",
+    "description": "Write a function `tailFromIndex(arr, index)` that returns a **new array** containing all elements from `index` through the end of `arr` using `.slice()`.\n\nNegative indices count from the end, and out-of-bounds indices are naturally clamped by `.slice()`.\n\n**Example:**\n- `tailFromIndex([10, 20, 30, 40], 2)` → `[30, 40]`\n- `tailFromIndex([10, 20, 30, 40], -2)` → `[30, 40]`",
+    "whatShouldHappen": [
+      "Pass index directly to arr.slice(index).",
+      "Return the resulting new array."
+    ],
+    "starterCode": "function tailFromIndex(arr, index) {\n  // Your code here\n}",
+    "skeletonHint": "function tailFromIndex(arr, index) {\n  return arr.slice(____);\n}",
+    "solution": "function tailFromIndex(arr, index) {\n  return arr.slice(index);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [10, 20, 30, 40]",
+      "columns": ["index", "normalizedStart", "result"],
+      "rows": [
+        { "index": 2, "normalizedStart": 2, "result": "[30, 40]" },
+        { "index": -2, "normalizedStart": 2, "result": "[30, 40]" },
+        { "index": -10, "normalizedStart": 0, "result": "[10, 20, 30, 40]" },
+        { "index": 5, "normalizedStart": 4, "result": "[]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "`.slice(index)` automatically normalizes negative indices and clamps values below `0` or above `arr.length`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies up to n elements into a newly allocated array.",
+    "tests": [
+      {
+        "input": [[10, 20, 30, 40], 2],
+        "expected": [30, 40],
+        "label": "positive start index"
+      },
+      {
+        "input": [[10, 20, 30, 40], -2],
+        "expected": [30, 40],
+        "label": "negative start index"
+      },
+      {
+        "input": [[10, 20, 30], 0],
+        "expected": [10, 20, 30],
+        "label": "from index zero"
+      },
+      {
+        "input": [[10, 20, 30], 5],
+        "expected": [],
+        "label": "index past end",
+        "hidden": true
+      },
+      {
+        "input": [[10, 20, 30], -10],
+        "expected": [10, 20, 30],
+        "label": "large negative index clamps to 0",
+        "hidden": true
+      },
+      {
+        "input": [[], -1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-inclusive-range-extract",
+    "title": "Slice: Inclusive Range Extract",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sliceInclusive",
+    "description": "JavaScript's `.slice(start, end)` is **end-exclusive**. Write a function `sliceInclusive(arr, start, end)` that returns elements from `start` through `end` **inclusive**.\n\nSupport negative indices (counting from the end). Clamp out-of-bounds indices safely, and return `[]` if `arr` is empty or the normalized `start > end`.\n\n**Example:**\n- `sliceInclusive([1, 2, 3, 4, 5], 1, 3)` → `[2, 3, 4]`\n- `sliceInclusive(['a', 'b', 'c', 'd'], -3, -1)` → `['b', 'c', 'd']`",
+    "whatShouldHappen": [
+      "Normalize negative start and end indices relative to arr.length.",
+      "Clamp start to at least 0 and end to at most arr.length - 1.",
+      "Return [] if the array is empty or normalized start > end.",
+      "Return arr.slice(s, e + 1)."
+    ],
+    "starterCode": "function sliceInclusive(arr, start, end) {\n  // Your code here\n}",
+    "skeletonHint": "function sliceInclusive(arr, start, end) {\n  const len = arr.length;\n  if (len === 0) return [];\n  const s = Math.max(0, start < 0 ? len + start : start);\n  const e = Math.min(len - 1, end < 0 ? len + end : end);\n  if (s > e) return [];\n  return arr.slice(s, ____);\n}",
+    "solution": "function sliceInclusive(arr, start, end) {\n  const len = arr.length;\n  if (len === 0) return [];\n  const s = Math.max(0, start < 0 ? len + start : start);\n  const e = Math.min(len - 1, end < 0 ? len + end : end);\n  if (s > e || s >= len || e < 0) return [];\n  return arr.slice(s, e + 1);\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], start = -3, end = -1",
+      "columns": ["s", "e", "e + 1", "result"],
+      "rows": [
+        { "s": 1, "e": 3, "e + 1": 4, "result": "['b', 'c', 'd']" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Normalizing negative bounds before adding `1` avoids the bug where `-1 + 1` becomes `0` and breaks `.slice()`.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies at most n elements inside the inclusive range into a new array.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 1, 3],
+        "expected": [2, 3, 4],
+        "label": "positive inclusive range"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5], 0, 0],
+        "expected": [1],
+        "label": "single index range"
+      },
+      {
+        "input": [["a", "b", "c", "d"], -3, -1],
+        "expected": ["b", "c", "d"],
+        "label": "negative range ending at -1"
+      },
+      {
+        "input": [[1, 2, 3], 2, 1],
+        "expected": [],
+        "label": "start greater than end",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 1, 99],
+        "expected": [2, 3],
+        "label": "end clamped to array length",
+        "hidden": true
+      },
+      {
+        "input": [[], 0, 2],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-splice-return-deleted",
+    "title": "Splice: Return Deleted Elements",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "deleteAndReturnRemoved",
+    "description": "Write a function `deleteAndReturnRemoved(arr, start, count)` that removes `count` elements from `arr` starting at `start` using `.splice()`, and returns the **array of removed elements** (not the remaining array).\n\nIf `count <= 0`, do not remove anything and return `[]`.\n\n**Example:**\n- `deleteAndReturnRemoved(['a', 'b', 'c', 'd'], 1, 2)` → `['b', 'c']`\n- `deleteAndReturnRemoved([1, 2, 3, 4], -2, 2)` → `[3, 4]`",
+    "whatShouldHappen": [
+      "If count <= 0, return [] without modifying arr.",
+      "Call arr.splice(start, count).",
+      "Directly return the array that .splice() returns."
+    ],
+    "starterCode": "function deleteAndReturnRemoved(arr, start, count) {\n  // Your code here\n}",
+    "skeletonHint": "function deleteAndReturnRemoved(arr, start, count) {\n  if (count <= 0) return [];\n  return arr.splice(____, ____);\n}",
+    "solution": "function deleteAndReturnRemoved(arr, start, count) {\n  if (count <= 0) return [];\n  return arr.splice(start, count);\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], start = 1, count = 2",
+      "columns": ["returnValue", "remainingArr"],
+      "rows": [
+        { "returnValue": "['b', 'c']", "remainingArr": "['a', 'd']" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "`.splice()` mutates the target array in place while returning a brand-new array containing the deleted items.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Shifting trailing elements takes O(n) time, and the returned array holds up to n deleted items.",
+    "tests": [
+      {
+        "input": [["a", "b", "c", "d"], 1, 2],
+        "expected": ["b", "c"],
+        "label": "delete two from middle"
+      },
+      {
+        "input": [[10, 20, 30], 0, 1],
+        "expected": [10],
+        "label": "delete first element"
+      },
+      {
+        "input": [[1, 2, 3, 4], -2, 2],
+        "expected": [3, 4],
+        "label": "delete with negative start"
+      },
+      {
+        "input": [[1, 2, 3], 1, 0],
+        "expected": [],
+        "label": "zero count deletes nothing",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 5, 2],
+        "expected": [],
+        "label": "start beyond array length",
+        "hidden": true
+      },
+      {
+        "input": [[], 0, 3],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-splice-append-items",
+    "title": "Splice: Append Items at End",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "appendViaSplice",
+    "description": "Write a function `appendViaSplice(arr, items)` that appends all elements of `items` to the end of `arr` **in place** using `.splice()`, and returns the modified `arr`.\n\n**Example:**\n- `appendViaSplice([1, 2], [3, 4])` → `[1, 2, 3, 4]`\n- `appendViaSplice([], ['a', 'b'])` → `['a', 'b']`",
+    "whatShouldHappen": [
+      "Call arr.splice(arr.length, 0, ...items) to insert at the end with 0 deletions.",
+      "Return the mutated arr."
+    ],
+    "starterCode": "function appendViaSplice(arr, items) {\n  // Your code here\n}",
+    "skeletonHint": "function appendViaSplice(arr, items) {\n  arr.splice(arr.length, 0, ____);\n  return arr;\n}",
+    "solution": "function appendViaSplice(arr, items) {\n  arr.splice(arr.length, 0, ...items);\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2], items = [3, 4]",
+      "columns": ["start", "deleteCount", "inserted", "result"],
+      "rows": [
+        { "start": 2, "deleteCount": 0, "inserted": "3, 4", "result": "[1, 2, 3, 4]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Setting `start = arr.length` and `deleteCount = 0` lets `.splice()` act as a multi-element in-place append.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(m)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Appending m items at the end requires no element shifts and modifies `arr` in place.",
+    "tests": [
+      {
+        "input": [[1, 2], [3, 4]],
+        "expected": [1, 2, 3, 4],
+        "label": "append multiple numbers"
+      },
+      {
+        "input": [[], ["a", "b"]],
+        "expected": ["a", "b"],
+        "label": "append to empty array"
+      },
+      {
+        "input": [[1, 2, 3], []],
+        "expected": [1, 2, 3],
+        "label": "append empty items"
+      },
+      {
+        "input": [["x"], ["y"]],
+        "expected": ["x", "y"],
+        "label": "single element arrays",
+        "hidden": true
+      },
+      {
+        "input": [[], []],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-splice-prepend-items",
+    "title": "Splice: Prepend Items at Start",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "prependViaSplice",
+    "description": "Write a function `prependViaSplice(arr, items)` that inserts all elements of `items` at the **beginning** of `arr` in place using `.splice()`, keeping their original order, and returns the modified `arr`.\n\n**Example:**\n- `prependViaSplice([3, 4], [1, 2])` → `[1, 2, 3, 4]`\n- `prependViaSplice([], ['a', 'b'])` → `['a', 'b']`",
+    "whatShouldHappen": [
+      "Call arr.splice(0, 0, ...items) to insert at index 0 with 0 deletions.",
+      "Return the mutated arr."
+    ],
+    "starterCode": "function prependViaSplice(arr, items) {\n  // Your code here\n}",
+    "skeletonHint": "function prependViaSplice(arr, items) {\n  arr.splice(0, 0, ____);\n  return arr;\n}",
+    "solution": "function prependViaSplice(arr, items) {\n  arr.splice(0, 0, ...items);\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [3, 4], items = [1, 2]",
+      "columns": ["start", "deleteCount", "inserted", "result"],
+      "rows": [
+        { "start": 0, "deleteCount": 0, "inserted": "1, 2", "result": "[1, 2, 3, 4]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Calling `arr.splice(0, 0, ...items)` shifts existing elements right once and preserves the order of `items`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Existing n elements shift right once to make room for m prepended items in place.",
+    "tests": [
+      {
+        "input": [[3, 4], [1, 2]],
+        "expected": [1, 2, 3, 4],
+        "label": "prepend two numbers"
+      },
+      {
+        "input": [[], ["a", "b"]],
+        "expected": ["a", "b"],
+        "label": "prepend to empty array"
+      },
+      {
+        "input": [[1, 2], []],
+        "expected": [1, 2],
+        "label": "prepend empty list"
+      },
+      {
+        "input": [["z"], ["x", "y"]],
+        "expected": ["x", "y", "z"],
+        "label": "preserves order of items",
+        "hidden": true
+      },
+      {
+        "input": [[], []],
+        "expected": [],
+        "label": "both empty",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-splice-truncate-start",
+    "title": "Splice: Truncate First N Items",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "truncateStart",
+    "description": "Write a function `truncateStart(arr, n)` that mutates `arr` **in place** using `.splice()` to remove the first `n` elements, and returns the modified `arr`.\n\nIf `n <= 0`, leave `arr` unchanged.\n\n**Example:**\n- `truncateStart([1, 2, 3, 4], 2)` → `[3, 4]`\n- `truncateStart([1, 2], 5)` → `[]`",
+    "whatShouldHappen": [
+      "Return arr immediately if n <= 0.",
+      "Call arr.splice(0, n) to remove the leading items in place.",
+      "Return arr."
+    ],
+    "starterCode": "function truncateStart(arr, n) {\n  // Your code here\n}",
+    "skeletonHint": "function truncateStart(arr, n) {\n  if (n <= 0) return arr;\n  arr.splice(0, ____);\n  return arr;\n}",
+    "solution": "function truncateStart(arr, n) {\n  if (n <= 0) return arr;\n  arr.splice(0, n);\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4], n = 2",
+      "columns": ["removed", "remainingArr"],
+      "rows": [
+        { "removed": "[1, 2]", "remainingArr": "[3, 4]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Calling `.splice(0, n)` drops up to `n` leading elements in place; `.splice()` safely clamps if `n > arr.length`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Shifts remaining elements left inside the original array with no extra output buffer.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4], 2],
+        "expected": [3, 4],
+        "label": "remove first two"
+      },
+      {
+        "input": [["a", "b", "c"], 0],
+        "expected": ["a", "b", "c"],
+        "label": "n is zero"
+      },
+      {
+        "input": [[1, 2], 5],
+        "expected": [],
+        "label": "n exceeds length"
+      },
+      {
+        "input": [[1, 2, 3], -2],
+        "expected": [1, 2, 3],
+        "label": "negative n leaves array unchanged",
+        "hidden": true
+      },
+      {
+        "input": [[], 3],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-with-update-last",
+    "title": "Immutable Edit: Update Last Element",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "updateLast",
+    "description": "Write a function `updateLast(arr, value)` that returns a **new array** with its last element replaced by `value`, without mutating `arr`.\n\nIf `arr` is empty, return `[]`. Try using ES2023 `.with(-1, value)` (or `.slice(0, -1)` with spread).\n\n**Example:**\n- `updateLast([1, 2, 3], 99)` → `[1, 2, 99]`\n- `updateLast([], 5)` → `[]`",
+    "whatShouldHappen": [
+      "If arr.length === 0, return [].",
+      "Return arr.with(-1, value) to create a copy with the last element replaced."
+    ],
+    "starterCode": "function updateLast(arr, value) {\n  // Your code here\n}",
+    "skeletonHint": "function updateLast(arr, value) {\n  if (arr.length === 0) return [];\n  return arr.with(____, ____);\n}",
+    "solution": "function updateLast(arr, value) {\n  if (arr.length === 0) return [];\n  return arr.with(-1, value);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3], value = 99",
+      "columns": ["call", "original", "result"],
+      "rows": [
+        { "call": "arr.with(-1, 99)", "original": "[1, 2, 3]", "result": "[1, 2, 99]" }
+      ]
+    },
+    "patternTag": "Immutable Edit",
+    "patternExplanation": "`.with(index, value)` supports negative indices and returns a shallow copy with one slot updated without mutating the source array.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Allocates a shallow copy of all n elements with the final element replaced.",
+    "tests": [
+      {
+        "input": [[1, 2, 3], 99],
+        "expected": [1, 2, 99],
+        "label": "replace last number"
+      },
+      {
+        "input": [["a"], "z"],
+        "expected": ["z"],
+        "label": "single element array"
+      },
+      {
+        "input": [[], 5],
+        "expected": [],
+        "label": "empty array returns []"
+      },
+      {
+        "input": [[true, false], true],
+        "expected": [true, true],
+        "label": "replace boolean value",
+        "hidden": true
+      },
+      {
+        "input": [[10, 20, 30], 40],
+        "expected": { "result": [10, 20, 40], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-copywithin-repeat-pair",
+    "title": "CopyWithin: Repeat Prefix Pair",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "repeatFirstPair",
+    "description": "Write a function `repeatFirstPair(arr)` that copies the first **two** elements of `arr` onto its last **two** positions **in place** using `.copyWithin()`, keeping `arr.length` unchanged, and returns `arr`.\n\nIf `arr.length < 2`, return `arr` unchanged.\n\n**Example:**\n- `repeatFirstPair([1, 2, 3, 4, 5])` → `[1, 2, 3, 1, 2]`\n- `repeatFirstPair([10, 20, 30])` → `[10, 10, 20]`",
+    "whatShouldHappen": [
+      "If arr.length < 2, return arr as is.",
+      "Call arr.copyWithin(-2, 0, 2) to copy indices [0, 2) to the last two slots.",
+      "Return arr."
+    ],
+    "starterCode": "function repeatFirstPair(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function repeatFirstPair(arr) {\n  if (arr.length < 2) return arr;\n  return arr.copyWithin(-2, ____, ____);\n}",
+    "solution": "function repeatFirstPair(arr) {\n  if (arr.length < 2) return arr;\n  return arr.copyWithin(-2, 0, 2);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [10, 20, 30]",
+      "columns": ["target", "sourceRange", "result"],
+      "rows": [
+        { "target": "1 (-2)", "sourceRange": "[0, 2) -> [10, 20]", "result": "[10, 10, 20]" }
+      ]
+    },
+    "patternTag": "CopyWithin",
+    "patternExplanation": "`.copyWithin()` safely handles overlapping source and destination regions without allocating a separate array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Copies at most 2 elements in place without changing array length.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5]],
+        "expected": [1, 2, 3, 1, 2],
+        "label": "five element array"
+      },
+      {
+        "input": [["a", "b", "c", "d"]],
+        "expected": ["a", "b", "a", "b"],
+        "label": "four element string array"
+      },
+      {
+        "input": [[10, 20, 30]],
+        "expected": [10, 10, 20],
+        "label": "overlapping copy on length 3"
+      },
+      {
+        "input": [[7, 8]],
+        "expected": [7, 8],
+        "label": "length 2 stays identical",
+        "hidden": true
+      },
+      {
+        "input": [[9]],
+        "expected": [9],
+        "label": "single element unchanged",
+        "hidden": true
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-centered-slice",
+    "title": "Slice: Centered Window of Size K",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "centeredSlice",
+    "description": "Write a function `centeredSlice(arr, k)` that returns a new array of `k` elements centered inside `arr`.\n\nCompute `start = Math.floor((arr.length - k) / 2)`. If `k <= 0` or `arr` is empty, return `[]`. If `k >= arr.length`, return a shallow copy of `arr`.\n\n**Example:**\n- `centeredSlice([1, 2, 3, 4, 5], 3)` → `[2, 3, 4]`\n- `centeredSlice([1, 2, 3, 4], 3)` → `[1, 2, 3]`",
+    "whatShouldHappen": [
+      "Return [] if k <= 0 or arr.length === 0.",
+      "Return arr.slice() if k >= arr.length.",
+      "Compute start = Math.floor((arr.length - k) / 2) and return arr.slice(start, start + k)."
+    ],
+    "starterCode": "function centeredSlice(arr, k) {\n  // Your code here\n}",
+    "skeletonHint": "function centeredSlice(arr, k) {\n  if (k <= 0 || arr.length === 0) return [];\n  if (k >= arr.length) return arr.slice();\n  const start = Math.floor((arr.length - k) / 2);\n  return arr.slice(start, ____);\n}",
+    "solution": "function centeredSlice(arr, k) {\n  if (k <= 0 || arr.length === 0) return [];\n  if (k >= arr.length) return arr.slice();\n  const start = Math.floor((arr.length - k) / 2);\n  return arr.slice(start, start + k);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5, 6], k = 2",
+      "columns": ["length", "k", "start", "result"],
+      "rows": [
+        { "length": 6, "k": 2, "start": 2, "result": "[3, 4]" },
+        { "length": 5, "k": 3, "start": 1, "result": "[2, 3, 4]" },
+        { "length": 4, "k": 3, "start": 0, "result": "[1, 2, 3]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Centering a fixed-width window places `(length - k) / 2` elements to the left, floored when parity differs.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(k)",
+    "optimalSpaceComplexity": "O(k)",
+    "complexityExplanation": "Copies exactly k elements (clamped to n) into a new array.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 3],
+        "expected": [2, 3, 4],
+        "label": "odd length, odd window"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5, 6], 2],
+        "expected": [3, 4],
+        "label": "even length, even window"
+      },
+      {
+        "input": [[1, 2, 3, 4], 3],
+        "expected": [1, 2, 3],
+        "label": "mismatched parity rounds left"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [],
+        "label": "window size zero",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 10],
+        "expected": [1, 2, 3],
+        "label": "k exceeds array length",
+        "hidden": true
+      },
+      {
+        "input": [[], 2],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-split-at-index",
+    "title": "Slice: Split Array at Index",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "splitAtIndex",
+    "description": "Write a function `splitAtIndex(arr, index)` that splits `arr` immutably into two arrays `[left, right]` at `index`.\n\nSupport negative indices (counting from the end) and clamp out-of-bounds indices to `[0, arr.length]`.\n\n**Example:**\n- `splitAtIndex([1, 2, 3, 4], 2)` → `[[1, 2], [3, 4]]`\n- `splitAtIndex(['a', 'b', 'c', 'd'], -1)` → `[['a', 'b', 'c'], ['d']]`",
+    "whatShouldHappen": [
+      "Convert negative index using arr.length + index.",
+      "Clamp the split index into [0, arr.length].",
+      "Return [arr.slice(0, cut), arr.slice(cut)]."
+    ],
+    "starterCode": "function splitAtIndex(arr, index) {\n  // Your code here\n}",
+    "skeletonHint": "function splitAtIndex(arr, index) {\n  const raw = index < 0 ? arr.length + index : index;\n  const cut = Math.max(0, Math.min(arr.length, raw));\n  return [arr.slice(0, cut), arr.slice(____)];\n}",
+    "solution": "function splitAtIndex(arr, index) {\n  const raw = index < 0 ? arr.length + index : index;\n  const cut = Math.max(0, Math.min(arr.length, raw));\n  return [arr.slice(0, cut), arr.slice(cut)];\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd']",
+      "columns": ["index", "cut", "result"],
+      "rows": [
+        { "index": 2, "cut": 2, "result": "[['a', 'b'], ['c', 'd']]" },
+        { "index": -1, "cut": 3, "result": "[['a', 'b', 'c'], ['d']]" },
+        { "index": 10, "cut": 4, "result": "[['a', 'b', 'c', 'd'], []]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Clamping the normalized split point ensures the left and right slices always concatenate back to the original array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies every element exactly once across the two returned slices.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4], 2],
+        "expected": [[1, 2], [3, 4]],
+        "label": "split at middle"
+      },
+      {
+        "input": [["a", "b", "c", "d"], -1],
+        "expected": [["a", "b", "c"], ["d"]],
+        "label": "negative split index"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [[], [1, 2, 3]],
+        "label": "split at index 0"
+      },
+      {
+        "input": [[1, 2, 3], 10],
+        "expected": [[1, 2, 3], []],
+        "label": "index beyond length",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], -10],
+        "expected": [[], [1, 2, 3]],
+        "label": "negative index beyond start",
+        "hidden": true
+      },
+      {
+        "input": [[], 2],
+        "expected": [[], []],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-split-in-half",
+    "title": "Slice: Partition Into Two Halves",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "splitInHalf",
+    "description": "Write a function `splitInHalf(arr)` that splits `arr` immutably into `[firstHalf, secondHalf]`.\n\nIf `arr.length` is odd, `firstHalf` receives the extra middle element (`mid = Math.ceil(arr.length / 2)`).\n\n**Example:**\n- `splitInHalf([1, 2, 3, 4])` → `[[1, 2], [3, 4]]`\n- `splitInHalf([1, 2, 3, 4, 5])` → `[[1, 2, 3], [4, 5]]`",
+    "whatShouldHappen": [
+      "Calculate mid = Math.ceil(arr.length / 2).",
+      "Return [arr.slice(0, mid), arr.slice(mid)]."
+    ],
+    "starterCode": "function splitInHalf(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function splitInHalf(arr) {\n  const mid = Math.ceil(arr.length / 2);\n  return [arr.slice(0, mid), arr.slice(____)];\n}",
+    "solution": "function splitInHalf(arr) {\n  const mid = Math.ceil(arr.length / 2);\n  return [arr.slice(0, mid), arr.slice(mid)];\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5]",
+      "columns": ["length", "mid", "firstHalf", "secondHalf"],
+      "rows": [
+        { "length": 4, "mid": 2, "firstHalf": "[1, 2]", "secondHalf": "[3, 4]" },
+        { "length": 5, "mid": 3, "firstHalf": "[1, 2, 3]", "secondHalf": "[4, 5]" },
+        { "length": 1, "mid": 1, "firstHalf": "[1]", "secondHalf": "[]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Using `Math.ceil(len / 2)` ensures the first half is never smaller than the second half while both halves stay disjoint.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies each element once into either `firstHalf` or `secondHalf`.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4]],
+        "expected": [[1, 2], [3, 4]],
+        "label": "even length"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5]],
+        "expected": [[1, 2, 3], [4, 5]],
+        "label": "odd length"
+      },
+      {
+        "input": [["only"]],
+        "expected": [["only"], []],
+        "label": "single element"
+      },
+      {
+        "input": [[10, 20]],
+        "expected": [[10], [20]],
+        "label": "two elements",
+        "hidden": true
+      },
+      {
+        "input": [[]],
+        "expected": [[], []],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-slice-around-target",
+    "title": "Slice: Radius Around First Match",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sliceAroundTarget",
+    "description": "Write a function `sliceAroundTarget(arr, target, radius)` that finds the **first** occurrence of `target` in `arr` and returns a new array containing elements within `radius` positions before and after it (inclusive).\n\nClamp the range to the array bounds. Return `[]` if `target` is not found or `radius < 0`.\n\n**Example:**\n- `sliceAroundTarget([10, 20, 30, 40, 50], 30, 1)` → `[20, 30, 40]`\n- `sliceAroundTarget(['a', 'b', 'c', 'd'], 'a', 2)` → `['a', 'b', 'c']`",
+    "whatShouldHappen": [
+      "Find idx = arr.indexOf(target); return [] if idx === -1 or radius < 0.",
+      "Clamp start = Math.max(0, idx - radius) and end = Math.min(arr.length, idx + radius + 1).",
+      "Return arr.slice(start, end)."
+    ],
+    "starterCode": "function sliceAroundTarget(arr, target, radius) {\n  // Your code here\n}",
+    "skeletonHint": "function sliceAroundTarget(arr, target, radius) {\n  const idx = arr.indexOf(target);\n  if (idx === -1 || radius < 0) return [];\n  const start = Math.max(0, idx - radius);\n  const end = Math.min(arr.length, idx + radius + 1);\n  return arr.slice(____, ____);\n}",
+    "solution": "function sliceAroundTarget(arr, target, radius) {\n  const idx = arr.indexOf(target);\n  if (idx === -1 || radius < 0) return [];\n  const start = Math.max(0, idx - radius);\n  const end = Math.min(arr.length, idx + radius + 1);\n  return arr.slice(start, end);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [10, 20, 30, 40, 50], target = 30, radius = 1",
+      "columns": ["idx", "start", "end", "result"],
+      "rows": [
+        { "idx": 2, "start": 1, "end": 4, "result": "[20, 30, 40]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Finding the anchor index with `.indexOf()` and clamping `[idx - radius, idx + radius + 1]` gives safe context window extraction.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Linear scan to locate `target` plus copying up to `2 * radius + 1` elements (bounded by n).",
+    "tests": [
+      {
+        "input": [[10, 20, 30, 40, 50], 30, 1],
+        "expected": [20, 30, 40],
+        "label": "middle target with radius 1"
+      },
+      {
+        "input": [["a", "b", "c", "d"], "a", 2],
+        "expected": ["a", "b", "c"],
+        "label": "clamps at left edge"
+      },
+      {
+        "input": [[1, 2, 3, 4], 4, 1],
+        "expected": [3, 4],
+        "label": "clamps at right edge"
+      },
+      {
+        "input": [[1, 2, 3], 2, 0],
+        "expected": [2],
+        "label": "radius zero returns only target",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 99, 1],
+        "expected": [],
+        "label": "target not found",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 2, -1],
+        "expected": [],
+        "label": "negative radius",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-between-first-last",
+    "title": "Slice: Between First and Last Match",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "betweenFirstAndLast",
+    "description": "Write a function `betweenFirstAndLast(arr, target)` that returns a new array containing all elements **strictly between** the first and last occurrence of `target` in `arr`.\n\nIf `target` occurs fewer than twice, return `[]`.\n\n**Example:**\n- `betweenFirstAndLast([1, 2, 3, 4, 1, 5], 1)` → `[2, 3, 4]`\n- `betweenFirstAndLast([5, 5], 5)` → `[]`",
+    "whatShouldHappen": [
+      "Compute first = arr.indexOf(target) and last = arr.lastIndexOf(target).",
+      "If first === -1 or first === last, return [].",
+      "Return arr.slice(first + 1, last)."
+    ],
+    "starterCode": "function betweenFirstAndLast(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function betweenFirstAndLast(arr, target) {\n  const first = arr.indexOf(target);\n  const last = arr.lastIndexOf(target);\n  if (first === -1 || first === last) return [];\n  return arr.slice(____, ____);\n}",
+    "solution": "function betweenFirstAndLast(arr, target) {\n  const first = arr.indexOf(target);\n  const last = arr.lastIndexOf(target);\n  if (first === -1 || first === last) return [];\n  return arr.slice(first + 1, last);\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['x', 'a', 'x', 'b', 'x'], target = 'x'",
+      "columns": ["first", "last", "sliceArgs", "result"],
+      "rows": [
+        { "first": 0, "last": 4, "sliceArgs": "(1, 4)", "result": "['a', 'x', 'b']" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Combining `.indexOf()` and `.lastIndexOf()` isolates the outer boundary markers so `.slice(first + 1, last)` captures everything inside.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Performs at most two linear scans and copies the inner slice of up to n - 2 elements.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 1, 5], 1],
+        "expected": [2, 3, 4],
+        "label": "two occurrences"
+      },
+      {
+        "input": [["x", "a", "x", "b", "x"], "x"],
+        "expected": ["a", "x", "b"],
+        "label": "three occurrences keeps inner match"
+      },
+      {
+        "input": [[5, 5], 5],
+        "expected": [],
+        "label": "adjacent matches"
+      },
+      {
+        "input": [[1, 2, 3], 2],
+        "expected": [],
+        "label": "single occurrence",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 9],
+        "expected": [],
+        "label": "target absent",
+        "hidden": true
+      },
+      {
+        "input": [[], 1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-swap-halves",
+    "title": "Slice: Swap First and Second Halves",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "swapHalves",
+    "description": "Write a function `swapHalves(arr)` that returns a **new array** with the first half and second half swapped, without mutating `arr`.\n\nIf `arr` has an odd length, keep the middle element right in the center!\n\n**Example:**\n- `swapHalves([1, 2, 3, 4])` → `[3, 4, 1, 2]`\n- `swapHalves([1, 2, 3, 4, 5])` → `[4, 5, 3, 1, 2]`",
+    "whatShouldHappen": [
+      "Compute mid = Math.floor(arr.length / 2) and rightStart = Math.ceil(arr.length / 2).",
+      "Slice right, optional middle (slice(mid, rightStart)), and left (slice(0, mid)).",
+      "Spread them together into a new array and return it."
+    ],
+    "starterCode": "function swapHalves(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function swapHalves(arr) {\n  const len = arr.length;\n  if (len <= 1) return arr.slice();\n  const mid = Math.floor(len / 2);\n  const rightStart = Math.ceil(len / 2);\n  return [...arr.slice(____), ...arr.slice(mid, rightStart), ...arr.slice(0, ____)];\n}",
+    "solution": "function swapHalves(arr) {\n  const len = arr.length;\n  if (len <= 1) return arr.slice();\n  const mid = Math.floor(len / 2);\n  const rightStart = Math.ceil(len / 2);\n  return [...arr.slice(rightStart), ...arr.slice(mid, rightStart), ...arr.slice(0, mid)];\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5]",
+      "columns": ["left", "middle", "right", "result"],
+      "rows": [
+        { "left": "[1, 2]", "middle": "[3]", "right": "[4, 5]", "result": "[4, 5, 3, 1, 2]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Using `floor(len / 2)` and `ceil(len / 2)` handles both even and odd lengths uniformly with zero branching.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies each element into a new array once.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4]],
+        "expected": [3, 4, 1, 2],
+        "label": "even length"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5]],
+        "expected": [4, 5, 3, 1, 2],
+        "label": "odd length preserves center"
+      },
+      {
+        "input": [["a", "b"]],
+        "expected": ["b", "a"],
+        "label": "two elements"
+      },
+      {
+        "input": [[42]],
+        "expected": [42],
+        "label": "single element",
+        "hidden": true
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3, 4, 5]],
+        "expected": { "result": [4, 5, 3, 1, 2], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-last-n-skip-m",
+    "title": "Slice: Last N Skipping Last M",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sliceFromEndWindow",
+    "description": "Write a function `sliceFromEndWindow(arr, n, m)` that returns the slice of elements starting `n` positions from the end and ending `m` positions from the end (so the last `m` elements are skipped).\n\nReturn `[]` if `n <= 0`, `m >= n`, or `arr` is empty. Be careful when `m === 0`!\n\n**Example:**\n- `sliceFromEndWindow([1, 2, 3, 4, 5], 4, 1)` → `[2, 3, 4]`\n- `sliceFromEndWindow([1, 2, 3, 4, 5], 3, 0)` → `[3, 4, 5]`",
+    "whatShouldHappen": [
+      "Return [] if n <= 0, m >= n, or arr.length === 0.",
+      "Compute start = Math.max(0, arr.length - n) and end = arr.length - Math.max(0, m).",
+      "Return [] if start >= end, otherwise return arr.slice(start, end)."
+    ],
+    "starterCode": "function sliceFromEndWindow(arr, n, m) {\n  // Your code here\n}",
+    "skeletonHint": "function sliceFromEndWindow(arr, n, m) {\n  if (n <= 0 || m >= n || arr.length === 0) return [];\n  const skipEnd = Math.max(0, m);\n  const start = Math.max(0, arr.length - n);\n  const end = arr.length - skipEnd;\n  return start >= end ? [] : arr.slice(____, ____);\n}",
+    "solution": "function sliceFromEndWindow(arr, n, m) {\n  if (n <= 0 || m >= n || arr.length === 0) return [];\n  const skipEnd = Math.max(0, m);\n  const start = Math.max(0, arr.length - n);\n  const end = arr.length - skipEnd;\n  if (start >= end) return [];\n  return arr.slice(start, end);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5]",
+      "columns": ["n", "m", "start", "end", "result"],
+      "rows": [
+        { "n": 4, "m": 1, "start": 1, "end": 4, "result": "[2, 3, 4]" },
+        { "n": 3, "m": 0, "start": 2, "end": 5, "result": "[3, 4, 5]" },
+        { "n": 2, "m": 2, "start": "-", "end": "-", "result": "[]" }
+      ]
+    },
+    "patternTag": "Negative Indexing",
+    "patternExplanation": "Converting relative end offsets to explicit indices `arr.length - n` and `arr.length - m` eliminates the `-0` trap.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies at most `n - m` elements into the returned slice.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 4, 1],
+        "expected": [2, 3, 4],
+        "label": "last 4 skipping last 1"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5], 3, 0],
+        "expected": [3, 4, 5],
+        "label": "m is zero (include tail)"
+      },
+      {
+        "input": [[1, 2, 3], 10, 1],
+        "expected": [1, 2],
+        "label": "n larger than array length"
+      },
+      {
+        "input": [[1, 2, 3, 4], 2, 2],
+        "expected": [],
+        "label": "m equals n",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3, 4], 2, 5],
+        "expected": [],
+        "label": "m exceeds n",
+        "hidden": true
+      },
+      {
+        "input": [[], 3, 1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-insert-sorted-immutable",
+    "title": "Immutable Edit: Insert Into Sorted Array",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "insertSortedImmutable",
+    "description": "Write a function `insertSortedImmutable(arr, value)` that takes an ascending-sorted array of numbers `arr` and returns a **new array** with `value` inserted at the correct sorted position, without mutating `arr`.\n\nUse `.toSpliced()` (ES2023) or `.slice()` + spread.\n\n**Example:**\n- `insertSortedImmutable([1, 3, 5, 7], 4)` → `[1, 3, 4, 5, 7]`\n- `insertSortedImmutable([2, 4, 6], 1)` → `[1, 2, 4, 6]`",
+    "whatShouldHappen": [
+      "Find the first index where arr[idx] >= value using findIndex.",
+      "If no such index exists (-1), set idx to arr.length.",
+      "Return arr.toSpliced(idx, 0, value)."
+    ],
+    "starterCode": "function insertSortedImmutable(arr, value) {\n  // Your code here\n}",
+    "skeletonHint": "function insertSortedImmutable(arr, value) {\n  let idx = arr.findIndex((x) => x >= value);\n  if (idx === -1) idx = arr.length;\n  return arr.toSpliced(____, 0, ____);\n}",
+    "solution": "function insertSortedImmutable(arr, value) {\n  let idx = arr.findIndex((x) => x >= value);\n  if (idx === -1) idx = arr.length;\n  return arr.toSpliced(idx, 0, value);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 3, 5, 7], value = 4",
+      "columns": ["idx", "arr[idx]", "result"],
+      "rows": [
+        { "idx": 2, "arr[idx]": 5, "result": "[1, 3, 4, 5, 7]" }
+      ]
+    },
+    "patternTag": "Immutable Splice",
+    "patternExplanation": "`.toSpliced(idx, 0, value)` inserts an element at an arbitrary index while leaving the original sorted array untouched.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Locating the insertion point takes O(n) and creating the new spliced array copies all n + 1 elements.",
+    "tests": [
+      {
+        "input": [[1, 3, 5, 7], 4],
+        "expected": [1, 3, 4, 5, 7],
+        "label": "insert in middle"
+      },
+      {
+        "input": [[2, 4, 6], 1],
+        "expected": [1, 2, 4, 6],
+        "label": "insert at start"
+      },
+      {
+        "input": [[2, 4, 6], 10],
+        "expected": [2, 4, 6, 10],
+        "label": "insert at end"
+      },
+      {
+        "input": [[1, 2, 2, 3], 2],
+        "expected": [1, 2, 2, 2, 3],
+        "label": "insert duplicate value",
+        "hidden": true
+      },
+      {
+        "input": [[], 42],
+        "expected": [42],
+        "label": "insert into empty array",
+        "hidden": true
+      },
+      {
+        "input": [[10, 30, 50], 20],
+        "expected": { "result": [10, 20, 30, 50], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-replace-range-immutable",
+    "title": "Immutable Edit: Replace Range with Values",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "replaceRangeImmutable",
+    "description": "Write a function `replaceRangeImmutable(arr, start, deleteCount, replacements)` that returns a **new array** with `deleteCount` elements starting at `start` replaced by all elements in `replacements`, without mutating `arr`.\n\nSupport negative `start` indices, and treat negative `deleteCount` as `0`.\n\n**Example:**\n- `replaceRangeImmutable([1, 2, 3, 4, 5], 1, 2, [20, 30, 40])` → `[1, 20, 30, 40, 4, 5]`\n- `replaceRangeImmutable(['a', 'b', 'c', 'd'], -2, 2, ['z'])` → `['a', 'b', 'z']`",
+    "whatShouldHappen": [
+      "Clamp count = Math.max(0, deleteCount).",
+      "Return arr.toSpliced(start, count, ...replacements)."
+    ],
+    "starterCode": "function replaceRangeImmutable(arr, start, deleteCount, replacements) {\n  // Your code here\n}",
+    "skeletonHint": "function replaceRangeImmutable(arr, start, deleteCount, replacements) {\n  const count = Math.max(0, deleteCount);\n  return arr.toSpliced(____, count, ____);\n}",
+    "solution": "function replaceRangeImmutable(arr, start, deleteCount, replacements) {\n  const count = Math.max(0, deleteCount);\n  return arr.toSpliced(start, count, ...replacements);\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], start = -2, deleteCount = 2, replacements = ['z']",
+      "columns": ["normalizedStart", "removed", "inserted", "result"],
+      "rows": [
+        { "normalizedStart": 2, "removed": "['c', 'd']", "inserted": "['z']", "result": "['a', 'b', 'z']" }
+      ]
+    },
+    "patternTag": "Immutable Splice",
+    "patternExplanation": "`.toSpliced()` provides the full power of `.splice()` (delete, insert, replace, negative start) while returning a brand-new array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n + m)",
+    "complexityExplanation": "Copies the retained elements of `arr` together with all `m` replacement items into a new array.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 1, 2, [20, 30, 40]],
+        "expected": [1, 20, 30, 40, 4, 5],
+        "label": "expand span with more items"
+      },
+      {
+        "input": [["a", "b", "c", "d"], -2, 2, ["z"]],
+        "expected": ["a", "b", "z"],
+        "label": "negative start shrinks span"
+      },
+      {
+        "input": [[1, 2, 3], 1, 0, [9]],
+        "expected": [1, 9, 2, 3],
+        "label": "pure insertion"
+      },
+      {
+        "input": [[1, 2, 3], 0, 2, []],
+        "expected": [3],
+        "label": "pure deletion",
+        "hidden": true
+      },
+      {
+        "input": [[], 0, 1, ["x"]],
+        "expected": ["x"],
+        "label": "replace inside empty array",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3, 4], 1, 2, [9]],
+        "expected": { "result": [1, 9, 4], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-move-element-immutable",
+    "title": "Immutable Edit: Move Element to Index",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "moveElementImmutable",
+    "description": "Write a function `moveElementImmutable(arr, fromIndex, toIndex)` that returns a **new array** with the element at `fromIndex` moved to `toIndex`, without mutating `arr`.\n\nSupport negative indices (relative to `arr.length`). If either normalized index is out of bounds (`< 0` or `>= arr.length`) or `from === to`, return a shallow copy of `arr`.\n\n**Example:**\n- `moveElementImmutable(['a', 'b', 'c', 'd'], 0, 2)` → `['b', 'c', 'a', 'd']`\n- `moveElementImmutable([1, 2, 3, 4], -1, 0)` → `[4, 1, 2, 3]`",
+    "whatShouldHappen": [
+      "Normalize fromIndex and toIndex against arr.length.",
+      "If either index is out of bounds or from === to, return arr.slice().",
+      "Remove the element at `from` with toSpliced(from, 1).",
+      "Insert that saved element at `to` with toSpliced(to, 0, item)."
+    ],
+    "starterCode": "function moveElementImmutable(arr, fromIndex, toIndex) {\n  // Your code here\n}",
+    "skeletonHint": "function moveElementImmutable(arr, fromIndex, toIndex) {\n  const len = arr.length;\n  const from = fromIndex < 0 ? len + fromIndex : fromIndex;\n  const to = toIndex < 0 ? len + toIndex : toIndex;\n  if (from < 0 || from >= len || to < 0 || to >= len || from === to) return arr.slice();\n  const item = arr[from];\n  return arr.toSpliced(____, 1).toSpliced(____, 0, item);\n}",
+    "solution": "function moveElementImmutable(arr, fromIndex, toIndex) {\n  const len = arr.length;\n  const from = fromIndex < 0 ? len + fromIndex : fromIndex;\n  const to = toIndex < 0 ? len + toIndex : toIndex;\n  if (from < 0 || from >= len || to < 0 || to >= len || from === to) {\n    return arr.slice();\n  }\n  const item = arr[from];\n  const without = arr.toSpliced(from, 1);\n  return without.toSpliced(to, 0, item);\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], from = 0, to = 2",
+      "columns": ["item", "afterRemove", "afterInsert"],
+      "rows": [
+        { "item": "'a'", "afterRemove": "['b', 'c', 'd']", "afterInsert": "['b', 'c', 'a', 'd']" }
+      ]
+    },
+    "patternTag": "Immutable Splice",
+    "patternExplanation": "Chaining two `.toSpliced()` calls cleanly removes then re-inserts at the final target index without touching the original array.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Performs two shallow copies of size n to remove and re-insert the moved element.",
+    "tests": [
+      {
+        "input": [["a", "b", "c", "d"], 0, 2],
+        "expected": ["b", "c", "a", "d"],
+        "label": "move forward"
+      },
+      {
+        "input": [["a", "b", "c", "d"], 3, 1],
+        "expected": ["a", "d", "b", "c"],
+        "label": "move backward"
+      },
+      {
+        "input": [[1, 2, 3, 4], -1, 0],
+        "expected": [4, 1, 2, 3],
+        "label": "move last to front using -1"
+      },
+      {
+        "input": [[1, 2, 3], 1, 1],
+        "expected": [1, 2, 3],
+        "label": "same index returns copy",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 0, 10],
+        "expected": [1, 2, 3],
+        "label": "out of bounds returns copy",
+        "hidden": true
+      },
+      {
+        "input": [["x", "y", "z"], 2, 0],
+        "expected": { "result": ["z", "x", "y"], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-collapse-adjacent-splice",
+    "title": "Splice: Collapse Adjacent Duplicates",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "collapseAdjacentInPlace",
+    "description": "Write a function `collapseAdjacentInPlace(arr)` that mutates `arr` **in place** using `.splice()` to remove consecutive duplicate elements (using `===`), keeping the first of each run, and returns `arr`.\n\nNon-adjacent duplicates should remain!\n\n**Example:**\n- `collapseAdjacentInPlace([1, 1, 2, 2, 2, 3, 1, 1])` → `[1, 2, 3, 1]`\n- `collapseAdjacentInPlace(['a', 'a', 'a'])` → `['a']`",
+    "whatShouldHappen": [
+      "Start index i at 1 and loop while i < arr.length.",
+      "If arr[i] === arr[i - 1], remove index i with arr.splice(i, 1) and do NOT increment i.",
+      "Otherwise increment i.",
+      "Return the modified arr."
+    ],
+    "starterCode": "function collapseAdjacentInPlace(arr) {\n  // Your code here\n}",
+    "skeletonHint": "function collapseAdjacentInPlace(arr) {\n  let i = 1;\n  while (i < arr.length) {\n    if (arr[i] === arr[i - 1]) {\n      arr.splice(i, ____);\n    } else {\n      i++;\n    }\n  }\n  return arr;\n}",
+    "solution": "function collapseAdjacentInPlace(arr) {\n  let i = 1;\n  while (i < arr.length) {\n    if (arr[i] === arr[i - 1]) {\n      arr.splice(i, 1);\n    } else {\n      i++;\n    }\n  }\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 1, 2, 2, 3]",
+      "columns": ["i", "compare", "action", "arr"],
+      "rows": [
+        { "i": 1, "compare": "1 === 1", "action": "splice(1, 1)", "arr": "[1, 2, 2, 3]" },
+        { "i": 1, "compare": "2 !== 1", "action": "i++", "arr": "[1, 2, 2, 3]" },
+        { "i": 2, "compare": "2 === 2", "action": "splice(2, 1)", "arr": "[1, 2, 3]" },
+        { "i": 2, "compare": "3 !== 2", "action": "i++", "arr": "[1, 2, 3]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Keeping `i` unchanged after `.splice(i, 1)` ensures the newly shifted element at index `i` is checked against `arr[i - 1]`.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Uses constant extra space; repeated `.splice()` shifts can take quadratic time in the worst case.",
+    "tests": [
+      {
+        "input": [[1, 1, 2, 2, 2, 3, 1, 1]],
+        "expected": [1, 2, 3, 1],
+        "label": "multiple runs and repeating value later"
+      },
+      {
+        "input": [["a", "a", "a"]],
+        "expected": ["a"],
+        "label": "all identical"
+      },
+      {
+        "input": [[1, 2, 3]],
+        "expected": [1, 2, 3],
+        "label": "no adjacent duplicates"
+      },
+      {
+        "input": [[5]],
+        "expected": [5],
+        "label": "single element",
+        "hidden": true
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-remove-all-in-place",
+    "title": "Splice: Remove All Matching In-Place",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "removeAllInPlace",
+    "description": "Write a function `removeAllInPlace(arr, target)` that mutates `arr` **in place** using `.splice()` to remove **every** element strictly equal (`===`) to `target`, and returns `arr`.\n\n**Tip:** Looping backward avoids skipping shifted elements after a deletion!\n\n**Example:**\n- `removeAllInPlace([1, 2, 3, 2, 4, 2], 2)` → `[1, 3, 4]`\n- `removeAllInPlace(['a', 'a', 'a'], 'a')` → `[]`",
+    "whatShouldHappen": [
+      "Iterate i from arr.length - 1 down to 0.",
+      "Whenever arr[i] === target, call arr.splice(i, 1).",
+      "Return the mutated arr."
+    ],
+    "starterCode": "function removeAllInPlace(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function removeAllInPlace(arr, target) {\n  for (let i = arr.length - 1; i >= 0; i--) {\n    if (arr[i] === target) arr.splice(____, 1);\n  }\n  return arr;\n}",
+    "solution": "function removeAllInPlace(arr, target) {\n  for (let i = arr.length - 1; i >= 0; i--) {\n    if (arr[i] === target) {\n      arr.splice(i, 1);\n    }\n  }\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [2, 2, 3], target = 2",
+      "columns": ["i", "arr[i]", "action", "arr"],
+      "rows": [
+        { "i": 2, "arr[i]": 3, "action": "keep", "arr": "[2, 2, 3]" },
+        { "i": 1, "arr[i]": 2, "action": "splice(1, 1)", "arr": "[2, 3]" },
+        { "i": 0, "arr[i]": 2, "action": "splice(0, 1)", "arr": "[3]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Traversing right-to-left keeps all unvisited indices below `i` unaffected when `.splice(i, 1)` shifts higher indices left.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n^2)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Mutates in place with O(1) extra space; repeated `.splice()` shifts can take O(n^2) time when many elements match.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 2, 4, 2], 2],
+        "expected": [1, 3, 4],
+        "label": "remove multiple occurrences"
+      },
+      {
+        "input": [["a", "a", "a"], "a"],
+        "expected": [],
+        "label": "all elements match"
+      },
+      {
+        "input": [[1, 2, 3], 9],
+        "expected": [1, 2, 3],
+        "label": "no matches"
+      },
+      {
+        "input": [[0, 1, 0, 2], 0],
+        "expected": [1, 2],
+        "label": "falsy target value 0",
+        "hidden": true
+      },
+      {
+        "input": [[], 1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-apply-patches-immutable",
+    "title": "Immutable Edit: Apply Index Patches",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "applyPatchesImmutable",
+    "description": "Write a function `applyPatchesImmutable(arr, patches)` that takes an array `arr` and a list of `[index, value]` patch pairs, and returns a **new array** with each patch applied in order without mutating `arr`.\n\nSupport negative indices. If a normalized index is out of bounds, ignore that patch. Later patches override earlier ones for the same index.\n\n**Example:**\n- `applyPatchesImmutable([1, 2, 3, 4], [[0, 10], [2, 30]])` → `[10, 2, 30, 4]`\n- `applyPatchesImmutable(['a', 'b', 'c'], [[-1, 'z'], [0, 'x']])` → `['x', 'b', 'z']`",
+    "whatShouldHappen": [
+      "Start with a shallow copy: let result = arr.slice().",
+      "For each [rawIdx, value] in patches, normalize negative indices against result.length.",
+      "If 0 <= idx < result.length, update with result = result.with(idx, value).",
+      "Return result."
+    ],
+    "starterCode": "function applyPatchesImmutable(arr, patches) {\n  // Your code here\n}",
+    "skeletonHint": "function applyPatchesImmutable(arr, patches) {\n  let result = arr.slice();\n  for (const [rawIdx, value] of patches) {\n    const idx = rawIdx < 0 ? result.length + rawIdx : rawIdx;\n    if (idx >= 0 && idx < result.length) {\n      result = result.with(____, ____);\n    }\n  }\n  return result;\n}",
+    "solution": "function applyPatchesImmutable(arr, patches) {\n  let result = arr.slice();\n  for (const [rawIdx, value] of patches) {\n    const idx = rawIdx < 0 ? result.length + rawIdx : rawIdx;\n    if (idx >= 0 && idx < result.length) {\n      result = result.with(idx, value);\n    }\n  }\n  return result;\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c'], patches = [[-1, 'z'], [0, 'x']]",
+      "columns": ["patch", "idx", "result"],
+      "rows": [
+        { "patch": "[-1, 'z']", "idx": 2, "result": "['a', 'b', 'z']" },
+        { "patch": "[0, 'x']", "idx": 0, "result": "['x', 'b', 'z']" }
+      ]
+    },
+    "patternTag": "Immutable Edit",
+    "patternExplanation": "Validating bounds before `.with()` prevents `RangeError` exceptions on out-of-bounds indices while keeping the caller's array immutable.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n * p)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each of the p patches creates a new copy of size n when applied via `.with()` (an in-place clone copy achieves O(n + p)).",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4], [[0, 10], [2, 30]]],
+        "expected": [10, 2, 30, 4],
+        "label": "multiple positive patches"
+      },
+      {
+        "input": [["a", "b", "c"], [[-1, "z"], [0, "x"]]],
+        "expected": ["x", "b", "z"],
+        "label": "negative and positive patch"
+      },
+      {
+        "input": [[1, 2, 3], [[1, 9], [1, 99]]],
+        "expected": [1, 99, 3],
+        "label": "later patch overrides earlier"
+      },
+      {
+        "input": [[1, 2], [[5, 99], [-5, 88]]],
+        "expected": [1, 2],
+        "label": "out of bounds ignored",
+        "hidden": true
+      },
+      {
+        "input": [[], [[0, 1]]],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [[5, 6, 7], [[1, 60]]],
+        "expected": { "result": [5, 60, 7], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-copywithin-shift-left",
+    "title": "CopyWithin: Shift Left by K",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "shiftLeftCopyWithin",
+    "description": "Write a function `shiftLeftCopyWithin(arr, k)` that shifts all elements of `arr` left by `k` positions **in place** using `.copyWithin()`, filling the vacated last `k` positions with `null`, and returns `arr`.\n\nIf `k <= 0`, leave `arr` unchanged. If `k >= arr.length`, fill the whole array with `null`.\n\n**Example:**\n- `shiftLeftCopyWithin([1, 2, 3, 4, 5], 2)` → `[3, 4, 5, null, null]`\n- `shiftLeftCopyWithin([1, 2, 3], 10)` → `[null, null, null]`",
+    "whatShouldHappen": [
+      "Return arr unchanged if k <= 0 or arr.length === 0.",
+      "If k >= arr.length, call arr.fill(null) and return arr.",
+      "Call arr.copyWithin(0, k) to shift remaining elements left.",
+      "Call arr.fill(null, arr.length - k) to clear the vacated tail slots."
+    ],
+    "starterCode": "function shiftLeftCopyWithin(arr, k) {\n  // Your code here\n}",
+    "skeletonHint": "function shiftLeftCopyWithin(arr, k) {\n  if (k <= 0 || arr.length === 0) return arr;\n  if (k >= arr.length) return arr.fill(null);\n  arr.copyWithin(0, ____);\n  arr.fill(null, ____);\n  return arr;\n}",
+    "solution": "function shiftLeftCopyWithin(arr, k) {\n  if (k <= 0 || arr.length === 0) return arr;\n  if (k >= arr.length) {\n    arr.fill(null);\n    return arr;\n  }\n  arr.copyWithin(0, k);\n  arr.fill(null, arr.length - k);\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5], k = 2",
+      "columns": ["step", "arr"],
+      "rows": [
+        { "step": "copyWithin(0, 2)", "arr": "[3, 4, 5, 4, 5]" },
+        { "step": "fill(null, 3)", "arr": "[3, 4, 5, null, null]" }
+      ]
+    },
+    "patternTag": "CopyWithin",
+    "patternExplanation": "`.copyWithin(0, k)` shifts the suffix down in place, and `.fill(null, arr.length - k)` clears the stale copied tail values.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Both `.copyWithin()` and `.fill()` operate directly in the original array buffer in linear time.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 2],
+        "expected": [3, 4, 5, null, null],
+        "label": "shift left by 2"
+      },
+      {
+        "input": [["a", "b", "c", "d"], 1],
+        "expected": ["b", "c", "d", null],
+        "label": "shift left by 1"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [1, 2, 3],
+        "label": "k is zero"
+      },
+      {
+        "input": [[1, 2, 3], 3],
+        "expected": [null, null, null],
+        "label": "k equals length",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 10],
+        "expected": [null, null, null],
+        "label": "k exceeds length",
+        "hidden": true
+      },
+      {
+        "input": [[], 2],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-keep-within-sum-budget",
+    "title": "Splice: Keep Up to Running Sum",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "keepWithinSumBudget",
+    "description": "Write a function `keepWithinSumBudget(arr, maxSum)` that accepts an array of non-negative numbers and a budget `maxSum`.\n\nMutate `arr` **in place** using `.splice()` to keep only the longest prefix whose sum does not exceed `maxSum`, and return `{ kept: arr, removed }` where `removed` is the tail array returned by `.splice()`.\n\n**Example:**\n- `keepWithinSumBudget([2, 3, 4, 1], 5)` → `{ kept: [2, 3], removed: [4, 1] }`\n- `keepWithinSumBudget([10, 1, 2], 5)` → `{ kept: [], removed: [10, 1, 2] }`",
+    "whatShouldHappen": [
+      "Track running sum and initialize cut = arr.length.",
+      "Loop forward; at the first index i where sum + arr[i] > maxSum, set cut = i and break.",
+      "Call const removed = arr.splice(cut) to truncate arr in place and capture the tail.",
+      "Return { kept: arr, removed }."
+    ],
+    "starterCode": "function keepWithinSumBudget(arr, maxSum) {\n  // Your code here\n}",
+    "skeletonHint": "function keepWithinSumBudget(arr, maxSum) {\n  let sum = 0;\n  let cut = arr.length;\n  for (let i = 0; i < arr.length; i++) {\n    if (sum + arr[i] > maxSum) {\n      cut = i;\n      break;\n    }\n    sum += arr[i];\n  }\n  const removed = arr.splice(____);\n  return { kept: arr, removed };\n}",
+    "solution": "function keepWithinSumBudget(arr, maxSum) {\n  let sum = 0;\n  let cut = arr.length;\n  for (let i = 0; i < arr.length; i++) {\n    if (sum + arr[i] > maxSum) {\n      cut = i;\n      break;\n    }\n    sum += arr[i];\n  }\n  const removed = arr.splice(cut);\n  return { kept: arr, removed };\n}",
+    "traceTable": {
+      "inputLabel": "arr = [2, 3, 4, 1], maxSum = 5",
+      "columns": ["i", "arr[i]", "nextSum", "action"],
+      "rows": [
+        { "i": 0, "arr[i]": 2, "nextSum": 2, "action": "keep (sum = 2)" },
+        { "i": 1, "arr[i]": 3, "nextSum": 5, "action": "keep (sum = 5)" },
+        { "i": 2, "arr[i]": 4, "nextSum": 9, "action": "cut = 2, break" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Calling `arr.splice(cut)` with one argument removes everything from `cut` to the end and directly returns the dropped tail.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "One linear scan finds the cut point and a single `.splice(cut)` allocates the removed tail.",
+    "tests": [
+      {
+        "input": [[2, 3, 4, 1], 5],
+        "expected": { "kept": [2, 3], "removed": [4, 1] },
+        "label": "exact budget fit"
+      },
+      {
+        "input": [[10, 1, 2], 5],
+        "expected": { "kept": [], "removed": [10, 1, 2] },
+        "label": "first item exceeds budget"
+      },
+      {
+        "input": [[1, 2, 3], 10],
+        "expected": { "kept": [1, 2, 3], "removed": [] },
+        "label": "all items fit"
+      },
+      {
+        "input": [[0, 0, 5], 0],
+        "expected": { "kept": [0, 0], "removed": [5] },
+        "label": "zero budget keeps leading zeros",
+        "hidden": true
+      },
+      {
+        "input": [[], 5],
+        "expected": { "kept": [], "removed": [] },
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-sliding-chunks",
+    "title": "Slice: Sliding Chunks With Step",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "slidingChunks",
+    "description": "Write a function `slidingChunks(arr, size, step)` that extracts all **full** subarrays of length `size` from `arr`, advancing the start index by `step` after each chunk.\n\nUse `.slice()` so chunks are independent copies. Return `[]` if `size <= 0`, `step <= 0`, or `size > arr.length`.\n\n**Example:**\n- `slidingChunks([1, 2, 3, 4, 5], 3, 1)` → `[[1, 2, 3], [2, 3, 4], [3, 4, 5]]`\n- `slidingChunks([1, 2, 3, 4, 5], 2, 3)` → `[[1, 2], [4, 5]]`",
+    "whatShouldHappen": [
+      "Return [] if size <= 0, step <= 0, or size > arr.length.",
+      "Loop i from 0 while i + size <= arr.length, incrementing by step.",
+      "Push arr.slice(i, i + size) into chunks and return chunks."
+    ],
+    "starterCode": "function slidingChunks(arr, size, step) {\n  // Your code here\n}",
+    "skeletonHint": "function slidingChunks(arr, size, step) {\n  if (size <= 0 || step <= 0 || size > arr.length) return [];\n  const chunks = [];\n  for (let i = 0; i + size <= arr.length; i += step) {\n    chunks.push(arr.slice(____, ____));\n  }\n  return chunks;\n}",
+    "solution": "function slidingChunks(arr, size, step) {\n  if (size <= 0 || step <= 0 || size > arr.length) return [];\n  const chunks = [];\n  for (let i = 0; i + size <= arr.length; i += step) {\n    chunks.push(arr.slice(i, i + size));\n  }\n  return chunks;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5], size = 2, step = 3",
+      "columns": ["i", "i + size", "chunk"],
+      "rows": [
+        { "i": 0, "i + size": 2, "chunk": "[1, 2]" },
+        { "i": 3, "i + size": 5, "chunk": "[4, 5]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Stepping the window start by `step` with the bound `i + size <= arr.length` generalizes both overlapping n-grams (`step = 1`) and fixed chunking (`step = size`).",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O((n / step) * size)",
+    "optimalSpaceComplexity": "O((n / step) * size)",
+    "complexityExplanation": "Creates roughly `floor((n - size) / step) + 1` sliced subarrays of length `size`.",
+    "tests": [
+      {
+        "input": [[1, 2, 3, 4, 5], 3, 1],
+        "expected": [[1, 2, 3], [2, 3, 4], [3, 4, 5]],
+        "label": "overlapping windows (step 1)"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5, 6], 2, 2],
+        "expected": [[1, 2], [3, 4], [5, 6]],
+        "label": "non-overlapping chunks (step equals size)"
+      },
+      {
+        "input": [[1, 2, 3, 4, 5], 2, 3],
+        "expected": [[1, 2], [4, 5]],
+        "label": "gapped windows (step > size)"
+      },
+      {
+        "input": [[1, 2], 3, 1],
+        "expected": [],
+        "label": "size larger than array",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 2, 0],
+        "expected": [],
+        "label": "non-positive step guarded",
+        "hidden": true
+      },
+      {
+        "input": [[], 2, 1],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-trim-matching-ends",
+    "title": "Slice: Trim Matching Ends",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "trimValueFromEnds",
+    "description": "Write a function `trimValueFromEnds(arr, target)` that returns a **new array** with all leading and trailing elements strictly equal (`===`) to `target` removed, leaving any occurrences in the middle intact.\n\nDo not mutate `arr`.\n\n**Example:**\n- `trimValueFromEnds([0, 0, 1, 0, 2, 0], 0)` → `[1, 0, 2]`\n- `trimValueFromEnds(['x', 'x', 'x'], 'x')` → `[]`",
+    "whatShouldHappen": [
+      "Initialize start = 0 and end = arr.length.",
+      "Advance start while start < end and arr[start] === target.",
+      "Decrement end while end > start and arr[end - 1] === target.",
+      "Return arr.slice(start, end)."
+    ],
+    "starterCode": "function trimValueFromEnds(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function trimValueFromEnds(arr, target) {\n  let start = 0;\n  let end = arr.length;\n  while (start < end && arr[start] === target) start++;\n  while (end > start && arr[end - 1] === target) end--;\n  return arr.slice(____, ____);\n}",
+    "solution": "function trimValueFromEnds(arr, target) {\n  let start = 0;\n  let end = arr.length;\n  while (start < end && arr[start] === target) start++;\n  while (end > start && arr[end - 1] === target) end--;\n  return arr.slice(start, end);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [0, 0, 1, 0, 2, 0], target = 0",
+      "columns": ["phase", "start", "end", "result"],
+      "rows": [
+        { "phase": "trim left", "start": 2, "end": 6, "result": "-" },
+        { "phase": "trim right", "start": 2, "end": 5, "result": "[1, 0, 2]" }
+      ]
+    },
+    "patternTag": "Array Slicing",
+    "patternExplanation": "Scanning inward with two pointers and finishing with a single `.slice(start, end)` avoids repeated O(n) front removals.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each element is checked at most once before copying the trimmed slice.",
+    "tests": [
+      {
+        "input": [[0, 0, 1, 0, 2, 0], 0],
+        "expected": [1, 0, 2],
+        "label": "keeps inner match"
+      },
+      {
+        "input": [["x", "x", "x"], "x"],
+        "expected": [],
+        "label": "all elements match target"
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [1, 2, 3],
+        "label": "no matching ends"
+      },
+      {
+        "input": [[5, 1, 2, 5, 5], 5],
+        "expected": [1, 2],
+        "label": "asymmetric trim counts",
+        "hidden": true
+      },
+      {
+        "input": [[], 0],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      },
+      {
+        "input": [[0, 5, 0], 0],
+        "expected": { "result": [5], "unchanged": true, "isNewRef": true },
+        "label": "does not mutate input",
+        "hidden": true,
+        "testRunnerWrapper": "function runner(fn, input) { var before = JSON.stringify(input[0]); var res = fn.apply(null, input); return { result: res, unchanged: JSON.stringify(input[0]) === before, isNewRef: res !== input[0] }; }"
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-reverse-patch-undo",
+    "title": "Splice: Reverse Patch Undo Record",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "applyAndCreateUndo",
+    "description": "Write a function `applyAndCreateUndo(arr, start, deleteCount, items)` that applies a `.splice()` edit to `arr` **in place** and returns the modified array alongside the exact **inverse patch** needed to undo it.\n\nReturn:\n```js\n{\n  result: arr,\n  undo: { start: normStart, deleteCount: items.length, items: removed }\n}\n```\nwhere `normStart` is `start` normalized and clamped to `[0, arr.length]` (using the original length before splicing), and negative `deleteCount` is treated as `0`.\n\n**Example:**\n- `applyAndCreateUndo(['a', 'b', 'c', 'd'], 1, 2, ['X', 'Y', 'Z'])` → `{ result: ['a', 'X', 'Y', 'Z', 'd'], undo: { start: 1, deleteCount: 3, items: ['b', 'c'] } }`",
+    "whatShouldHappen": [
+      "Normalize start against the original arr.length and clamp to [0, len].",
+      "Clamp count = Math.max(0, deleteCount).",
+      "Execute const removed = arr.splice(normStart, count, ...items).",
+      "Return { result: arr, undo: { start: normStart, deleteCount: items.length, items: removed } }."
+    ],
+    "starterCode": "function applyAndCreateUndo(arr, start, deleteCount, items) {\n  // Your code here\n}",
+    "skeletonHint": "function applyAndCreateUndo(arr, start, deleteCount, items) {\n  const len = arr.length;\n  const normStart = Math.max(0, Math.min(len, start < 0 ? len + start : start));\n  const count = Math.max(0, deleteCount);\n  const removed = arr.splice(normStart, count, ...items);\n  return {\n    result: arr,\n    undo: { start: normStart, deleteCount: ____, items: ____ },\n  };\n}",
+    "solution": "function applyAndCreateUndo(arr, start, deleteCount, items) {\n  const len = arr.length;\n  const normStart = Math.max(0, Math.min(len, start < 0 ? len + start : start));\n  const count = Math.max(0, deleteCount);\n  const removed = arr.splice(normStart, count, ...items);\n  return {\n    result: arr,\n    undo: {\n      start: normStart,\n      deleteCount: items.length,\n      items: removed,\n    },\n  };\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'c', 'd'], start = 1, deleteCount = 2, items = ['X', 'Y', 'Z']",
+      "columns": ["normStart", "removed", "undoDeleteCount", "undoRestore"],
+      "rows": [
+        { "normStart": 1, "removed": "['b', 'c']", "undoDeleteCount": 3, "undoRestore": "splice(1, 3, 'b', 'c')" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Every `.splice()` operation is its own inverse when you swap `items.length` with `deleteCount` and swap `removed` with `items`.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n + m)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "One `.splice()` performs the mutation and returns the removed slice used in the undo patch.",
+    "tests": [
+      {
+        "input": [["a", "b", "c", "d"], 1, 2, ["X", "Y", "Z"]],
+        "expected": {
+          "result": ["a", "X", "Y", "Z", "d"],
+          "undo": { "start": 1, "deleteCount": 3, "items": ["b", "c"] }
+        },
+        "label": "replace 2 with 3 items"
+      },
+      {
+        "input": [[1, 2, 3], 1, 0, [99]],
+        "expected": {
+          "result": [1, 99, 2, 3],
+          "undo": { "start": 1, "deleteCount": 1, "items": [] }
+        },
+        "label": "pure insert undo deletes inserted"
+      },
+      {
+        "input": [[10, 20, 30, 40], -2, 1, [99, 100]],
+        "expected": {
+          "result": [10, 20, 99, 100, 40],
+          "undo": { "start": 2, "deleteCount": 2, "items": [30] }
+        },
+        "label": "negative start normalized in undo"
+      },
+      {
+        "input": [[1, 2, 3], 0, 2, []],
+        "expected": {
+          "result": [3],
+          "undo": { "start": 0, "deleteCount": 0, "items": [1, 2] }
+        },
+        "label": "pure delete undo re-inserts items",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2], 10, 2, [3]],
+        "expected": {
+          "result": [1, 2, 3],
+          "undo": { "start": 2, "deleteCount": 1, "items": [] }
+        },
+        "label": "start beyond length clamped",
+        "hidden": true
+      },
+      {
+        "input": [[], 0, 0, ["a"]],
+        "expected": {
+          "result": ["a"],
+          "undo": { "start": 0, "deleteCount": 1, "items": [] }
+        },
+        "label": "insert into empty array",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-insert-sorted-batch-splice",
+    "title": "Splice: Insert Sorted Values In-Place",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "insertSortedBatchInPlace",
+    "description": "Write a function `insertSortedBatchInPlace(arr, values)` that takes an ascending-sorted number array `arr` and an unsorted number array `values`.\n\nInsert every number from `values` into `arr` **in place** using `.splice()` (without calling `.sort()`) so that `arr` stays sorted in ascending order after each insertion, and return `arr`.\n\n**Example:**\n- `insertSortedBatchInPlace([1, 5, 9], [7, 2, 5])` → `[1, 2, 5, 5, 7, 9]`\n- `insertSortedBatchInPlace([], [3, 1, 2])` → `[1, 2, 3]`",
+    "whatShouldHappen": [
+      "Loop over each value in values.",
+      "Find the first index i where arr[i] >= value (or arr.length if none).",
+      "Call arr.splice(i, 0, value) to insert value in place.",
+      "Return the mutated arr."
+    ],
+    "starterCode": "function insertSortedBatchInPlace(arr, values) {\n  // Your code here\n}",
+    "skeletonHint": "function insertSortedBatchInPlace(arr, values) {\n  for (const value of values) {\n    let i = 0;\n    while (i < arr.length && arr[i] < value) i++;\n    arr.splice(____, 0, value);\n  }\n  return arr;\n}",
+    "solution": "function insertSortedBatchInPlace(arr, values) {\n  for (const value of values) {\n    let i = 0;\n    while (i < arr.length && arr[i] < value) {\n      i++;\n    }\n    arr.splice(i, 0, value);\n  }\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 5, 9], values = [7, 2, 5]",
+      "columns": ["value", "insertIdx", "arrAfter"],
+      "rows": [
+        { "value": 7, "insertIdx": 2, "arrAfter": "[1, 5, 7, 9]" },
+        { "value": 2, "insertIdx": 1, "arrAfter": "[1, 2, 5, 7, 9]" },
+        { "value": 5, "insertIdx": 2, "arrAfter": "[1, 2, 5, 5, 7, 9]" }
+      ]
+    },
+    "patternTag": "In-Place Splice",
+    "patternExplanation": "Maintaining a sorted invariant by inserting each item at its sorted slot with `.splice(i, 0, value)` implements online insertion sort.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(m * (n + m))",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Each of the m insertions scans and shifts up to n + m elements directly inside `arr`.",
+    "tests": [
+      {
+        "input": [[1, 5, 9], [7, 2, 5]],
+        "expected": [1, 2, 5, 5, 7, 9],
+        "label": "mixed inserts with duplicate"
+      },
+      {
+        "input": [[], [3, 1, 2]],
+        "expected": [1, 2, 3],
+        "label": "insert into empty array"
+      },
+      {
+        "input": [[2, 4, 6], []],
+        "expected": [2, 4, 6],
+        "label": "no values to insert"
+      },
+      {
+        "input": [[10, 20], [5, 25, 15]],
+        "expected": [5, 10, 15, 20, 25],
+        "label": "start, end, and middle",
+        "hidden": true
+      },
+      {
+        "input": [[-5, 0, 5], [-10, -2, 0]],
+        "expected": [-10, -5, -2, 0, 0, 5],
+        "label": "negative numbers and zero",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-ss-tile-prefix-copywithin",
+    "title": "CopyWithin: Tile Pattern Across Array",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "tilePrefixInPlace",
+    "description": "Write a function `tilePrefixInPlace(arr, period)` that repeats the first `period` elements across the rest of `arr` **in place** using `.copyWithin()` (truncating cleanly at `arr.length`), and returns `arr`.\n\n**Bonus efficiency:** Double the copied prefix each iteration (`1 -> 2 -> 4 -> ...` blocks) so filling takes only `O(log(n / period))` `.copyWithin()` calls!\n\nIf `arr` is empty, `period <= 0`, or `period >= arr.length`, return `arr` unchanged.\n\n**Example:**\n- `tilePrefixInPlace(['a', 'b', 'x', 'x', 'x', 'x', 'x'], 2)` → `['a', 'b', 'a', 'b', 'a', 'b', 'a']`\n- `tilePrefixInPlace([7, 0, 0, 0], 1)` → `[7, 7, 7, 7]`",
+    "whatShouldHappen": [
+      "Guard invalid periods (arr.length === 0, period <= 0, or period >= arr.length).",
+      "Start with filled = period.",
+      "While filled < arr.length, copy copyLen = Math.min(filled, arr.length - filled) elements from index 0 into index filled using copyWithin.",
+      "Increase filled by copyLen and repeat until the array is filled, then return arr."
+    ],
+    "starterCode": "function tilePrefixInPlace(arr, period) {\n  // Your code here\n}",
+    "skeletonHint": "function tilePrefixInPlace(arr, period) {\n  if (arr.length === 0 || period <= 0 || period >= arr.length) return arr;\n  let filled = period;\n  while (filled < arr.length) {\n    const copyLen = Math.min(filled, arr.length - filled);\n    arr.copyWithin(____, 0, ____);\n    filled += copyLen;\n  }\n  return arr;\n}",
+    "solution": "function tilePrefixInPlace(arr, period) {\n  if (arr.length === 0 || period <= 0 || period >= arr.length) return arr;\n  let filled = period;\n  while (filled < arr.length) {\n    const copyLen = Math.min(filled, arr.length - filled);\n    arr.copyWithin(filled, 0, copyLen);\n    filled += copyLen;\n  }\n  return arr;\n}",
+    "traceTable": {
+      "inputLabel": "arr = ['a', 'b', 'x', 'x', 'x', 'x', 'x'], period = 2",
+      "columns": ["filledBefore", "copyLen", "copyWithin", "arrAfter"],
+      "rows": [
+        { "filledBefore": 2, "copyLen": 2, "copyWithin": "(2, 0, 2)", "arrAfter": "['a', 'b', 'a', 'b', 'x', 'x', 'x']" },
+        { "filledBefore": 4, "copyLen": 3, "copyWithin": "(4, 0, 3)", "arrAfter": "['a', 'b', 'a', 'b', 'a', 'b', 'a']" }
+      ]
+    },
+    "patternTag": "CopyWithin",
+    "patternExplanation": "Exponential doubling with `.copyWithin()` copies already-tiled chunks in place, minimizing call overhead while keeping exact periodicity.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Copies sum geometrically (`p + 2p + 4p + ... < 2n`) for O(n) total work and zero extra memory.",
+    "tests": [
+      {
+        "input": [["a", "b", "x", "x", "x", "x", "x"], 2],
+        "expected": ["a", "b", "a", "b", "a", "b", "a"],
+        "label": "period 2 with partial final cycle"
+      },
+      {
+        "input": [[1, 2, 3, 0, 0, 0, 0, 0], 3],
+        "expected": [1, 2, 3, 1, 2, 3, 1, 2],
+        "label": "period 3 across length 8"
+      },
+      {
+        "input": [[7, 0, 0, 0], 1],
+        "expected": [7, 7, 7, 7],
+        "label": "period 1 broadcasts first value"
+      },
+      {
+        "input": [[1, 2, 3], 3],
+        "expected": [1, 2, 3],
+        "label": "period equals length",
+        "hidden": true
+      },
+      {
+        "input": [[1, 2, 3], 0],
+        "expected": [1, 2, 3],
+        "label": "period is zero",
+        "hidden": true
+      },
+      {
+        "input": [[], 2],
+        "expected": [],
+        "label": "empty array",
+        "hidden": true
+      }
+    ]
+  }
+]

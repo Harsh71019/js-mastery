@@ -47,6 +47,7 @@ const COLLECTIONS = [
   { value: 'oa-interview-pack', label: 'OA & India Tech' },
   { value: 'faang-frontend-ui', label: 'FAANG UI Sandbox' },
   { value: 'js-pro-mastery', label: 'JS Pro Mastery' },
+  { value: 'js-basics-pack', label: 'JS Basics Pack' },
 ]
 
 const COMPANY_OPTIONS: GlideSelectOption[] = [

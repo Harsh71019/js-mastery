@@ -1,0 +1,1497 @@
+[
+  {
+    "id": "jsb-am-at-sum-ends",
+    "title": "At: Sum First and Last Elements",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sumEnds",
+    "description": "Given an array of numbers `nums`, use `Array.prototype.at()` to return the sum of the first element and the last element.\n\nIf `nums` is empty, return `0`. For a single-element array, the first and last element are the same value, so return double that element.\n\n**Example:**\n```js\nsumEnds([10, 20, 30]) // 40\nsumEnds([5])          // 10\nsumEnds([])           // 0\n```",
+    "whatShouldHappen": [
+      "Return 0 immediately if nums is empty.",
+      "Read the first item with nums.at(0) and the last item with nums.at(-1).",
+      "Return the sum of those two values."
+    ],
+    "starterCode": "function sumEnds(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function sumEnds(nums) {\n  if (nums.length === 0) return ____;\n  return nums.at(0) + nums.at(____);\n}",
+    "solution": "function sumEnds(nums) {\n  if (nums.length === 0) return 0;\n  return nums.at(0) + nums.at(-1);\n}",
+    "traceTable": {
+      "inputLabel": "nums = [10, 20, 30]",
+      "columns": ["expression", "value"],
+      "rows": [
+        { "expression": "nums.length === 0", "value": "false" },
+        { "expression": "nums.at(0)", "value": 10 },
+        { "expression": "nums.at(-1)", "value": 30 },
+        { "expression": "10 + 30", "value": 40 }
+      ]
+    },
+    "patternTag": "Relative Index Access",
+    "patternExplanation": "`.at(-1)` reads the final element cleanly without writing `arr[arr.length - 1]`. Checking `length === 0` avoids adding `undefined + undefined`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Both `.at(0)` and `.at(-1)` perform direct index lookups in constant time and space.",
+    "tests": [
+      { "input": [[10, 20, 30]], "expected": 40, "label": "three elements" },
+      { "input": [[5]], "expected": 10, "label": "single element" },
+      { "input": [[]], "expected": 0, "label": "empty array" },
+      { "input": [[-4, 2, -1]], "expected": -5, "label": "negative numbers" },
+      { "input": [[0, 7]], "expected": 7, "label": "includes zero", "hidden": true },
+      { "input": [[100, 0, -100]], "expected": 0, "label": "canceling ends", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-at-safe-index",
+    "title": "At: Safe Negative Index Access",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "safeAt",
+    "description": "Given an array `items` and an integer `index` (which may be negative), return the element at that position using `Array.prototype.at()`.\n\nIf `index` is out of bounds, return `null` instead of `undefined`. Be careful to preserve valid falsy values such as `0`, `false`, and `\"\"`.\n\n**Example:**\n```js\nsafeAt([\"a\", \"b\", \"c\"], -1) // \"c\"\nsafeAt([\"a\", \"b\", \"c\"], 5)  // null\nsafeAt([0, false, \"\"], -2)  // false\n```",
+    "whatShouldHappen": [
+      "Look up the element using items.at(index).",
+      "Check explicitly whether the result is undefined.",
+      "Return null when undefined, otherwise return the element itself."
+    ],
+    "starterCode": "function safeAt(items, index) {\n  // Your code here\n}",
+    "skeletonHint": "function safeAt(items, index) {\n  const val = items.at(____);\n  return val === undefined ? ____ : val;\n}",
+    "solution": "function safeAt(items, index) {\n  const val = items.at(index);\n  return val === undefined ? null : val;\n}",
+    "traceTable": {
+      "inputLabel": "items = [\"a\", \"b\", \"c\"], index = -1",
+      "columns": ["step", "expression", "result"],
+      "rows": [
+        { "step": 1, "expression": "items.at(-1)", "result": "\"c\"" },
+        { "step": 2, "expression": "val === undefined", "result": "false" },
+        { "step": 3, "expression": "return", "result": "\"c\"" }
+      ]
+    },
+    "patternTag": "Null-Safe Lookup",
+    "patternExplanation": "Comparing strictly against `undefined` prevents valid falsy elements like `0`, `false`, or `\"\"` from being replaced with `null`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(1)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "`.at(index)` performs a single constant-time offset calculation and lookup with no extra memory.",
+    "tests": [
+      { "input": [["a", "b", "c"], -1], "expected": "c", "label": "last element via -1" },
+      { "input": [["a", "b", "c"], 0], "expected": "a", "label": "first element" },
+      { "input": [["a", "b", "c"], 5], "expected": null, "label": "positive out of bounds" },
+      { "input": [["a", "b", "c"], -4], "expected": null, "label": "negative out of bounds" },
+      { "input": [[0, false, ""], -2], "expected": false, "label": "preserves falsy value", "hidden": true },
+      { "input": [[], 0], "expected": null, "label": "empty array", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-join-breadcrumb",
+    "title": "Join: Build Breadcrumb Trail",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildBreadcrumb",
+    "description": "Given an array of navigation `segments`, trim whitespace from each string, remove any empty segments, and join the remaining items with `\" > \"`.\n\n**Example:**\n```js\nbuildBreadcrumb([\"Home\", \"Docs\", \"Arrays\"]) // \"Home > Docs > Arrays\"\nbuildBreadcrumb([\"Home\", \"  \", \"About\"])   // \"Home > About\"\nbuildBreadcrumb([])                        // \"\"\n```",
+    "whatShouldHappen": [
+      "Trim leading and trailing spaces from every segment with .map().",
+      "Remove empty strings using .filter(Boolean).",
+      "Join the remaining segments with \" > \"."
+    ],
+    "starterCode": "function buildBreadcrumb(segments) {\n  // Your code here\n}",
+    "skeletonHint": "function buildBreadcrumb(segments) {\n  return segments\n    .map(s => s.trim())\n    .filter(____)\n    .join(____);\n}",
+    "solution": "function buildBreadcrumb(segments) {\n  return segments\n    .map(s => s.trim())\n    .filter(Boolean)\n    .join(' > ');\n}",
+    "traceTable": {
+      "inputLabel": "segments = [\"Home\", \"  \", \"About\"]",
+      "columns": ["stage", "result"],
+      "rows": [
+        { "stage": "map(trim)", "result": "[\"Home\", \"\", \"About\"]" },
+        { "stage": "filter(Boolean)", "result": "[\"Home\", \"About\"]" },
+        { "stage": "join(' > ')", "result": "\"Home > About\"" }
+      ]
+    },
+    "patternTag": "Clean and Join",
+    "patternExplanation": "Trimming before `.filter(Boolean)` ensures whitespace-only strings are discarded so `.join()` never produces doubled separators.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Each pass touches every segment once and stores the cleaned segments and joined string proportionally to total input length.",
+    "tests": [
+      { "input": [["Home", "Docs", "Arrays"]], "expected": "Home > Docs > Arrays", "label": "standard path" },
+      { "input": [["Home", "", "About"]], "expected": "Home > About", "label": "skips empty string" },
+      { "input": [[]], "expected": "", "label": "empty array" },
+      { "input": [["Only"]], "expected": "Only", "label": "single segment" },
+      { "input": [["  Root ", "   ", "Leaf  "]], "expected": "Root > Leaf", "label": "trims whitespace segments", "hidden": true },
+      { "input": [["", "   "]], "expected": "", "label": "all blank segments", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-concat-wrap-bookends",
+    "title": "Concat: Wrap Item with Bookends",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "wrapWithBookends",
+    "description": "Given `prefix`, `items`, and `suffix` (each of which may be either a single value or an array), use `Array.prototype.concat()` to combine them into a new single-level array in order without mutating the inputs.\n\n**Example:**\n```js\nwrapWithBookends([\"start\"], [1, 2], [\"end\"]) // [\"start\", 1, 2, \"end\"]\nwrapWithBookends(0, [1, 2], 3)               // [0, 1, 2, 3]\n```",
+    "whatShouldHappen": [
+      "Start with an empty array [].",
+      "Call .concat(prefix, items, suffix) so both single values and arrays merge cleanly.",
+      "Return the newly created array."
+    ],
+    "starterCode": "function wrapWithBookends(prefix, items, suffix) {\n  // Your code here\n}",
+    "skeletonHint": "function wrapWithBookends(prefix, items, suffix) {\n  return [].concat(____, ____, ____);\n}",
+    "solution": "function wrapWithBookends(prefix, items, suffix) {\n  return [].concat(prefix, items, suffix);\n}",
+    "traceTable": {
+      "inputLabel": "prefix = 0, items = [1, 2], suffix = 3",
+      "columns": ["argument", "flattened by concat"],
+      "rows": [
+        { "argument": "prefix (0)", "flattened by concat": "[0]" },
+        { "argument": "items ([1, 2])", "flattened by concat": "[1, 2]" },
+        { "argument": "suffix (3)", "flattened by concat": "[3]" },
+        { "argument": "result", "flattened by concat": "[0, 1, 2, 3]" }
+      ]
+    },
+    "patternTag": "Immutable Concat",
+    "patternExplanation": "`[].concat()` automatically unwraps one level of array arguments while wrapping non-array values as individual elements, without mutating any argument.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies each element across the three arguments once into a new array of total length n.",
+    "tests": [
+      { "input": [["start"], [1, 2], ["end"]], "expected": ["start", 1, 2, "end"], "label": "all arrays" },
+      { "input": [0, [1, 2], 3], "expected": [0, 1, 2, 3], "label": "primitive bookends" },
+      { "input": ["a", [], "z"], "expected": ["a", "z"], "label": "empty middle array" },
+      { "input": [[], [5], []], "expected": [5], "label": "empty bookends" },
+      { "input": [false, [0, ""], true], "expected": [false, 0, "", true], "label": "falsy values preserved", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-includes-allowed-ext",
+    "title": "Includes: Verify Allowed Extension",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "isAllowedExtension",
+    "description": "Given an array of allowed file extensions `allowed` and a candidate extension `ext`, return `true` if `ext` appears in `allowed` (case-insensitive), and `false` otherwise.\n\n**Example:**\n```js\nisAllowedExtension([\".png\", \".jpg\"], \".PNG\") // true\nisAllowedExtension([\".png\", \".jpg\"], \".gif\") // false\n```",
+    "whatShouldHappen": [
+      "Normalize ext to lowercase.",
+      "Map every entry in allowed to lowercase.",
+      "Return whether the normalized array .includes() the target extension."
+    ],
+    "starterCode": "function isAllowedExtension(allowed, ext) {\n  // Your code here\n}",
+    "skeletonHint": "function isAllowedExtension(allowed, ext) {\n  return allowed.map(e => e.toLowerCase()).includes(____);\n}",
+    "solution": "function isAllowedExtension(allowed, ext) {\n  return allowed.map(e => e.toLowerCase()).includes(ext.toLowerCase());\n}",
+    "traceTable": {
+      "inputLabel": "allowed = [\".JS\", \".TS\"], ext = \".js\"",
+      "columns": ["step", "value"],
+      "rows": [
+        { "step": "allowed.map(toLowerCase)", "value": "[\".js\", \".ts\"]" },
+        { "step": "ext.toLowerCase()", "value": "\".js\"" },
+        { "step": "includes(\".js\")", "value": "true" }
+      ]
+    },
+    "patternTag": "Normalized Membership",
+    "patternExplanation": "Normalizing case on both sides lets `.includes()` perform reliable case-insensitive exact matching without mutating the original list.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Maps each allowed extension to lowercase and scans linearly for a match.",
+    "tests": [
+      { "input": [[".png", ".jpg", ".webp"], ".PNG"], "expected": true, "label": "uppercase match" },
+      { "input": [[".png", ".jpg"], ".gif"], "expected": false, "label": "not allowed" },
+      { "input": [[".JS", ".TS"], ".js"], "expected": true, "label": "mixed case allowed list" },
+      { "input": [[], ".png"], "expected": false, "label": "empty allowed list" },
+      { "input": [[".csv", ".json"], ""], "expected": false, "label": "empty extension", "hidden": true },
+      { "input": [[".md"], ".Md"], "expected": true, "label": "single item mixed case", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-indexof-is-unique",
+    "title": "IndexOf: Check If Element Is Unique",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "isUniqueElement",
+    "description": "Given an array `arr` and a value `target`, return `true` if `target` appears **exactly once** in `arr`, and `false` otherwise (whether missing or duplicated).\n\nUse `indexOf()` and `lastIndexOf()`.\n\n**Example:**\n```js\nisUniqueElement([1, 2, 3, 2], 1) // true\nisUniqueElement([1, 2, 3, 2], 2) // false\nisUniqueElement([1, 2, 3], 9)    // false\n```",
+    "whatShouldHappen": [
+      "Find the first index of target with arr.indexOf(target).",
+      "Confirm target exists by checking first !== -1.",
+      "Compare first === arr.lastIndexOf(target) to ensure no second occurrence exists."
+    ],
+    "starterCode": "function isUniqueElement(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function isUniqueElement(arr, target) {\n  const first = arr.indexOf(target);\n  return first !== -1 && first === arr.____(target);\n}",
+    "solution": "function isUniqueElement(arr, target) {\n  const first = arr.indexOf(target);\n  return first !== -1 && first === arr.lastIndexOf(target);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 2], target = 2",
+      "columns": ["expression", "value"],
+      "rows": [
+        { "expression": "arr.indexOf(2)", "value": 1 },
+        { "expression": "first !== -1", "value": "true" },
+        { "expression": "arr.lastIndexOf(2)", "value": 3 },
+        { "expression": "1 === 3", "value": "false" }
+      ]
+    },
+    "patternTag": "Index Comparison",
+    "patternExplanation": "An element occurs exactly once if and only if it is present (`indexOf !== -1`) and its first and last positions are identical.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs at most two linear scans using constant extra space.",
+    "tests": [
+      { "input": [[1, 2, 3, 2], 1], "expected": true, "label": "appears once" },
+      { "input": [[1, 2, 3, 2], 2], "expected": false, "label": "appears twice" },
+      { "input": [[1, 2, 3], 9], "expected": false, "label": "missing target" },
+      { "input": [[0, 1, 0], 0], "expected": false, "label": "duplicate zero" },
+      { "input": [[""], ""], "expected": true, "label": "single empty string", "hidden": true },
+      { "input": [[], 5], "expected": false, "label": "empty array", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-lastindexof-span",
+    "title": "LastIndexOf: Distance Between First and Last",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "occurrenceSpan",
+    "description": "Given an array `arr` and a value `target`, return the distance between the **first** and **last** index where `target` appears (`lastIndex - firstIndex`).\n\nIf `target` does not exist in `arr`, return `-1`. If it appears only once, return `0`.\n\n**Example:**\n```js\noccurrenceSpan([1, 2, 3, 2, 5], 2) // 2\noccurrenceSpan([4, 5, 6], 5)       // 0\noccurrenceSpan([4, 5, 6], 9)       // -1\n```",
+    "whatShouldHappen": [
+      "Compute first = arr.indexOf(target).",
+      "If first === -1, return -1.",
+      "Return arr.lastIndexOf(target) - first."
+    ],
+    "starterCode": "function occurrenceSpan(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function occurrenceSpan(arr, target) {\n  const first = arr.indexOf(target);\n  if (first === -1) return -1;\n  return arr.lastIndexOf(target) - ____;\n}",
+    "solution": "function occurrenceSpan(arr, target) {\n  const first = arr.indexOf(target);\n  if (first === -1) return -1;\n  return arr.lastIndexOf(target) - first;\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 2, 5], target = 2",
+      "columns": ["expression", "value"],
+      "rows": [
+        { "expression": "arr.indexOf(2)", "value": 1 },
+        { "expression": "arr.lastIndexOf(2)", "value": 3 },
+        { "expression": "3 - 1", "value": 2 }
+      ]
+    },
+    "patternTag": "Boundary Search",
+    "patternExplanation": "Combining forward `indexOf` with backward `lastIndexOf` finds the exact span between outermost occurrences in constant extra space.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Scans from the start and from the end at most once each with O(1) memory.",
+    "tests": [
+      { "input": [[1, 2, 3, 2, 5], 2], "expected": 2, "label": "two occurrences" },
+      { "input": [[4, 5, 6], 5], "expected": 0, "label": "single occurrence" },
+      { "input": [[4, 5, 6], 9], "expected": -1, "label": "target missing" },
+      { "input": [[7, 7, 7, 7], 7], "expected": 3, "label": "all matching elements" },
+      { "input": [[0, -1, 2, 0], 0], "expected": 3, "label": "falsy zero at ends", "hidden": true },
+      { "input": [[], 1], "expected": -1, "label": "empty array", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-fill-scoreboard",
+    "title": "Fill: Create Initialized Scoreboard",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "createScoreboard",
+    "description": "Given a number of players `count` and a primitive `initialValue`, return a new array of length `count` filled with `initialValue` using `Array.prototype.fill()`.\n\nIf `count` is `0` or negative, return an empty array `[]`.\n\n**Example:**\n```js\ncreateScoreboard(4, 0)  // [0, 0, 0, 0]\ncreateScoreboard(3, -1) // [-1, -1, -1]\ncreateScoreboard(-2, 5) // []\n```",
+    "whatShouldHappen": [
+      "Return [] if count <= 0 to guard against RangeError from Array(negative).",
+      "Create an array of length count using Array(count).",
+      "Populate every slot with .fill(initialValue)."
+    ],
+    "starterCode": "function createScoreboard(count, initialValue) {\n  // Your code here\n}",
+    "skeletonHint": "function createScoreboard(count, initialValue) {\n  if (count <= 0) return [];\n  return Array(count).fill(____);\n}",
+    "solution": "function createScoreboard(count, initialValue) {\n  if (count <= 0) return [];\n  return Array(count).fill(initialValue);\n}",
+    "traceTable": {
+      "inputLabel": "count = 3, initialValue = -1",
+      "columns": ["step", "result"],
+      "rows": [
+        { "step": "count <= 0", "result": "false" },
+        { "step": "Array(3)", "result": "[ <3 empty items> ]" },
+        { "step": ".fill(-1)", "result": "[-1, -1, -1]" }
+      ]
+    },
+    "patternTag": "Array Initialization",
+    "patternExplanation": "`Array(n).fill(v)` replaces sparse empty slots with dense values. Always guard against negative lengths because `Array(-1)` throws a `RangeError`.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Allocates and populates an array of length n in linear time and space.",
+    "tests": [
+      { "input": [4, 0], "expected": [0, 0, 0, 0], "label": "filled with zero" },
+      { "input": [3, -1], "expected": [-1, -1, -1], "label": "filled with negative" },
+      { "input": [0, 5], "expected": [], "label": "zero length" },
+      { "input": [1, ""], "expected": [""], "label": "single empty string" },
+      { "input": [-2, 10], "expected": [], "label": "negative count guarded", "hidden": true },
+      { "input": [2, false], "expected": [false, false], "label": "filled with false", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-keys-slot-labels",
+    "title": "Keys: Format Slot Labels",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "formatSlotLabels",
+    "description": "Given an array `items`, use `items.keys()` together with `Array.from()` to return an array of label strings in the format `\"slot-<index>\"` for every position in `items`.\n\n**Example:**\n```js\nformatSlotLabels([\"a\", \"b\", \"c\"]) // [\"slot-0\", \"slot-1\", \"slot-2\"]\nformatSlotLabels([])               // []\n```",
+    "whatShouldHappen": [
+      "Obtain the index iterator via items.keys().",
+      "Convert the iterator with Array.from() and pass a mapping callback.",
+      "Format each index i as `slot-${i}`."
+    ],
+    "starterCode": "function formatSlotLabels(items) {\n  // Your code here\n}",
+    "skeletonHint": "function formatSlotLabels(items) {\n  return Array.from(items.keys(), i => ____);\n}",
+    "solution": "function formatSlotLabels(items) {\n  return Array.from(items.keys(), i => `slot-${i}`);\n}",
+    "traceTable": {
+      "inputLabel": "items = [\"a\", \"b\", \"c\"]",
+      "columns": ["index from keys()", "mapped label"],
+      "rows": [
+        { "index from keys()": 0, "mapped label": "\"slot-0\"" },
+        { "index from keys()": 1, "mapped label": "\"slot-1\"" },
+        { "index from keys()": 2, "mapped label": "\"slot-2\"" }
+      ]
+    },
+    "patternTag": "Iterator Conversion",
+    "patternExplanation": "`Array.from(iterable, mapFn)` consumes an iterator like `.keys()` and maps each value in a single step without creating an intermediate array.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates one label per array index in a single linear pass.",
+    "tests": [
+      { "input": [["a", "b", "c"]], "expected": ["slot-0", "slot-1", "slot-2"], "label": "three items" },
+      { "input": [[42]], "expected": ["slot-0"], "label": "single item" },
+      { "input": [[]], "expected": [], "label": "empty array" },
+      { "input": [[0, "", false]], "expected": ["slot-0", "slot-1", "slot-2"], "label": "falsy elements" },
+      { "input": [[null, null]], "expected": ["slot-0", "slot-1"], "label": "duplicate nulls", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-values-sum-iterator",
+    "title": "Values: Sum via Array Iterator",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Beginner",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sumViaValues",
+    "description": "Given an array of numbers `nums`, use `nums.values()` with a `for...of` loop to compute and return the sum of all numbers. Return `0` for an empty array.\n\n**Example:**\n```js\nsumViaValues([1, 2, 3, 4]) // 10\nsumViaValues([-5, 5, -3])  // -3\nsumViaValues([])           // 0\n```",
+    "whatShouldHappen": [
+      "Initialize a running total variable at 0.",
+      "Iterate over nums.values() using for...of.",
+      "Add each yielded value to total and return it."
+    ],
+    "starterCode": "function sumViaValues(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function sumViaValues(nums) {\n  let total = 0;\n  for (const val of nums.____()) {\n    total += val;\n  }\n  return total;\n}",
+    "solution": "function sumViaValues(nums) {\n  let total = 0;\n  for (const val of nums.values()) {\n    total += val;\n  }\n  return total;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [2, -1, 4]",
+      "columns": ["val", "total"],
+      "rows": [
+        { "val": 2, "total": 2 },
+        { "val": -1, "total": 1 },
+        { "val": 4, "total": 5 }
+      ]
+    },
+    "patternTag": "Array Values Iterator",
+    "patternExplanation": "`.values()` returns an iterator object that yields each element in order—the same iterator used under the hood by `for...of` on arrays.",
+    "estimatedMinutes": 3,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Consumes every value once using a single numeric accumulator.",
+    "tests": [
+      { "input": [[1, 2, 3, 4]], "expected": 10, "label": "positive numbers" },
+      { "input": [[-5, 5, -3]], "expected": -3, "label": "negative numbers" },
+      { "input": [[]], "expected": 0, "label": "empty array" },
+      { "input": [[42]], "expected": 42, "label": "single element" },
+      { "input": [[0, 0, -10]], "expected": -10, "label": "zeros and negative", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-map-percentages",
+    "title": "Map: Convert Ratios to Percentages",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "toPercentages",
+    "description": "Given an array of decimal `ratios`, use `Array.prototype.map()` to return an array of percentage strings rounded to the nearest whole integer.\n\n**Example:**\n```js\ntoPercentages([0.25, 0.5, 1])      // [\"25%\", \"50%\", \"100%\"]\ntoPercentages([0, 0.336, 0.664])   // [\"0%\", \"34%\", \"66%\"]\n```",
+    "whatShouldHappen": [
+      "Transform each ratio with .map().",
+      "Multiply the ratio by 100 and round with Math.round().",
+      "Append \"%\" to produce the formatted string."
+    ],
+    "starterCode": "function toPercentages(ratios) {\n  // Your code here\n}",
+    "skeletonHint": "function toPercentages(ratios) {\n  return ratios.map(r => `${Math.round(____)}%`);\n}",
+    "solution": "function toPercentages(ratios) {\n  return ratios.map(r => `${Math.round(r * 100)}%`);\n}",
+    "traceTable": {
+      "inputLabel": "ratios = [0, 0.336, 0.664]",
+      "columns": ["r", "Math.round(r * 100)", "output"],
+      "rows": [
+        { "r": 0, "Math.round(r * 100)": 0, "output": "\"0%\"" },
+        { "r": 0.336, "Math.round(r * 100)": 34, "output": "\"34%\"" },
+        { "r": 0.664, "Math.round(r * 100)": 66, "output": "\"66%\"" }
+      ]
+    },
+    "patternTag": "Map Formatting",
+    "patternExplanation": "`.map()` produces a new array of the exact same length, turning raw numeric ratios into display-ready strings without mutating the source array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each ratio in constant time to construct a new array of n strings.",
+    "tests": [
+      { "input": [[0.25, 0.5, 1]], "expected": ["25%", "50%", "100%"], "label": "exact percentages" },
+      { "input": [[0, 0.336, 0.664]], "expected": ["0%", "34%", "66%"], "label": "rounded values" },
+      { "input": [[-0.1, 0.05]], "expected": ["-10%", "5%"], "label": "negative and small" },
+      { "input": [[]], "expected": [], "label": "empty array" },
+      { "input": [[0.29, 1.5]], "expected": ["29%", "150%"], "label": "float edge and over 100%", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-map-mask-emails",
+    "title": "Map: Mask Email Usernames",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "maskEmails",
+    "description": "Given an array of email strings `emails`, use `Array.prototype.map()` to mask each username so only its **first character** remains visible, followed by `\"***\"` and the `@domain` part.\n\n**Example:**\n```js\nmaskEmails([\"alice@example.com\", \"bob@site.org\"])\n// [\"a***@example.com\", \"b***@site.org\"]\n```",
+    "whatShouldHappen": [
+      "Split each email on \"@\" into [user, domain].",
+      "Build the masked string from user[0], \"***@\", and domain.",
+      "Return the new array produced by .map()."
+    ],
+    "starterCode": "function maskEmails(emails) {\n  // Your code here\n}",
+    "skeletonHint": "function maskEmails(emails) {\n  return emails.map(email => {\n    const [user, domain] = email.split('@');\n    return `${user[0]}***@${____}`;\n  });\n}",
+    "solution": "function maskEmails(emails) {\n  return emails.map(email => {\n    const [user, domain] = email.split('@');\n    return `${user[0]}***@${domain}`;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "emails = [\"alice@example.com\", \"z@io.co\"]",
+      "columns": ["email", "user", "domain", "masked"],
+      "rows": [
+        { "email": "\"alice@example.com\"", "user": "\"alice\"", "domain": "\"example.com\"", "masked": "\"a***@example.com\"" },
+        { "email": "\"z@io.co\"", "user": "\"z\"", "domain": "\"io.co\"", "masked": "\"z***@io.co\"" }
+      ]
+    },
+    "patternTag": "Map Transform",
+    "patternExplanation": "Combining array destructuring of `.split('@')` inside `.map()` keeps string redaction concise and non-destructive.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each email once and returns a new array of masked strings proportional to total input length.",
+    "tests": [
+      { "input": [["alice@example.com", "bob@site.org"]], "expected": ["a***@example.com", "b***@site.org"], "label": "multiple emails" },
+      { "input": [["z@io.co"]], "expected": ["z***@io.co"], "label": "single character username" },
+      { "input": [[]], "expected": [], "label": "empty array" },
+      { "input": [["Admin@Corp.NET"]], "expected": ["A***@Corp.NET"], "label": "preserves casing" },
+      { "input": [["_dev@mail.dev", "x.y@a.b"]], "expected": ["_***@mail.dev", "x***@a.b"], "label": "symbol and dotted username", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-filter-in-range",
+    "title": "Filter: Numbers Within Inclusive Range",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "filterInRange",
+    "description": "Given an array of numbers `nums` and bounds `min` and `max`, use `Array.prototype.filter()` to return a new array containing only values where `min <= n <= max` (inclusive).\n\nIf `min > max`, return `[]`.\n\n**Example:**\n```js\nfilterInRange([1, 5, 10, 15, 20], 5, 15) // [5, 10, 15]\nfilterInRange([1, 2, 3], 5, 1)           // []\n```",
+    "whatShouldHappen": [
+      "Pass a predicate checking n >= min && n <= max to nums.filter().",
+      "Preserve original order and duplicates for matching numbers.",
+      "Return the filtered array."
+    ],
+    "starterCode": "function filterInRange(nums, min, max) {\n  // Your code here\n}",
+    "skeletonHint": "function filterInRange(nums, min, max) {\n  return nums.filter(n => n >= ____ && n <= ____);\n}",
+    "solution": "function filterInRange(nums, min, max) {\n  return nums.filter(n => n >= min && n <= max);\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 5, 10, 20], min = 5, max = 15",
+      "columns": ["n", "n >= 5 && n <= 15", "kept?"],
+      "rows": [
+        { "n": 1, "n >= 5 && n <= 15": "false", "kept?": "no" },
+        { "n": 5, "n >= 5 && n <= 15": "true", "kept?": "yes" },
+        { "n": 10, "n >= 5 && n <= 15": "true", "kept?": "yes" },
+        { "n": 20, "n >= 5 && n <= 15": "false", "kept?": "no" }
+      ]
+    },
+    "patternTag": "Range Filter",
+    "patternExplanation": "Using both inclusive comparisons (`>=` and `<=`) naturally handles inverted bounds (`min > max`) by evaluating to `false` for every element.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Evaluates the constant-time range predicate once per element and stores matching elements.",
+    "tests": [
+      { "input": [[1, 5, 10, 15, 20], 5, 15], "expected": [5, 10, 15], "label": "inclusive bounds" },
+      { "input": [[-10, -5, 0, 5, 10], -5, 0], "expected": [-5, 0], "label": "negative range and zero" },
+      { "input": [[1, 2, 3], 10, 20], "expected": [], "label": "no matches" },
+      { "input": [[3, 3, 3], 3, 3], "expected": [3, 3, 3], "label": "duplicates equal to bounds" },
+      { "input": [[1, 2, 3], 5, 1], "expected": [], "label": "inverted bounds", "hidden": true },
+      { "input": [[], 0, 10], "expected": [], "label": "empty array", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-filter-vowel-words",
+    "title": "Filter: Words Starting with a Vowel",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "filterVowelWords",
+    "description": "Given an array of strings `words`, use `Array.prototype.filter()` to return only the non-empty words that begin with an English vowel (`a`, `e`, `i`, `o`, `u`), ignoring case.\n\n**Example:**\n```js\nfilterVowelWords([\"apple\", \"banana\", \"Orange\", \"\", \"iguana\"])\n// [\"apple\", \"Orange\", \"iguana\"]\n```",
+    "whatShouldHappen": [
+      "Skip empty strings by checking word.length > 0.",
+      "Lowercase the first character word[0].toLowerCase().",
+      "Keep words where 'aeiou'.includes(firstChar) is true."
+    ],
+    "starterCode": "function filterVowelWords(words) {\n  // Your code here\n}",
+    "skeletonHint": "function filterVowelWords(words) {\n  const vowels = 'aeiou';\n  return words.filter(w => w.length > 0 && vowels.includes(____));\n}",
+    "solution": "function filterVowelWords(words) {\n  const vowels = 'aeiou';\n  return words.filter(w => w.length > 0 && vowels.includes(w[0].toLowerCase()));\n}",
+    "traceTable": {
+      "inputLabel": "words = [\"\", \"echo\", \"sky\", \"Ant\"]",
+      "columns": ["w", "first lower", "kept?"],
+      "rows": [
+        { "w": "\"\"", "first lower": "skipped", "kept?": "no" },
+        { "w": "\"echo\"", "first lower": "\"e\"", "kept?": "yes" },
+        { "w": "\"sky\"", "first lower": "\"s\"", "kept?": "no" },
+        { "w": "\"Ant\"", "first lower": "\"a\"", "kept?": "yes" }
+      ]
+    },
+    "patternTag": "Guarded Filter",
+    "patternExplanation": "Guarding `w.length > 0` prevents calling `.toLowerCase()` on `undefined` when an empty string is encountered.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Checks only the first character of each word in O(1) time against a fixed 5-character string.",
+    "tests": [
+      { "input": [["apple", "banana", "Orange", "grape", "iguana"]], "expected": ["apple", "Orange", "iguana"], "label": "mixed case vowels" },
+      { "input": [["", "echo", "sky"]], "expected": ["echo"], "label": "skips empty string" },
+      { "input": [["rhythm", "lynx"]], "expected": [], "label": "no vowel starts" },
+      { "input": [["Umbrella", "ant"]], "expected": ["Umbrella", "ant"], "label": "uppercase U" },
+      { "input": [[]], "expected": [], "label": "empty array", "hidden": true },
+      { "input": [["a", "E", "i", "o", "U", "x"]], "expected": ["a", "E", "i", "o", "U"], "label": "single letter words", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-find-role-status",
+    "title": "Find: First Object Matching Multiple Fields",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "findByRoleAndStatus",
+    "description": "Given an array of user objects `{ id, role, active }`, return the **first** user whose `role` matches the target `role` and whose `active` boolean matches `active`.\n\nReturn `null` if no user matches.\n\n**Example:**\n```js\nfindByRoleAndStatus([\n  { id: 1, role: \"editor\", active: false },\n  { id: 2, role: \"editor\", active: true }\n], \"editor\", true)\n// { id: 2, role: \"editor\", active: true }\n```",
+    "whatShouldHappen": [
+      "Call users.find() with a compound predicate checking both role and active.",
+      "Stop automatically at the first matching object.",
+      "Use nullish coalescing (?? null) to return null when nothing matches."
+    ],
+    "starterCode": "function findByRoleAndStatus(users, role, active) {\n  // Your code here\n}",
+    "skeletonHint": "function findByRoleAndStatus(users, role, active) {\n  return users.find(u => u.role === role && u.active === ____) ?? null;\n}",
+    "solution": "function findByRoleAndStatus(users, role, active) {\n  return users.find(u => u.role === role && u.active === active) ?? null;\n}",
+    "traceTable": {
+      "inputLabel": "role = \"editor\", active = true",
+      "columns": ["user", "matches both?", "action"],
+      "rows": [
+        { "user": "{ id: 1, role: 'editor', active: false }", "matches both?": "false", "action": "continue" },
+        { "user": "{ id: 2, role: 'editor', active: true }", "matches both?": "true", "action": "return user" }
+      ]
+    },
+    "patternTag": "Compound Find",
+    "patternExplanation": "`.find()` short-circuits on the first element matching a multi-field predicate, and `?? null` normalizes missing results cleanly.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Stops on the first match and allocates no additional collections.",
+    "tests": [
+      {
+        "input": [[{ "id": 1, "role": "editor", "active": false }, { "id": 2, "role": "editor", "active": true }, { "id": 3, "role": "editor", "active": true }], "editor", true],
+        "expected": { "id": 2, "role": "editor", "active": true },
+        "label": "returns first match"
+      },
+      {
+        "input": [[{ "id": 1, "role": "viewer", "active": true }], "admin", true],
+        "expected": null,
+        "label": "no matching role"
+      },
+      {
+        "input": [[], "admin", true],
+        "expected": null,
+        "label": "empty array"
+      },
+      {
+        "input": [[{ "id": 1, "role": "admin", "active": true }], "admin", true],
+        "expected": { "id": 1, "role": "admin", "active": true },
+        "label": "single element matches"
+      },
+      {
+        "input": [[{ "id": 5, "role": "viewer", "active": false }, { "id": 6, "role": "viewer", "active": true }], "viewer", false],
+        "expected": { "id": 5, "role": "viewer", "active": false },
+        "label": "matches false boolean",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-am-findindex-first-greater",
+    "title": "FindIndex: First Value Greater Than Target",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "findFirstGreaterIndex",
+    "description": "Given an array of numbers `nums` and a number `target`, use `Array.prototype.findIndex()` to return the index of the first element **strictly greater** than `target`.\n\nIf no element is strictly greater than `target` (including for an empty array), return `nums.length`.\n\n**Example:**\n```js\nfindFirstGreaterIndex([1, 3, 5, 7], 4) // 2\nfindFirstGreaterIndex([1, 2, 3], 3)    // 3\n```",
+    "whatShouldHappen": [
+      "Call nums.findIndex(n => n > target).",
+      "Check if the returned index is -1.",
+      "Return nums.length when -1, otherwise return the found index."
+    ],
+    "starterCode": "function findFirstGreaterIndex(nums, target) {\n  // Your code here\n}",
+    "skeletonHint": "function findFirstGreaterIndex(nums, target) {\n  const idx = nums.findIndex(n => n > target);\n  return idx === -1 ? ____ : idx;\n}",
+    "solution": "function findFirstGreaterIndex(nums, target) {\n  const idx = nums.findIndex(n => n > target);\n  return idx === -1 ? nums.length : idx;\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 3, 5, 7], target = 4",
+      "columns": ["index", "nums[index]", "nums[index] > 4"],
+      "rows": [
+        { "index": 0, "nums[index]": 1, "nums[index] > 4": "false" },
+        { "index": 1, "nums[index]": 3, "nums[index] > 4": "false" },
+        { "index": 2, "nums[index]": 5, "nums[index] > 4": "true (return 2)" }
+      ]
+    },
+    "patternTag": "Predicate Index Search",
+    "patternExplanation": "`.findIndex()` returns `-1` on failure; mapping `-1` to `nums.length` yields a valid insertion position at the end of the array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Performs a single linear scan that terminates as soon as a larger value is seen.",
+    "tests": [
+      { "input": [[1, 3, 5, 7], 4], "expected": 2, "label": "found in middle" },
+      { "input": [[1, 2, 3], 3], "expected": 3, "label": "none strictly greater" },
+      { "input": [[10, 20], 5], "expected": 0, "label": "first element matches" },
+      { "input": [[], 0], "expected": 0, "label": "empty array" },
+      { "input": [[-5, -2, 0, 2], -2], "expected": 2, "label": "negative target", "hidden": true },
+      { "input": [[2, 2, 2], 2], "expected": 3, "label": "all equal to target", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-every-some-positive-row",
+    "title": "Every/Some: Check If Any Row Is All Positive",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "hasAllPositiveRow",
+    "description": "Given a 2D array of numbers `matrix`, return `true` if **at least one** non-empty row contains only strictly positive numbers (`> 0`).\n\nEmpty inner rows `[]` do **not** count as all-positive.\n\n**Example:**\n```js\nhasAllPositiveRow([[-1, 2], [3, 4], [0, 5]]) // true\nhasAllPositiveRow([[], [0, 1]])              // false\n```",
+    "whatShouldHappen": [
+      "Call matrix.some() to check whether any row satisfies the condition.",
+      "Inside the callback, ensure row.length > 0 to avoid vacuous truth on empty rows.",
+      "Use row.every(n => n > 0) to verify all values in that row are positive."
+    ],
+    "starterCode": "function hasAllPositiveRow(matrix) {\n  // Your code here\n}",
+    "skeletonHint": "function hasAllPositiveRow(matrix) {\n  return matrix.some(row => row.length > 0 && row.____(n => n > 0));\n}",
+    "solution": "function hasAllPositiveRow(matrix) {\n  return matrix.some(row => row.length > 0 && row.every(n => n > 0));\n}",
+    "traceTable": {
+      "inputLabel": "matrix = [[], [0, 1], [3, 4]]",
+      "columns": ["row", "length > 0", "every(> 0)", "result"],
+      "rows": [
+        { "row": "[]", "length > 0": "false", "every(> 0)": "skipped", "result": "continue" },
+        { "row": "[0, 1]", "length > 0": "true", "every(> 0)": "false", "result": "continue" },
+        { "row": "[3, 4]", "length > 0": "true", "every(> 0)": "true", "result": "return true" }
+      ]
+    },
+    "patternTag": "Nested Quantifiers",
+    "patternExplanation": "Combining `.some()` with `.every()` expresses existential-universal logic concisely; guarding `row.length > 0` prevents `[].every(...)` from returning `true` vacuously.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Inspects each element of the matrix at most once using short-circuiting and constant space.",
+    "tests": [
+      { "input": [[[-1, 2], [3, 4], [0, 5]]], "expected": true, "label": "middle row all positive" },
+      { "input": [[[], [0, 1]]], "expected": false, "label": "empty row ignored" },
+      { "input": [[[-3, -2], [-1, 0]]], "expected": false, "label": "no positive row" },
+      { "input": [[]], "expected": false, "label": "empty matrix" },
+      { "input": [[[7]]], "expected": true, "label": "single positive cell", "hidden": true },
+      { "input": [[[1, 2, -1], [5, 0]]], "expected": false, "label": "negative and zero block rows", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-every-strictly-increasing",
+    "title": "Every: Verify Strictly Increasing Order",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "isStrictlyIncreasing",
+    "description": "Given an array of numbers `nums`, use `Array.prototype.every()` to return `true` if every element is **strictly greater** than the one before it.\n\nEmpty arrays and single-element arrays are considered strictly increasing (`true`).\n\n**Example:**\n```js\nisStrictlyIncreasing([1, 2, 5, 9])  // true\nisStrictlyIncreasing([1, 2, 2, 3])  // false\nisStrictlyIncreasing([-10, -5, 0])  // true\n```",
+    "whatShouldHappen": [
+      "Call nums.every((n, i) => ...).",
+      "For index 0, return true because there is no previous element.",
+      "For index > 0, check n > nums[i - 1]."
+    ],
+    "starterCode": "function isStrictlyIncreasing(nums) {\n  // Your code here\n}",
+    "skeletonHint": "function isStrictlyIncreasing(nums) {\n  return nums.every((n, i) => i === 0 || n > ____);\n}",
+    "solution": "function isStrictlyIncreasing(nums) {\n  return nums.every((n, i) => i === 0 || n > nums[i - 1]);\n}",
+    "traceTable": {
+      "inputLabel": "nums = [1, 2, 2, 3]",
+      "columns": ["i", "n", "check", "pass?"],
+      "rows": [
+        { "i": 0, "n": 1, "check": "i === 0", "pass?": "true" },
+        { "i": 1, "n": 2, "check": "2 > 1", "pass?": "true" },
+        { "i": 2, "n": 2, "check": "2 > 2", "pass?": "false (stops)" }
+      ]
+    },
+    "patternTag": "Adjacent Comparison",
+    "patternExplanation": "Using the index parameter inside `.every()` lets you compare each element against its predecessor and stop immediately on the first violation.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Checks each adjacent pair at most once using constant memory.",
+    "tests": [
+      { "input": [[1, 2, 5, 9]], "expected": true, "label": "strictly increasing" },
+      { "input": [[1, 2, 2, 3]], "expected": false, "label": "duplicate fails strict check" },
+      { "input": [[-10, -5, 0, 3]], "expected": true, "label": "negative to positive" },
+      { "input": [[]], "expected": true, "label": "empty array" },
+      { "input": [[42]], "expected": true, "label": "single element", "hidden": true },
+      { "input": [[5, 4]], "expected": false, "label": "decreasing pair", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-some-palindrome-word",
+    "title": "Some: Check for Palindrome Word",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "hasPalindrome",
+    "description": "Given an array of strings `words`, use `Array.prototype.some()` to return `true` if **at least one non-empty** word is a palindrome (reads the same forwards and backwards, ignoring case).\n\nEmpty strings `\"\"` do not count as palindromes.\n\n**Example:**\n```js\nhasPalindrome([\"cat\", \"Level\", \"dog\"]) // true\nhasPalindrome([\"hello\", \"world\"])       // false\nhasPalindrome([\"\"])                     // false\n```",
+    "whatShouldHappen": [
+      "Return false inside the callback when a word is empty.",
+      "Normalize the word with .toLowerCase().",
+      "Compare the normalized word with its reversed characters using .split('').reverse().join('')."
+    ],
+    "starterCode": "function hasPalindrome(words) {\n  // Your code here\n}",
+    "skeletonHint": "function hasPalindrome(words) {\n  return words.some(w => {\n    if (w.length === 0) return false;\n    const lower = w.toLowerCase();\n    return lower === lower.split('').reverse().join(____);\n  });\n}",
+    "solution": "function hasPalindrome(words) {\n  return words.some(w => {\n    if (w.length === 0) return false;\n    const lower = w.toLowerCase();\n    return lower === lower.split('').reverse().join('');\n  });\n}",
+    "traceTable": {
+      "inputLabel": "words = [\"cat\", \"Level\", \"dog\"]",
+      "columns": ["word", "lower", "reversed", "match?"],
+      "rows": [
+        { "word": "\"cat\"", "lower": "\"cat\"", "reversed": "\"tac\"", "match?": "false" },
+        { "word": "\"Level\"", "lower": "\"level\"", "reversed": "\"level\"", "match?": "true (stops)" }
+      ]
+    },
+    "patternTag": "Existential Search",
+    "patternExplanation": "`.some()` short-circuits as soon as one matching word is found, avoiding reversing the remaining strings in the array.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(m)",
+    "complexityExplanation": "Processes each character at most a constant number of times across words (n total chars), using O(m) space for the longest word reversal.",
+    "tests": [
+      { "input": [["cat", "Level", "dog"]], "expected": true, "label": "case-insensitive palindrome" },
+      { "input": [["hello", "world"]], "expected": false, "label": "no palindromes" },
+      { "input": [[""]], "expected": false, "label": "empty string ignored" },
+      { "input": [["a"]], "expected": true, "label": "single letter palindrome" },
+      { "input": [[]], "expected": false, "label": "empty array", "hidden": true },
+      { "input": [["abc", "noon", "racecar"]], "expected": true, "label": "multiple palindromes", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-flat-unique",
+    "title": "Flat: Flatten and Deduplicate Nested Lists",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "flattenUnique",
+    "description": "Given an arbitrarily nested array `nested`, flatten it completely using `flat(Infinity)` and return a new array containing only the **unique** values in order of first appearance.\n\n**Example:**\n```js\nflattenUnique([1, [2, [3, 2]], 1, [4]]) // [1, 2, 3, 4]\nflattenUnique([[], [[]]])               // []\n```",
+    "whatShouldHappen": [
+      "Completely flatten the array using nested.flat(Infinity).",
+      "Pass the flattened array into a Set to remove duplicates while keeping first-seen order.",
+      "Convert the Set back to an array with Array.from()."
+    ],
+    "starterCode": "function flattenUnique(nested) {\n  // Your code here\n}",
+    "skeletonHint": "function flattenUnique(nested) {\n  return Array.from(new Set(nested.flat(____)));\n}",
+    "solution": "function flattenUnique(nested) {\n  return Array.from(new Set(nested.flat(Infinity)));\n}",
+    "traceTable": {
+      "inputLabel": "nested = [1, [2, [3, 2]], 1]",
+      "columns": ["stage", "result"],
+      "rows": [
+        { "stage": "flat(Infinity)", "result": "[1, 2, 3, 2, 1]" },
+        { "stage": "new Set(...)", "result": "Set { 1, 2, 3 }" },
+        { "stage": "Array.from(...)", "result": "[1, 2, 3]" }
+      ]
+    },
+    "patternTag": "Flatten and Deduplicate",
+    "patternExplanation": "`.flat(Infinity)` collapses any nesting depth into a flat list, and `Set` preserves insertion order while deduplicating in linear average time.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Visits every nested element once during flattening and deduplication, storing up to n elements.",
+    "tests": [
+      { "input": [[1, [2, [3, 2]], 1, [4]]], "expected": [1, 2, 3, 4], "label": "nested duplicates" },
+      { "input": [[[], [[]]]], "expected": [], "label": "only empty subarrays" },
+      { "input": [[0, [0, ""], [""]]], "expected": [0, ""], "label": "falsy unique values" },
+      { "input": [[5]], "expected": [5], "label": "single element" },
+      { "input": [[1, [2, [3, [4, [1]]]]]], "expected": [1, 2, 3, 4], "label": "deeply nested wrap-around", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-flatmap-expand-tags",
+    "title": "FlatMap: Expand Item Tags with Prefix",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "expandItemTags",
+    "description": "Given an array of item objects `{ id, tags }`, use `Array.prototype.flatMap()` to produce a single flat array of strings formatted as `\"<id>:<tag>\"`.\n\nItems with an empty `tags` array should contribute no strings to the output.\n\n**Example:**\n```js\nexpandItemTags([\n  { id: 1, tags: [\"js\", \"web\"] },\n  { id: 2, tags: [] },\n  { id: 3, tags: [\"api\"] }\n])\n// [\"1:js\", \"1:web\", \"3:api\"]\n```",
+    "whatShouldHappen": [
+      "Call items.flatMap().",
+      "For each item, map its tags array to `${item.id}:${tag}`.",
+      "flatMap automatically merges all resulting arrays into one flat array."
+    ],
+    "starterCode": "function expandItemTags(items) {\n  // Your code here\n}",
+    "skeletonHint": "function expandItemTags(items) {\n  return items.flatMap(item => item.tags.map(tag => `${item.id}:${____}`));\n}",
+    "solution": "function expandItemTags(items) {\n  return items.flatMap(item => item.tags.map(tag => `${item.id}:${tag}`));\n}",
+    "traceTable": {
+      "inputLabel": "[{ id: 1, tags: ['js', 'web'] }, { id: 2, tags: [] }]",
+      "columns": ["item", "mapped array", "flattened result"],
+      "rows": [
+        { "item": "id: 1", "mapped array": "[\"1:js\", \"1:web\"]", "flattened result": "[\"1:js\", \"1:web\"]" },
+        { "item": "id: 2", "mapped array": "[]", "flattened result": "[\"1:js\", \"1:web\"]" }
+      ]
+    },
+    "patternTag": "FlatMap Transform",
+    "patternExplanation": "`.flatMap()` maps each object to a variable-length array (including `[]`) and flattens one level automatically, replacing `.map(...).flat()`.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each tag across all items once to build a flat array proportional to the total number of tags.",
+    "tests": [
+      {
+        "input": [[{ "id": 1, "tags": ["js", "web"] }, { "id": 2, "tags": [] }, { "id": 3, "tags": ["api"] }]],
+        "expected": ["1:js", "1:web", "3:api"],
+        "label": "skips empty tag arrays"
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty items"
+      },
+      {
+        "input": [[{ "id": 7, "tags": ["a", "a"] }]],
+        "expected": ["7:a", "7:a"],
+        "label": "preserves duplicate tags"
+      },
+      {
+        "input": [[{ "id": 10, "tags": [] }]],
+        "expected": [],
+        "label": "only empty tags"
+      },
+      {
+        "input": [[{ "id": 0, "tags": [""] }]],
+        "expected": ["0:"],
+        "label": "falsy id and empty tag",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-am-entries-match-indices",
+    "title": "Entries: Find Indices Matching Target",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "findAllMatchIndices",
+    "description": "Given an array `arr` and a value `target`, use `arr.entries()` together with `filter()` and `map()` to return an array of **all indices** where `arr[index] === target`.\n\n**Example:**\n```js\nfindAllMatchIndices([\"a\", \"b\", \"a\", \"c\", \"a\"], \"a\") // [0, 2, 4]\nfindAllMatchIndices([1, 2, 3], 9)                    // []\n```",
+    "whatShouldHappen": [
+      "Convert arr.entries() into an array of [index, value] pairs via Array.from().",
+      "Filter to pairs where value === target.",
+      "Map the remaining pairs to just index."
+    ],
+    "starterCode": "function findAllMatchIndices(arr, target) {\n  // Your code here\n}",
+    "skeletonHint": "function findAllMatchIndices(arr, target) {\n  return Array.from(arr.entries())\n    .filter(([, value]) => value === ____)\n    .map(([index]) => index);\n}",
+    "solution": "function findAllMatchIndices(arr, target) {\n  return Array.from(arr.entries())\n    .filter(([, value]) => value === target)\n    .map(([index]) => index);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [\"a\", \"b\", \"a\"], target = \"a\"",
+      "columns": ["stage", "result"],
+      "rows": [
+        { "stage": "Array.from(entries())", "result": "[[0,\"a\"], [1,\"b\"], [2,\"a\"]]" },
+        { "stage": "filter(value === 'a')", "result": "[[0,\"a\"], [2,\"a\"]]" },
+        { "stage": "map(([index]) => index)", "result": "[0, 2]" }
+      ]
+    },
+    "patternTag": "Entries Destructuring",
+    "patternExplanation": "`.entries()` pairs every value with its index so destructuring inside `.filter()` and `.map()` avoids losing indices after filtering.",
+    "estimatedMinutes": 5,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Creates index-value pairs and filters/maps them across a constant number of linear passes.",
+    "tests": [
+      { "input": [["a", "b", "a", "c", "a"], "a"], "expected": [0, 2, 4], "label": "multiple matches" },
+      { "input": [[1, 2, 3], 9], "expected": [], "label": "no matches" },
+      { "input": [[], 1], "expected": [], "label": "empty array" },
+      { "input": [[5], 5], "expected": [0], "label": "single element match" },
+      { "input": [[0, 1, 0, ""], 0], "expected": [0, 2], "label": "matches falsy zero strictly", "hidden": true },
+      { "input": [["", "x", ""], ""], "expected": [0, 2], "label": "matches empty string", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-array-from-alternating",
+    "title": "Array.from: Build Alternating Pattern",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildAlternating",
+    "description": "Given a `length`, an `evenVal`, and an `oddVal`, use `Array.from()` to build an array of length `length` that alternates between `evenVal` (at even indices `0, 2, 4, ...`) and `oddVal` (at odd indices `1, 3, 5, ...`).\n\nIf `length <= 0`, return `[]`.\n\n**Example:**\n```js\nbuildAlternating(5, \"X\", \"O\") // [\"X\", \"O\", \"X\", \"O\", \"X\"]\nbuildAlternating(4, 1, 0)     // [1, 0, 1, 0]\n```",
+    "whatShouldHappen": [
+      "Return [] if length <= 0.",
+      "Call Array.from({ length }, (_, i) => ...).",
+      "Return evenVal when i % 2 === 0, otherwise oddVal."
+    ],
+    "starterCode": "function buildAlternating(length, evenVal, oddVal) {\n  // Your code here\n}",
+    "skeletonHint": "function buildAlternating(length, evenVal, oddVal) {\n  if (length <= 0) return [];\n  return Array.from({ length }, (_, i) => (i % 2 === 0 ? ____ : ____));\n}",
+    "solution": "function buildAlternating(length, evenVal, oddVal) {\n  if (length <= 0) return [];\n  return Array.from({ length }, (_, i) => (i % 2 === 0 ? evenVal : oddVal));\n}",
+    "traceTable": {
+      "inputLabel": "length = 4, evenVal = \"X\", oddVal = \"O\"",
+      "columns": ["i", "i % 2 === 0", "value"],
+      "rows": [
+        { "i": 0, "i % 2 === 0": "true", "value": "\"X\"" },
+        { "i": 1, "i % 2 === 0": "false", "value": "\"O\"" },
+        { "i": 2, "i % 2 === 0": "true", "value": "\"X\"" },
+        { "i": 3, "i % 2 === 0": "false", "value": "\"O\"" }
+      ]
+    },
+    "patternTag": "Array.from Generator",
+    "patternExplanation": "Passing `{ length }` with a mapping function to `Array.from()` generates index-driven sequences directly without allocating a sparse array.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates each element once to build an array of size length.",
+    "tests": [
+      { "input": [5, "X", "O"], "expected": ["X", "O", "X", "O", "X"], "label": "odd length strings" },
+      { "input": [4, 1, 0], "expected": [1, 0, 1, 0], "label": "even length with zero" },
+      { "input": [1, "only", "skip"], "expected": ["only"], "label": "length one" },
+      { "input": [0, "a", "b"], "expected": [], "label": "zero length" },
+      { "input": [-3, 1, 2], "expected": [], "label": "negative length", "hidden": true },
+      { "input": [3, false, true], "expected": [false, true, false], "label": "boolean values", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-fill-interior",
+    "title": "Fill: Replace Interior Elements",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Easy",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "fillInterior",
+    "description": "Given an array `arr` and a replacement `value`, return a **new** array (without mutating `arr`) where every interior element—everything except the first and last element—is replaced with `value` using `Array.prototype.fill()`.\n\nIf `arr` has 2 or fewer elements, return a shallow copy unchanged.\n\n**Example:**\n```js\nfillInterior([1, 2, 3, 4, 5], 0) // [1, 0, 0, 0, 5]\nfillInterior([1, 2], 9)          // [1, 2]\n```",
+    "whatShouldHappen": [
+      "Copy arr using Array.from(arr) so the caller's array is never mutated.",
+      "If copy.length <= 2, return copy as is.",
+      "Call copy.fill(value, 1, copy.length - 1) and return copy."
+    ],
+    "starterCode": "function fillInterior(arr, value) {\n  // Your code here\n}",
+    "skeletonHint": "function fillInterior(arr, value) {\n  const copy = Array.from(arr);\n  if (copy.length <= 2) return copy;\n  return copy.fill(value, ____, ____);\n}",
+    "solution": "function fillInterior(arr, value) {\n  const copy = Array.from(arr);\n  if (copy.length <= 2) return copy;\n  return copy.fill(value, 1, copy.length - 1);\n}",
+    "traceTable": {
+      "inputLabel": "arr = [1, 2, 3, 4, 5], value = 0",
+      "columns": ["step", "result"],
+      "rows": [
+        { "step": "Array.from(arr)", "result": "[1, 2, 3, 4, 5]" },
+        { "step": "fill(0, 1, 4)", "result": "[1, 0, 0, 0, 5]" }
+      ]
+    },
+    "patternTag": "Bounded Fill",
+    "patternExplanation": "`.fill(val, start, end)` mutates in place over `[start, end)`. Copying first keeps the function pure while preserving both boundary elements.",
+    "estimatedMinutes": 4,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies the input array once and overwrites the interior span in linear time.",
+    "tests": [
+      { "input": [[1, 2, 3, 4, 5], 0], "expected": [1, 0, 0, 0, 5], "label": "replaces middle three" },
+      { "input": [[1, 2], 9], "expected": [1, 2], "label": "two elements unchanged" },
+      { "input": [[7], 9], "expected": [7], "label": "single element unchanged" },
+      { "input": [[], 0], "expected": [], "label": "empty array" },
+      { "input": [["a", "b", "c"], ""], "expected": ["a", "", "c"], "label": "fill with empty string", "hidden": true },
+      { "input": [[-1, 2, 3, -4], -9], "expected": [-1, -9, -9, -4], "label": "negative values", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-reduceright-pipeline",
+    "title": "ReduceRight: Compose Numeric Pipeline",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "applyTransformPipeline",
+    "description": "Given an initial number `value` and an array of operation names `ops`, apply each operation from **right to left** using `Array.prototype.reduceRight()`.\n\nSupported operations:\n- `\"double\"`: multiply by `2`\n- `\"square\"`: multiply by itself\n- `\"inc\"`: add `1`\n- `\"negate\"`: flip sign (normalize `-0` to `0`)\n\n**Example:**\n```js\napplyTransformPipeline(3, [\"double\", \"inc\"])\n// Step 1 (rightmost \"inc\"): 3 -> 4\n// Step 2 (\"double\"):        4 -> 8\n```",
+    "whatShouldHappen": [
+      "Call ops.reduceRight((acc, op) => ..., value).",
+      "Match op to its corresponding numeric transformation.",
+      "Normalize -0 to 0 when applying \"negate\", and return acc for unknown ops."
+    ],
+    "starterCode": "function applyTransformPipeline(value, ops) {\n  // Your code here\n}",
+    "skeletonHint": "function applyTransformPipeline(value, ops) {\n  return ops.reduceRight((acc, op) => {\n    if (op === 'double') return acc * 2;\n    if (op === 'square') return acc * acc;\n    if (op === 'inc') return acc + 1;\n    if (op === 'negate') return acc === 0 ? 0 : -acc;\n    return acc;\n  }, ____);\n}",
+    "solution": "function applyTransformPipeline(value, ops) {\n  return ops.reduceRight((acc, op) => {\n    if (op === 'double') return acc * 2;\n    if (op === 'square') return acc * acc;\n    if (op === 'inc') return acc + 1;\n    if (op === 'negate') return acc === 0 ? 0 : -acc;\n    return acc;\n  }, value);\n}",
+    "traceTable": {
+      "inputLabel": "value = 3, ops = [\"negate\", \"double\", \"inc\"]",
+      "columns": ["op (right to left)", "before", "after"],
+      "rows": [
+        { "op (right to left)": "\"inc\"", "before": 3, "after": 4 },
+        { "op (right to left)": "\"double\"", "before": 4, "after": 8 },
+        { "op (right to left)": "\"negate\"", "before": 8, "after": -8 }
+      ]
+    },
+    "patternTag": "Right-to-Left Composition",
+    "patternExplanation": "`.reduceRight()` models mathematical function composition `f(g(h(x)))`, evaluating the rightmost transformation first and threading its output leftward.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(1)",
+    "complexityExplanation": "Executes one constant-time transformation per operation using only a single numeric accumulator.",
+    "tests": [
+      { "input": [3, ["double", "inc"]], "expected": 8, "label": "order matters vs left-to-right" },
+      { "input": [2, ["negate", "square", "inc"]], "expected": -9, "label": "three chained ops" },
+      { "input": [5, []], "expected": 5, "label": "empty ops returns value" },
+      { "input": [0, ["negate"]], "expected": 0, "label": "avoids negative zero" },
+      { "input": [-3, ["square", "double"]], "expected": 36, "label": "negative initial value", "hidden": true },
+      { "input": [4, ["inc"]], "expected": 5, "label": "single operation", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-reduceright-nested-obj",
+    "title": "ReduceRight: Build Nested Path Object",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "buildNestedObject",
+    "description": "Given an array of property names `keys` and a final `value`, use `Array.prototype.reduceRight()` to wrap `value` inside a nested object following `keys` from outer to inner.\n\nIf `keys` is empty, return `value` directly.\n\n**Example:**\n```js\nbuildNestedObject([\"a\", \"b\", \"c\"], 42)\n// { a: { b: { c: 42 } } }\nbuildNestedObject([], 42)\n// 42\n```",
+    "whatShouldHappen": [
+      "Start the accumulator at value.",
+      "Use keys.reduceRight() to iterate from the innermost key back to the outermost key.",
+      "At each step wrap the accumulator as { [key]: acc }."
+    ],
+    "starterCode": "function buildNestedObject(keys, value) {\n  // Your code here\n}",
+    "skeletonHint": "function buildNestedObject(keys, value) {\n  return keys.reduceRight((acc, key) => ({ [____]: acc }), ____);\n}",
+    "solution": "function buildNestedObject(keys, value) {\n  return keys.reduceRight((acc, key) => ({ [key]: acc }), value);\n}",
+    "traceTable": {
+      "inputLabel": "keys = [\"a\", \"b\", \"c\"], value = 42",
+      "columns": ["key", "acc after step"],
+      "rows": [
+        { "key": "\"c\"", "acc after step": "{ c: 42 }" },
+        { "key": "\"b\"", "acc after step": "{ b: { c: 42 } }" },
+        { "key": "\"a\"", "acc after step": "{ a: { b: { c: 42 } } }" }
+      ]
+    },
+    "patternTag": "ReduceRight Wrapping",
+    "patternExplanation": "Folding from the right constructs nested objects inside-out in a single expression without keeping a mutable cursor reference.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Creates exactly one single-key wrapper object for each key in the path.",
+    "tests": [
+      { "input": [["a", "b", "c"], 42], "expected": { "a": { "b": { "c": 42 } } }, "label": "three-level nesting" },
+      { "input": [["only"], "hi"], "expected": { "only": "hi" }, "label": "single key" },
+      { "input": [[], 42], "expected": 42, "label": "empty keys returns value" },
+      { "input": [["user", "score"], 0], "expected": { "user": { "score": 0 } }, "label": "falsy value zero" },
+      { "input": [["x", "x"], ""], "expected": { "x": { "x": "" } }, "label": "duplicate key names and empty string", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-flatmap-expand-ranges",
+    "title": "FlatMap: Expand Range Tuples",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "expandRanges",
+    "description": "Given an array of inclusive integer range tuples `ranges` (each `[start, end]`), use `Array.prototype.flatMap()` and `Array.from()` to return a single flat array containing every integer from every range in order.\n\nIf a tuple has `start > end`, it contributes no integers.\n\n**Example:**\n```js\nexpandRanges([[1, 3], [5, 5], [7, 9]]) // [1, 2, 3, 5, 7, 8, 9]\nexpandRanges([[4, 2], [1, 2]])         // [1, 2]\n```",
+    "whatShouldHappen": [
+      "Iterate over ranges with .flatMap(([start, end]) => ...).",
+      "Return [] if start > end.",
+      "Generate the inclusive sequence using Array.from({ length: end - start + 1 }, (_, i) => start + i)."
+    ],
+    "starterCode": "function expandRanges(ranges) {\n  // Your code here\n}",
+    "skeletonHint": "function expandRanges(ranges) {\n  return ranges.flatMap(([start, end]) =>\n    start > end ? [] : Array.from({ length: end - start + 1 }, (_, i) => ____)\n  );\n}",
+    "solution": "function expandRanges(ranges) {\n  return ranges.flatMap(([start, end]) =>\n    start > end ? [] : Array.from({ length: end - start + 1 }, (_, i) => start + i)\n  );\n}",
+    "traceTable": {
+      "inputLabel": "ranges = [[1, 3], [4, 2], [5, 5]]",
+      "columns": ["tuple", "expanded"],
+      "rows": [
+        { "tuple": "[1, 3]", "expanded": "[1, 2, 3]" },
+        { "tuple": "[4, 2]", "expanded": "[] (start > end)" },
+        { "tuple": "[5, 5]", "expanded": "[5]" }
+      ]
+    },
+    "patternTag": "FlatMap Expansion",
+    "patternExplanation": "Combining `.flatMap()` with `Array.from({ length }, mapFn)` expands variable-sized intervals cleanly while allowing invalid ranges to yield `[]`.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Generates each output integer once, where n is the total count of emitted numbers plus input tuples.",
+    "tests": [
+      { "input": [[[1, 3], [5, 5], [7, 9]]], "expected": [1, 2, 3, 5, 7, 8, 9], "label": "multiple ranges" },
+      { "input": [[[4, 2], [1, 2]]], "expected": [1, 2], "label": "skips inverted range" },
+      { "input": [[]], "expected": [], "label": "empty input" },
+      { "input": [[[-2, 1]]], "expected": [-2, -1, 0, 1], "label": "negative to positive range" },
+      { "input": [[[2, 3], [3, 4]]], "expected": [2, 3, 3, 4], "label": "overlapping duplicates preserved", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-sort-priority-ties",
+    "title": "Sort: Tasks by Priority Then Name",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sortTasks",
+    "description": "Given an array of task objects `{ name, priority }`, return a **new** sorted array **without mutating** the input array.\n\nSort rules:\n1. Higher numeric `priority` comes **first** (descending).\n2. When priorities tie, sort by `name` ascending in standard lexicographical order (`a.name < b.name`).\n\n**Example:**\n```js\nsortTasks([\n  { name: \"write\", priority: 2 },\n  { name: \"deploy\", priority: 5 },\n  { name: \"audit\", priority: 2 }\n])\n// [{ name: \"deploy\", priority: 5 }, { name: \"audit\", priority: 2 }, { name: \"write\", priority: 2 }]\n```",
+    "whatShouldHappen": [
+      "Copy the input array using tasks.slice() before sorting so the original stays untouched.",
+      "Compare b.priority - a.priority first for descending priority.",
+      "If equal, return -1 when a.name < b.name, 1 when a.name > b.name, else 0."
+    ],
+    "starterCode": "function sortTasks(tasks) {\n  // Your code here\n}",
+    "skeletonHint": "function sortTasks(tasks) {\n  return tasks.slice().sort((a, b) => {\n    if (b.priority !== a.priority) return b.priority - a.priority;\n    if (a.name < b.name) return -1;\n    if (a.name > b.name) return 1;\n    return ____;\n  });\n}",
+    "solution": "function sortTasks(tasks) {\n  return tasks.slice().sort((a, b) => {\n    if (b.priority !== a.priority) return b.priority - a.priority;\n    if (a.name < b.name) return -1;\n    if (a.name > b.name) return 1;\n    return 0;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "audit(2), deploy(5), write(2)",
+      "columns": ["pair", "primary diff", "tie-breaker", "order"],
+      "rows": [
+        { "pair": "deploy(5) vs audit(2)", "primary diff": "2 - 5 = -3", "tie-breaker": "unused", "order": "deploy before audit" },
+        { "pair": "audit(2) vs write(2)", "primary diff": "0", "tie-breaker": "'audit' < 'write'", "order": "audit before write" }
+      ]
+    },
+    "patternTag": "Custom Sort",
+    "patternExplanation": "Calling `.slice().sort()` prevents mutating the caller's array, while explicit `<` / `>` string tie-breaking avoids locale-dependent sort inconsistencies.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Creates a shallow copy in O(n) space and sorts it in O(n log n) time.",
+    "tests": [
+      {
+        "input": [[{ "name": "write", "priority": 2 }, { "name": "deploy", "priority": 5 }, { "name": "audit", "priority": 2 }]],
+        "expected": [{ "name": "deploy", "priority": 5 }, { "name": "audit", "priority": 2 }, { "name": "write", "priority": 2 }],
+        "label": "priority desc with name tie-break"
+      },
+      {
+        "input": [[{ "name": "z", "priority": -1 }, { "name": "a", "priority": 0 }, { "name": "b", "priority": -1 }]],
+        "expected": [{ "name": "a", "priority": 0 }, { "name": "b", "priority": -1 }, { "name": "z", "priority": -1 }],
+        "label": "zero and negative priorities"
+      },
+      {
+        "input": [[]],
+        "expected": [],
+        "label": "empty array"
+      },
+      {
+        "input": [[{ "name": "solo", "priority": 3 }]],
+        "expected": [{ "name": "solo", "priority": 3 }],
+        "label": "single task"
+      },
+      {
+        "input": [[{ "name": "beta", "priority": 4 }, { "name": "alpha", "priority": 4 }, { "name": "gamma", "priority": 4 }]],
+        "expected": [{ "name": "alpha", "priority": 4 }, { "name": "beta", "priority": 4 }, { "name": "gamma", "priority": 4 }],
+        "label": "all priorities tied",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-am-sort-closest-target",
+    "title": "Sort: Numbers by Distance to Target",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "sortByClosest",
+    "description": "Given an array of numbers `nums` and a number `target`, return a **new** array sorted by how close each number is to `target` (smallest `Math.abs(n - target)` first).\n\nWhen two numbers are equidistant from `target`, place the **smaller numeric value** first. Do **not** mutate `nums`.\n\n**Example:**\n```js\nsortByClosest([1, 7, 3, 5, 9], 5) // [5, 3, 7, 1, 9]\n```",
+    "whatShouldHappen": [
+      "Copy nums with nums.slice() to avoid mutating the input.",
+      "Compare Math.abs(a - target) - Math.abs(b - target).",
+      "If the distance difference is 0, break the tie with a - b."
+    ],
+    "starterCode": "function sortByClosest(nums, target) {\n  // Your code here\n}",
+    "skeletonHint": "function sortByClosest(nums, target) {\n  return nums.slice().sort((a, b) => {\n    const diff = Math.abs(a - target) - Math.abs(b - target);\n    return diff !== 0 ? diff : ____;\n  });\n}",
+    "solution": "function sortByClosest(nums, target) {\n  return nums.slice().sort((a, b) => {\n    const diff = Math.abs(a - target) - Math.abs(b - target);\n    return diff !== 0 ? diff : a - b;\n  });\n}",
+    "traceTable": {
+      "inputLabel": "nums = [7, 3, 5], target = 5",
+      "columns": ["n", "|n - 5|", "sorted position"],
+      "rows": [
+        { "n": 5, "|n - 5|": 0, "sorted position": "0 (closest)" },
+        { "n": 3, "|n - 5|": 2, "sorted position": "1 (tie, 3 < 7)" },
+        { "n": 7, "|n - 5|": 2, "sorted position": "2" }
+      ]
+    },
+    "patternTag": "Distance Comparator",
+    "patternExplanation": "Computing a derived metric (`Math.abs(n - target)`) inside the comparator with a numeric fallback guarantees a deterministic total ordering.",
+    "estimatedMinutes": 6,
+    "optimalTimeComplexity": "O(n log n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Copies the array in O(n) space and runs a comparison sort in O(n log n) time.",
+    "tests": [
+      { "input": [[1, 7, 3, 5, 9], 5], "expected": [5, 3, 7, 1, 9], "label": "equidistant ties" },
+      { "input": [[-5, 5, 0, -2, 2], 0], "expected": [0, -2, 2, -5, 5], "label": "symmetric around zero" },
+      { "input": [[], 10], "expected": [], "label": "empty array" },
+      { "input": [[4], 100], "expected": [4], "label": "single element" },
+      { "input": [[3, 3, 7, 5, 7], 5], "expected": [5, 3, 3, 7, 7], "label": "duplicate equidistant values", "hidden": true },
+      { "input": [[-10, -3, -7], -6], "expected": [-7, -3, -10], "label": "all negative numbers", "hidden": true }
+    ]
+  },
+  {
+    "id": "jsb-am-pipeline-paid-revenue",
+    "title": "Array Pipeline: Paid Order Revenue by Customer",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "summarizePaidRevenue",
+    "description": "Given an array of order objects `{ customer, amount, status }`, use a `filter` → `reduce` pipeline to return an object mapping each customer name to the total `amount` of their **valid paid orders** (`status === \"paid\"` and `amount > 0`).\n\nReturn `{}` if no orders qualify.\n\n**Example:**\n```js\nsummarizePaidRevenue([\n  { customer: \"Ada\", amount: 40, status: \"paid\" },\n  { customer: \"Bob\", amount: 25, status: \"pending\" },\n  { customer: \"Ada\", amount: 15, status: \"paid\" },\n  { customer: \"Bob\", amount: -5, status: \"paid\" }\n])\n// { Ada: 55 }\n```",
+    "whatShouldHappen": [
+      "Filter to orders where o.status === 'paid' && o.amount > 0.",
+      "Reduce the remaining orders into an accumulator object starting at {}.",
+      "Add each order's amount to acc[o.customer] (defaulting to 0)."
+    ],
+    "starterCode": "function summarizePaidRevenue(orders) {\n  // Your code here\n}",
+    "skeletonHint": "function summarizePaidRevenue(orders) {\n  return orders\n    .filter(o => o.status === 'paid' && o.amount > 0)\n    .reduce((acc, o) => {\n      acc[o.customer] = (acc[o.customer] ?? 0) + ____;\n      return acc;\n    }, {});\n}",
+    "solution": "function summarizePaidRevenue(orders) {\n  return orders\n    .filter(o => o.status === 'paid' && o.amount > 0)\n    .reduce((acc, o) => {\n      acc[o.customer] = (acc[o.customer] ?? 0) + o.amount;\n      return acc;\n    }, {});\n}",
+    "traceTable": {
+      "inputLabel": "Ada(40, paid), Bob(25, pending), Ada(15, paid)",
+      "columns": ["order", "kept?", "acc"],
+      "rows": [
+        { "order": "Ada: 40 (paid)", "kept?": "yes", "acc": "{ Ada: 40 }" },
+        { "order": "Bob: 25 (pending)", "kept?": "no", "acc": "{ Ada: 40 }" },
+        { "order": "Ada: 15 (paid)", "kept?": "yes", "acc": "{ Ada: 55 }" }
+      ]
+    },
+    "patternTag": "Reduce Aggregation",
+    "patternExplanation": "Filtering invalid records before reducing keeps the accumulation step focused solely on summing amounts into the customer lookup map.",
+    "estimatedMinutes": 7,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes each order once and stores up to one entry per unique qualifying customer.",
+    "tests": [
+      {
+        "input": [[{ "customer": "Ada", "amount": 40, "status": "paid" }, { "customer": "Bob", "amount": 25, "status": "pending" }, { "customer": "Ada", "amount": 15, "status": "paid" }, { "customer": "Bob", "amount": -5, "status": "paid" }]],
+        "expected": { "Ada": 55 },
+        "label": "filters status and non-positive amounts"
+      },
+      {
+        "input": [[{ "customer": "Lin", "amount": 0, "status": "paid" }, { "customer": "Sam", "amount": 10, "status": "refunded" }]],
+        "expected": {},
+        "label": "none qualify"
+      },
+      {
+        "input": [[]],
+        "expected": {},
+        "label": "empty orders"
+      },
+      {
+        "input": [[{ "customer": "Eva", "amount": 12, "status": "paid" }, { "customer": "Max", "amount": 30, "status": "paid" }, { "customer": "Eva", "amount": 8, "status": "paid" }]],
+        "expected": { "Eva": 20, "Max": 30 },
+        "label": "multiple paying customers"
+      },
+      {
+        "input": [[{ "customer": "Zed", "amount": 100, "status": "paid" }]],
+        "expected": { "Zed": 100 },
+        "label": "single valid order",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-am-pipeline-avg-passing",
+    "title": "Array Pipeline: Average Passing Score",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "averagePassingScore",
+    "description": "Given an array of student objects `{ name, score, active }` and a threshold `minScore`, use a `filter` → `map` → `reduce` pipeline to compute the average score of all **active** students whose `score >= minScore`.\n\nRound the result to **2 decimal places**. Return `0` if no students qualify.\n\n**Example:**\n```js\naveragePassingScore([\n  { name: \"A\", score: 80, active: true },\n  { name: \"B\", score: 95, active: false },\n  { name: \"C\", score: 90, active: true },\n  { name: \"D\", score: 50, active: true }\n], 70)\n// 85\n```",
+    "whatShouldHappen": [
+      "Filter to students where s.active && s.score >= minScore.",
+      "Map matching students to their numeric score.",
+      "Return 0 if the scores array is empty; otherwise reduce to sum, divide by scores.length, and round to 2 decimals."
+    ],
+    "starterCode": "function averagePassingScore(students, minScore) {\n  // Your code here\n}",
+    "skeletonHint": "function averagePassingScore(students, minScore) {\n  const scores = students\n    .filter(s => s.active && s.score >= minScore)\n    .map(s => s.score);\n  if (scores.length === 0) return 0;\n  const sum = scores.reduce((acc, n) => acc + n, 0);\n  return Math.round((sum / scores.length) * 100) / ____;\n}",
+    "solution": "function averagePassingScore(students, minScore) {\n  const scores = students\n    .filter(s => s.active && s.score >= minScore)\n    .map(s => s.score);\n  if (scores.length === 0) return 0;\n  const sum = scores.reduce((acc, n) => acc + n, 0);\n  return Math.round((sum / scores.length) * 100) / 100;\n}",
+    "traceTable": {
+      "inputLabel": "minScore = 70, students A(80,true), B(95,false), C(90,true)",
+      "columns": ["stage", "result"],
+      "rows": [
+        { "stage": "filter(active && >= 70)", "result": "[A, C]" },
+        { "stage": "map(score)", "result": "[80, 90]" },
+        { "stage": "reduce(sum) / 2", "result": "85" }
+      ]
+    },
+    "patternTag": "Filter-Map-Reduce Pipeline",
+    "patternExplanation": "Separating filtering, field projection, and aggregation creates a readable data pipeline while avoiding division by zero on empty results.",
+    "estimatedMinutes": 8,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Passes through the students array a constant number of times and stores qualifying scores in a temporary array.",
+    "tests": [
+      {
+        "input": [[{ "name": "A", "score": 80, "active": true }, { "name": "B", "score": 95, "active": false }, { "name": "C", "score": 90, "active": true }, { "name": "D", "score": 50, "active": true }], 70],
+        "expected": 85,
+        "label": "exact average"
+      },
+      {
+        "input": [[{ "name": "A", "score": 80, "active": true }, { "name": "B", "score": 81, "active": true }, { "name": "C", "score": 83, "active": true }], 80],
+        "expected": 81.33,
+        "label": "rounds to two decimals"
+      },
+      {
+        "input": [[{ "name": "A", "score": 40, "active": true }], 70],
+        "expected": 0,
+        "label": "no students meet threshold"
+      },
+      {
+        "input": [[], 50],
+        "expected": 0,
+        "label": "empty students list"
+      },
+      {
+        "input": [[{ "name": "Z", "score": 0, "active": true }], 0],
+        "expected": 0,
+        "label": "zero score meets zero threshold",
+        "hidden": true
+      },
+      {
+        "input": [[{ "name": "X", "score": 70, "active": true }], 70],
+        "expected": 70,
+        "label": "inclusive boundary match",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "id": "jsb-am-pipeline-tag-freq",
+    "title": "Array Pipeline: Count Unique Tags Across Items",
+    "type": "coding",
+    "category": "array-methods",
+    "difficulty": "Medium",
+    "collectionId": "js-basics-pack",
+    "status": "published",
+    "companies": [],
+    "functionName": "countTagFrequency",
+    "description": "Given an array of item objects `{ rating, tags }` and a minimum rating `minRating`, build a `filter` → `flatMap` → `map` → `filter` → `reduce` pipeline that:\n1. Keeps items with `rating >= minRating`\n2. Flattens all their `tags`\n3. Trims whitespace and lowercases each tag\n4. Drops empty tag strings\n5. Returns an object tallying how many times each normalized tag appears.\n\n**Example:**\n```js\ncountTagFrequency([\n  { rating: 5, tags: [\" JS \", \"React\"] },\n  { rating: 2, tags: [\"js\"] },\n  { rating: 4, tags: [\"react\", \"  \", \"node\"] }\n], 4)\n// { js: 1, react: 2, node: 1 }\n```",
+    "whatShouldHappen": [
+      "Filter items where item.rating >= minRating and expand their tags with .flatMap().",
+      "Normalize each tag with .map(t => t.trim().toLowerCase()) and drop blanks with .filter(Boolean).",
+      "Reduce the clean tags into a frequency object."
+    ],
+    "starterCode": "function countTagFrequency(items, minRating) {\n  // Your code here\n}",
+    "skeletonHint": "function countTagFrequency(items, minRating) {\n  return items\n    .filter(item => item.rating >= minRating)\n    .flatMap(item => item.tags)\n    .map(tag => tag.trim().toLowerCase())\n    .filter(Boolean)\n    .reduce((counts, tag) => {\n      counts[tag] = (counts[tag] ?? 0) + 1;\n      return counts;\n    }, ____);\n}",
+    "solution": "function countTagFrequency(items, minRating) {\n  return items\n    .filter(item => item.rating >= minRating)\n    .flatMap(item => item.tags)\n    .map(tag => tag.trim().toLowerCase())\n    .filter(Boolean)\n    .reduce((counts, tag) => {\n      counts[tag] = (counts[tag] ?? 0) + 1;\n      return counts;\n    }, {});\n}",
+    "traceTable": {
+      "inputLabel": "minRating = 4",
+      "columns": ["stage", "result"],
+      "rows": [
+        { "stage": "filter(rating >= 4)", "result": "2 items kept" },
+        { "stage": "flatMap(tags)", "result": "[\" JS \", \"React\", \"react\", \"  \", \"node\"]" },
+        { "stage": "map(trim+lower) + filter", "result": "[\"js\", \"react\", \"react\", \"node\"]" },
+        { "stage": "reduce(tally)", "result": "{ js: 1, react: 2, node: 1 }" }
+      ]
+    },
+    "patternTag": "Multi-Step Array Pipeline",
+    "patternExplanation": "Chaining `filter`, `flatMap`, `map`, and `reduce` turns nested raw records into a normalized frequency map in a clean top-to-bottom flow.",
+    "estimatedMinutes": 9,
+    "optimalTimeComplexity": "O(n)",
+    "optimalSpaceComplexity": "O(n)",
+    "complexityExplanation": "Processes every tag across qualifying items a constant number of times and stores counts for unique normalized tags.",
+    "tests": [
+      {
+        "input": [[{ "rating": 5, "tags": [" JS ", "React"] }, { "rating": 2, "tags": ["js"] }, { "rating": 4, "tags": ["react", "  ", "node"] }], 4],
+        "expected": { "js": 1, "react": 2, "node": 1 },
+        "label": "normalizes case and skips blanks"
+      },
+      {
+        "input": [[{ "rating": 3, "tags": ["a"] }], 5],
+        "expected": {},
+        "label": "none meet rating threshold"
+      },
+      {
+        "input": [[], 1],
+        "expected": {},
+        "label": "empty input"
+      },
+      {
+        "input": [[{ "rating": 5, "tags": [] }, { "rating": 5, "tags": ["Go", "go", "GO"] }], 5],
+        "expected": { "go": 3 },
+        "label": "empty tags and repeated case variants"
+      },
+      {
+        "input": [[{ "rating": 0, "tags": ["", "   ", "Free"] }], 0],
+        "expected": { "free": 1 },
+        "label": "zero rating boundary and whitespace tags",
+        "hidden": true
+      }
+    ]
+  }
+]
