@@ -37,10 +37,10 @@ export const RepetitionHealth = (): React.JSX.Element => {
   const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 h-full min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-4 h-full">
       {total === 0 ? (
-        <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
+        <div className="py-6 flex-1 flex items-center justify-center">
+          <span className="text-xs text-foreground-muted text-center max-w-[220px]">
             Solve a problem to start tracking review health.
           </span>
         </div>

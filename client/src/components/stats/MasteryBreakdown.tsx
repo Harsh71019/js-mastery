@@ -55,10 +55,10 @@ export const MasteryBreakdown = (): React.JSX.Element => {
   const { clean, struggled, grinded, total, byCategory } = useMasteryBreakdown()
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 sm:gap-8 h-full min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-5 h-full">
       {total === 0 ? (
-        <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
+        <div className="flex-1 flex items-center justify-center py-6">
+          <span className="text-xs text-foreground-muted text-center max-w-[240px]">
             No solved problems yet. Solve a problem to see your breakdown.
           </span>
         </div>

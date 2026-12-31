@@ -80,9 +80,9 @@ export const DifficultyProgression = (): React.JSX.Element => {
   }, [])
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 h-full min-h-[240px] sm:min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-4 h-full justify-center">
       {!hasData ? (
-        <div className="h-full flex items-center justify-center">
+        <div className="py-6 flex items-center justify-center">
           <span className="text-xs text-foreground-muted text-center max-w-[220px]">
             No solved problems yet.
           </span>

@@ -104,7 +104,7 @@ export const TelemetryPage = (): React.JSX.Element => {
     .sort((a, b) => b.acceptanceRate - a.acceptanceRate || b.solved - a.solved)[0]
 
   return (
-    <PageContainer className="flex flex-col gap-5 relative pb-32">
+    <PageContainer className="flex flex-col gap-4 relative pb-10">
       {/* Compact Actions Bar */}
       <div className="flex items-center justify-end gap-2 relative z-10">
         <Button
@@ -128,7 +128,7 @@ export const TelemetryPage = (): React.JSX.Element => {
       </div>
 
       {/* Overview KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 relative z-10">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 relative z-10">
         <StatCard
           label="Active Coding"
           value={formatTotalHours(overview.totalActiveMs)}
@@ -179,18 +179,18 @@ export const TelemetryPage = (): React.JSX.Element => {
         </Card>
       )}
 
-      {/* Row 1: Weakness / Blindspot Detector + Independence & Reflections */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 relative z-10">
-        <section className="xl:col-span-2 flex flex-col gap-4">
+      {/* Row 1: Weakest Patterns + Independence & Confidence */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 relative z-10 items-start">
+        <section className="xl:col-span-2 flex flex-col gap-2.5">
           <SectionHeader
-            icon={<Target size={16} />}
+            icon={<Target size={15} />}
             title="Weakest Patterns"
             accent="amber"
             meta="Sorted by difficulty"
           />
-          <Card className="p-3 sm:p-5 flex flex-col gap-3">
+          <Card className="p-4 flex flex-col gap-3">
             {patternBreakdown.length === 0 ? (
-              <div className="py-10 text-center text-xs text-text-tertiary font-geist">
+              <div className="py-6 text-center text-xs text-foreground-muted">
                 Complete coding sessions to rank your weakest patterns automatically.
               </div>
             ) : (
@@ -364,18 +364,18 @@ export const TelemetryPage = (): React.JSX.Element => {
         </section>
       </div>
 
-      {/* Row 2: Error DNA + Coding Behavior & Focus Telemetry */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-10">
-        <section className="flex flex-col gap-4">
+      {/* Row 2: Common Errors + Editor Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 relative z-10 items-start">
+        <section className="flex flex-col gap-2.5">
           <SectionHeader
-            icon={<Bug size={16} />}
+            icon={<Bug size={15} />}
             title="Common Errors"
             accent="purple"
             meta="Most frequent errors"
           />
-          <Card className="p-5 flex flex-col gap-3">
+          <Card className="p-4 flex flex-col gap-3">
             {errorDna.length === 0 ? (
-              <div className="py-10 text-center text-xs text-text-tertiary font-geist">
+              <div className="py-6 text-center text-xs text-foreground-muted">
                 No runtime or logic errors recorded yet.
               </div>
             ) : (
@@ -460,18 +460,18 @@ export const TelemetryPage = (): React.JSX.Element => {
         </section>
       </div>
 
-      {/* Row 3: Daily Active Coding Velocity + Hourly Performance */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-10">
-        <section className="flex flex-col gap-4">
+      {/* Row 3: Daily Coding Time + Activity by Hour */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 relative z-10 items-start">
+        <section className="flex flex-col gap-2.5">
           <SectionHeader
-            icon={<TrendingUp size={16} />}
+            icon={<TrendingUp size={15} />}
             title="Daily Coding Time"
             accent="green"
             meta="Last 14 active days"
           />
-          <Card className="p-4 sm:p-5">
+          <Card className="p-4">
             {dailyTrend.length === 0 ? (
-              <div className="py-10 text-center text-xs text-text-tertiary font-geist">
+              <div className="py-6 text-center text-xs text-foreground-muted">
                 Daily coding time appears once sessions are logged.
               </div>
             ) : (
@@ -588,16 +588,16 @@ export const TelemetryPage = (): React.JSX.Element => {
       </div>
 
       {/* Row 4: Recent Coding Sessions Log */}
-      <section className="flex flex-col gap-4 relative z-10">
+      <section className="flex flex-col gap-2.5 relative z-10">
         <SectionHeader
-          icon={<Clock size={16} />}
+          icon={<Clock size={15} />}
           title="Recent Coding Sessions"
           accent="blue"
           meta={`${recentSessions.length} latest sessions`}
         />
-        <Card className="p-3 sm:p-5 overflow-x-auto">
+        <Card className="p-4 overflow-x-auto">
           {recentSessions.length === 0 ? (
-            <div className="py-10 text-center text-xs text-text-tertiary font-geist">
+            <div className="py-6 text-center text-xs text-foreground-muted">
               No coding sessions recorded yet.
             </div>
           ) : (
