@@ -10,10 +10,9 @@ import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
 import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { DashboardQuotaWidget } from '@/components/studyPlans/DashboardQuotaWidget'
 import { PageContainer } from '@/components/ui/PageContainer'
-import { Card } from '@/components/ui/Card'
-import { AnimatedListItem } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
+import { CompanyLogo } from '@/components/ui/CompanyLogo'
 
 const selectDismissBackupBanner = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.dismissBackupBanner
@@ -55,7 +54,7 @@ export const Dashboard = (): React.JSX.Element => {
   const collections = [
     {
       id: 'edabit-ladder',
-      title: 'EDABIT LADDER',
+      title: 'Edabit Ladder',
       badge: 'Beginner → Hard',
       description: 'Climb from basic array & object operations up to hard algorithmic bosses.',
       color: '#2dd4a0',
@@ -63,15 +62,15 @@ export const Dashboard = (): React.JSX.Element => {
     },
     {
       id: 'pattern-variations',
-      title: 'PATTERN VARIATIONS',
+      title: 'Pattern Variations',
       badge: '5x Drills',
-      description: '5 variations per core archetype: Two Sum, Sliding Window, Two Pointer & more.',
+      description: '5 variations per core pattern: Two Sum, Sliding Window, Two Pointer & more.',
       color: '#ffb347',
       text: 'text-accent-amber',
     },
     {
       id: 'blind75',
-      title: 'BLIND 75',
+      title: 'Blind 75',
       badge: 'Classic DSA',
       description: 'Essential curated problem set for technical interview mastery.',
       color: '#4f8dff',
@@ -79,7 +78,7 @@ export const Dashboard = (): React.JSX.Element => {
     },
     {
       id: 'faang-grind',
-      title: 'FAANG GRIND',
+      title: 'FAANG Grind',
       badge: 'Grind Track',
       description: 'High-frequency DP, graphs, trees, and matrix challenges asked at top tech.',
       color: '#fb5f78',
@@ -87,9 +86,9 @@ export const Dashboard = (): React.JSX.Element => {
     },
     {
       id: 'js-pro-mastery',
-      title: 'JS PRO',
+      title: 'JS Pro',
       badge: 'Frontend JS',
-      description: 'Deep intelligence training for JavaScript engineering & polyfills.',
+      description: 'JavaScript fundamentals, patterns, and polyfills.',
       color: '#9b7bff',
       text: 'text-accent-purple',
     },
@@ -118,27 +117,27 @@ export const Dashboard = (): React.JSX.Element => {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-6 relative min-h-screen pb-20">
+    <PageContainer className="flex flex-col gap-5 relative min-h-screen pb-16">
       {shouldShowBackupBanner && (
-        <div className="glass-card flex flex-wrap items-center justify-between gap-2 border-accent-amber/30 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 relative z-10">
-          <span className="text-foreground-muted text-sm font-geist flex-1 min-w-0">
-            <span className="text-accent-amber font-bold mr-2 uppercase tracking-widest text-xs">
-              Security Alert:
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-amber/30 bg-panel px-4 py-3">
+          <span className="text-foreground-muted text-sm flex-1 min-w-0">
+            <span className="text-accent-amber font-semibold mr-2">
+              Backup Reminder:
             </span>
-            Archive found: {solvedCount} solved entries.
+            You have {solvedCount} solved problems.
             <button
               type="button"
               onClick={handleExportBackup}
-              className="text-accent-amber hover:text-foreground font-bold ml-2 underline underline-offset-4 cursor-pointer transition-colors"
+              className="text-accent-amber hover:text-foreground font-semibold ml-2 underline underline-offset-4 cursor-pointer transition-colors"
             >
-              Initialize Local Backup
+              Download Backup
             </button>
           </span>
           <button
             type="button"
             onClick={() => dismissBackupBanner(nextBackupMilestone)}
             aria-label="Dismiss backup reminder"
-            className="text-foreground-muted hover:text-foreground min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-white/5 text-xl leading-none cursor-pointer transition-colors shrink-0"
+            className="text-foreground-muted hover:text-foreground min-h-9 min-w-9 flex items-center justify-center rounded-md hover:bg-surface-elevated text-lg leading-none cursor-pointer transition-colors shrink-0"
           >
             ×
           </button>
@@ -149,29 +148,29 @@ export const Dashboard = (): React.JSX.Element => {
 
       <DashboardQuotaWidget />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <DailyWidget />
         <DailyInsightWidget />
       </div>
 
-      {/* System Clusters */}
-      <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
-            System Clusters
+      {/* Collections */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-foreground text-sm font-semibold truncate">
+            Collections
           </h2>
-          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
-            Status: Online
+          <div className="h-px bg-line flex-1 mx-3 min-w-4" />
+          <span className="text-xs text-foreground-muted shrink-0">
+            {collections.length} tracks
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {collections.map((col) => {
             const totalInCol = collectionCounts[col.id] ?? 0
             return (
-              <Card
+              <button
+                type="button"
                 key={col.id}
-                spotlightColor={col.color}
                 onClick={() =>
                   navigate('/problems', {
                     state: {
@@ -187,141 +186,133 @@ export const Dashboard = (): React.JSX.Element => {
                     },
                   })
                 }
-                className="p-5 sm:p-6 group/col"
+                className="w-full text-left rounded-xl border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-4 group/col cursor-pointer flex flex-col justify-between gap-4"
               >
-                <div
-                  className="pointer-events-none absolute top-0 right-0 -mr-20 -mt-20 h-48 w-48 rounded-full blur-[60px] opacity-15 group-hover/col:opacity-35 transition-opacity duration-700"
-                  style={{ backgroundColor: col.color }}
-                />
-                <div className="relative z-10">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <h3 className="text-foreground text-xl font-bold tracking-tight font-display">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <h3 className="text-foreground text-base font-semibold tracking-tight font-display">
                       {col.title}
                     </h3>
-                    <div className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-line bg-surface-muted/60 text-foreground-muted font-geist shrink-0">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-line bg-surface-muted text-foreground-muted shrink-0">
                       {col.badge}
-                    </div>
-                  </div>
-                  <p className="text-foreground-muted text-xs leading-relaxed mb-6 sm:max-w-[85%]">
-                    {col.description}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                      <div className="h-1 w-20 sm:w-24 bg-white/10 rounded-full overflow-hidden shrink-0">
-                        <div
-                          className="h-full bg-current transition-all duration-1000 ease-out"
-                          style={{
-                            width: totalInCol > 0 ? '100%' : '0%',
-                            color: col.color,
-                            boxShadow: `0 0 8px ${col.color}`,
-                          }}
-                        />
-                      </div>
-                      <span className="text-foreground-muted text-[10px] font-bold font-geist uppercase tracking-wider tnum whitespace-nowrap">
-                        {totalInCol} Problem Nodes
-                      </span>
-                    </div>
-                    <span
-                      className={`${col.text} text-[10px] font-bold font-geist uppercase tracking-widest group-hover/col:translate-x-1 transition-transform inline-flex items-center gap-1.5 shrink-0`}
-                    >
-                      ACCESS_LIST <span className="text-base leading-none">→</span>
                     </span>
                   </div>
+                  <p className="text-foreground-muted text-xs leading-relaxed">
+                    {col.description}
+                  </p>
                 </div>
-              </Card>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-1 w-16 bg-surface-elevated rounded-full overflow-hidden shrink-0">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: totalInCol > 0 ? '100%' : '0%',
+                          backgroundColor: col.color,
+                        }}
+                      />
+                    </div>
+                    <span className="text-foreground-muted text-xs font-medium tnum whitespace-nowrap">
+                      {totalInCol} problems
+                    </span>
+                  </div>
+                  <span
+                    className={`${col.text} text-xs font-medium group-hover/col:translate-x-0.5 transition-transform inline-flex items-center gap-1 shrink-0`}
+                  >
+                    View <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </button>
             )
           })}
         </div>
       </div>
 
       {/* FAANG & Top Tech Companies */}
-      <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
-            Asked at FAANG & Top Tech
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-foreground text-sm font-semibold truncate">
+            Asked at FAANG &amp; Top Tech
           </h2>
-          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
-            Company Tracks
+          <div className="h-px bg-line flex-1 mx-3 min-w-4" />
+          <span className="text-xs text-foreground-muted shrink-0">
+            Company tracks
           </span>
         </div>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {COMPANIES.map((company) => {
             const count = companyCounts[company.slug] ?? 0
             return (
-              <Card
+              <button
+                type="button"
                 key={company.slug}
-                spotlightColor={company.accentColor}
                 onClick={() => navigate(`/problems?company=${encodeURIComponent(company.slug)}`)}
-                className="p-4 group/company cursor-pointer"
-                style={{ borderTopColor: `${company.accentColor}55`, borderTopWidth: '2px' }}
+                className="w-full text-left rounded-lg border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-3.5 group/company cursor-pointer flex flex-col justify-between"
+                style={{ borderTopColor: `${company.accentColor}88`, borderTopWidth: '2px' }}
               >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <span
-                      className="h-1.5 w-1.5 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: company.accentColor,
-                        boxShadow: `0 0 6px ${company.accentColor}`,
-                      }}
-                    />
-                    <span className="text-foreground text-xs font-bold tracking-tight truncate font-display">
-                      {company.name}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <CompanyLogo slug={company.slug} size={15} fallbackColor={company.accentColor} />
+                      <span className="text-foreground text-xs font-semibold truncate">
+                        {company.name}
+                      </span>
                     </span>
-                  </span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-line bg-surface-muted/70 text-foreground-muted font-geist shrink-0">
-                    {company.tier}
-                  </span>
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-line bg-surface-muted text-foreground-muted shrink-0">
+                      {company.tier}
+                    </span>
+                  </div>
+                  <p className="text-foreground-muted text-[11px] leading-relaxed line-clamp-2 mb-3">
+                    {company.focus}
+                  </p>
                 </div>
-                <p className="text-foreground-muted text-[10px] leading-relaxed line-clamp-2 mb-3">
-                  {company.focus}
-                </p>
-                <div className="flex items-center justify-between text-[10px] font-bold font-geist">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-foreground-muted tnum">
-                    <span className="text-foreground">{count}</span> problems
+                    <span className="text-foreground font-semibold">{count}</span> problems
                   </span>
                   <span
                     className="group-hover/company:translate-x-0.5 transition-transform"
                     style={{ color: company.accentColor }}
+                    aria-hidden="true"
                   >
                     →
                   </span>
                 </div>
-              </Card>
+              </button>
             )
           })}
         </div>
       </div>
 
       {/* KPI Stat Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
-          label="Nodes Verified"
+          label="Solved"
           value={`${solvedCount}/${total}`}
           accentColor="#2dd4a0"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#9b7bff" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#4f8dff" />
+        <StatCard label="Current Streak" value={`${currentStreak}D`} accentColor="#9b7bff" />
+        <StatCard label="Longest Streak" value={`${longestStreak}D`} accentColor="#4f8dff" />
         <StatCard
-          label="Sector Coverage"
+          label="Categories Started"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#ffb347"
         />
       </div>
 
-      {/* Intelligence Sectors */}
-      <div className="flex flex-col gap-5 relative z-10">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em] font-geist truncate">
-            Intelligence Sectors
+      {/* Categories */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-foreground text-sm font-semibold truncate">
+            Categories
           </h2>
-          <div className="h-px bg-line flex-1 mx-3 sm:mx-5 min-w-4" />
-          <span className="text-[10px] font-bold text-foreground-muted/70 uppercase font-geist shrink-0">
-            Real-time sync
+          <div className="h-px bg-line flex-1 mx-3 min-w-4" />
+          <span className="text-xs text-foreground-muted shrink-0">
+            By topic
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {CATEGORIES.map((category, index) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {CATEGORIES.map((category) => {
             const categoryTotal = byCategory[category.slug] ?? 0
             const categorySolved = Object.entries(solvedProblems).filter(
               ([id, entry]) =>
@@ -331,62 +322,54 @@ export const Dashboard = (): React.JSX.Element => {
             const progress = categoryTotal > 0 ? Math.round((categorySolved / categoryTotal) * 100) : 0
 
             return (
-              <AnimatedListItem key={category.slug} index={index}>
-                <Card
-                  spotlightColor={category.accentColor}
-                  onClick={() => navigate(`/category/${category.slug}`)}
-                  className="p-4 sm:p-5 h-full"
-                  style={{ borderLeftColor: category.accentColor, borderLeftWidth: '2px' }}
-                >
-                  <div
-                    className="pointer-events-none absolute top-0 right-0 h-32 w-32 rounded-full blur-3xl opacity-0 group-hover/card:opacity-15 transition-opacity duration-500"
-                    style={{ backgroundColor: category.accentColor }}
-                  />
-                  <div className="flex items-start justify-between gap-4 relative z-10">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
+              <button
+                type="button"
+                key={category.slug}
+                onClick={() => navigate(`/category/${category.slug}`)}
+                className="w-full text-left rounded-lg border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-4 h-full cursor-pointer"
+                style={{ borderLeftColor: category.accentColor, borderLeftWidth: '2px' }}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: category.accentColor }}
+                        aria-hidden="true"
+                      />
+                      <h3 className="text-foreground text-sm font-semibold truncate">
+                        {category.title}
+                      </h3>
+                    </div>
+                    <p className="text-foreground-muted text-xs leading-relaxed line-clamp-2 mb-3">
+                      {category.description}
+                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex-1 h-1 bg-surface-elevated rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
                           style={{
+                            width: `${progress}%`,
                             backgroundColor: category.accentColor,
-                            boxShadow: `0 0 6px ${category.accentColor}`,
                           }}
                         />
-                        <h3 className="text-foreground text-xs font-bold uppercase tracking-wider font-geist truncate">
-                          {category.title}
-                        </h3>
                       </div>
-                      <p className="text-foreground-muted text-[11px] leading-relaxed line-clamp-2 mb-4">
-                        {category.description}
-                      </p>
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-1000 ease-out"
-                            style={{
-                              width: `${progress}%`,
-                              backgroundColor: category.accentColor,
-                              boxShadow: `0 0 8px ${category.accentColor}`,
-                            }}
-                          />
-                        </div>
-                        <span className="text-foreground-muted text-[10px] font-bold font-geist whitespace-nowrap tnum">
-                          <span className="text-foreground">{categorySolved}</span>
-                          <span className="text-foreground-muted/60">/{categoryTotal}</span>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="shrink-0 flex items-center justify-center p-1">
-                      <ProgressRing
-                        progress={progress}
-                        size={40}
-                        strokeWidth={2.5}
-                        color={category.accentColor}
-                      />
+                      <span className="text-foreground-muted text-xs font-medium whitespace-nowrap tnum">
+                        <span className="text-foreground font-semibold">{categorySolved}</span>
+                        <span className="text-foreground-muted/60">/{categoryTotal}</span>
+                      </span>
                     </div>
                   </div>
-                </Card>
-              </AnimatedListItem>
+                  <div className="shrink-0 flex items-center justify-center p-0.5">
+                    <ProgressRing
+                      progress={progress}
+                      size={38}
+                      strokeWidth={2.5}
+                      color={category.accentColor}
+                    />
+                  </div>
+                </div>
+              </button>
             )
           })}
         </div>

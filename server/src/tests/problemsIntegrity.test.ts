@@ -157,6 +157,62 @@ function TreeNode(
   this.right = right === undefined ? null : right
 }
 
+const createFakeTimers = () => {
+  let now = 0
+  let nextId = 1
+  let stopped = false
+  let scheduled = false
+  const timers = new Map<number, { id: number; dueAt: number; cb: () => void }>()
+
+  const pump = () => {
+    scheduled = false
+    if (stopped || timers.size === 0) return
+
+    let earliest: { id: number; dueAt: number; cb: () => void } | null = null
+    for (const entry of timers.values()) {
+      if (
+        !earliest ||
+        entry.dueAt < earliest.dueAt ||
+        (entry.dueAt === earliest.dueAt && entry.id < earliest.id)
+      ) {
+        earliest = entry
+      }
+    }
+    if (!earliest) return
+
+    timers.delete(earliest.id)
+    now = earliest.dueAt
+    earliest.cb()
+
+    if (!stopped && timers.size > 0 && !scheduled) {
+      scheduled = true
+      setImmediate(pump)
+    }
+  }
+
+  const fakeSetTimeout = (cb: (...args: unknown[]) => void, delay = 0, ...args: unknown[]): number => {
+    const id = nextId++
+    const ms = Math.max(0, Number(delay) || 0)
+    timers.set(id, { id, dueAt: now + ms, cb: () => cb(...args) })
+    if (!stopped && !scheduled) {
+      scheduled = true
+      setImmediate(pump)
+    }
+    return id
+  }
+
+  const fakeClearTimeout = (id: unknown) => {
+    if (typeof id === 'number') timers.delete(id)
+  }
+
+  const stop = () => {
+    stopped = true
+    timers.clear()
+  }
+
+  return { setTimeout: fakeSetTimeout, clearTimeout: fakeClearTimeout, stop }
+}
+
 const executeProblemTests = async (
   problem: RawProblem,
   tests: RawTestCase[],
@@ -165,13 +221,14 @@ const executeProblemTests = async (
   const failures: string[] = []
   const fnName = problem.functionName!
   const code = codeOverride ?? problem.solution!
+  const fakeTimers = problem.id === 'js-p20-custom-setinterval' ? createFakeTimers() : null
 
   const sandbox: Record<string, unknown> = {
     console: { log() {}, info() {}, warn() {}, error() {} },
     ListNode,
     TreeNode,
-    setTimeout,
-    clearTimeout,
+    setTimeout: fakeTimers ? fakeTimers.setTimeout : setTimeout,
+    clearTimeout: fakeTimers ? fakeTimers.clearTimeout : clearTimeout,
     AbortController,
     structuredClone,
   }
@@ -180,129 +237,133 @@ const executeProblemTests = async (
 
   const ctx = vm.createContext(sandbox)
 
-  vm.runInContext(
-    `${code}\ntry { if (typeof ${fnName} === 'function') window[${JSON.stringify(fnName)}] = ${fnName}; } catch (_) {}`,
-    ctx,
-    { timeout: 3000 },
-  )
+  try {
+    vm.runInContext(
+      `${code}\ntry { if (typeof ${fnName} === 'function') window[${JSON.stringify(fnName)}] = ${fnName}; } catch (_) {}`,
+      ctx,
+      { timeout: 3000 },
+    )
 
-  let targetFn: ((...args: unknown[]) => unknown) | null =
-    typeof sandbox[fnName] === 'function' ? (sandbox[fnName] as (...args: unknown[]) => unknown) : null
-  let isPrototypeMethod = false
+    let targetFn: ((...args: unknown[]) => unknown) | null =
+      typeof sandbox[fnName] === 'function' ? (sandbox[fnName] as (...args: unknown[]) => unknown) : null
+    let isPrototypeMethod = false
 
-  if (!targetFn) {
-    const protoHosts: unknown[] = [
-      vm.runInContext('Array.prototype', ctx),
-      vm.runInContext('String.prototype', ctx),
-      vm.runInContext('Function.prototype', ctx),
-      vm.runInContext('Object.prototype', ctx),
-      vm.runInContext('Promise', ctx),
-    ]
-    for (let i = 0; i < protoHosts.length; i++) {
-      const host = protoHosts[i] as Record<string, unknown> | undefined
-      if (host && typeof host[fnName] === 'function') {
-        targetFn = host[fnName] as (...args: unknown[]) => unknown
-        isPrototypeMethod = i < 4
-        break
-      }
-    }
-  }
-
-  if (!targetFn) {
-    failures.push(`Function "${fnName}" is not defined by solution`)
-    return failures
-  }
-
-  for (let i = 0; i < tests.length; i++) {
-    const t = tests[i]!
-    try {
-      const rawArgs = Array.isArray(t.input) ? t.input : [t.input]
-      let args: unknown[]
-      try {
-        args = vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(rawArgs))})`, ctx) as unknown[]
-      } catch {
-        args = rawArgs.slice()
-      }
-
-      if (t.isEval) {
-        args = args.map((arg) => {
-          if (typeof arg === 'string') {
-            try {
-              return vm.runInContext(`(${arg})`, ctx, { timeout: 1000 })
-            } catch {
-              return arg
-            }
-          }
-          return arg
-        })
-      }
-
-      if (t.spreadInput && args.length === 1 && Array.isArray(args[0])) {
-        args = args[0]
-      }
-
-      const activeWrapper = t.testRunnerWrapper || problem.testRunnerWrapper
-      let actual: unknown
-      if (activeWrapper) {
-        const runner = vm.runInContext(
-          `(function(fn, input) { ${activeWrapper}\nreturn runner(fn, input); })`,
-          ctx,
-          { timeout: 3000 },
-        ) as (fn: unknown, input: unknown[]) => unknown
-        actual = await Promise.race([
-          Promise.resolve(runner(targetFn, args)),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
-        ])
-      } else if (isPrototypeMethod) {
-        actual = await Promise.race([
-          Promise.resolve(targetFn.apply(args[0], args.slice(1))),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
-        ])
-      } else {
-        actual = await Promise.race([
-          Promise.resolve(targetFn.apply(null, args)),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
-        ])
-      }
-
-      if (actual && typeof actual === 'object') {
-        const obj = actual as Record<PropertyKey, unknown>
-        const isGen = Boolean(t.isGenerator)
-        const isIter =
-          Boolean(t.isIterable) ||
-          (typeof obj[Symbol.iterator] === 'function' && (isGen || Boolean(t.take)))
-        const isAsyncGen = Boolean(t.isAsyncGenerator)
-        const isAsyncIter =
-          Boolean(t.isAsyncIterable) ||
-          (typeof obj[Symbol.asyncIterator] === 'function' && (isAsyncGen || Boolean(t.take)))
-
-        if (isGen || isIter) {
-          const iterArr: unknown[] = []
-          const iterLimit = t.take || 100
-          for (const item of actual as Iterable<unknown>) {
-            iterArr.push(item)
-            if (iterArr.length >= iterLimit) break
-          }
-          actual = iterArr
-        } else if (isAsyncGen || isAsyncIter) {
-          const iterArr: unknown[] = []
-          const iterLimit = t.take || 100
-          for await (const item of actual as AsyncIterable<unknown>) {
-            iterArr.push(item)
-            if (iterArr.length >= iterLimit) break
-          }
-          actual = iterArr
+    if (!targetFn) {
+      const protoHosts: unknown[] = [
+        vm.runInContext('Array.prototype', ctx),
+        vm.runInContext('String.prototype', ctx),
+        vm.runInContext('Function.prototype', ctx),
+        vm.runInContext('Object.prototype', ctx),
+        vm.runInContext('Promise', ctx),
+      ]
+      for (let i = 0; i < protoHosts.length; i++) {
+        const host = protoHosts[i] as Record<string, unknown> | undefined
+        if (host && typeof host[fnName] === 'function') {
+          targetFn = host[fnName] as (...args: unknown[]) => unknown
+          isPrototypeMethod = i < 4
+          break
         }
       }
-
-      if (!deepEqual(actual, t.expected)) {
-        failures.push(
-          `Test[${i}] failed: expected=${JSON.stringify(t.expected)}, actual=${JSON.stringify(actual)}`,
-        )
-      }
-    } catch (err) {
-      failures.push(`Test[${i}] threw: ${err instanceof Error ? err.message : String(err)}`)
     }
+
+    if (!targetFn) {
+      failures.push(`Function "${fnName}" is not defined by solution`)
+      return failures
+    }
+
+    for (let i = 0; i < tests.length; i++) {
+      const t = tests[i]!
+      try {
+        const rawArgs = Array.isArray(t.input) ? t.input : [t.input]
+        let args: unknown[]
+        try {
+          args = vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(rawArgs))})`, ctx) as unknown[]
+        } catch {
+          args = rawArgs.slice()
+        }
+
+        if (t.isEval) {
+          args = args.map((arg) => {
+            if (typeof arg === 'string') {
+              try {
+                return vm.runInContext(`(${arg})`, ctx, { timeout: 1000 })
+              } catch {
+                return arg
+              }
+            }
+            return arg
+          })
+        }
+
+        if (t.spreadInput && args.length === 1 && Array.isArray(args[0])) {
+          args = args[0]
+        }
+
+        const activeWrapper = t.testRunnerWrapper || problem.testRunnerWrapper
+        let actual: unknown
+        if (activeWrapper) {
+          const runner = vm.runInContext(
+            `(function(fn, input) { ${activeWrapper}\nreturn runner(fn, input); })`,
+            ctx,
+            { timeout: 3000 },
+          ) as (fn: unknown, input: unknown[]) => unknown
+          actual = await Promise.race([
+            Promise.resolve(runner(targetFn, args)),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+          ])
+        } else if (isPrototypeMethod) {
+          actual = await Promise.race([
+            Promise.resolve(targetFn.apply(args[0], args.slice(1))),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+          ])
+        } else {
+          actual = await Promise.race([
+            Promise.resolve(targetFn.apply(null, args)),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 3000)),
+          ])
+        }
+
+        if (actual && typeof actual === 'object') {
+          const obj = actual as Record<PropertyKey, unknown>
+          const isGen = Boolean(t.isGenerator)
+          const isIter =
+            Boolean(t.isIterable) ||
+            (typeof obj[Symbol.iterator] === 'function' && (isGen || Boolean(t.take)))
+          const isAsyncGen = Boolean(t.isAsyncGenerator)
+          const isAsyncIter =
+            Boolean(t.isAsyncIterable) ||
+            (typeof obj[Symbol.asyncIterator] === 'function' && (isAsyncGen || Boolean(t.take)))
+
+          if (isGen || isIter) {
+            const iterArr: unknown[] = []
+            const iterLimit = t.take || 100
+            for (const item of actual as Iterable<unknown>) {
+              iterArr.push(item)
+              if (iterArr.length >= iterLimit) break
+            }
+            actual = iterArr
+          } else if (isAsyncGen || isAsyncIter) {
+            const iterArr: unknown[] = []
+            const iterLimit = t.take || 100
+            for await (const item of actual as AsyncIterable<unknown>) {
+              iterArr.push(item)
+              if (iterArr.length >= iterLimit) break
+            }
+            actual = iterArr
+          }
+        }
+
+        if (!deepEqual(actual, t.expected)) {
+          failures.push(
+            `Test[${i}] failed: expected=${JSON.stringify(t.expected)}, actual=${JSON.stringify(actual)}`,
+          )
+        }
+      } catch (err) {
+        failures.push(`Test[${i}] threw: ${err instanceof Error ? err.message : String(err)}`)
+      }
+    }
+  } finally {
+    fakeTimers?.stop()
   }
 
   return failures

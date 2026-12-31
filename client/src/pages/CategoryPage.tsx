@@ -63,12 +63,12 @@ export const CategoryPage = (): React.JSX.Element => {
           </h1>
         </div>
         <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum whitespace-nowrap shrink-0">
-          <CountUp value={pagination.total} /> Nodes
+          <CountUp value={pagination.total} /> Problems
         </span>
       </div>
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-3xl border-b-0 relative z-20">
+        <div className="glass-card rounded-t-lg border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

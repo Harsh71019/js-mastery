@@ -18,9 +18,9 @@ const DIFFICULTY_COLOR: Record<Difficulty, string> = {
 }
 
 const SORT_LABELS: Record<SortMode, string> = {
-  date:       'TEMPORAL_SEQ',
-  time:       'VELOCITY_LOG',
-  difficulty: 'INTEL_RANK',
+  date:       'Recent',
+  time:       'Slowest',
+  difficulty: 'Difficulty',
 }
 
 const sortEntries = (entries: readonly ExecutionTimeEntry[], mode: SortMode): ExecutionTimeEntry[] => {
@@ -54,9 +54,9 @@ export const ExecutionTimeChart = ({ entries }: ExecutionTimeChartProps): React.
 
   if (entries.length === 0) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist animate-pulse">
-          No latency data found in registry...
+      <div className="flex items-center justify-center py-6">
+        <p className="text-xs text-foreground-muted">
+          No run times recorded yet.
         </p>
       </div>
     )
@@ -103,7 +103,7 @@ export const ExecutionTimeChart = ({ entries }: ExecutionTimeChartProps): React.
                   }
                 `}
               >
-                {cat.replace(/-/g, '_')}
+                {cat.replace(/-/g, ' ')}
               </button>
             )
           })}
@@ -141,7 +141,7 @@ export const ExecutionTimeChart = ({ entries }: ExecutionTimeChartProps): React.
           onClick={() => setShowAll((prev) => !prev)}
           className="min-h-11 sm:min-h-0 text-[10px] font-bold uppercase tracking-[0.2em] text-accent-blue hover:text-white transition-colors cursor-pointer self-center font-geist py-2 px-4 rounded border border-accent-blue/20 hover:bg-accent-blue/10"
         >
-          {showAll ? 'Collapse_Registry' : `Access_Full_Registry (${filtered.length}_Nodes)`}
+          {showAll ? 'Show Less' : `Show All (${filtered.length} Problems)`}
         </button>
       )}
     </div>

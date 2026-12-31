@@ -39,12 +39,12 @@ const loadRadioChecklist = (): string[] => {
 
 const DOMAIN_OPTIONS: Array<{ value: ArticleDomain | ''; label: string }> = [
   { value: '', label: 'All Domains' },
-  { value: 'javascript-v8', label: '⚡ JS & V8 Internals' },
-  { value: 'distributed-systems', label: '🌐 Distributed Systems' },
-  { value: 'frontend-performance', label: '🚀 Frontend & Web Perf' },
-  { value: 'architecture-design', label: '🏗️ System Architecture' },
-  { value: 'databases-caching', label: '💾 Databases & Caching' },
-  { value: 'reliability-security', label: '🛡️ Reliability & Security' },
+  { value: 'javascript-v8', label: 'JS & V8 Internals' },
+  { value: 'distributed-systems', label: 'Distributed Systems' },
+  { value: 'frontend-performance', label: 'Frontend & Web Perf' },
+  { value: 'architecture-design', label: 'System Architecture' },
+  { value: 'databases-caching', label: 'Databases & Caching' },
+  { value: 'reliability-security', label: 'Reliability & Security' },
 ]
 
 export const InsightsPage: React.FC = () => {
@@ -440,7 +440,7 @@ export const InsightsPage: React.FC = () => {
           <div className="bg-accent-red/5 border border-accent-red/25 rounded-3xl p-10 text-center backdrop-blur-md">
             <Info className="text-accent-red mx-auto mb-3" size={28} />
             <p className="text-accent-red font-bold font-geist text-sm mb-1">{error}</p>
-            <p className="text-foreground-muted text-xs">Failed to load articles from the knowledge repository.</p>
+            <p className="text-foreground-muted text-xs">Failed to load articles.</p>
           </div>
         ) : filteredArticles.length === 0 ? (
           <div className="glass-card rounded-3xl p-16 text-center flex flex-col items-center gap-3">

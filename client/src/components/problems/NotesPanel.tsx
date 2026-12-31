@@ -23,23 +23,23 @@ interface NotesPanelProps {
 const TEMPLATES = [
   {
     id: 'intuition',
-    label: '💡 Intuition',
-    snippet: `### 💡 Core Intuition & Strategy
+    label: 'Intuition',
+    snippet: `### Core Intuition & Strategy
 - **Pattern:** 
 - **Mental Model:** 
 - **Key Observation:** `,
   },
   {
     id: 'complexity',
-    label: '⏱️ Complexity',
-    snippet: `### ⏱️ Complexity Analysis
+    label: 'Complexity',
+    snippet: `### Complexity Analysis
 - **Time Complexity:** O(n) — Single pass through elements.
 - **Space Complexity:** O(1) — Constant auxiliary memory.`,
   },
   {
     id: 'edge_cases',
-    label: '⚠️ Edge Cases',
-    snippet: `### ⚠️ Critical Edge Cases
+    label: 'Edge Cases',
+    snippet: `### Critical Edge Cases
 - [ ] Empty array / null input
 - [ ] Single element
 - [ ] Duplicate elements / identical values
@@ -47,8 +47,8 @@ const TEMPLATES = [
   },
   {
     id: 'invariant',
-    label: '🔄 Loop Invariant',
-    snippet: `### 🔄 Loop Invariant & Pointers
+    label: 'Loop Invariant',
+    snippet: `### Loop Invariant & Pointers
 - **Initial State:** 
 - **Step Invariant:** 
 - **Termination:** `,

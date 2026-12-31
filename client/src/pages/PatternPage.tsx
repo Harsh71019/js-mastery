@@ -55,14 +55,14 @@ export const PatternPage = (): React.JSX.Element => {
           {tag}
         </h1>
         <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase font-geist tnum shrink-0">
-          <CountUp value={pagination.total} /> Nodes
+          <CountUp value={pagination.total} /> Problems
         </span>
       </div>
 
       <PatternTemplatePanel patternTag={tag} />
 
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-2xl border-b-0 relative z-20">
+        <div className="glass-card rounded-t-lg border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import {
   Cpu,
   HardDrive,
@@ -70,18 +70,24 @@ export const ComplexityQuizModal = ({
 }: ComplexityQuizModalProps): React.JSX.Element | null => {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null)
+  const [resetKey, setResetKey] = useState({ isOpen, grade, problemTitle })
 
   const options = useMemo(
     () => buildComplexityOptions(optimalTimeComplexity, optimalSpaceComplexity),
     [optimalTimeComplexity, optimalSpaceComplexity],
   )
 
-  useEffect(() => {
+  if (
+    resetKey.isOpen !== isOpen ||
+    resetKey.grade !== grade ||
+    resetKey.problemTitle !== problemTitle
+  ) {
+    setResetKey({ isOpen, grade, problemTitle })
     if (isOpen && !grade) {
       setSelectedTime(null)
       setSelectedSpace(null)
     }
-  }, [isOpen, grade, problemTitle])
+  }
 
   if (!isOpen) return null
 

@@ -1,5 +1,5 @@
 import { ProblemPagination } from '@/components/problems/ProblemPagination'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblems, type ProblemFilters } from '@/hooks/useProblems'
@@ -37,15 +37,16 @@ export const ProblemsPage = (): React.JSX.Element => {
       }
   const [filters, setFilters] = useState<FilterState>(initialFilters)
   const [page, setPage] = useState(1)
+  const [prevCompanyParam, setPrevCompanyParam] = useState(companyParam)
   const { solvedProblems } = useProgress()
 
-  useEffect(() => {
-    const paramCompany = searchParams.get('company')
-    if (paramCompany && paramCompany !== filters.company) {
-      setFilters((prev) => ({ ...prev, company: paramCompany }))
+  if (companyParam !== prevCompanyParam) {
+    setPrevCompanyParam(companyParam)
+    if (companyParam && companyParam !== filters.company) {
+      setFilters((prev) => ({ ...prev, company: companyParam }))
       setPage(1)
     }
-  }, [searchParams, filters.company])
+  }
 
   const apiFilters: ProblemFilters = useMemo(
     () => ({
@@ -78,7 +79,7 @@ export const ProblemsPage = (): React.JSX.Element => {
   return (
     <PageContainer className="flex flex-col gap-5 relative pb-20">
       <div className="flex flex-col relative z-10">
-        <div className="glass-card rounded-t-3xl border-b-0 relative z-20">
+        <div className="glass-card rounded-t-lg border-b-0 relative z-20">
           <FilterBar
             filters={filters}
             resultCount={pagination.total}

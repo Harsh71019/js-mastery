@@ -1,5 +1,5 @@
 import React from 'react'
-import { CountUp, SpotlightCard } from '@/components/bits'
+import { CountUp } from '@/components/bits'
 
 interface StatCardProps {
   readonly label: string
@@ -36,30 +36,20 @@ export const StatCard = ({ label, value, accentColor }: StatCardProps): React.JS
   }
 
   return (
-    <SpotlightCard
-      spotlightColor={accentColor}
-      className="rounded-3xl px-4 sm:px-5 py-4 sm:py-5 flex flex-col justify-between gap-2.5 sm:gap-3 group"
-    >
-      <div
-        className="absolute left-0 top-3 bottom-3 w-0.5 rounded-full opacity-80 transition-all duration-300 group-hover:w-1 group-hover:opacity-100"
-        style={{ backgroundColor: accentColor, boxShadow: `0 0 12px ${accentColor}` }}
-      />
+    <div className="rounded-lg border border-line bg-panel px-4 py-3.5 flex flex-col justify-between gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-foreground-muted text-[10px] font-bold uppercase tracking-[0.16em] font-geist [overflow-wrap:anywhere]">
+        <span className="text-foreground-muted text-xs font-medium [overflow-wrap:anywhere]">
           {label}
         </span>
         <span
           className="h-2 w-2 rounded-full shrink-0"
-          style={{ backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }}
+          style={{ backgroundColor: accentColor }}
+          aria-hidden="true"
         />
       </div>
-      <span className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight font-display tnum truncate">
+      <span className="text-foreground text-2xl sm:text-[26px] font-bold tracking-tight font-display tnum truncate">
         {renderValue()}
       </span>
-      <div
-        className="pointer-events-none absolute top-0 right-0 -mr-10 -mt-10 h-24 w-24 rounded-full blur-3xl opacity-[0.07] group-hover:opacity-[0.18] transition-opacity duration-500"
-        style={{ backgroundColor: accentColor }}
-      />
-    </SpotlightCard>
+    </div>
   )
 }

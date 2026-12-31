@@ -37,11 +37,11 @@ export const RepetitionHealth = (): React.JSX.Element => {
   const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 h-full min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-4 h-full">
       {total === 0 ? (
-        <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Syncing repetition logs... Initial solve-sequence required.
+        <div className="py-6 flex-1 flex items-center justify-center">
+          <span className="text-xs text-foreground-muted text-center max-w-[220px]">
+            Solve a problem to start tracking review health.
           </span>
         </div>
       ) : (
@@ -57,20 +57,20 @@ export const RepetitionHealth = (): React.JSX.Element => {
             <div className="flex items-center gap-6">
               {masteredPct > 0 && (
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-bold font-geist text-text-tertiary uppercase opacity-60">Neural Stability</span>
-                  <span className="text-xs font-bold font-geist text-accent-green">{masteredPct}% SECURE</span>
+                  <span className="text-[9px] font-bold font-geist text-text-tertiary uppercase opacity-60">Mastered</span>
+                  <span className="text-xs font-bold font-geist text-accent-green">{masteredPct}% Mastered</span>
                 </div>
               )}
               {hasDue && (
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-bold font-geist text-accent-red uppercase opacity-60">Pathway Drift</span>
-                  <span className="text-xs font-bold font-geist text-accent-red animate-pulse">{due} OUT_OF_SYNC</span>
+                  <span className="text-[9px] font-bold font-geist text-accent-red uppercase opacity-60">Due for Review</span>
+                  <span className="text-xs font-bold font-geist text-accent-red animate-pulse">{due} Due</span>
                 </div>
               )}
             </div>
             {hasDue && (
                <Link to="/review" className="bg-accent-red/10 text-accent-red text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg border border-accent-red/20 hover:bg-accent-red hover:text-white transition-all duration-300 shadow-glow-sm">
-                  Initialize_Sync
+                  Start Review
                </Link>
             )}
           </div>

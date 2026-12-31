@@ -45,9 +45,15 @@ const buildGridData = (days: readonly ActivityDay[]): GridData => {
 
   days.forEach((day, dayIndex) => {
     const month = new Date(day.date + 'T00:00:00Z').getUTCMonth()
+    const colIndex = Math.floor((dayIndex + startOffset) / 7)
     if (!seenMonths.has(month)) {
       seenMonths.add(month)
-      monthLabels.push({ label: MONTHS[month], colIndex: Math.floor((dayIndex + startOffset) / 7) })
+      const prev = monthLabels[monthLabels.length - 1]
+      if (prev && colIndex - prev.colIndex < 3) {
+        if (monthLabels.length === 1) monthLabels.shift()
+        else return
+      }
+      monthLabels.push({ label: MONTHS[month], colIndex })
     }
   })
 
@@ -70,7 +76,7 @@ export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps)
     return (
       <div className="flex items-center justify-center py-10">
         <p className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist animate-pulse">
-          Initialize activity stream to view matrix...
+          Solve a problem to start your activity graph.
         </p>
       </div>
     )
@@ -138,7 +144,7 @@ export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps)
                         backgroundColor: day ? getCellColor(day.count) : 'transparent',
                         boxShadow: day && day.count > 4 ? `0 0 8px ${getCellColor(day.count)}44` : 'none',
                       }}
-                      title={day ? `${day.count} nodes verified on ${day.date}` : undefined}
+                      title={day ? `${day.count} problem${day.count === 1 ? '' : 's'} solved on ${day.date}` : undefined}
                       aria-label={day ? `${day.date}: ${day.count} solved` : undefined}
                     />
                   )
@@ -153,14 +159,14 @@ export const ActivityGraph = ({ days, totalSolvedInWindow }: ActivityGraphProps)
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-geist">
           <span className="font-bold text-text-primary">{selectedDay.date}</span>
           <span className="text-accent-green font-semibold tnum">
-            {selectedDay.count} node{selectedDay.count === 1 ? '' : 's'} verified
+            {selectedDay.count} problem{selectedDay.count === 1 ? '' : 's'} solved
           </span>
         </div>
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-white/5 pt-4 sm:ml-9">
         <span className="text-[10px] font-bold text-text-tertiary font-geist uppercase tracking-widest">
-          Telemetry: {totalSolvedInWindow} cycles verified in last year
+          {totalSolvedInWindow} solved in the last year
         </span>
         <div className="flex items-center gap-1.5 self-end sm:self-auto sm:ml-auto">
           <span className="text-[10px] font-bold text-text-tertiary font-geist uppercase tracking-widest">Low</span>

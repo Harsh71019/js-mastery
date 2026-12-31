@@ -419,7 +419,7 @@ export const MockSetupLobby = ({
           <div className="rounded-xl border border-dashed border-line py-8 px-4 text-center">
             <p className="text-sm font-medium text-foreground">No mock interviews graded yet</p>
             <p className="text-xs text-foreground-muted mt-1">
-              Complete a timed session to unlock your FAANG scorecard and telemetry breakdown.
+              Complete a timed session to see your scorecard and problem breakdown.
             </p>
           </div>
         ) : (

@@ -5,11 +5,11 @@ import { ProgressRing } from '@/components/ui/ProgressRing'
 import type { ConsistencyTier, SparklineEntry } from '@/hooks/useConsistency'
 
 const TIER_CONFIG: Record<ConsistencyTier, { label: string; color: string }> = {
-  Irregular:  { label: 'IRREGULAR_LINK',  color: 'var(--color-text-tertiary)' },
-  Building:   { label: 'INITIATING_SYNC', color: 'var(--color-accent-blue)' },
-  Solid:      { label: 'STABLE_NODE',     color: 'var(--color-accent-green)' },
-  Committed:  { label: 'CORE_OPERATOR',   color: 'var(--color-accent-amber)' },
-  Elite:      { label: 'ELITE_DIRECTOR',  color: 'var(--color-accent-purple)' },
+  Irregular:  { label: 'Getting Started', color: 'var(--color-text-tertiary)' },
+  Building:   { label: 'Building Habit',  color: 'var(--color-accent-blue)' },
+  Solid:      { label: 'Consistent',      color: 'var(--color-accent-green)' },
+  Committed:  { label: 'Dedicated',       color: 'var(--color-accent-amber)' },
+  Elite:      { label: 'Unstoppable',     color: 'var(--color-accent-purple)' },
 }
 
 interface SparklineProps {
@@ -44,7 +44,7 @@ export const ConsistencyScore = (): React.JSX.Element => {
   const tierConfig = TIER_CONFIG[tier]
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01]">
+    <Card className="p-4 sm:p-5 h-full flex items-center">
       <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-10">
         <ProgressRing progress={score} size={96} strokeWidth={4} color={tierConfig.color} glow>
           <span className="text-lg font-bold font-geist z-10 tracking-tighter" style={{ color: tierConfig.color }}>{score}%</span>
@@ -56,11 +56,11 @@ export const ConsistencyScore = (): React.JSX.Element => {
              </span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
-          <p className="text-text-primary text-xl font-bold font-geist tracking-tight">{score}% System Integrity</p>
-          <p className="text-[10px] font-bold uppercase tracking-widest font-geist text-text-tertiary">Uptime: {activeDays} of 30 cycles</p>
+          <p className="text-text-primary text-xl font-bold font-geist tracking-tight">{score}% Consistency</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest font-geist text-text-tertiary">Active {activeDays} of last 30 days</p>
         </div>
         <div className="flex flex-col gap-3 shrink-0 w-full md:w-48">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Temporal Sparkline</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Last 14 Days</p>
           <Sparkline entries={sparkline} />
         </div>
       </div>

@@ -32,6 +32,7 @@ import {
   Bug,
   GitCompare,
   Settings,
+  FlaskConical,
 } from 'lucide-react'
 import type { Problem, TestCase, LogicStep } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
@@ -45,6 +46,13 @@ import type { SolveRetentionSummary } from '@/hooks/useSubmissions'
 import { formatSolveDuration, formatDurationDelta } from '@/utils/formatDuration'
 import { fetchWithRetry } from '@/utils/apiClient'
 import { runTests, type TestResult, type Verdict } from '@/runner/executor'
+import { generateFuzzSuite } from '@/runner/fuzzer'
+import {
+  runStressTest,
+  type StressCounterexample,
+  type StressTestReport,
+} from '@/runner/stressRunner'
+import { getActiveMockSessionApi } from '@/hooks/useMockSessions'
 import { CodeEditor, type CodeEditorHandle } from '@/components/editor/CodeEditor'
 import { EditorSettingsModal } from '@/components/editor/EditorSettingsModal'
 import type { MobileCodeEditorHandle } from '@/components/editor/MobileCodeEditor'
@@ -52,6 +60,7 @@ import { MobileCodeToolbar } from '@/components/editor/MobileCodeToolbar'
 
 const MobileCodeEditor = lazy(() => import('@/components/editor/MobileCodeEditor'))
 import { ResultsPanel } from '@/components/editor/ResultsPanel'
+import { StressTestPanel } from '@/components/editor/StressTestPanel'
 import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
@@ -163,15 +172,19 @@ interface CodingProblemViewProps {
   readonly problem: Problem
   readonly nextId: string | null
   readonly prevId: string | null
+  readonly isMockSession?: boolean
 }
 
 export const CodingProblemView = ({
   problem,
   nextId,
+  isMockSession = false,
 }: CodingProblemViewProps): React.JSX.Element => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const isRecallMode = searchParams.get('mode') === 'recall'
+  const modeParam = searchParams.get('mode')
+  const isRecallMode = modeParam === 'recall'
+  const isTimedMockParam = modeParam === 'mock' || modeParam === 'oa'
   const isDebugMode = problem.type === 'debug'
   const editorRef = useRef<CodeEditorHandle>(null)
   const mobileEditorRef = useRef<MobileCodeEditorHandle>(null)
@@ -183,6 +196,10 @@ export const CodingProblemView = ({
   const [results, setResults] = useState<readonly TestResult[] | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isStressTesting, setIsStressTesting] = useState(false)
+  const [stressReport, setStressReport] = useState<StressTestReport | null>(null)
+  const [hasActiveMockSession, setHasActiveMockSession] = useState(false)
+  const isStressLocked = Boolean(isMockSession || isTimedMockParam || hasActiveMockSession)
   const [syncError, setSyncError] = useState<string | null>(null)
   const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0)
   const [lastSubmissionId, setLastSubmissionId] = useState<string | null>(null)
@@ -275,6 +292,7 @@ export const CodingProblemView = ({
     setShowFollowUpHint(false)
     setShowFollowUpSolution(false)
     setDiagnosedMetrics(null)
+    setStressReport(null)
     setTestcases(problem.tests.filter((t) => !t.hidden))
     setActiveCaseIndex(0)
     setUnlockedStage(
@@ -285,29 +303,46 @@ export const CodingProblemView = ({
   }, [problem.id])
 
   useEffect(() => {
+    let cancelled = false
+    getActiveMockSessionApi()
+      .then((active) => {
+        if (!cancelled) {
+          setHasActiveMockSession(active?.session.status === 'active')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setHasActiveMockSession(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [problem.id])
+
+  useEffect(() => {
     if (isSolved && followUps.length > 0) {
       const targetUnlocked = Math.min(followUps.length, completedFollowUpSet.size + 1)
       setUnlockedStage((prev) => Math.max(prev, targetUnlocked))
     }
   }, [isSolved, followUps.length, completedFollowUpSet.size])
-  const { leftRatio, containerRef, handleMouseDown, handleMouseMove, handleMouseUp } =
-    usePanelResize()
+  const {
+    leftRatio,
+    isDragging: isResizingHorizontal,
+    containerRef,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    resetRatio,
+    nudgeRatio,
+  } = usePanelResize()
 
-  const { 
-    height: terminalHeight, 
-    handleMouseDown: handleTerminalMouseDown, 
-    handleMouseMove: handleTerminalMouseMove, 
-    handleMouseUp: handleTerminalMouseUp 
+  const {
+    height: terminalHeight,
+    isDragging: isResizingVertical,
+    containerRef: rightPaneRef,
+    handleMouseDown: handleTerminalMouseDown,
+    resetHeight,
+    nudgeHeight,
   } = useVerticalResize()
-
-  useEffect(() => {
-    window.addEventListener('mousemove', handleTerminalMouseMove)
-    window.addEventListener('mouseup', handleTerminalMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleTerminalMouseMove)
-      window.removeEventListener('mouseup', handleTerminalMouseUp)
-    }
-  }, [handleTerminalMouseMove, handleTerminalMouseUp])
 
   const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
   const debugDiff = useMemo(
@@ -384,6 +419,7 @@ export const CodingProblemView = ({
       setShowFollowUpHint(false)
       setShowFollowUpSolution(false)
       setResults(null)
+      setStressReport(null)
       setVerdict(null)
       setExecutionError(null)
       setSyncError(null)
@@ -454,6 +490,98 @@ export const CodingProblemView = ({
       setIsRunning(false)
     }
   }, [problem, activeFollowUp, activeStage, code, testcases, isRunning, isSubmitting, isMobile, incrementAttempts, telemetry, setActiveBottomTab, setMobileTab])
+
+  const handleStressTest = useCallback(async (): Promise<void> => {
+    if (isRunning || isSubmitting || isStressTesting || isStressLocked) return
+    setIsStressTesting(true)
+    setHasAttempted(true)
+    if (isMobile) {
+      setMobileTab('results')
+    }
+
+    try {
+      const referenceSolution = activeFollowUp?.solution ?? problem.solution
+      const sourceTests = activeFollowUp ? activeFollowUp.tests : problem.tests
+      const targetFn = activeFollowUp?.functionName ?? problem.functionName
+      const targetWrapper = activeFollowUp?.testRunnerWrapper ?? problem.testRunnerWrapper
+
+      const suite = generateFuzzSuite(sourceTests, Boolean(referenceSolution?.trim()))
+      if (!suite.supported) {
+        setStressReport({
+          verdict: 'Unsupported',
+          argSpecs: suite.argSpecs,
+          totalEdgeCases: 0,
+          passedEdgeCases: 0,
+          totalStressCases: 0,
+          passedStressCases: 0,
+          skippedCases: 0,
+          maxUserStressMs: 0,
+          maxRefStressMs: 0,
+          totalDurationMs: 0,
+          smallestCounterexample: null,
+          tleWarning: null,
+          errorMessage: null,
+          unsupportedReason: suite.reason,
+        })
+        return
+      }
+
+      const report = await runStressTest({
+        userCode: code,
+        referenceSolution,
+        functionName: targetFn,
+        cases: [...suite.edgeCases, ...suite.stressCases],
+        argSpecs: suite.argSpecs,
+        problemTestRunnerWrapper: targetWrapper,
+      })
+      setStressReport(report)
+    } catch {
+      setStressReport({
+        verdict: 'Error',
+        argSpecs: [],
+        totalEdgeCases: 0,
+        passedEdgeCases: 0,
+        totalStressCases: 0,
+        passedStressCases: 0,
+        skippedCases: 0,
+        maxUserStressMs: 0,
+        maxRefStressMs: 0,
+        totalDurationMs: 0,
+        smallestCounterexample: null,
+        tleWarning: null,
+        errorMessage: 'Stress & Edge Test failed to execute. Please try again.',
+      })
+    } finally {
+      setIsStressTesting(false)
+    }
+  }, [
+    isRunning,
+    isSubmitting,
+    isStressTesting,
+    isStressLocked,
+    isMobile,
+    activeFollowUp,
+    problem,
+    code,
+  ])
+
+  const handleAddCounterexample = useCallback(
+    (counterexample: StressCounterexample) => {
+      const newCase: TestCase = {
+        input: counterexample.input,
+        expected: counterexample.expected,
+        label: counterexample.label,
+        custom: true,
+      }
+      setTestcases((prev) => {
+        const updated = [...prev, newCase]
+        setActiveCaseIndex(updated.length - 1)
+        return updated
+      })
+      setActiveBottomTab('testcase')
+    },
+    [],
+  )
 
   const handleSaveReflection = useCallback(
     async (updates: {
@@ -868,26 +996,34 @@ export const CodingProblemView = ({
         </button>
       </div>
 
+      {(isResizingHorizontal || isResizingVertical) && (
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 z-50 select-none ${
+            isResizingHorizontal ? 'cursor-col-resize' : 'cursor-row-resize'
+          }`}
+        />
+      )}
+
       <div
         ref={containerRef}
         className="flex flex-col lg:flex-row min-h-0 flex-1 overflow-hidden"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
       >
         {!isFocusMode && (
           <div
             className={`flex-col min-h-0 min-w-0 border-r border-line relative bg-surface ${
               mobileTab === 'problem' ? 'flex flex-1 w-full' : 'hidden'
-            } lg:flex`}
+            } lg:flex lg:flex-none lg:shrink-0`}
             style={isMobile ? { width: '100%' } : { width: `${leftRatio}%` }}
           >
             {/* Left Panel Tabs Header */}
-            <div className="flex items-center px-3 py-2 border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 gap-1 overflow-x-auto no-scrollbar">
+            <div className="flex items-center px-2.5 py-1.5 border-b border-line bg-surface-muted shrink-0 gap-1 overflow-x-auto no-scrollbar">
               {isMobile && (
                 <select
                   aria-label="Problem section"
-                  className="min-h-11 w-full rounded-full border border-line bg-surface-elevated/80 px-3 text-sm text-foreground"
+                  className="min-h-10 w-full rounded-md border border-line bg-surface-elevated px-3 text-sm text-foreground"
                   value={activeLeftTab}
                   onChange={event => handleLeftTabChange(event.target.value as typeof activeLeftTab)}
                 >
@@ -903,19 +1039,19 @@ export const CodingProblemView = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleLeftTabChange(tab.id as typeof activeLeftTab)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold font-geist tracking-wide transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
+                  className={`px-2 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer border shrink-0 ${
                     activeLeftTab === tab.id
-                      ? 'text-foreground border-accent/35 bg-surface-elevated shadow-glow-sm'
-                      : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/50'
+                      ? 'text-foreground border-line-strong bg-surface-elevated'
+                      : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-surface-elevated/60'
                   }`}
                 >
                   <span className={activeLeftTab === tab.id ? 'text-accent' : ''}>{tab.icon}</span>
                   <span>{tab.label}</span>
                   {'hasIndicator' in tab && tab.hasIndicator && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-glow-sm" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                   )}
                   {'count' in tab && tab.count !== undefined && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-surface-muted border border-line text-foreground-muted">{tab.count}</span>
+                    <span className="text-[10px] px-1 rounded bg-surface border border-line text-foreground-muted tnum">{tab.count}</span>
                   )}
                 </button>
               ))}
@@ -1115,8 +1251,14 @@ export const CodingProblemView = ({
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Performance Metrics</h2>
-                    <RunTimingGraph timings={runTimings} />
+                    <h2 className="text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Performance Metrics</h2>
+                    {runTimings.length > 0 ? (
+                      <RunTimingGraph timings={runTimings} />
+                    ) : (
+                      <p className="text-xs text-text-tertiary font-geist">
+                        Run your code to see timing history.
+                      </p>
+                    )}
                   </div>
 
                   {!isRecallMode && mentorFeaturesEnabled && (
@@ -1256,28 +1398,59 @@ export const CodingProblemView = ({
 
         {/* Panel Resizer (Desktop Only) */}
         <div
-          onMouseDown={handleMouseDown}
-          className={`hidden lg:flex w-1.5 bg-[#0a0a0a] hover:bg-accent-blue/30 cursor-col-resize transition-all duration-200 shrink-0 active:bg-accent-blue/40 group relative items-center justify-center ${isFocusMode ? 'cursor-default w-0' : ''}`}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize problem and editor panels"
+          aria-valuenow={Math.round(leftRatio)}
+          aria-valuemin={22}
+          aria-valuemax={75}
+          tabIndex={0}
+          onPointerDown={isFocusMode ? undefined : handleMouseDown}
+          onMouseDown={isFocusMode ? undefined : handleMouseDown}
+          onDoubleClick={isFocusMode ? undefined : resetRatio}
+          onKeyDown={(e) => {
+            if (isFocusMode || e.target !== e.currentTarget) return
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault()
+              nudgeRatio(-2)
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault()
+              nudgeRatio(2)
+            } else if (e.key === 'Home') {
+              e.preventDefault()
+              resetRatio()
+            }
+          }}
+          className={`hidden lg:flex touch-none bg-surface hover:bg-accent/25 shrink-0 active:bg-accent/35 focus-visible:outline-none focus-visible:bg-accent/35 group relative items-center justify-center transition-colors z-20 ${
+            isFocusMode ? 'cursor-default w-0' : 'w-2 cursor-col-resize'
+          }`}
         >
           {!isFocusMode && (
-            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/10 group-hover:bg-accent-blue/50 transition-colors" />
+            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-line group-hover:bg-accent transition-colors" />
           )}
 
           <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             onClick={() => setIsFocusMode(!isFocusMode)}
-            className={`absolute z-20 w-6 h-9 bg-[#111111] border border-white/10 rounded-full flex items-center justify-center text-text-tertiary hover:text-white hover:border-white/30 transition-all duration-200 shadow-xl ${isFocusMode ? 'left-4 rotate-180' : '-translate-x-1/2'}`}
+            className={`absolute z-30 w-5 h-8 bg-surface-elevated border border-line rounded-md flex items-center justify-center text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors cursor-pointer ${
+              isFocusMode ? 'left-3 rotate-180' : '-translate-x-1/2'
+            }`}
             title={isFocusMode ? 'Show Description' : 'Focus Mode'}
+            aria-label={isFocusMode ? 'Show description panel' : 'Expand editor'}
           >
-            <ChevronLeft size={13} />
+            <ChevronLeft size={12} />
           </button>
         </div>
 
         {/* Right Panel: Editor & Results */}
         <div
-          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-[#050505] ${
+          ref={rightPaneRef}
+          className={`@container min-w-0 flex-col flex-1 overflow-hidden relative bg-surface ${
             mobileTab !== 'problem' ? 'flex w-full' : 'hidden'
           } lg:flex`}
-          style={isMobile ? { width: '100%' } : { width: `${100 - leftRatio}%` }}
+          style={isMobile ? { width: '100%' } : undefined}
         >
           {isFocusMode && (
             <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-10">
@@ -1286,7 +1459,7 @@ export const CodingProblemView = ({
           )}
 
           {/* Top Bar for Code */}
-          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} items-center gap-2 px-2.5 @lg:px-3.5 whitespace-nowrap ${isMobile && keyboardOpen ? 'py-1' : 'py-2'} border-b border-line bg-surface-muted/70 backdrop-blur-md shrink-0 z-10 lg:flex-wrap`}>
+          <div className={`${isMobile && mobileTab === 'results' ? 'hidden' : 'flex'} items-center gap-2 px-3 whitespace-nowrap ${isMobile && keyboardOpen ? 'py-1' : 'py-1.5'} border-b border-line bg-surface-muted shrink-0 z-10 lg:flex-wrap`}>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-foreground-muted text-xs font-semibold font-geist hidden @[480px]:flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-accent shadow-glow-sm" />
@@ -1307,7 +1480,7 @@ export const CodingProblemView = ({
                       ? `Personal best: ${formatSolveDuration(progress.bestSolveDurationMs)} · Last solve: ${formatSolveDuration(progress.lastSolveDurationMs)}`
                       : `Personal best solve time: ${formatSolveDuration(progress.bestSolveDurationMs)}`
                   }
-                  className="hidden @[620px]:inline-flex items-center gap-1 rounded-full border border-accent-green/25 bg-accent-green/5 px-2 py-0.5 font-mono text-[10px] text-accent-green/90 tnum"
+                  className="hidden @[760px]:inline-flex items-center gap-1 rounded-full border border-accent-green/25 bg-accent-green/5 px-2 py-0.5 font-mono text-[10px] text-accent-green/90 tnum"
                 >
                   <Timer size={10} />
                   <span>Best {formatSolveDuration(progress.bestSolveDurationMs)}</span>
@@ -1326,7 +1499,7 @@ export const CodingProblemView = ({
                 </span>
               )}
             </div>
-            <div className="ml-auto flex min-w-0 items-center gap-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar lg:flex-wrap lg:justify-end max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11 max-lg:[&>button]:px-2.5 max-lg:[&>button]:shrink-0">
+            <div className="ml-auto flex min-w-0 items-center gap-1.5 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar lg:flex-wrap lg:justify-end max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11 max-lg:[&>button]:px-2.5 max-lg:[&>button]:shrink-0">
               {isMobile && (
                 <Button
                   size="sm"
@@ -1345,21 +1518,23 @@ export const CodingProblemView = ({
                   telemetry.recordFormat()
                   getActiveEditor()?.format()
                 }}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Format code"
+                aria-label="Format code"
               >
                 <AlignLeft size={12} />
-                <span className="hidden @[740px]:inline">Format</span>
+                <span className="hidden @[900px]:inline">Format</span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleCopyCode}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Copy code to clipboard"
+                aria-label={copyStatus === 'copied' ? 'Code copied' : 'Copy code'}
               >
                 {copyStatus === 'copied' ? <Check size={12} className="text-accent-green" /> : <Copy size={12} />}
-                <span className="hidden @[740px]:inline">{copyStatus === 'copied' ? 'Copied' : 'Copy'}</span>
+                <span className="hidden @[900px]:inline">{copyStatus === 'copied' ? 'Copied' : 'Copy'}</span>
               </Button>
               {isRecallMode && (
                 <Button
@@ -1367,7 +1542,7 @@ export const CodingProblemView = ({
                   size="sm"
                   onClick={() => setIsGaveUp(true)}
                   disabled={isRecallSuccess || isGaveUp}
-                  className="text-accent-red text-xs font-bold uppercase tracking-wider hover:text-accent-red hover:bg-accent-red/10 font-geist border border-accent-red/20 px-2 sm:px-3"
+                  className="text-accent-red text-xs font-bold uppercase tracking-wider hover:text-accent-red hover:bg-accent-red/10 font-geist border border-accent-red/20 px-2"
                 >
                   Give Up
                 </Button>
@@ -1376,11 +1551,12 @@ export const CodingProblemView = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsResetModalOpen(true)}
-                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3"
+                className="text-text-tertiary text-xs font-bold uppercase tracking-wider hover:text-text-primary font-geist flex items-center gap-1 px-2"
                 title="Reset starter code"
+                aria-label="Reset starter code"
               >
                 <RotateCcw size={12} />
-                <span className="hidden @[620px]:inline">Reset</span>
+                <span className="hidden @[900px]:inline">Reset</span>
               </Button>
               <Button
                 variant="ghost"
@@ -1400,24 +1576,46 @@ export const CodingProblemView = ({
                     telemetry.recordMentorOpen()
                     setIsMentorOpen(true)
                   }}
-                  className="text-accent-amber hover:text-white bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-bold uppercase tracking-wider font-geist flex items-center gap-1.5 px-2.5 sm:px-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
+                  className="text-accent-amber hover:text-foreground bg-accent-amber/10 border-accent-amber/30 hover:bg-accent-amber/20 text-xs font-medium flex items-center gap-1.5 px-2 shrink-0"
                   title="Inspect code with JavaScript Code Mentor"
+                  aria-label="JS Mentor"
                 >
                   <Sparkles size={12} className="text-accent-amber" />
-                  <span className="hidden @[620px]:inline">JS Mentor</span>
+                  <span className="hidden @[760px]:inline">JS Mentor</span>
                 </Button>
               )}
               {!isMobile && (
                 <>
-                  <div className="hidden @[480px]:block w-px h-4 bg-white/10" />
+                  <div className="hidden @[480px]:block w-px h-4 bg-line mx-1 shrink-0" />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    title={
+                      isStressLocked
+                        ? 'Stress & Edge Test is locked during an active Timed Mock / OA session'
+                        : 'Auto-generate boundary edge cases and large-N stress inputs (O(N²) TLE check)'
+                    }
+                    onClick={handleStressTest}
+                    isLoading={isStressTesting}
+                    disabled={isRunning || isSubmitting || isStressTesting || isStressLocked}
+                    className={`flex text-xs font-medium px-2.5 items-center gap-1.5 shrink-0 ${
+                      isStressLocked
+                        ? 'opacity-55 cursor-not-allowed text-foreground-muted border-line'
+                        : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30 hover:bg-accent-purple/20 hover:text-foreground'
+                    }`}
+                  >
+                    {isStressLocked ? <Lock size={11} /> : <FlaskConical size={12} />}
+                    <span className="hidden @[900px]:inline">Stress &amp; Edge Test</span>
+                    <span className="@[900px]:hidden">Stress</span>
+                  </Button>
                   <Button
                     variant="secondary"
                     size="sm"
                     title="Run tests (Ctrl/⌘ + Shift + Enter)"
                     onClick={handleRun}
                     isLoading={isRunning}
-                    disabled={isRunning || isSubmitting}
-                    className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
+                    disabled={isRunning || isSubmitting || isStressTesting}
+                    className="flex text-text-primary text-xs font-bold uppercase tracking-wider font-geist px-3 items-center gap-1.5"
                   >
                     <Play size={12} className="text-accent-blue" />
                     <span>Run</span>
@@ -1428,8 +1626,8 @@ export const CodingProblemView = ({
                     title="Submit (Ctrl/⌘ + Enter)"
                     onClick={handleSubmit}
                     isLoading={isSubmitting}
-                    disabled={isRunning || isSubmitting}
-                    className="flex text-xs font-bold uppercase tracking-wider font-geist px-4 items-center gap-1.5"
+                    disabled={isRunning || isSubmitting || isStressTesting}
+                    className="flex text-xs font-bold uppercase tracking-wider font-geist px-3.5 items-center gap-1.5"
                   >
                     <span>Submit</span>
                     <span className="text-[10px] opacity-70">↵</span>
@@ -1512,7 +1710,7 @@ export const CodingProblemView = ({
                   fallback={
                     <div className="flex-1 w-full h-full bg-[#050505] flex items-center justify-center">
                       <span className="text-text-tertiary text-xs font-geist uppercase tracking-widest animate-pulse">
-                        Initializing Mobile Editor…
+                        Loading mobile editor…
                       </span>
                     </div>
                   }
@@ -1536,10 +1734,30 @@ export const CodingProblemView = ({
               <Button
                 variant="secondary"
                 size="md"
+                title={
+                  isStressLocked
+                    ? 'Locked during active Timed Mock / OA session'
+                    : 'Run Stress & Edge Test'
+                }
+                onClick={handleStressTest}
+                isLoading={isStressTesting}
+                disabled={isRunning || isSubmitting || isStressTesting || isStressLocked}
+                className={`min-h-11 px-3 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 ${
+                  isStressLocked
+                    ? 'opacity-55 cursor-not-allowed text-foreground-muted'
+                    : 'text-accent-purple bg-accent-purple/10 border-accent-purple/30'
+                }`}
+              >
+                {isStressLocked ? <Lock size={13} /> : <FlaskConical size={13} />}
+                <span>Stress</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
                 title="Run tests (Ctrl/⌘ + Shift + Enter)"
                 onClick={handleRun}
                 isLoading={isRunning}
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isSubmitting || isStressTesting}
                 className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5"
               >
                 <Play size={13} className="text-accent-blue" />
@@ -1551,7 +1769,7 @@ export const CodingProblemView = ({
                 title="Submit (Ctrl/⌘ + Enter)"
                 onClick={handleSubmit}
                 isLoading={isSubmitting}
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isSubmitting || isStressTesting}
                 className="flex-1 min-h-11 py-2.5 text-xs font-bold uppercase tracking-wider font-geist flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
               >
                 <span>Submit</span>
@@ -1561,17 +1779,35 @@ export const CodingProblemView = ({
           )}
 
           {/* Desktop Vertical Resizer */}
-          <div 
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize editor and results panels"
+            aria-valuenow={Math.round(terminalHeight)}
+            aria-valuemin={120}
+            aria-valuemax={640}
+            tabIndex={0}
+            onPointerDown={handleTerminalMouseDown}
             onMouseDown={handleTerminalMouseDown}
-            className="hidden lg:block h-1 bg-bg-secondary hover:bg-accent-blue/40 cursor-row-resize transition-all duration-300 shrink-0 border-t border-white/5 group/vresizer relative z-20"
+            onDoubleClick={resetHeight}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                nudgeHeight(20)
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                nudgeHeight(-20)
+              }
+            }}
+            className="hidden lg:flex touch-none items-center h-2 bg-surface hover:bg-accent/25 active:bg-accent/35 focus-visible:outline-none focus-visible:bg-accent/35 cursor-row-resize transition-colors shrink-0 group/vresizer relative z-20"
           >
-            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/5 group-hover/vresizer:bg-accent-blue/40 transition-colors shadow-glow-sm" />
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-line group-hover/vresizer:bg-accent transition-colors" />
           </div>
 
           {/* Results Panel Container */}
           <div
-            className={`border-t border-white/5 flex-col min-h-0 shrink-0 z-10 ${
-              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden' : 'hidden') : 'flex max-h-[65%]'
+            className={`flex-col min-h-0 shrink-0 z-10 bg-surface ${
+              isMobile ? (mobileTab === 'results' ? 'flex-1 flex overflow-hidden' : 'hidden') : 'flex max-h-[72%]'
             }`}
             style={isMobile ? undefined : { height: `${terminalHeight}px` }}
           >
@@ -1768,6 +2004,13 @@ export const CodingProblemView = ({
                 )}
               </div>
             )}
+            <StressTestPanel
+              report={stressReport}
+              isRunning={isStressTesting}
+              onRerun={handleStressTest}
+              onClose={() => setStressReport(null)}
+              onAddCounterexample={handleAddCounterexample}
+            />
             <div
               className="flex-1 min-h-0 overflow-hidden"
             >

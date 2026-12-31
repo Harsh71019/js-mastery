@@ -43,7 +43,7 @@ export const PatternsPage = (): React.JSX.Element => {
         <div className="flex overflow-x-auto max-w-full no-scrollbar items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1">
           {(
             [
-              { id: 'roadmap', label: 'DAG Roadmap', icon: <Layers size={14} /> },
+              { id: 'roadmap', label: 'Roadmap', icon: <Layers size={14} /> },
               { id: 'drill', label: '60s Flash Drill', icon: <Zap size={14} /> },
               { id: 'tags', label: `All Tags (${patterns.length})`, icon: <Tag size={14} /> },
             ] as const
@@ -98,7 +98,7 @@ export const PatternsPage = (): React.JSX.Element => {
           <div className="glass-card rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
             <div className="min-w-0 w-full sm:w-auto">
               <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
-                Nodes Unlocked
+                Patterns Unlocked
               </div>
               <div className="font-geist text-2xl font-bold text-accent-green tnum mt-1">
                 {roadmap.summary.unlockedNodes}/{roadmap.summary.totalNodes}
@@ -115,7 +115,7 @@ export const PatternsPage = (): React.JSX.Element => {
           <div className="glass-card rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 min-w-0">
             <div className="min-w-0 w-full sm:w-auto">
               <div className="text-[10px] font-geist font-bold uppercase tracking-[0.16em] text-foreground-muted truncate">
-                FSRS Recall Health
+                Review Health
               </div>
               <div className="font-geist text-2xl font-bold text-accent-purple tnum mt-1">
                 {roadmap.summary.averageRetrievability !== null
@@ -123,7 +123,7 @@ export const PatternsPage = (): React.JSX.Element => {
                   : '—'}
               </div>
               <div className="text-[11px] text-foreground-muted font-geist truncate">
-                Power-law retention
+                Estimated recall
               </div>
             </div>
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accent-purple/12 border border-accent-purple/30 flex items-center justify-center text-accent-purple shrink-0">

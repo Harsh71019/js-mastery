@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { DifficultyBadge } from '@/components/ui/Badge'
-import { BorderGlow, StarBorder } from '@/components/bits'
 import { CATEGORIES } from '@/data/categories'
 import type { Difficulty, ProblemSummary } from '@/types/problem'
 
@@ -75,15 +74,15 @@ export const PracticeNextCard = (): React.JSX.Element => {
     ?? problem?.category.replaceAll('-', ' ') ?? ''
 
   return (
-    <section aria-labelledby="practice-next-heading" className="relative z-10">
-      <BorderGlow glowColor="var(--color-accent)" className="p-5 sm:p-6">
+    <section aria-labelledby="practice-next-heading">
+      <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
         <div className="mb-3 flex items-center gap-2">
-          <span className="grid h-6 w-6 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent">
+          <span className="grid h-6 w-6 place-items-center rounded-md border border-accent/25 bg-accent/10 text-accent">
             <Sparkles size={13} aria-hidden="true" />
           </span>
           <h2
             id="practice-next-heading"
-            className="font-geist text-[11px] font-bold uppercase tracking-[0.18em] text-accent"
+            className="text-xs font-semibold text-accent"
           >
             Practice Next
           </h2>
@@ -124,7 +123,7 @@ export const PracticeNextCard = (): React.JSX.Element => {
             <div className="min-w-0">
               <div className="mb-1.5 flex flex-wrap items-center gap-2">
                 <DifficultyBadge difficulty={problem.difficulty} />
-                <span className="font-geist text-xs text-foreground-muted">
+                <span className="text-xs text-foreground-muted">
                   {topic} · {problem.estimatedMinutes} min
                 </span>
               </div>
@@ -135,23 +134,15 @@ export const PracticeNextCard = (): React.JSX.Element => {
                 {explain(recommendation, topic)}
               </p>
             </div>
-            <StarBorder
-              as={Link}
+            <Link
               to={`/problem/${encodeURIComponent(problem.id)}`}
-              radius={999}
-              color="#4f8dff"
-              trailColor="#9b7bff"
-              backgroundColor="var(--color-surface-elevated)"
-              textColor="var(--color-foreground)"
-              hover="lap"
-              clickPulse
-              className="active-press min-h-11 shrink-0 px-5 py-2.5 text-sm font-semibold shadow-glow hover:shadow-glow-strong"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent-strong transition-colors"
             >
-              Start practice <ArrowRight size={16} aria-hidden="true" />
-            </StarBorder>
+              Start practice <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </div>
         )}
-      </BorderGlow>
+      </div>
     </section>
   )
 }

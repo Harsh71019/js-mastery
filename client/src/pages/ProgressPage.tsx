@@ -59,19 +59,19 @@ export const ProgressPage = (): React.JSX.Element => {
   }, [solvedProblems])
 
   return (
-    <PageContainer className="flex flex-col gap-5 relative pb-20">
+    <PageContainer className="flex flex-col gap-4 relative pb-10">
       <TrackerPairing />
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 relative z-10">
         <StatCard
-          label="Nodes Verified"
+          label="Solved"
           value={`${solvedCount}/${total}`}
           accentColor="#22c55e"
         />
-        <StatCard label="Active Uptime" value={`${currentStreak}D`} accentColor="#a855f7" />
-        <StatCard label="Max Endurance" value={`${longestStreak}D`} accentColor="#3b82f6" />
+        <StatCard label="Current Streak" value={`${currentStreak}D`} accentColor="#a855f7" />
+        <StatCard label="Longest Streak" value={`${longestStreak}D`} accentColor="#3b82f6" />
         <StatCard
-          label="Sector Coverage"
+          label="Categories Started"
           value={`${categoriesStarted}/${CATEGORIES.length}`}
           accentColor="#f59e0b"
         />
@@ -84,50 +84,54 @@ export const ProgressPage = (): React.JSX.Element => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10">
-        <div className="lg:col-span-2 flex flex-col gap-10">
-          <div className="flex flex-col gap-4">
-            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Temporal Activity Map</h2>
-            <Card className="p-4 sm:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 relative z-10 items-start">
+        <div className="lg:col-span-2 flex flex-col gap-5">
+          <div className="flex flex-col gap-2.5">
+            <h2 className="text-foreground-muted text-xs font-semibold px-0.5">Activity Heatmap</h2>
+            <Card className="p-4">
               <CalendarHeatmap dayData={heatmapData} />
             </Card>
           </div>
-          <div className="flex flex-col gap-4">
-            <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Sequence Registry</h2>
+          <div className="flex flex-col gap-2.5">
+            <h2 className="text-foreground-muted text-xs font-semibold px-0.5">Solve History</h2>
             <SolveHistory solvedProblems={solvedProblems} />
           </div>
         </div>
 
-        <div className="flex flex-col gap-6">
-          <h2 className="text-text-primary text-[10px] font-bold uppercase tracking-[0.2em] px-1 font-geist opacity-60">Sector Breakdown</h2>
-          <div className="flex flex-col gap-3">
-            {CATEGORIES.map((category) => {
-              const categorySolved = Object.entries(solvedProblems).filter(
-                ([id, entry]) =>
-                  entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
-              ).length
-              if (categorySolved === 0) return null
+        <div className="flex flex-col gap-2.5">
+          <h2 className="text-foreground-muted text-xs font-semibold px-0.5">By Category</h2>
+          {categoriesStarted === 0 ? (
+            <Card className="p-5 text-center text-xs text-foreground-muted">
+              No categories started yet.
+            </Card>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {CATEGORIES.map((category) => {
+                const categorySolved = Object.entries(solvedProblems).filter(
+                  ([id, entry]) =>
+                    entry.category === category.slug || (!entry.category && id.startsWith(category.slug)),
+                ).length
+                if (categorySolved === 0) return null
 
-              return (
-                <button
-                  key={category.slug}
-                  type="button"
-                  onClick={() => navigate(`/category/${category.slug}`)}
-                  className="glass-panel rounded-xl p-4 text-left hover:bg-white/[0.04] hover:border-white/20 transition-all duration-300 cursor-pointer flex items-center justify-between gap-2 group"
-                >
-                  <span className="min-w-0 truncate text-text-primary text-xs font-bold font-geist uppercase tracking-widest group-hover:text-accent-blue transition-colors">{category.title}</span>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-accent-green text-[10px] font-bold font-geist px-2 py-0.5 rounded bg-accent-green/10 border border-accent-green/20">
-                      {categorySolved} Verified
-                    </span>
-                    <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-accent-blue transition-colors">
-                      <ArrowRight size={12} className="text-text-tertiary group-hover:text-white transition-colors" />
+                return (
+                  <button
+                    key={category.slug}
+                    type="button"
+                    onClick={() => navigate(`/category/${category.slug}`)}
+                    className="rounded-lg border border-line bg-panel px-3.5 py-2.5 text-left hover:border-line-strong hover:bg-surface-elevated transition-colors cursor-pointer flex items-center justify-between gap-2 group"
+                  >
+                    <span className="min-w-0 truncate text-foreground text-xs font-medium group-hover:text-accent transition-colors">{category.title}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-accent-green text-[11px] font-medium px-2 py-0.5 rounded-md bg-accent-green/10 border border-accent-green/20 tnum">
+                        {categorySolved} Solved
+                      </span>
+                      <ArrowRight size={13} className="text-foreground-muted group-hover:text-foreground transition-colors" />
                     </div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
     </PageContainer>

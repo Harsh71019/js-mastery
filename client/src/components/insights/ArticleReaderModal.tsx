@@ -722,7 +722,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   {quizResult && (
                     <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 text-center space-y-2">
                       <h4 className="text-base font-bold text-white font-geist">
-                        {quizResult.passed ? '🎉 Concept Mastered!' : 'Keep Reviewing'}
+                        {quizResult.passed ? 'Concept Mastered!' : 'Keep Reviewing'}
                       </h4>
                       <p className="text-xs text-text-secondary font-geist">
                         You scored {quizResult.score} out of {quizResult.total} ({quizResult.percentage}%).

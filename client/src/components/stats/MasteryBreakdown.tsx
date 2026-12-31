@@ -40,7 +40,7 @@ const CategoryRow = ({ title, clean, struggled, grinded, total }: CategoryMaster
     <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/[0.03] bg-white/[0.01] hover:bg-white/[0.03] transition-colors duration-300">
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-bold font-geist text-text-secondary truncate uppercase tracking-tight">{title}</span>
-        <span className="text-[10px] font-bold font-geist text-text-tertiary opacity-40">{total} NODE</span>
+        <span className="text-[10px] font-bold font-geist text-text-tertiary opacity-40">{total} solved</span>
       </div>
       <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden flex">
         <div className="h-full transition-all duration-1000" style={{ width: `${cleanPct}%`,     backgroundColor: 'var(--color-accent-green)' }} />
@@ -55,11 +55,11 @@ export const MasteryBreakdown = (): React.JSX.Element => {
   const { clean, struggled, grinded, total, byCategory } = useMasteryBreakdown()
 
   return (
-    <Card className="p-4 sm:p-8 bg-white/[0.01] flex flex-col gap-6 sm:gap-8 h-full min-h-[300px]">
+    <Card className="p-4 sm:p-5 flex flex-col gap-5 h-full">
       {total === 0 ? (
-        <div className="h-full flex items-center justify-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Syncing segmentation protocols... Complete verification to view.
+        <div className="flex-1 flex items-center justify-center py-6">
+          <span className="text-xs text-foreground-muted text-center max-w-[240px]">
+            No solved problems yet. Solve a problem to see your breakdown.
           </span>
         </div>
       ) : (
@@ -79,7 +79,7 @@ export const MasteryBreakdown = (): React.JSX.Element => {
           {byCategory.length > 0 && (
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                 <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Node Segmentation</span>
+                 <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">By Category</span>
                  <div className="h-px bg-white/5 flex-1" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">

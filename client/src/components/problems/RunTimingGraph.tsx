@@ -43,7 +43,7 @@ export const RunTimingGraph = ({ timings }: RunTimingGraphProps): React.JSX.Elem
           )}
           {latest.accepted ? (
             <span className={isPersonalBest ? 'text-accent-green font-medium' : 'text-text-secondary'}>
-              {isPersonalBest ? '🏆 ' : ''}latest {latest.ms}ms
+              {isPersonalBest ? 'Best: ' : ''}latest {latest.ms}ms
             </span>
           ) : (
             <span className="text-accent-red">latest failed</span>

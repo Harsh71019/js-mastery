@@ -31,12 +31,12 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
     <header
       className={`${
         showDesktopTopBar ? '' : 'lg:hidden '
-      }pointer-events-none fixed inset-x-0 top-0 z-50 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
+      }fixed inset-x-0 top-0 z-50 border-b border-line bg-surface-muted pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]`}
     >
       <div
-        className={`pointer-events-auto glass-card mx-auto flex h-13 w-full items-center ${
-          problemId ? 'gap-1.5 sm:gap-3.5 px-1.5 sm:px-3.5' : 'gap-2 sm:gap-3.5 px-1.5 sm:px-3.5'
-        } rounded-full shadow-2xl`}
+        className={`flex h-13 w-full items-center ${
+          problemId ? 'gap-1.5 sm:gap-3 px-2.5 sm:px-4' : 'gap-2 sm:gap-3 px-2.5 sm:px-4'
+        }`}
       >
         {/* Left: Menu / Sidebar Toggle & Brand */}
         <div className="flex items-center gap-2 shrink-0">
@@ -44,7 +44,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
             <button
               type="button"
               onClick={onOpenDrawer}
-              className="lg:hidden grid h-11 w-11 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
+              className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-line bg-surface text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
               aria-label="Open navigation menu"
             >
               <Menu size={16} />
@@ -54,7 +54,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           {showDesktopTopBar && (
             <button
               type="button"
-              className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press"
+              className="hidden lg:grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
               onClick={onToggleSidebar}
               aria-expanded={!collapsed}
               title={collapsed ? 'Expand sidebar (⌘B)' : 'Collapse sidebar (⌘B)'}
@@ -68,12 +68,12 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
             type="button"
             onClick={() => navigate('/')}
             aria-label="YeetCode home"
-            className={`${problemId ? 'hidden lg:flex' : 'flex'} items-center gap-2 shrink-0 rounded-full pr-1.5 cursor-pointer group`}
+            className={`${problemId ? 'hidden lg:flex' : 'flex'} items-center gap-2 shrink-0 rounded-lg pr-1.5 cursor-pointer group`}
           >
-            <div className="grid h-8 w-8 place-items-center rounded-full border border-line-strong bg-surface-elevated text-accent shadow-sm group-hover:border-accent/50 group-hover:shadow-glow transition-all duration-300">
+            <div className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface-elevated text-accent transition-colors group-hover:border-accent/50">
               <Repeat2 size={14} />
             </div>
-            <span className="font-display text-xs sm:text-[13px] font-bold tracking-[0.08em] text-foreground">
+            <span className="font-display text-xs sm:text-[13px] font-bold tracking-[0.04em] text-foreground">
               YeetCode
             </span>
           </button>
@@ -104,37 +104,37 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
             onClick={openSearch}
             className={`${
               problemId ? 'hidden' : 'grid sm:hidden'
-            } h-11 w-11 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer active-press`}
+            } h-10 w-10 place-items-center rounded-lg border border-line bg-surface text-foreground-muted hover:border-line-strong hover:text-foreground transition-colors cursor-pointer`}
             title="Search"
             aria-label="Search"
           >
             <Search size={15} />
           </button>
 
-          {/* Desktop Search Pill */}
+          {/* Desktop Search Button */}
           <button
             type="button"
             onClick={openSearch}
-            className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface-muted/60 px-3.5 text-xs font-geist text-foreground-muted transition-all duration-200 hover:border-line-strong hover:text-foreground cursor-pointer active-press"
+            className="hidden sm:inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-geist text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground cursor-pointer"
             title="Search commands and problems"
           >
             <Search size={13} className="text-foreground-muted" />
             <span>Search</span>
-            <kbd className="rounded-full border border-line bg-surface-elevated/80 px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted uppercase">
+            <kbd className="rounded border border-line bg-surface-elevated px-1.5 py-0.5 text-[10px] font-semibold text-foreground-muted uppercase">
               ⌘K
             </kbd>
           </button>
 
-          {/* Appearance Customizer (Aurora, Accent, Glass Opacity) */}
-          <AppearancePopover />
+          {/* Appearance Customizer */}
+          <AppearancePopover compact={showDesktopTopBar} />
 
           {/* Streak Pill */}
           {currentStreak > 0 && (
             <div
               title={`${currentStreak} day streak`}
-              className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-amber/25 bg-accent-amber/10 px-3 font-geist text-xs font-bold text-accent-amber tnum"
+              className="hidden md:inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 font-geist text-xs font-semibold text-accent-amber tnum"
             >
-              <Flame size={13} className="fill-accent-amber/30" />
+              <Flame size={13} />
               <span>{currentStreak}D</span>
             </div>
           )}
@@ -142,7 +142,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
           {/* Mastery Pill */}
           <div
             title={`${solvedCount} solved${total > 0 ? ` out of ${total}` : ''}`}
-            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-accent-green/25 bg-accent-green/10 px-3 font-geist text-xs font-bold text-foreground-muted tnum"
+            className="hidden md:inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 font-geist text-xs font-semibold text-foreground-muted tnum"
           >
             <CheckCircle2 size={13} className="text-accent-green" />
             <span className="text-accent-green">{solvedCount}</span>
