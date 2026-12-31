@@ -11,6 +11,7 @@ import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
+import { CompanyLogo } from '@/components/ui/CompanyLogo'
 
 const selectDismissBackupBanner = (state: ReturnType<typeof useProgressStore.getState>) =>
   state.dismissBackupBanner
@@ -248,12 +249,8 @@ export const Dashboard = (): React.JSX.Element => {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: company.accentColor }}
-                        aria-hidden="true"
-                      />
+                    <span className="flex items-center gap-2 min-w-0">
+                      <CompanyLogo slug={company.slug} size={15} fallbackColor={company.accentColor} />
                       <span className="text-foreground text-xs font-semibold truncate">
                         {company.name}
                       </span>

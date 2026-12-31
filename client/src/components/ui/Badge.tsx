@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Difficulty, ProblemType } from '@/types/problem'
 import { getCompanyMeta } from '@/data/companies'
+import { CompanyLogo } from './CompanyLogo'
 
 const DIFFICULTY_STYLES: Record<Difficulty, { badge: string; dot: string }> = {
   Beginner: {
@@ -107,22 +108,16 @@ export const CompanyBadge = ({ slug, className = '', onClick }: CompanyBadgeProp
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={baseClass} style={style}>
-        <span
-          className="w-1 h-1 rounded-full mr-1 shrink-0"
-          style={{ backgroundColor: company.accentColor }}
-        />
+      <button type="button" onClick={onClick} className={`${baseClass} gap-1.5`} style={style}>
+        <CompanyLogo slug={slug} size={11} fallbackColor={company.accentColor} />
         {company.name}
       </button>
     )
   }
 
   return (
-    <span className={baseClass} style={style}>
-      <span
-        className="w-1 h-1 rounded-full mr-1 shrink-0"
-        style={{ backgroundColor: company.accentColor }}
-      />
+    <span className={`${baseClass} gap-1.5`} style={style}>
+      <CompanyLogo slug={slug} size={11} fallbackColor={company.accentColor} />
       {company.name}
     </span>
   )
