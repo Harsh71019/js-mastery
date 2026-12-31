@@ -11,9 +11,9 @@ interface ReviewCardProps {
 }
 
 const overdueLabel = (days: number): string => {
-  if (days === 0) return 'DUE_NOW'
-  if (days === 1) return '1D_OVERDUE'
-  return `${days}D_OVERDUE`
+  if (days === 0) return 'Due today'
+  if (days === 1) return '1 day overdue'
+  return `${days} days overdue`
 }
 
 const overdueColor = (days: number): string => {
@@ -29,9 +29,9 @@ const overdueBg = (days: number): string => {
 }
 
 const intervalLabel = (interval: number): string => {
-  if (interval >= 32) return 'Neural Stability: High'
-  if (interval >= 8)  return `Recalibration: ${interval}D`
-  return `Interval: ${interval}D`
+  if (interval >= 32) return 'Strong memory'
+  if (interval >= 8)  return `Every ${interval} days`
+  return `Interval: ${interval}d`
 }
 
 export const ReviewCard = ({ item }: ReviewCardProps): React.JSX.Element | null => {
@@ -49,11 +49,11 @@ export const ReviewCard = ({ item }: ReviewCardProps): React.JSX.Element | null 
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <DifficultyBadge difficulty={item.difficulty as Difficulty} />
             <span className="text-text-tertiary text-[9px] font-bold uppercase tracking-[0.2em] bg-white/5 px-2 py-0.5 rounded border border-white/5 font-geist">
-              {item.category?.replace(/-/g, '_') || 'GENERIC_CLUSTER'}
+              {item.category?.replace(/-/g, ' ') || 'General'}
             </span>
             {item.isRecallDue && (
               <span className="text-accent-amber text-[9px] font-bold uppercase tracking-[0.2em] bg-accent-amber/10 px-2 py-0.5 rounded border border-accent-amber/20 font-geist animate-pulse shadow-glow-sm">
-                RECALL_MODE
+                Recall
               </span>
             )}
           </div>

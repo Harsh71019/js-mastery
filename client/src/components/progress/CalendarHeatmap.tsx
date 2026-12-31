@@ -173,7 +173,7 @@ export const CalendarHeatmap = ({ dayData }: CalendarHeatmapProps): React.JSX.El
               <span className="text-[11px] font-medium text-text-secondary">
                 {selectedDay.count === 0
                   ? 'No problems solved'
-                  : `${selectedDay.count} problem${selectedDay.count > 1 ? 's' : ''} verified`}
+                  : `${selectedDay.count} problem${selectedDay.count > 1 ? 's' : ''} solved`}
               </span>
             </div>
             <button

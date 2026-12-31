@@ -77,15 +77,15 @@ export const StatsPage = (): React.JSX.Element => {
             <section className="flex flex-col gap-4">
               <SectionHeader
                 icon={<Activity size={16} />}
-                title="Temporal Activity Matrix"
+                title="Activity Heatmap"
                 accent="green"
-                meta="Window: 52_WEEKS"
+                meta="Last 52 weeks"
               />
               <Card className="p-4 sm:p-8 bg-white/[0.01]">
                 {activity.isLoading ? (
                   <div className="h-32 flex flex-col items-center justify-center gap-4">
                     <div className="w-8 h-8 border-2 border-dashed border-accent-green/20 rounded-full animate-spin" />
-                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Syncing_Logic_Matrix...</span>
+                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Loading activity...</span>
                   </div>
                 ) : (
                   <ActivityGraph days={activity.days} totalSolvedInWindow={activity.totalSolvedInWindow} />
@@ -98,7 +98,7 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="xl:col-span-2 flex flex-col gap-4">
                 <SectionHeader
                   icon={<TrendingUp size={16} />}
-                  title="System Integrity"
+                  title="Consistency"
                   accent="green"
                 />
                 <ConsistencyScore />
@@ -107,18 +107,18 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<Calendar size={16} />}
-                  title="Peak Performance Window"
+                  title="Most Active Day"
                   accent="green"
                 />
                 <PeakWindow />
               </section>
             </div>
 
-            {/* Registry Discovery */}
+            {/* Category Timeline */}
             <section className="flex flex-col gap-4">
               <SectionHeader
                 icon={<GitBranch size={16} />}
-                title="Registry Discovery"
+                title="Category Timeline"
                 accent="blue"
               />
               <CategoryTimeline />
@@ -133,7 +133,7 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<Zap size={16} />}
-                  title="Neural Coverage"
+                  title="Skill Breakdown"
                   accent="purple"
                 />
                 <Card spotlightColor="#9b7bff" className="p-4 sm:p-6 flex-1 flex items-center justify-center relative overflow-visible">
@@ -144,19 +144,19 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="xl:col-span-2 flex flex-col gap-4">
                 <SectionHeader
                   icon={<BarChart3 size={16} />}
-                  title="Mastery Segmentation"
+                  title="Solve Breakdown"
                   accent="amber"
                 />
                 <MasteryBreakdown />
               </section>
             </div>
 
-            {/* Velocity & Difficulty Progression */}
+            {/* Speed & Difficulty Progression */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<TrendingUp size={16} />}
-                  title="Velocity Trends"
+                  title="Run Time Trend"
                   accent="blue"
                 />
                 <SpeedTrend />
@@ -165,36 +165,36 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<LineChart size={16} />}
-                  title="Difficulty Evolution Curve"
+                  title="Difficulty Over Time"
                   accent="purple"
                 />
                 <DifficultyProgression />
               </section>
             </div>
 
-            {/* Logic Fluency Matrix */}
+            {/* Topic Progress */}
             <section className="flex flex-col gap-4">
               <SectionHeader
                 icon={<Grid size={16} />}
-                title="Logic Fluency Matrix"
+                title="Topic Progress"
                 accent="green"
               />
               <FluencyGrid />
             </section>
 
-            {/* Execution Latency Registry */}
+            {/* Run Times */}
             <section className="flex flex-col gap-4">
               <SectionHeader
                 icon={<Clock size={16} />}
-                title="Execution Latency Registry"
+                title="Run Times"
                 accent="blue"
-                meta="Metric: MS_LOG"
+                meta="ms"
               />
               <Card className="p-4 sm:p-8 bg-white/[0.01]">
                 {executionTimes.isLoading ? (
                   <div className="h-32 flex flex-col items-center justify-center gap-4">
                     <div className="w-8 h-8 border-2 border-dashed border-accent-blue/20 rounded-full animate-spin" />
-                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Mapping_Latency_Registry...</span>
+                    <span className="font-geist text-[10px] font-bold uppercase tracking-[0.2em] text-text-tertiary animate-pulse">Loading run times...</span>
                   </div>
                 ) : executionTimes.error ? (
                   <div className="h-32 flex items-center justify-center text-accent-red text-[10px] font-bold uppercase tracking-widest bg-accent-red/5 rounded-lg border border-accent-red/20">
@@ -214,26 +214,26 @@ export const StatsPage = (): React.JSX.Element => {
             <section className="flex flex-col gap-4">
               <SectionHeader
                 icon={<RefreshCw size={16} />}
-                title="Recall Mastery"
+                title="Review Stats"
                 accent="amber"
               />
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Total Recalls</span>
+                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Total Reviews</span>
                   <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                     <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.totalRecalls}</span>
-                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">Generations</span>
+                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">Reviews</span>
                   </div>
                 </Card>
                 <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Unique Problems Recalled</span>
+                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Unique Problems Reviewed</span>
                   <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                     <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.uniqueRecalled}</span>
-                    <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest">Active Logs</span>
+                    <span className="text-[10px] font-bold text-accent-blue uppercase tracking-widest">Problems</span>
                   </div>
                 </Card>
                 <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2">
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Recall Success Rate</span>
+                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Review Success Rate</span>
                   <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                     <span className="text-2xl sm:text-3xl font-bold text-text-primary font-geist tracking-tighter">{recallStats.successRate}%</span>
                     <span className="text-[10px] font-bold text-accent-green uppercase tracking-widest">Accuracy</span>
@@ -241,21 +241,21 @@ export const StatsPage = (): React.JSX.Element => {
                 </Card>
                 <Card className="p-4 sm:p-6 bg-white/[0.01] border-white/5 flex flex-col gap-2 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-accent-amber/5 blur-3xl rounded-full -mr-16 -mt-16" />
-                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Highest Stability</span>
+                  <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-widest opacity-60">Most Reviewed</span>
                   <div className="flex flex-col gap-1 min-w-0">
                     <span className="text-sm font-bold text-text-primary truncate uppercase tracking-tight">{recallStats.mostRecalledTitle}</span>
-                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">{recallStats.mostRecalledCount} Recalls</span>
+                    <span className="text-[10px] font-bold text-accent-amber uppercase tracking-widest">{recallStats.mostRecalledCount} Reviews</span>
                   </div>
                 </Card>
               </div>
             </section>
 
-            {/* Stability & Recalibration */}
+            {/* Review Health & Revisit Rate */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<ShieldCheck size={16} />}
-                  title="Retention Stability"
+                  title="Review Health"
                   accent="amber"
                 />
                 <RepetitionHealth />
@@ -264,7 +264,7 @@ export const StatsPage = (): React.JSX.Element => {
               <section className="flex flex-col gap-4">
                 <SectionHeader
                   icon={<RefreshCw size={16} />}
-                  title="Recalibration Frequency"
+                  title="Revisit Rate"
                   accent="blue"
                 />
                 <RevisitRate />

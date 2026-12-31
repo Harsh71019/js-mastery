@@ -17,25 +17,25 @@ const STATE_STYLES: Record<
   { readonly label: string; readonly badge: string; readonly bar: string; readonly glow: string }
 > = {
   critical: {
-    label: 'Critical Decay',
+    label: 'Needs Review',
     badge: 'text-accent-red bg-accent-red/10 border-accent-red/30',
     bar: 'bg-accent-red',
     glow: '#ef4444',
   },
   'optimal-window': {
-    label: 'Optimal Window',
+    label: 'Due Soon',
     badge: 'text-accent-amber bg-accent-amber/10 border-accent-amber/30',
     bar: 'bg-accent-amber',
     glow: '#f59e0b',
   },
   fading: {
-    label: 'Fading Trace',
+    label: 'Fading',
     badge: 'text-accent bg-accent/10 border-accent/30',
     bar: 'bg-accent',
     glow: '#4f8dff',
   },
   fresh: {
-    label: 'Fresh Memory',
+    label: 'Fresh',
     badge: 'text-accent-green bg-accent-green/10 border-accent-green/30',
     bar: 'bg-accent-green',
     glow: '#2dd4a0',
@@ -68,11 +68,11 @@ export const RetentionPickCard = ({
           <Brain size={22} />
         </div>
         <h2 className="font-display text-lg font-bold text-foreground">
-          Max-Retention Engine Standing By
+          No Reviews Yet
         </h2>
         <p className="text-xs sm:text-sm text-foreground-muted max-w-md leading-relaxed">
-          Solve your first problem to activate the FSRS forgetting-curve engine. Once you have solved
-          problems, we’ll automatically pick the exact one to revisit for maximum long-term retention.
+          Solve your first problem to start spaced-repetition reviews. Once you have solved
+          problems, we&apos;ll pick the best one to revisit each day so it sticks.
         </p>
       </div>
     )
@@ -90,7 +90,7 @@ export const RetentionPickCard = ({
         <div className="flex items-center gap-2">
           <Brain size={14} className="text-accent-amber" />
           <span className="text-accent-amber text-xs font-bold uppercase tracking-[0.18em] font-geist">
-            Max-Retention Pick
+            Recommended Review
           </span>
         </div>
         <span

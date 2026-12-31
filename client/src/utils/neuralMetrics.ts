@@ -9,11 +9,11 @@ export interface NeuralScores {
 }
 
 export const CONCEPT_LABELS: Record<keyof NeuralScores, string> = {
-  iteration: 'ITERATION',
-  logic:     'LOGIC_GATE',
-  ds:        'DATA_STRUCT',
-  speed:     'VELOCITY',
-  memory:    'BUFFER_OPT',
+  iteration: 'Loops',
+  logic:     'Logic',
+  ds:        'Data Structures',
+  speed:     'Speed',
+  memory:    'Memory',
 }
 
 const DEFAULT_SCORES: NeuralScores = { iteration: 1, logic: 1, ds: 1, speed: 1, memory: 1 }

@@ -4,10 +4,10 @@ import { Card } from '@/components/ui/Card'
 import type { CategoryRevisitEntry } from '@/hooks/useRevisitRate'
 
 const getRatioLabel = (ratio: number, solvedVisits: number): string => {
-  if (solvedVisits === 0) return 'EXPLORING'
-  if (ratio <= 1.5) return 'RETAINED'
-  if (ratio <= 3.0) return 'REVISITING'
-  return 'HIGH_DRIFT'
+  if (solvedVisits === 0) return 'Exploring'
+  if (ratio <= 1.5) return 'Retained'
+  if (ratio <= 3.0) return 'Revisiting'
+  return 'Needs Review'
 }
 
 const getRatioColor = (ratio: number, solvedVisits: number): string => {
@@ -32,8 +32,8 @@ const RevisitRow = memo(({ entry }: RevisitRowProps): React.JSX.Element => {
         {entry.title}
       </span>
       <div className="flex items-center gap-6 shrink-0 text-[10px] font-bold font-geist text-text-tertiary">
-        <span className="tabular-nums uppercase tracking-tighter opacity-60">{entry.totalVisits} READS</span>
-        <span className="tabular-nums uppercase tracking-tighter opacity-60">{entry.solvedVisits} WRITES</span>
+        <span className="tabular-nums uppercase tracking-tighter opacity-60">{entry.totalVisits} visits</span>
+        <span className="tabular-nums uppercase tracking-tighter opacity-60">{entry.solvedVisits} solved</span>
         <div className="w-px h-3 bg-white/10" />
         <span className={`tabular-nums min-w-[32px] text-right ${color}`}>
           {entry.solvedVisits > 0 ? `${entry.ratio.toFixed(1)}×` : '—'}
@@ -58,16 +58,16 @@ export const RevisitRate = (): React.JSX.Element => {
       {isLoading ? (
         <div className="h-full flex flex-col items-center justify-center gap-4">
           <div className="w-8 h-8 border-2 border-dashed border-accent-blue/20 rounded-full animate-spin" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary animate-pulse">Scanning frequency registries...</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary animate-pulse">Loading revisit rates...</span>
         </div>
       ) : error ? (
         <div className="h-full flex items-center justify-center text-accent-red text-[10px] font-bold uppercase tracking-widest bg-accent-red/5 rounded-lg border border-accent-red/20 p-8 text-center">
-          Registry read-fail: {error}
+          Failed to load: {error}
         </div>
       ) : categories.length === 0 ? (
         <div className="h-full flex items-center justify-center">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Initialize logic streams to map revisit frequencies.
+            Solve and revisit problems to track your revisit rate.
           </span>
         </div>
       ) : (
@@ -82,14 +82,14 @@ export const RevisitRate = (): React.JSX.Element => {
             <div className="flex flex-col gap-2 pt-6 border-t border-white/5">
               {bestEntry && (
                 <p className="text-[9px] font-bold font-geist text-text-tertiary uppercase tracking-[0.1em]">
-                  <span className="text-accent-green mr-2">LOG_OK:</span> 
-                  Stability high in <span className="text-text-secondary">{bestEntry.title.toUpperCase()}</span> sector.
+                  <span className="text-accent-green mr-2">Strongest:</span> 
+                  You retain <span className="text-text-secondary">{bestEntry.title}</span> well.
                 </p>
               )}
               {worstEntry && (
                 <p className="text-[9px] font-bold font-geist text-text-tertiary uppercase tracking-[0.1em]">
-                  <span className="text-accent-amber mr-2">LOG_WRN:</span> 
-                  Significant neural drift in <span className="text-text-secondary">{worstEntry.title.toUpperCase()}</span> category.
+                  <span className="text-accent-amber mr-2">Needs review:</span> 
+                  You revisit <span className="text-text-secondary">{worstEntry.title}</span> most often.
                 </p>
               )}
             </div>

@@ -27,7 +27,7 @@ export const DailyChallengeCard = ({ problem, date }: DailyChallengeCardProps): 
         <div className="flex items-center gap-2">
           <Calendar size={14} className="text-accent" />
           <span className="text-accent text-xs font-bold uppercase tracking-[0.18em] font-geist">
-            Daily Protocol
+            Daily Challenge
           </span>
         </div>
         <span className="text-foreground-muted text-xs font-geist">{formatDate(date)}</span>

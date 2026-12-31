@@ -38,9 +38,9 @@ const DEFAULT_FILTERS: FilterState = {
 }
 
 const QUIZ_TABS: readonly { readonly value: QuizType; readonly label: string }[] = [
-  { value: 'all',   label: 'ALL_INTEL' },
-  { value: 'mcq',   label: 'MCQ_SEQUENCE' },
-  { value: 'trick', label: 'TRICK_ANOMALIES' },
+  { value: 'all',   label: 'All' },
+  { value: 'mcq',   label: 'Multiple Choice' },
+  { value: 'trick', label: 'Trick Questions' },
 ]
 
 export const QuizPage = (): React.JSX.Element => {
@@ -93,22 +93,22 @@ export const QuizPage = (): React.JSX.Element => {
         <div className="flex flex-col gap-4 relative z-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <StatCard
-              label="Assessment Pool"
+              label="Total Quizzes"
               value={`${stats.totalQuizzes}`}
               accentColor="var(--color-accent-purple)"
             />
             <StatCard
-              label="Solved Quizzes"
+              label="Solved"
               value={`${stats.userSolved} (${stats.completionRate}%)`}
               accentColor="var(--color-accent-blue)"
             />
             <StatCard
-              label="MCQ Sequence"
+              label="Multiple Choice"
               value={`${stats.userSolvedMcq} / ${stats.totalMcq}`}
               accentColor="var(--color-accent-green)"
             />
             <StatCard
-              label="Trick Anomalies"
+              label="Trick Questions"
               value={`${stats.userSolvedTrick} / ${stats.totalTrick}`}
               accentColor="var(--color-accent-amber)"
             />

@@ -35,11 +35,11 @@ export const FluencyGrid = (): React.JSX.Element => {
         <ScoreRing score={overallScore} tier={overallTier} />
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex items-center gap-3">
-             <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-[0.3em] font-geist">Logic_Fluency_Index</span>
+             <span className="text-text-tertiary text-[10px] font-bold uppercase tracking-[0.3em] font-geist">Overall Progress</span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
           <p className="text-text-secondary text-xs sm:text-sm font-medium font-geist leading-relaxed max-w-2xl">
-            Overall system proficiency calculated at <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. Node coverage encompasses <span className="text-text-primary font-bold">{started.length} sectors</span> with high-fidelity validation on <span className="text-text-primary font-bold">{started.reduce((s, f) => s + f.solvedCount, 0)} units</span>.
+            Overall progress is <span className={OVERALL_TIER_STYLE[overallTier].color}>{overallScore}%</span>. You&apos;ve started <span className="text-text-primary font-bold">{started.length} categories</span> and solved <span className="text-text-primary font-bold">{started.reduce((s, f) => s + f.solvedCount, 0)} problems</span>.
           </p>
           <div className="flex flex-wrap gap-4 sm:gap-6 mt-2">
             {(['Fluent', 'Advanced', 'Proficient', 'Learning', 'Novice'] as FluencyTier[]).map((tier) => {
@@ -48,7 +48,7 @@ export const FluencyGrid = (): React.JSX.Element => {
               return (
                 <div key={tier} className="flex flex-col gap-0.5">
                   <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest font-geist">{tier}</span>
-                  <span className={`text-xs font-bold font-geist ${OVERALL_TIER_STYLE[tier].color}`}>{count} SEC</span>
+                  <span className={`text-xs font-bold font-geist ${OVERALL_TIER_STYLE[tier].color}`}>{count}</span>
                 </div>
               )
             })}
@@ -59,7 +59,7 @@ export const FluencyGrid = (): React.JSX.Element => {
       {started.length > 0 && (
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3 px-1">
-             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Verified Sectors</span>
+             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Started Categories</span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -71,7 +71,7 @@ export const FluencyGrid = (): React.JSX.Element => {
       {locked.length > 0 && (
         <div className="flex flex-col gap-6 opacity-40 grayscale-[0.5]">
           <div className="flex items-center gap-3 px-1">
-             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Uninitialized Clusters</span>
+             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Not Started Yet</span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -83,7 +83,7 @@ export const FluencyGrid = (): React.JSX.Element => {
       {started.length === 0 && (
         <div className="h-32 flex flex-col items-center justify-center gap-3">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[240px]">
-            Fluency index offline. Execute verification sequences to map neural sectors.
+            No progress yet. Solve a problem to start tracking topics.
           </span>
         </div>
       )}

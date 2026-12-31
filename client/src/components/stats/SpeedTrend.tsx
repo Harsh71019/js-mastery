@@ -46,7 +46,7 @@ export const SpeedTrend = (): React.JSX.Element => {
       {!hasData ? (
         <div className="h-full flex items-center justify-center">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Calibrating velocity metrics... Execute solve-sequence to begin.
+            Solve a problem to start tracking run times.
           </span>
         </div>
       ) : (

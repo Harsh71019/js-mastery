@@ -38,19 +38,19 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Dashboard', description: 'Overview & system clusters', icon: <LayoutDashboard size={17} /> },
-  { to: '/daily', label: 'Daily', description: 'Daily challenge objective', icon: <CalendarDays size={17} /> },
+  { to: '/', label: 'Dashboard', description: 'Overview & collections', icon: <LayoutDashboard size={17} /> },
+  { to: '/daily', label: 'Daily', description: 'Daily challenge', icon: <CalendarDays size={17} /> },
   { to: '/problems', label: 'Problems', description: 'Browse coding exercises', icon: <Code2 size={17} /> },
   { to: '/mock-interview', label: 'Mock / OA', description: 'Timed FAANG mock interview & OA', icon: <Timer size={17} /> },
   { to: '/study-plans', label: 'Study Plans', description: 'Follow an ordered practice track', icon: <ListChecks size={17} /> },
   { to: '/lists', label: 'Study Lists', description: 'Bookmarks & custom playlists', icon: <Bookmark size={17} /> },
-  { to: '/quiz', label: 'Quiz Hub', description: 'MCQs & JavaScript trivia', icon: <HelpCircle size={17} /> },
-  { to: '/review', label: 'Review Queue', description: 'Active recall spaced repetition', icon: <RefreshCw size={17} /> },
-  { to: '/patterns', label: 'Patterns', description: 'Algorithmic loop patterns', icon: <Tag size={17} /> },
-  { to: '/insights', label: 'Insights', description: 'Real-world tech postmortems', icon: <BookOpen size={17} /> },
-  { to: '/progress', label: 'Progress', description: 'Heatmaps & solve logs', icon: <BarChart2 size={17} /> },
-  { to: '/stats', label: 'Analytics', description: 'Performance telemetry', icon: <LineChart size={17} /> },
-  { to: '/telemetry', label: 'Coding Lab', description: 'Deep session & weakness telemetry', icon: <Activity size={17} /> },
+  { to: '/quiz', label: 'Quiz', description: 'MCQs & JavaScript trivia', icon: <HelpCircle size={17} /> },
+  { to: '/review', label: 'Review', description: 'Spaced repetition review queue', icon: <RefreshCw size={17} /> },
+  { to: '/patterns', label: 'Patterns', description: 'Common coding patterns', icon: <Tag size={17} /> },
+  { to: '/insights', label: 'Insights', description: 'Engineering articles & guides', icon: <BookOpen size={17} /> },
+  { to: '/progress', label: 'Progress', description: 'Activity heatmap & history', icon: <BarChart2 size={17} /> },
+  { to: '/stats', label: 'Stats', description: 'Performance charts', icon: <LineChart size={17} /> },
+  { to: '/telemetry', label: 'Coding Stats', description: 'Session times & weak patterns', icon: <Activity size={17} /> },
 ]
 
 export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.Element | null => {
@@ -109,7 +109,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 no-scrollbar">
-          {/* Clearance Rank Card */}
+          {/* Level Card */}
           <div className="rounded-2xl border border-line bg-surface-muted/50 p-3.5 flex flex-col gap-2.5 relative overflow-hidden">
             <div
               className="pointer-events-none absolute top-0 right-0 -mr-12 -mt-12 h-24 w-24 rounded-full blur-2xl opacity-20"
@@ -119,7 +119,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
               <div className="flex items-center gap-1.5">
                 <Shield size={13} style={{ color: rank.color }} />
                 <span className="font-geist text-[9px] font-bold uppercase tracking-[0.2em] text-foreground-muted">
-                  Clearance
+                  Level
                 </span>
               </div>
               <span
@@ -132,7 +132,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
 
             <div className="flex flex-col gap-1.5 relative z-10">
               <span className="truncate font-geist text-xs font-bold tracking-tight text-foreground uppercase">
-                {rank.label.replace(/_/g, ' ')}
+                {rank.label}
               </span>
               <div className="flex items-center gap-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -215,7 +215,7 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
           <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-accent-green/10 border border-accent-green/20 flex-1">
             <CheckCircle2 size={14} className="text-accent-green" />
             <div className="flex flex-col">
-              <span className="text-[8px] font-bold tracking-wider text-foreground-muted uppercase font-geist">Verified</span>
+              <span className="text-[8px] font-bold tracking-wider text-foreground-muted uppercase font-geist">Solved</span>
               <span className="text-accent-green text-xs font-bold font-geist tnum">
                 {solvedCount}{total > 0 && <span className="text-text-tertiary">/{total}</span>}
               </span>

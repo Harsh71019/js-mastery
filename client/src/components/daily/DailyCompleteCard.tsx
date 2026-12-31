@@ -23,10 +23,10 @@ export const DailyCompleteCard = ({ problemId, dailyStreak }: DailyCompleteCardP
 
         <div className="flex flex-col gap-2">
           <h2 className="text-xl sm:text-2xl font-bold font-display text-foreground tracking-tight">
-            Objective Verified
+            Challenge Complete
           </h2>
           <p className="text-foreground-muted text-xs sm:text-sm max-w-sm leading-relaxed">
-            Today's daily synchronization is complete. Return tomorrow to maintain your sequence streak.
+            Today&apos;s daily challenge is done. Come back tomorrow to keep your streak going.
           </p>
         </div>
 

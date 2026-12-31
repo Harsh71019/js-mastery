@@ -363,7 +363,7 @@ export const PatternRoadmapDag = ({
                     </div>
                   </div>
 
-                  {/* Bottom Row: FSRS Memory Health */}
+                  {/* Bottom Row: Review Health */}
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold font-geist uppercase tracking-wider ${healthMeta.badgeClass}`}
@@ -492,12 +492,12 @@ export const PatternRoadmapDag = ({
             </div>
           )}
 
-          {/* FSRS Memory Health Panel */}
+          {/* Review Health Panel */}
           <div className="rounded-2xl border border-line bg-surface-muted/50 p-3.5 flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-geist font-bold uppercase tracking-wider text-foreground-muted">
                 <Brain size={12} className="text-accent-purple" />
-                FSRS Memory Health
+                Review Health
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-geist font-bold ${activeHealthMeta.badgeClass}`}
@@ -566,7 +566,7 @@ export const PatternRoadmapDag = ({
 
             {activeNode.sampleProblems.length === 0 ? (
               <p className="text-xs text-foreground-muted italic">
-                No published problems mapped to this node yet.
+                No published problems added to this pattern yet.
               </p>
             ) : (
               <div className="flex flex-col gap-1.5">

@@ -14,7 +14,7 @@ const TimelineRow = memo(({ entry, currentDay }: TimelineRowProps): React.JSX.El
   return (
     <div className="flex items-center gap-2 sm:gap-4 group/trow">
       <span className="text-[10px] font-bold font-geist text-text-tertiary hidden sm:inline w-14 shrink-0 tabular-nums uppercase tracking-tighter">
-        CYC_{String(entry.daysUntilStart).padStart(3, '0')}
+        Day {entry.daysUntilStart}
       </span>
       <div className="w-1.5 h-1.5 rounded-full shrink-0 shadow-glow-sm" style={{ backgroundColor: entry.accentColor }} />
       <span className="text-[11px] font-bold font-geist text-text-secondary w-24 sm:w-32 shrink-0 truncate uppercase tracking-tight group-hover/trow:text-text-primary transition-colors">
@@ -27,7 +27,7 @@ const TimelineRow = memo(({ entry, currentDay }: TimelineRowProps): React.JSX.El
         />
       </div>
       <span className="text-[10px] font-bold font-geist text-text-tertiary min-w-[5.5rem] text-right shrink-0 tabular-nums uppercase tracking-wider sm:tracking-widest opacity-60">
-        {entry.daysActive}D_UPTIME
+        {entry.daysActive}d active
       </span>
     </div>
   )
@@ -42,13 +42,13 @@ export const CategoryTimeline = (): React.JSX.Element => {
       {categories.length === 0 ? (
         <div className="h-24 flex items-center justify-center">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary opacity-30 text-center max-w-[200px]">
-            Tracing discovery nodes... No verified sectors found in registry.
+            No categories started yet. Solve a problem to see your timeline.
           </span>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 mb-2">
-             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Node Discovery Sequence</span>
+             <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary font-geist opacity-60">Categories Started</span>
              <div className="h-px bg-white/5 flex-1" />
           </div>
           {categories.map((entry) => (
