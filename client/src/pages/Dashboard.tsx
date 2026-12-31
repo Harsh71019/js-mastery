@@ -8,6 +8,7 @@ import { ProgressRing } from '@/components/ui/ProgressRing'
 import { DailyWidget } from '@/components/daily/DailyWidget'
 import { DailyInsightWidget } from '@/components/insights/DailyInsightWidget'
 import { PracticeNextCard } from '@/components/practice/PracticeNextCard'
+import { DashboardQuotaWidget } from '@/components/studyPlans/DashboardQuotaWidget'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { AnimatedListItem } from '@/components/bits'
@@ -145,6 +146,8 @@ export const Dashboard = (): React.JSX.Element => {
       )}
 
       <PracticeNextCard />
+
+      <DashboardQuotaWidget />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
         <DailyWidget />
