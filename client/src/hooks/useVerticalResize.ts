@@ -37,8 +37,10 @@ const persistHeight = (value: number): void => {
 
 export const useVerticalResize = (): UseVerticalResizeResult => {
   const [height, setHeight] = useState(getSavedHeight)
+  const [isPressed, setIsPressed] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const draggingRef = useRef(false)
+  const startYRef = useRef(0)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const updateFromClientY = useCallback((clientY: number): void => {
@@ -69,14 +71,18 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
   const handleMouseDown = useCallback((event: React.MouseEvent | React.PointerEvent): void => {
     if (event.button !== 0) return
     event.preventDefault()
+    startYRef.current = event.clientY
     draggingRef.current = true
-    setIsDragging(true)
+    setIsPressed(true)
   }, [])
 
   const handleMouseMove = useCallback(
     (event: MouseEvent): void => {
       if (!draggingRef.current) return
-      updateFromClientY(event.clientY)
+      if (Math.abs(event.clientY - startYRef.current) >= 3) {
+        setIsDragging(true)
+        updateFromClientY(event.clientY)
+      }
     },
     [updateFromClientY],
   )
@@ -84,11 +90,12 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
   const handleMouseUp = useCallback((): void => {
     if (!draggingRef.current) return
     draggingRef.current = false
+    setIsPressed(false)
     setIsDragging(false)
   }, [])
 
   useEffect(() => {
-    if (!isDragging) return
+    if (!isPressed) return
     const prevUserSelect = document.body.style.userSelect
     const prevCursor = document.body.style.cursor
     document.body.style.userSelect = 'none'
@@ -96,10 +103,14 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
 
     const onMove = (event: PointerEvent): void => {
       if (!draggingRef.current) return
-      updateFromClientY(event.clientY)
+      if (Math.abs(event.clientY - startYRef.current) >= 3) {
+        setIsDragging(true)
+        updateFromClientY(event.clientY)
+      }
     }
     const onUp = (): void => {
       draggingRef.current = false
+      setIsPressed(false)
       setIsDragging(false)
     }
 
@@ -113,7 +124,7 @@ export const useVerticalResize = (): UseVerticalResizeResult => {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
     }
-  }, [isDragging, updateFromClientY])
+  }, [isPressed, updateFromClientY])
 
   return {
     height,

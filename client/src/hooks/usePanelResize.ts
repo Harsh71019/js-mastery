@@ -37,8 +37,10 @@ const persistRatio = (value: number): void => {
 
 export const usePanelResize = (): UsePanelResizeResult => {
   const [leftRatio, setLeftRatio] = useState(getSavedRatio)
+  const [isPressed, setIsPressed] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const draggingRef = useRef(false)
+  const startXRef = useRef(0)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const updateFromClientX = useCallback((clientX: number): void => {
@@ -68,14 +70,18 @@ export const usePanelResize = (): UsePanelResizeResult => {
   const handleMouseDown = useCallback((event: React.MouseEvent | React.PointerEvent): void => {
     if (event.button !== 0) return
     event.preventDefault()
+    startXRef.current = event.clientX
     draggingRef.current = true
-    setIsDragging(true)
+    setIsPressed(true)
   }, [])
 
   const handleMouseMove = useCallback(
     (event: React.MouseEvent): void => {
       if (!draggingRef.current) return
-      updateFromClientX(event.clientX)
+      if (Math.abs(event.clientX - startXRef.current) >= 3) {
+        setIsDragging(true)
+        updateFromClientX(event.clientX)
+      }
     },
     [updateFromClientX],
   )
@@ -83,11 +89,12 @@ export const usePanelResize = (): UsePanelResizeResult => {
   const handleMouseUp = useCallback((): void => {
     if (!draggingRef.current) return
     draggingRef.current = false
+    setIsPressed(false)
     setIsDragging(false)
   }, [])
 
   useEffect(() => {
-    if (!isDragging) return
+    if (!isPressed) return
     const prevUserSelect = document.body.style.userSelect
     const prevCursor = document.body.style.cursor
     document.body.style.userSelect = 'none'
@@ -95,10 +102,14 @@ export const usePanelResize = (): UsePanelResizeResult => {
 
     const onMove = (event: PointerEvent): void => {
       if (!draggingRef.current) return
-      updateFromClientX(event.clientX)
+      if (Math.abs(event.clientX - startXRef.current) >= 3) {
+        setIsDragging(true)
+        updateFromClientX(event.clientX)
+      }
     }
     const onUp = (): void => {
       draggingRef.current = false
+      setIsPressed(false)
       setIsDragging(false)
     }
 
@@ -112,7 +123,7 @@ export const usePanelResize = (): UsePanelResizeResult => {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
     }
-  }, [isDragging, updateFromClientX])
+  }, [isPressed, updateFromClientX])
 
   return {
     leftRatio,
