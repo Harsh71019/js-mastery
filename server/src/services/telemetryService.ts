@@ -1,8 +1,30 @@
 import * as telemetryRepo from '../repositories/telemetryRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
 import * as progressRepo from '../repositories/progressRepository'
+import * as mockSessionRepo from '../repositories/mockSessionRepository'
 import { Verdict } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
+import {
+  buildNextFocusCoach,
+  computeAbandonedQueue,
+  computeCodeChurn,
+  computeConfidenceCalibration,
+  computeDifficultyBreakdown,
+  computeFailureSplit,
+  computeFatigueCurve,
+  computeJsIdiomsAndModes,
+  computeLearningAidRoi,
+  computeMockReadiness,
+  computePersistenceAndConvergence,
+  computePhaseTiming,
+  computePracticeVsRecall,
+  computeWeeklyDigest,
+  filterSessions,
+  filterSubmissions,
+  type SolvedProblemMeta,
+  type TelemetryDashboardFilters,
+  type TelemetryDashboardOptions,
+} from '../utils/telemetryAnalytics'
 
 export interface TelemetrySessionDoc {
   sessionId: string
@@ -11,6 +33,7 @@ export interface TelemetrySessionDoc {
   category?: string | null
   difficulty?: string | null
   patternTag?: string | null
+  problemType?: string | null
   mode?: string | null
   startedAt: string
   endedAt: string
@@ -20,6 +43,9 @@ export interface TelemetrySessionDoc {
   timeToFirstRunMs?: number | null
   timeToFirstPassMs?: number | null
   keystrokeCount: number
+  charsTyped?: number
+  charsDeleted?: number
+  undoCount?: number
   pasteCount: number
   pasteCharsTotal: number
   resetCount: number
@@ -28,6 +54,8 @@ export interface TelemetrySessionDoc {
   finalCodeLines: number
   finalCodeChars: number
   peakCodeChars: number
+  longestPauseMs?: number
+  stallCount?: number
   viewedThinking: boolean
   thinkingTimeMs: number
   viewedSimulation: boolean
@@ -35,6 +63,8 @@ export interface TelemetrySessionDoc {
   viewedSolution: boolean
   solutionTimeMs: number
   viewedSolutionBeforeSolve: boolean
+  firstHintAtMs?: number | null
+  solutionPeekAtMs?: number | null
   openedSkeletonHint: boolean
   openedMentorCount: number
   openedNotes: boolean
@@ -46,6 +76,9 @@ export interface TelemetrySessionDoc {
   runsFailedCount: number
   verdicts: string[]
   errorTypes: string[]
+  runPassCurve?: number[]
+  errorRecoveryMsList?: number[]
+  jsIdioms?: string[]
   bestRuntimeMs?: number | null
   bestMemoryMb?: number | null
   solved: boolean
@@ -76,10 +109,13 @@ export interface TelemetrySubmissionDoc {
   submittedAt: string
   passedTests?: number | null
   totalTests?: number | null
+  firstFailedTestIndex?: number | null
   errorType?: string | null
   codeLines?: number | null
   codeChars?: number | null
   solveDurationMs?: number | null
+  timeToDiagnoseMs?: number | null
+  isRecall?: boolean | null
   usedHint?: boolean | null
   viewedSolution?: boolean | null
   usedMentor?: boolean | null
@@ -117,9 +153,24 @@ const avg = (values: number[]): number | null => {
  * Pure aggregation function so it can be thoroughly unit-tested without MongoDB.
  */
 export const buildTelemetryDashboard = (
-  sessions: readonly TelemetrySessionDoc[],
-  submissions: readonly TelemetrySubmissionDoc[],
+  allSessions: readonly TelemetrySessionDoc[],
+  allSubmissions: readonly TelemetrySubmissionDoc[],
+  options: TelemetryDashboardOptions = {},
 ) => {
+  const nowMs = options.nowMs ?? Date.now()
+  const sessions = filterSessions(allSessions, options.filters, nowMs)
+  const submissions = filterSubmissions(allSubmissions, sessions, options.filters, nowMs)
+
+  const availablePatterns = Array.from(
+    new Set(allSessions.map((s) => s.patternTag || s.category || 'General').filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b))
+  const availableDifficulties = ['Easy', 'Medium', 'Hard'].filter((d) =>
+    allSessions.some((s) => s.difficulty === d),
+  )
+  const availableProblemTypes = Array.from(
+    new Set(allSessions.map((s) => s.problemType || 'coding')),
+  ).sort((a, b) => a.localeCompare(b))
+
   const totalSessions = sessions.length
   const totalActiveMs = sessions.reduce((sum, s) => sum + (s.activeDurationMs || 0), 0)
   const totalElapsedMs = sessions.reduce((sum, s) => sum + (s.totalDurationMs || 0), 0)
@@ -427,18 +478,56 @@ export const buildTelemetryDashboard = (
       : 0,
   }
 
+  const independentSolveRate = solvedSessions.length > 0
+    ? Math.round((independentSolves / solvedSessions.length) * 1000) / 10
+    : 0
+  const medianThinkTimeMs = median(thinkTimesMs)
+
+  const phaseTiming = computePhaseTiming(sessions)
+  const failureSplit = computeFailureSplit(submissions)
+  const confidenceCalibration = computeConfidenceCalibration(
+    sessions,
+    submissions,
+    options.solvedProblemsMap,
+  )
+  const codeChurn = computeCodeChurn(sessions)
+  const learningAidRoi = computeLearningAidRoi(sessions)
+  const practiceVsRecall = computePracticeVsRecall(sessions, options.solvedProblemsMap)
+  const difficultyBreakdown = computeDifficultyBreakdown(sessions)
+  const abandonedQueue = computeAbandonedQueue(sessions, options.solvedProblemsMap)
+  const { persistence, convergence } = computePersistenceAndConvergence(sessions)
+  const fatigueCurve = computeFatigueCurve(sessions)
+  const { jsIdioms, consoleLogsLeftCount, modeBreakdown } = computeJsIdiomsAndModes(sessions)
+  const mockReadiness = computeMockReadiness(
+    options.mockSessions,
+    independentSolveRate,
+    medianThinkTimeMs,
+  )
+  const weeklyDigest = computeWeeklyDigest(allSessions, allSubmissions, nowMs)
+  const nextFocusCoach = buildNextFocusCoach({
+    patternBreakdown,
+    failureSplit,
+    persistence,
+    confidenceCalibration,
+    abandonedQueue,
+    fatigueCurve,
+  })
+
   return {
+    availableFilters: {
+      patterns: availablePatterns,
+      difficulties: availableDifficulties,
+      problemTypes: availableProblemTypes,
+    },
     overview: {
       totalSessions,
       totalActiveMs,
       totalActiveMinutes: Math.round(totalActiveMs / 60000),
       avgSolveTimeMs: avg(solveTimesMs),
       medianSolveTimeMs: median(solveTimesMs),
-      medianThinkTimeMs: median(thinkTimesMs),
+      medianThinkTimeMs,
       avgTimeToFirstRunMs: avg(timeToFirstRunValues),
-      independentSolveRate: solvedSessions.length > 0
-        ? Math.round((independentSolves / solvedSessions.length) * 1000) / 10
-        : 0,
+      independentSolveRate,
       firstTryRate,
       acceptanceRate,
       focusScore,
@@ -455,6 +544,8 @@ export const buildTelemetryDashboard = (
       totalMentorOpens,
       complexityAccuracyRate: complexityStats.accuracyRate,
       followUpPassRate: followUpStats.passRate,
+      medianSolutionPeekMs: persistence.medianSolutionPeekMs,
+      edgeCaseFailureRate: failureSplit.edgeCaseRate,
     },
     complexity: complexityStats,
     followUps: followUpStats,
@@ -469,6 +560,23 @@ export const buildTelemetryDashboard = (
     dailyTrend,
     hourlyPerformance,
     reflections: reflectionCounts,
+    phaseTiming,
+    failureSplit,
+    confidenceCalibration,
+    codeChurn,
+    learningAidRoi,
+    practiceVsRecall,
+    difficultyBreakdown,
+    abandonedQueue,
+    persistence,
+    convergence,
+    fatigueCurve,
+    jsIdioms,
+    consoleLogsLeftCount,
+    modeBreakdown,
+    mockReadiness,
+    weeklyDigest,
+    nextFocusCoach,
     recentSessions: sessions.slice(0, 25).map((s) => ({
       sessionId: s.sessionId,
       problemId: s.problemId,
@@ -476,6 +584,7 @@ export const buildTelemetryDashboard = (
       category: s.category || '',
       difficulty: s.difficulty || '',
       patternTag: s.patternTag || '',
+      problemType: s.problemType || 'coding',
       mode: s.mode || 'practice',
       startedAt: s.startedAt,
       activeDurationMs: s.activeDurationMs,
@@ -496,25 +605,33 @@ export const buildTelemetryDashboard = (
   }
 }
 
-export const getTelemetryDashboard = async () => {
-  const [sessions, submissions, progress] = await Promise.all([
+export const getTelemetryDashboard = async (filters?: TelemetryDashboardFilters) => {
+  const [sessions, submissions, progress, mockSessions] = await Promise.all([
     telemetryRepo.findAllSessions(500),
     submissionRepo.findAllByUserForTelemetry(1000),
     progressRepo.findOneLean(),
+    mockSessionRepo.findAll(undefined, 50),
   ])
+
+  const solvedProblemsMap: Record<string, SolvedProblemMeta> = progress?.solvedProblems
+    ? progress.solvedProblems instanceof Map
+      ? Object.fromEntries(progress.solvedProblems.entries())
+      : (progress.solvedProblems as Record<string, SolvedProblemMeta>)
+    : {}
 
   const dashboard = buildTelemetryDashboard(
     sessions as unknown as TelemetrySessionDoc[],
     submissions as unknown as TelemetrySubmissionDoc[],
+    {
+      filters,
+      mockSessions,
+      solvedProblemsMap,
+    },
   )
 
-  const solvedCount = progress?.solvedProblems
-    ? Object.values(
-        progress.solvedProblems instanceof Map
-          ? Object.fromEntries(progress.solvedProblems.entries())
-          : (progress.solvedProblems as Record<string, { solvedAt?: string }>),
-      ).filter((e) => Boolean(e && typeof e === 'object' && 'solvedAt' in e && (e as { solvedAt?: string }).solvedAt)).length
-    : 0
+  const solvedCount = Object.values(solvedProblemsMap).filter((e) =>
+    Boolean(e && typeof e === 'object' && e.solvedAt),
+  ).length
 
   return {
     ...dashboard,

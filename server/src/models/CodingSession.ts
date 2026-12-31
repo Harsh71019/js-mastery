@@ -9,7 +9,12 @@ const CodingSessionSchema = new Schema(
     category: { type: String },
     difficulty: { type: String },
     patternTag: { type: String },
-    mode: { type: String, enum: ['practice', 'recall'], default: 'practice' },
+    problemType: {
+      type: String,
+      enum: ['coding', 'debug', 'mcq', 'trick', 'ui', 'flash_drill'],
+      default: 'coding',
+    },
+    mode: { type: String, enum: ['practice', 'recall', 'drill'], default: 'practice' },
 
     startedAt: { type: String, required: true },
     endedAt: { type: String, required: true },
@@ -21,6 +26,9 @@ const CodingSessionSchema = new Schema(
 
     // Editor & coding behavior
     keystrokeCount: { type: Number, default: 0 },
+    charsTyped: { type: Number, default: 0 },
+    charsDeleted: { type: Number, default: 0 },
+    undoCount: { type: Number, default: 0 },
     pasteCount: { type: Number, default: 0 },
     pasteCharsTotal: { type: Number, default: 0 },
     resetCount: { type: Number, default: 0 },
@@ -29,6 +37,8 @@ const CodingSessionSchema = new Schema(
     finalCodeLines: { type: Number, default: 0 },
     finalCodeChars: { type: Number, default: 0 },
     peakCodeChars: { type: Number, default: 0 },
+    longestPauseMs: { type: Number, default: 0 },
+    stallCount: { type: Number, default: 0 },
 
     // Learning & assistance signals
     viewedThinking: { type: Boolean, default: false },
@@ -38,6 +48,8 @@ const CodingSessionSchema = new Schema(
     viewedSolution: { type: Boolean, default: false },
     solutionTimeMs: { type: Number, default: 0 },
     viewedSolutionBeforeSolve: { type: Boolean, default: false },
+    firstHintAtMs: { type: Number },
+    solutionPeekAtMs: { type: Number },
     openedSkeletonHint: { type: Boolean, default: false },
     openedMentorCount: { type: Number, default: 0 },
     openedNotes: { type: Boolean, default: false },
@@ -51,6 +63,9 @@ const CodingSessionSchema = new Schema(
     runsFailedCount: { type: Number, default: 0 },
     verdicts: { type: [String], default: [] },
     errorTypes: { type: [String], default: [] },
+    runPassCurve: { type: [Number], default: [] },
+    errorRecoveryMsList: { type: [Number], default: [] },
+    jsIdioms: { type: [String], default: [] },
     bestRuntimeMs: { type: Number },
     bestMemoryMb: { type: Number },
 

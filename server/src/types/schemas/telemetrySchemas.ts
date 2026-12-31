@@ -9,7 +9,8 @@ export const UpsertCodingSessionSchema = z.object({
   category: z.string().max(128).optional(),
   difficulty: z.string().max(64).optional(),
   patternTag: z.string().max(128).optional(),
-  mode: z.enum(['practice', 'recall']).optional(),
+  problemType: z.enum(['coding', 'debug', 'mcq', 'trick', 'ui', 'flash_drill']).optional(),
+  mode: z.enum(['practice', 'recall', 'drill']).optional(),
 
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }),
@@ -20,6 +21,9 @@ export const UpsertCodingSessionSchema = z.object({
   timeToFirstPassMs: nonNegMs.nullable().optional(),
 
   keystrokeCount: nonNegInt.default(0),
+  charsTyped: nonNegInt.default(0),
+  charsDeleted: nonNegInt.default(0),
+  undoCount: nonNegInt.default(0),
   pasteCount: nonNegInt.default(0),
   pasteCharsTotal: nonNegInt.default(0),
   resetCount: nonNegInt.default(0),
@@ -28,6 +32,8 @@ export const UpsertCodingSessionSchema = z.object({
   finalCodeLines: nonNegInt.default(0),
   finalCodeChars: nonNegInt.default(0),
   peakCodeChars: nonNegInt.default(0),
+  longestPauseMs: nonNegMs.default(0),
+  stallCount: nonNegInt.default(0),
 
   viewedThinking: z.boolean().default(false),
   thinkingTimeMs: nonNegMs.default(0),
@@ -36,6 +42,8 @@ export const UpsertCodingSessionSchema = z.object({
   viewedSolution: z.boolean().default(false),
   solutionTimeMs: nonNegMs.default(0),
   viewedSolutionBeforeSolve: z.boolean().default(false),
+  firstHintAtMs: nonNegMs.nullable().optional(),
+  solutionPeekAtMs: nonNegMs.nullable().optional(),
   openedSkeletonHint: z.boolean().default(false),
   openedMentorCount: nonNegInt.default(0),
   openedNotes: z.boolean().default(false),
@@ -48,6 +56,9 @@ export const UpsertCodingSessionSchema = z.object({
   runsFailedCount: nonNegInt.default(0),
   verdicts: z.array(z.string().max(64)).max(100).default([]),
   errorTypes: z.array(z.string().max(64)).max(100).default([]),
+  runPassCurve: z.array(z.number().min(0).max(100)).max(100).default([]),
+  errorRecoveryMsList: z.array(nonNegMs).max(50).default([]),
+  jsIdioms: z.array(z.string().max(64)).max(30).default([]),
   bestRuntimeMs: z.number().min(0).nullable().optional(),
   bestMemoryMb: z.number().min(0).nullable().optional(),
 

@@ -6,6 +6,7 @@ import { ArrowLeft, RotateCcw, ChevronLeft, ChevronRight, Eye } from 'lucide-rea
 import type { McqProblem } from '@/types/problem'
 import { useProgressStore } from '@/store/useProgressStore'
 import { useProgress } from '@/hooks/useProgress'
+import { useLightweightTelemetry } from '@/hooks/useLightweightTelemetry'
 import { McqOptions } from './McqOptions'
 import { Divider } from '@/components/ui/Divider'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
@@ -37,6 +38,15 @@ export const McqProblemView = ({
   const { isSolved } = useProgress()
   const markSolved = useProgressStore(selectMarkSolved)
   const incrementAttempts = useProgressStore(selectIncrementAttempts)
+  const telemetry = useLightweightTelemetry({
+    problemId: problem.id,
+    problemTitle: problem.title,
+    category: problem.category,
+    difficulty: problem.difficulty,
+    patternTag: problem.patternTag,
+    problemType: 'mcq',
+    mode: 'practice',
+  })
 
   const isAlreadySolved = isSolved(problem.id)
 
@@ -45,6 +55,7 @@ export const McqProblemView = ({
   const handleSubmit = useCallback((): void => {
     if (selectedIndex === null || isSubmitted) return
     setIsSubmitted(true)
+    telemetry.recordAttempt(isCorrect)
     if (isCorrect) {
       markSolved(problem.id, {
         title: problem.title,
@@ -61,14 +72,16 @@ export const McqProblemView = ({
     } else {
       incrementAttempts(problem.id)
     }
-  }, [selectedIndex, isSubmitted, isCorrect, problem, markSolved, incrementAttempts])
+  }, [selectedIndex, isSubmitted, isCorrect, problem, markSolved, incrementAttempts, telemetry])
 
   const handleRevealAnswer = (): void => {
+    telemetry.recordSolutionPeek()
     setSelectedIndex(problem.correctIndex)
     setIsSubmitted(true)
   }
 
   const handleReset = (): void => {
+    telemetry.recordReset()
     setSelectedIndex(null)
     setIsSubmitted(false)
     confettiFired.current = false

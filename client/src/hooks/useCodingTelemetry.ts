@@ -1,20 +1,11 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
 import type { Problem } from '@/types/problem'
 import type { ExecutionResult } from '@/runner/executor'
+import { createTelemetryUuid, extractJsIdioms } from '@/utils/telemetryHelpers'
 
 const IDLE_THRESHOLD_MS = 60_000
+const STALL_THRESHOLD_MS = 25_000
 const FLUSH_INTERVAL_MS = 20_000
-
-const createUuid = (): string => {
-  if (typeof window !== 'undefined' && typeof window.crypto?.randomUUID === 'function') {
-    return window.crypto.randomUUID()
-  }
-  const bytes = window.crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6]! & 0x0f) | 0x40
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
-}
 
 export const extractErrorType = (execution: ExecutionResult): string | undefined => {
   if (execution.verdict === 'Accepted') return undefined
@@ -78,10 +69,12 @@ export const useCodingTelemetry = (
   mode: 'practice' | 'recall',
   initialCode: string,
 ): CodingTelemetryState => {
-  const sessionIdRef = useRef<string>(createUuid())
+  const sessionIdRef = useRef<string>(createTelemetryUuid())
   const startedAtMsRef = useRef<number>(Date.now())
   const startedAtIsoRef = useRef<string>(new Date(startedAtMsRef.current).toISOString())
   const lastActivityMsRef = useRef<number>(Date.now())
+  const lastCodeActivityMsRef = useRef<number>(Date.now())
+  const lastFailedErrorRef = useRef<{ errorType: string; atMs: number } | null>(null)
   const activeDurationMsRef = useRef<number>(0)
   const attemptStartedAtMsRef = useRef<number>(Date.now())
   const attemptActiveMsRef = useRef<number>(0)
@@ -97,6 +90,9 @@ export const useCodingTelemetry = (
     timeToFirstRunMs: null as number | null,
     timeToFirstPassMs: null as number | null,
     keystrokeCount: 0,
+    charsTyped: 0,
+    charsDeleted: 0,
+    undoCount: 0,
     pasteCount: 0,
     pasteCharsTotal: 0,
     resetCount: 0,
@@ -105,6 +101,8 @@ export const useCodingTelemetry = (
     finalCodeLines: initialCode.split('\n').length,
     finalCodeChars: initialCode.length,
     peakCodeChars: initialCode.length,
+    longestPauseMs: 0,
+    stallCount: 0,
     viewedThinking: false,
     thinkingTimeMs: 0,
     viewedSimulation: false,
@@ -112,6 +110,8 @@ export const useCodingTelemetry = (
     viewedSolution: false,
     solutionTimeMs: 0,
     viewedSolutionBeforeSolve: false,
+    firstHintAtMs: null as number | null,
+    solutionPeekAtMs: null as number | null,
     openedSkeletonHint: false,
     openedMentorCount: 0,
     openedNotes: false,
@@ -123,6 +123,9 @@ export const useCodingTelemetry = (
     runsFailedCount: 0,
     verdicts: [] as string[],
     errorTypes: [] as string[],
+    runPassCurve: [] as number[],
+    errorRecoveryMsList: [] as number[],
+    jsIdioms: [] as string[],
     bestRuntimeMs: null as number | null,
     bestMemoryMb: null as number | null,
     solved: false,
@@ -167,6 +170,7 @@ export const useCodingTelemetry = (
         category: p.category,
         difficulty: p.difficulty,
         patternTag: p.patternTag,
+        problemType: p.type === 'debug' ? 'debug' : 'coding',
         mode,
         startedAt: startedAtIsoRef.current,
         endedAt: new Date(now).toISOString(),
@@ -176,6 +180,9 @@ export const useCodingTelemetry = (
         timeToFirstRunMs: m.timeToFirstRunMs,
         timeToFirstPassMs: m.timeToFirstPassMs,
         keystrokeCount: m.keystrokeCount,
+        charsTyped: m.charsTyped,
+        charsDeleted: m.charsDeleted,
+        undoCount: m.undoCount,
         pasteCount: m.pasteCount,
         pasteCharsTotal: m.pasteCharsTotal,
         resetCount: m.resetCount,
@@ -184,6 +191,8 @@ export const useCodingTelemetry = (
         finalCodeLines: m.finalCodeLines,
         finalCodeChars: m.finalCodeChars,
         peakCodeChars: m.peakCodeChars,
+        longestPauseMs: m.longestPauseMs,
+        stallCount: m.stallCount,
         viewedThinking: m.viewedThinking,
         thinkingTimeMs: m.thinkingTimeMs,
         viewedSimulation: m.viewedSimulation,
@@ -191,6 +200,8 @@ export const useCodingTelemetry = (
         viewedSolution: m.viewedSolution,
         solutionTimeMs: m.solutionTimeMs,
         viewedSolutionBeforeSolve: m.viewedSolutionBeforeSolve,
+        firstHintAtMs: m.firstHintAtMs,
+        solutionPeekAtMs: m.solutionPeekAtMs,
         openedSkeletonHint: m.openedSkeletonHint,
         openedMentorCount: m.openedMentorCount,
         openedNotes: m.openedNotes,
@@ -202,6 +213,9 @@ export const useCodingTelemetry = (
         runsFailedCount: m.runsFailedCount,
         verdicts: m.verdicts.slice(-100),
         errorTypes: m.errorTypes.slice(-100),
+        runPassCurve: m.runPassCurve.slice(-100),
+        errorRecoveryMsList: m.errorRecoveryMsList.slice(-50),
+        jsIdioms: m.jsIdioms.slice(0, 30),
         bestRuntimeMs: m.bestRuntimeMs,
         bestMemoryMb: m.bestMemoryMb,
         solved: m.solved,
@@ -263,6 +277,14 @@ export const useCodingTelemetry = (
       lastActivityMsRef.current = Date.now()
     }
 
+    const onKeyDown = (e: KeyboardEvent) => {
+      touchActivity()
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        metricsRef.current.undoCount += 1
+        dirtyRef.current = true
+      }
+    }
+
     const onVisibilityChange = () => {
       if (document.hidden) {
         metricsRef.current.tabSwitchCount += 1
@@ -270,6 +292,7 @@ export const useCodingTelemetry = (
         flush(false)
       } else {
         touchActivity()
+        lastCodeActivityMsRef.current = Date.now()
         tabEnteredAtRef.current = Date.now()
       }
     }
@@ -295,7 +318,7 @@ export const useCodingTelemetry = (
       flush(false)
     }, FLUSH_INTERVAL_MS)
 
-    window.addEventListener('keydown', touchActivity, { passive: true })
+    window.addEventListener('keydown', onKeyDown, { passive: true })
     window.addEventListener('pointerdown', touchActivity, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('pagehide', onPageHide)
@@ -303,7 +326,7 @@ export const useCodingTelemetry = (
     return () => {
       window.clearInterval(tickTimer)
       window.clearInterval(flushTimer)
-      window.removeEventListener('keydown', touchActivity)
+      window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('pointerdown', touchActivity)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pagehide', onPageHide)
@@ -319,26 +342,42 @@ export const useCodingTelemetry = (
   }, [])
 
   const recordCodeChange = useCallback((prevCode: string, nextCode: string) => {
-    lastActivityMsRef.current = Date.now()
+    const now = Date.now()
+    lastActivityMsRef.current = now
+
+    const m = metricsRef.current
+    if (m.firstKeystrokeMs !== null && !document.hidden) {
+      const gap = now - lastCodeActivityMsRef.current
+      if (gap < IDLE_THRESHOLD_MS) {
+        if (gap > m.longestPauseMs) m.longestPauseMs = gap
+        if (gap >= STALL_THRESHOLD_MS) m.stallCount += 1
+      }
+    }
+    lastCodeActivityMsRef.current = now
+
     if (attemptPausedAfterAcceptRef.current && nextCode !== prevCode) {
       attemptActiveMsRef.current = 0
-      attemptStartedAtMsRef.current = Date.now()
+      attemptStartedAtMsRef.current = now
       attemptPausedAfterAcceptRef.current = false
       setAttemptSeconds(0)
     }
-    const m = metricsRef.current
     const delta = nextCode.length - prevCode.length
 
     if (m.firstKeystrokeMs === null && nextCode !== prevCode) {
-      m.firstKeystrokeMs = Math.max(0, Date.now() - startedAtMsRef.current)
+      m.firstKeystrokeMs = Math.max(0, now - startedAtMsRef.current)
     }
 
     // Heuristic: single change adding >= 20 chars is almost certainly a paste
     if (delta >= 20) {
       m.pasteCount += 1
       m.pasteCharsTotal += delta
-    } else if (delta !== 0) {
-      m.keystrokeCount += Math.abs(delta)
+    } else if (delta > 0) {
+      m.charsTyped += delta
+      m.keystrokeCount += delta
+    } else if (delta < 0) {
+      const deleted = Math.abs(delta)
+      m.charsDeleted += deleted
+      m.keystrokeCount += deleted
     }
 
     m.finalCodeChars = nextCode.length
@@ -349,16 +388,25 @@ export const useCodingTelemetry = (
 
   const recordTabChange = useCallback(
     (tab: string) => {
-      lastActivityMsRef.current = Date.now()
+      const now = Date.now()
+      lastActivityMsRef.current = now
       accumulateCurrentTabTime()
       currentTabRef.current = tab
       const m = metricsRef.current
-      if (tab === 'thinking') m.viewedThinking = true
-      else if (tab === 'simulation') m.viewedSimulation = true
-      else if (tab === 'notes') m.openedNotes = true
-      else if (tab === 'solution') {
+      const elapsed = Math.max(0, now - startedAtMsRef.current)
+      if (tab === 'thinking') {
+        m.viewedThinking = true
+        if (!m.solved && m.firstHintAtMs === null) m.firstHintAtMs = elapsed
+      } else if (tab === 'simulation') {
+        m.viewedSimulation = true
+      } else if (tab === 'notes') {
+        m.openedNotes = true
+      } else if (tab === 'solution') {
         m.viewedSolution = true
-        if (!m.solved) m.viewedSolutionBeforeSolve = true
+        if (!m.solved) {
+          m.viewedSolutionBeforeSolve = true
+          if (m.solutionPeekAtMs === null) m.solutionPeekAtMs = elapsed
+        }
       }
       dirtyRef.current = true
     },
@@ -366,14 +414,24 @@ export const useCodingTelemetry = (
   )
 
   const recordSkeletonHint = useCallback(() => {
-    lastActivityMsRef.current = Date.now()
-    metricsRef.current.openedSkeletonHint = true
+    const now = Date.now()
+    lastActivityMsRef.current = now
+    const m = metricsRef.current
+    m.openedSkeletonHint = true
+    if (!m.solved && m.firstHintAtMs === null) {
+      m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+    }
     dirtyRef.current = true
   }, [])
 
   const recordMentorOpen = useCallback(() => {
-    lastActivityMsRef.current = Date.now()
-    metricsRef.current.openedMentorCount += 1
+    const now = Date.now()
+    lastActivityMsRef.current = now
+    const m = metricsRef.current
+    m.openedMentorCount += 1
+    if (!m.solved && m.firstHintAtMs === null) {
+      m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+    }
     dirtyRef.current = true
   }, [])
 
@@ -425,6 +483,28 @@ export const useCodingTelemetry = (
       const errType = extractErrorType(execution)
       if (errType) m.errorTypes.push(errType)
 
+      // Track run-to-run pass curve (% of tests passed)
+      const totalTests = execution.results.length
+      if (totalTests > 0) {
+        const passedTests = execution.results.filter((r) => r.passed).length
+        m.runPassCurve.push(Math.round((passedTests / totalTests) * 100))
+      } else {
+        m.runPassCurve.push(execution.verdict === 'Accepted' ? 100 : 0)
+      }
+
+      // Track error-to-fix recovery latency
+      const now = Date.now()
+      const prevErr = lastFailedErrorRef.current
+      if (prevErr && (!errType || errType !== prevErr.errorType)) {
+        const recoveryMs = Math.max(0, now - prevErr.atMs)
+        if (recoveryMs > 0 && recoveryMs < 30 * 60 * 1000) {
+          m.errorRecoveryMsList.push(recoveryMs)
+        }
+        lastFailedErrorRef.current = errType ? { errorType: errType, atMs: now } : null
+      } else if (!prevErr && errType) {
+        lastFailedErrorRef.current = { errorType: errType, atMs: now }
+      }
+
       if (execution.verdict === 'Accepted') {
         if (m.bestRuntimeMs === null || execution.executionTimeMs < m.bestRuntimeMs) {
           m.bestRuntimeMs = execution.executionTimeMs
@@ -436,6 +516,7 @@ export const useCodingTelemetry = (
           m.bestMemoryMb = execution.memoryUsageMb
         }
         if (action === 'submit') {
+          m.jsIdioms = extractJsIdioms(code)
           attemptPausedAfterAcceptRef.current = true
           if (m.timeToFirstPassMs === null) m.timeToFirstPassMs = elapsed
           if (!m.solved) {

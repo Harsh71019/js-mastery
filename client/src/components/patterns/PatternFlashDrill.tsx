@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { fetchFlashDrillDeck, type RecordDrillAttemptInput } from '@/hooks/usePatternRoadmap'
+import { useLightweightTelemetry } from '@/hooks/useLightweightTelemetry'
 import type {
   FlashDrillCard,
   FlashDrillStats,
@@ -85,6 +86,16 @@ export const PatternFlashDrill = ({
   const [results, setResults] = useState<readonly SessionResultItem[]>([])
 
   const cardStartedAtRef = useRef<number>(Date.now())
+
+  const drillTelemetry = useLightweightTelemetry({
+    problemId: `flash-drill-${selectedScope}`,
+    problemTitle: `Pattern Flash Drill (${selectedScope})`,
+    category: 'patterns',
+    difficulty: 'Medium',
+    patternTag: selectedScope === 'all' ? 'Mixed Patterns' : selectedScope,
+    problemType: 'flash_drill',
+    mode: 'drill',
+  })
 
   useEffect(() => {
     setSelectedScope(initialPatternId)
@@ -159,9 +170,11 @@ export const PatternFlashDrill = ({
         dsCorrect,
         elapsedSeconds,
       })
+      const passPct = patternCorrect && dsCorrect ? 100 : patternCorrect || dsCorrect ? 50 : 0
+      drillTelemetry.recordAttempt(patternCorrect && dsCorrect, passPct)
       setPhase('revealed')
     },
-    [chosenDs, chosenPatternId, currentCard, onRecordAttempt, phase, timerSeconds],
+    [chosenDs, chosenPatternId, currentCard, drillTelemetry, onRecordAttempt, phase, timerSeconds],
   )
 
   const advanceToNext = useCallback(() => {

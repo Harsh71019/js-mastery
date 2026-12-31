@@ -19,12 +19,15 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
-import { useTelemetryDashboard } from '@/hooks/useTelemetryDashboard'
+import { useTelemetryDashboard, type TelemetryFilterParams } from '@/hooks/useTelemetryDashboard'
 import { PageContainer } from '@/components/ui/PageContainer'
 import { Card } from '@/components/ui/Card'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { Button } from '@/components/ui/Button'
 import { StatCard } from '@/components/progress/StatCard'
+import { TelemetryFilterBar } from '@/components/telemetry/TelemetryFilterBar'
+import { NextFocusCoachCard } from '@/components/telemetry/NextFocusCoachCard'
+import { TelemetryDiagnosticPanels } from '@/components/telemetry/TelemetryDiagnosticPanels'
 
 const formatDuration = (ms: number | null | undefined): string => {
   if (typeof ms !== 'number' || ms <= 0) return '—'
@@ -55,9 +58,26 @@ const struggleColor = (score: number): string => {
 
 export const TelemetryPage = (): React.JSX.Element => {
   const navigate = useNavigate()
-  const { data, isLoading, error, refetch } = useTelemetryDashboard()
+  const [filters, setFilters] = React.useState<TelemetryFilterParams>({
+    range: 'all',
+    difficulty: 'all',
+    pattern: 'all',
+    mode: 'all',
+    problemType: 'all',
+  })
+  const { data, isLoading, error, refetch } = useTelemetryDashboard(filters)
   const [selectedDay, setSelectedDay] = React.useState<string | null>(null)
   const [selectedHour, setSelectedHour] = React.useState<number | null>(null)
+
+  const resetFilters = React.useCallback(() => {
+    setFilters({
+      range: 'all',
+      difficulty: 'all',
+      pattern: 'all',
+      mode: 'all',
+      problemType: 'all',
+    })
+  }, [])
 
   if (isLoading) {
     return (
@@ -126,6 +146,22 @@ export const TelemetryPage = (): React.JSX.Element => {
           <ArrowUpRight size={13} />
         </Button>
       </div>
+
+      {/* Scope & Dimension Filter Bar */}
+      <div className="relative z-10">
+        <TelemetryFilterBar
+          filters={filters}
+          availablePatterns={data.availableFilters?.patterns ?? []}
+          availableProblemTypes={data.availableFilters?.problemTypes ?? []}
+          onChange={setFilters}
+          onReset={resetFilters}
+        />
+      </div>
+
+      {/* Auto-generated Coaching Recommendations */}
+      {data.nextFocusCoach && data.nextFocusCoach.length > 0 && (
+        <NextFocusCoachCard recommendations={data.nextFocusCoach} />
+      )}
 
       {/* Overview KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 relative z-10">
@@ -587,6 +623,9 @@ export const TelemetryPage = (): React.JSX.Element => {
           </Card>
         </section>
       </div>
+
+      {/* Deep Diagnostic Panels: 3-Phase, Persistence, Edge-Case, Calibration, Churn, ROI, Recall, Fatigue, Idioms, Modes, Abandoned Queue */}
+      <TelemetryDiagnosticPanels data={data} />
 
       {/* Row 4: Recent Coding Sessions Log */}
       <section className="flex flex-col gap-2.5 relative z-10">
