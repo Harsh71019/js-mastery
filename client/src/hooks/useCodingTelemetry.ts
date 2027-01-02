@@ -2,6 +2,11 @@ import { useEffect, useRef, useCallback, useState } from 'react'
 import type { Problem } from '@/types/problem'
 import type { ExecutionResult } from '@/runner/executor'
 import { createTelemetryUuid, extractJsIdioms } from '@/utils/telemetryHelpers'
+import {
+  drainTelemetryRetryQueue,
+  enqueueTelemetryRetry,
+  removeTelemetryRetry,
+} from '@/utils/telemetryQueue'
 
 const IDLE_THRESHOLD_MS = 60_000
 const STALL_THRESHOLD_MS = 25_000
@@ -54,6 +59,10 @@ export interface CodingTelemetryState {
   }) => void
   readonly recordFollowUpUnlocked: () => void
   readonly recordFollowUpExecution: (passed: boolean) => void
+  readonly recordOutsideHelpDeclaration: (noOutsideHelp: boolean) => void
+  readonly recordExecutionAuthority: (
+    authority: 'server_verified' | 'client_sandbox' | 'mock_session' | 'self_reported' | 'unknown',
+  ) => void
   readonly getSnapshotForSubmission: () => {
     sessionId: string
     solveDurationMs: number
@@ -104,8 +113,10 @@ export const useCodingTelemetry = (
     longestPauseMs: 0,
     stallCount: 0,
     viewedThinking: false,
+    viewedThinkingBeforeSolve: false,
     thinkingTimeMs: 0,
     viewedSimulation: false,
+    viewedSimulationBeforeSolve: false,
     simulationTimeMs: 0,
     viewedSolution: false,
     solutionTimeMs: 0,
@@ -113,8 +124,20 @@ export const useCodingTelemetry = (
     firstHintAtMs: null as number | null,
     solutionPeekAtMs: null as number | null,
     openedSkeletonHint: false,
+    openedSkeletonHintBeforeSolve: false,
     openedMentorCount: 0,
+    openedMentorBeforeSolve: false,
     openedNotes: false,
+    openedNotesBeforeSolve: false,
+    executionAuthority: 'client_sandbox' as
+      | 'server_verified'
+      | 'client_sandbox'
+      | 'mock_session'
+      | 'self_reported'
+      | 'unknown',
+    declaredNoOutsideHelp: null as boolean | null,
+    qualifyingVerdict: null as string | null,
+    clientRevision: 0,
     customTestCasesAdded: 0,
     tabSwitchCount: 0,
     runCount: 0,
@@ -172,6 +195,10 @@ export const useCodingTelemetry = (
         patternTag: p.patternTag,
         problemType: p.type === 'debug' ? 'debug' : 'coding',
         mode,
+        executionAuthority: m.executionAuthority,
+        declaredNoOutsideHelp: m.declaredNoOutsideHelp,
+        qualifyingVerdict: m.qualifyingVerdict,
+        clientRevision: ++m.clientRevision,
         startedAt: startedAtIsoRef.current,
         endedAt: new Date(now).toISOString(),
         activeDurationMs: activeDurationMsRef.current,
@@ -194,8 +221,10 @@ export const useCodingTelemetry = (
         longestPauseMs: m.longestPauseMs,
         stallCount: m.stallCount,
         viewedThinking: m.viewedThinking,
+        viewedThinkingBeforeSolve: m.viewedThinkingBeforeSolve,
         thinkingTimeMs: m.thinkingTimeMs,
         viewedSimulation: m.viewedSimulation,
+        viewedSimulationBeforeSolve: m.viewedSimulationBeforeSolve,
         simulationTimeMs: m.simulationTimeMs,
         viewedSolution: m.viewedSolution,
         solutionTimeMs: m.solutionTimeMs,
@@ -203,8 +232,11 @@ export const useCodingTelemetry = (
         firstHintAtMs: m.firstHintAtMs,
         solutionPeekAtMs: m.solutionPeekAtMs,
         openedSkeletonHint: m.openedSkeletonHint,
+        openedSkeletonHintBeforeSolve: m.openedSkeletonHintBeforeSolve,
         openedMentorCount: m.openedMentorCount,
+        openedMentorBeforeSolve: m.openedMentorBeforeSolve,
         openedNotes: m.openedNotes,
+        openedNotesBeforeSolve: m.openedNotesBeforeSolve,
         customTestCasesAdded: m.customTestCasesAdded,
         tabSwitchCount: m.tabSwitchCount,
         runCount: m.runCount,
@@ -252,7 +284,9 @@ export const useCodingTelemetry = (
       dirtyRef.current = false
 
       const url = `/api/telemetry/sessions/${sessionIdRef.current}`
-      const payload = JSON.stringify(buildPayload(isFinal))
+      const built = buildPayload(isFinal)
+      const revision = built.clientRevision
+      const payload = JSON.stringify(built)
 
       if (isFinal && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
         const blob = new Blob([payload], { type: 'application/json' })
@@ -264,9 +298,20 @@ export const useCodingTelemetry = (
         headers: { 'Content-Type': 'application/json' },
         body: payload,
         keepalive: payload.length < 60_000,
-      }).catch(() => {
-        dirtyRef.current = true
       })
+        .then((res) => {
+          if (res.ok) {
+            removeTelemetryRetry(sessionIdRef.current, revision)
+            void drainTelemetryRetryQueue()
+          } else if (res.status >= 500) {
+            enqueueTelemetryRetry(sessionIdRef.current, url, payload, revision)
+            dirtyRef.current = true
+          }
+        })
+        .catch(() => {
+          enqueueTelemetryRetry(sessionIdRef.current, url, payload, revision)
+          dirtyRef.current = true
+        })
     },
     [buildPayload],
   )
@@ -301,6 +346,12 @@ export const useCodingTelemetry = (
       flush(true)
     }
 
+    const onOnline = () => {
+      void drainTelemetryRetryQueue()
+    }
+
+    void drainTelemetryRetryQueue()
+
     const tickTimer = window.setInterval(() => {
       const now = Date.now()
       if (!document.hidden && now - lastActivityMsRef.current < IDLE_THRESHOLD_MS) {
@@ -322,6 +373,7 @@ export const useCodingTelemetry = (
     window.addEventListener('pointerdown', touchActivity, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('online', onOnline)
 
     return () => {
       window.clearInterval(tickTimer)
@@ -330,6 +382,7 @@ export const useCodingTelemetry = (
       window.removeEventListener('pointerdown', touchActivity)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('online', onOnline)
       flush(true)
     }
   }, [flush])
@@ -396,11 +449,20 @@ export const useCodingTelemetry = (
       const elapsed = Math.max(0, now - startedAtMsRef.current)
       if (tab === 'thinking') {
         m.viewedThinking = true
-        if (!m.solved && m.firstHintAtMs === null) m.firstHintAtMs = elapsed
+        if (!m.solved) {
+          m.viewedThinkingBeforeSolve = true
+          if (m.firstHintAtMs === null) m.firstHintAtMs = elapsed
+        }
       } else if (tab === 'simulation') {
         m.viewedSimulation = true
+        if (!m.solved) {
+          m.viewedSimulationBeforeSolve = true
+        }
       } else if (tab === 'notes') {
         m.openedNotes = true
+        if (!m.solved) {
+          m.openedNotesBeforeSolve = true
+        }
       } else if (tab === 'solution') {
         m.viewedSolution = true
         if (!m.solved) {
@@ -418,8 +480,11 @@ export const useCodingTelemetry = (
     lastActivityMsRef.current = now
     const m = metricsRef.current
     m.openedSkeletonHint = true
-    if (!m.solved && m.firstHintAtMs === null) {
-      m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+    if (!m.solved) {
+      m.openedSkeletonHintBeforeSolve = true
+      if (m.firstHintAtMs === null) {
+        m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+      }
     }
     dirtyRef.current = true
   }, [])
@@ -429,8 +494,11 @@ export const useCodingTelemetry = (
     lastActivityMsRef.current = now
     const m = metricsRef.current
     m.openedMentorCount += 1
-    if (!m.solved && m.firstHintAtMs === null) {
-      m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+    if (!m.solved) {
+      m.openedMentorBeforeSolve = true
+      if (m.firstHintAtMs === null) {
+        m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+      }
     }
     dirtyRef.current = true
   }, [])
@@ -521,7 +589,15 @@ export const useCodingTelemetry = (
           if (m.timeToFirstPassMs === null) m.timeToFirstPassMs = elapsed
           if (!m.solved) {
             m.solved = true
-            m.solvedIndependently = !m.viewedSolutionBeforeSolve && !m.openedSkeletonHint
+            m.qualifyingVerdict = execution.verdict
+            // Historical legacy flag only; server computes v1 independenceAssessment.
+            m.solvedIndependently =
+              !m.viewedSolutionBeforeSolve &&
+              !m.openedSkeletonHintBeforeSolve &&
+              !m.openedMentorBeforeSolve &&
+              !m.viewedThinkingBeforeSolve &&
+              !m.viewedSimulationBeforeSolve &&
+              !m.openedNotesBeforeSolve
           }
         }
       }
@@ -590,6 +666,30 @@ export const useCodingTelemetry = (
     [flush],
   )
 
+  const recordOutsideHelpDeclaration = useCallback(
+    (noOutsideHelp: boolean) => {
+      metricsRef.current.declaredNoOutsideHelp = noOutsideHelp
+      dirtyRef.current = true
+      flush(false)
+    },
+    [flush],
+  )
+
+  const recordExecutionAuthority = useCallback(
+    (
+      authority:
+        | 'server_verified'
+        | 'client_sandbox'
+        | 'mock_session'
+        | 'self_reported'
+        | 'unknown',
+    ) => {
+      metricsRef.current.executionAuthority = authority
+      dirtyRef.current = true
+    },
+    [],
+  )
+
   const getSnapshotForSubmission = useCallback(() => {
     const m = metricsRef.current
     const attemptElapsed =
@@ -623,6 +723,8 @@ export const useCodingTelemetry = (
     recordComplexity,
     recordFollowUpUnlocked,
     recordFollowUpExecution,
+    recordOutsideHelpDeclaration,
+    recordExecutionAuthority,
     getSnapshotForSubmission,
     flush,
   }

@@ -14,7 +14,19 @@ const CodingSessionSchema = new Schema(
       enum: ['coding', 'debug', 'mcq', 'trick', 'ui', 'flash_drill'],
       default: 'coding',
     },
-    mode: { type: String, enum: ['practice', 'recall', 'drill'], default: 'practice' },
+    mode: {
+      type: String,
+      enum: ['practice', 'recall', 'drill', 'learn', 'independent', 'real_world', 'mock', 'oa'],
+      default: 'practice',
+    },
+    executionAuthority: {
+      type: String,
+      enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      default: 'unknown',
+    },
+    declaredNoOutsideHelp: { type: Boolean, default: null },
+    qualifyingVerdict: { type: String },
+    clientRevision: { type: Number },
 
     startedAt: { type: String, required: true },
     endedAt: { type: String, required: true },
@@ -51,8 +63,13 @@ const CodingSessionSchema = new Schema(
     firstHintAtMs: { type: Number },
     solutionPeekAtMs: { type: Number },
     openedSkeletonHint: { type: Boolean, default: false },
+    openedSkeletonHintBeforeSolve: { type: Boolean },
     openedMentorCount: { type: Number, default: 0 },
+    openedMentorBeforeSolve: { type: Boolean },
+    viewedThinkingBeforeSolve: { type: Boolean },
+    viewedSimulationBeforeSolve: { type: Boolean },
     openedNotes: { type: Boolean, default: false },
+    openedNotesBeforeSolve: { type: Boolean },
     customTestCasesAdded: { type: Number, default: 0 },
     tabSwitchCount: { type: Number, default: 0 },
 
@@ -70,7 +87,27 @@ const CodingSessionSchema = new Schema(
     bestMemoryMb: { type: Number },
 
     solved: { type: Boolean, default: false },
+    // Historical legacy flag preserved as-is; never mutated or promoted to v1 independence.
     solvedIndependently: { type: Boolean, default: false },
+    independenceRuleVersion: { type: String },
+    independenceAssessment: {
+      ruleVersion: { type: String },
+      status: {
+        type: String,
+        enum: ['independent', 'assisted', 'ineligible_mode', 'unverified', 'not_passed', 'unknown'],
+      },
+      allowedMode: { type: Boolean },
+      qualifyingVerdict: { type: Boolean },
+      declaredNoOutsideHelp: { type: Boolean, default: null },
+      disallowedAidBeforePass: { type: Boolean },
+      executionAuthority: {
+        type: String,
+        enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      },
+      pasteObserved: { type: Boolean },
+      reasons: { type: [String], default: [] },
+      evaluatedAt: { type: String },
+    },
     isFinal: { type: Boolean, default: false },
 
     // Optional post-solve reflection
