@@ -27,6 +27,7 @@ import mockSessionsRouter from './routes/mockSessions'
 import targetStudyPlansRouter from './routes/targetStudyPlans'
 import behavioralStoriesRouter from './routes/behavioralStories'
 import aiRouter from './routes/ai'
+import docsRouter from './routes/docs'
 
 export const app = express()
 app.set('trust proxy', env.TRUST_PROXY_HOPS)
@@ -116,6 +117,14 @@ app.get('/api/metrics', metricsAuth, (_req: Request, res: Response) => {
     },
   })
 })
+
+if (env.NODE_ENV !== 'production') {
+  app.use('/api', docsRouter)
+} else {
+  app.use(['/api/openapi.json', '/api/docs'], (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Route not found' })
+  })
+}
 
 app.use(attachUserId)
 app.use('/api/owner-session', ownerSessions)
