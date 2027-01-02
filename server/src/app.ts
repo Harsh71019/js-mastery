@@ -8,7 +8,7 @@ import { env } from './config/env'
 import { logger } from './config/logger'
 import tracker from './routes/tracker'
 import { requestId } from './middleware/requestId'
-import { requestTimeout } from './middleware/timeout'
+import { isBranchbookStreamRequest, requestTimeout } from './middleware/timeout'
 import { errorHandler } from './middleware/errorHandler'
 import { defaultLimiter, strictLimiter } from './middleware/rateLimiter'
 import { attachUserId, ownerAuth, ownerSessions } from './middleware/ownerAuth'
@@ -44,7 +44,19 @@ const allowedOrigins = (env.ALLOWED_ORIGINS ?? '')
   .filter(Boolean)
 
 app.use(helmet())
-app.use(compression())
+app.use(
+  compression({
+    filter: (req, res) => {
+      if (
+        isBranchbookStreamRequest(req) ||
+        req.headers.accept?.includes('text/event-stream')
+      ) {
+        return false
+      }
+      return compression.filter(req, res)
+    },
+  }),
+)
 app.use(
   cors({
     origin: allowedOrigins.length > 0 ? allowedOrigins : env.NODE_ENV === 'production' ? false : '*',

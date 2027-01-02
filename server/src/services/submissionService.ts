@@ -32,6 +32,7 @@ import {
   type SanitizedExecutionResult,
 } from './codeRunner'
 import { invalidateTelemetryDashboardCache } from './telemetryService'
+import { notifyBranchbookSubmissionCommitted } from './branchbookLiveSyncService'
 
 export const DISTRIBUTION_CACHE_TTL_MS = 60_000
 const MAX_DISTRIBUTION_CACHE_ENTRIES = 200
@@ -501,6 +502,57 @@ const resolveAuthoritativeInput = async (
   }
 }
 
+const notifyBranchbookFromSavedSubmission = (
+  userId: string,
+  submission: {
+    submissionId: string
+    sessionId?: string | null
+    problemId: string
+    variantId?: string | null
+    verdict: string
+    submittedAt: string
+    outcomeAuthority?: string | null
+    attemptNumber?: number | null
+    usedHint?: boolean | null
+    viewedSolution?: boolean | null
+    usedMentor?: boolean | null
+    declaredExternalHelp?: {
+      declared?: boolean | null
+      sources?: readonly string[] | null
+      declaredAt?: string | null
+    } | null
+    helpTimeline?: readonly unknown[] | null
+    eventKey?: string | null
+  },
+): Promise<void> =>
+  notifyBranchbookSubmissionCommitted({
+    userId,
+    submissionId: submission.submissionId,
+    sessionId: submission.sessionId ?? null,
+    problemId: submission.problemId,
+    variantId: submission.variantId ?? null,
+    verdict: submission.verdict,
+    submittedAt: submission.submittedAt,
+    outcomeAuthority: submission.outcomeAuthority ?? null,
+    attemptNumber: submission.attemptNumber ?? null,
+    usedHint: submission.usedHint ?? null,
+    viewedSolution: submission.viewedSolution ?? null,
+    usedMentor: submission.usedMentor ?? null,
+    declaredExternalHelp: submission.declaredExternalHelp
+      ? {
+          declared: submission.declaredExternalHelp.declared ?? null,
+          sources: Array.isArray(submission.declaredExternalHelp.sources)
+            ? [...submission.declaredExternalHelp.sources]
+            : [],
+          declaredAt: submission.declaredExternalHelp.declaredAt ?? undefined,
+        }
+      : null,
+    helpTimeline: Array.isArray(submission.helpTimeline)
+      ? (submission.helpTimeline as unknown as HelpTimelineEvent[])
+      : null,
+    eventKey: submission.eventKey ?? null,
+  })
+
 export const createSubmission = async (input: CreateSubmissionInput, userId = USER_ID) => {
   const { submissionId, eventKey, archive, ...payload } = input
   const hasIdempotencyKey = Boolean(submissionId || eventKey)
@@ -513,6 +565,7 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
     if (created.verdict === Verdict.Accepted) {
       invalidateProblemDistributionCache(input.problemId)
     }
+    await notifyBranchbookFromSavedSubmission(userId, created)
     const retentionComparison =
       created.verdict === Verdict.Accepted
         ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId, undefined, userId))
@@ -547,7 +600,7 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
     const saved = submissionId
       ? await submissionRepo.findBySubmissionId(submissionId, session, userId)
       : await submissionRepo.findByEventKey(eventKey!, session, userId)
-    if (saved) return replay(saved)
+    if (saved) return { result: replay(saved), committedSubmission: null }
 
     const submission = await saveSubmission(
       { ...resolved, archive },
@@ -604,22 +657,33 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
       resolved.verdict === Verdict.Accepted
         ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(resolved.problemId, session, userId))
         : undefined
-    return summarize(submission, updatedProgress, retentionComparison, evaluation)
+    return {
+      result: summarize(submission, updatedProgress, retentionComparison, evaluation),
+      committedSubmission: submission,
+    }
   }
 
   try {
-    const result = await mongoose.connection.transaction(async (session) => persist(session))
+    const { result, committedSubmission } = await mongoose.connection.transaction(
+      async (session) => persist(session),
+    )
     invalidateTelemetryDashboardCache(userId)
     if (result.verdict === Verdict.Accepted) {
       invalidateProblemDistributionCache(input.problemId)
     }
+    if (committedSubmission) {
+      await notifyBranchbookFromSavedSubmission(userId, committedSubmission)
+    }
     return result
   } catch (error) {
     if (isTransactionUnsupportedError(error)) {
-      const result = await persist(undefined)
+      const { result, committedSubmission } = await persist(undefined)
       invalidateTelemetryDashboardCache(userId)
       if (result.verdict === Verdict.Accepted) {
         invalidateProblemDistributionCache(input.problemId)
+      }
+      if (committedSubmission) {
+        await notifyBranchbookFromSavedSubmission(userId, committedSubmission)
       }
       return result
     }

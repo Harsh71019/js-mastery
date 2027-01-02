@@ -1,6 +1,7 @@
 import { catchAsync } from '../middleware/catchAsync'
 import { BadRequestError } from '../middleware/AppError'
 import * as branchbookService from '../services/branchbookService'
+import * as branchbookLiveSyncService from '../services/branchbookLiveSyncService'
 import { BRANCHBOOK_DEFAULT_PAGE_LIMIT, BRANCHBOOK_MAX_PAGE_LIMIT } from '../utils/branchbookFeed'
 
 const requireBranchbookOwnerId = (ownerId: string | undefined): string => {
@@ -56,4 +57,34 @@ export const getStats = catchAsync(async (req, res) => {
   const ownerId = requireBranchbookOwnerId(req.branchbookOwnerId)
   const stats = await branchbookService.getBranchbookStats(req.userId, ownerId)
   res.json(stats)
+})
+
+export const getChanges = catchAsync(async (req, res) => {
+  const ownerId = requireBranchbookOwnerId(req.branchbookOwnerId)
+  const after = typeof req.query.after === 'string' ? req.query.after : undefined
+
+  let limit = branchbookLiveSyncService.BRANCHBOOK_DEFAULT_CHANGES_LIMIT
+  if (req.query.limit !== undefined) {
+    const raw = typeof req.query.limit === 'string' ? req.query.limit.trim() : ''
+    if (!/^\d+$/.test(raw)) {
+      throw new BadRequestError(
+        `limit must be an integer between 1 and ${branchbookLiveSyncService.BRANCHBOOK_MAX_CHANGES_LIMIT}`,
+      )
+    }
+    limit = Number(raw)
+  }
+
+  const changes = branchbookLiveSyncService.getBranchbookChanges(req.userId, ownerId, {
+    after,
+    limit,
+  })
+  res.json(changes)
+})
+
+export const streamChanges = catchAsync(async (req, res) => {
+  const ownerId = requireBranchbookOwnerId(req.branchbookOwnerId)
+  const after = typeof req.query.after === 'string' ? req.query.after : undefined
+  branchbookLiveSyncService.subscribeBranchbookStream(req.userId, ownerId, req, res, {
+    after,
+  })
 })
