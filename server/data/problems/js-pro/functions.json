@@ -63,7 +63,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-2",
@@ -131,7 +143,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "fn-3",
@@ -265,7 +289,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "fn-5",
@@ -328,7 +364,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-6",
@@ -394,7 +442,24 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "fn-7",
@@ -460,7 +525,24 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-8",
@@ -533,7 +615,29 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-9",
@@ -604,7 +708,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-10",
@@ -691,7 +812,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-11",
@@ -863,7 +1011,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "fn-13",
@@ -919,7 +1079,14 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-14",
@@ -991,7 +1158,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "fn-15",
@@ -1072,7 +1256,14 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "fn-16",
@@ -1150,7 +1341,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "fn-17",
@@ -1426,6 +1644,38 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   }
 ]

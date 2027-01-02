@@ -241,7 +241,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "array-methods-reduce-grouping",
@@ -326,7 +338,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "array-methods-reduce-flatten",
@@ -423,7 +452,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "array-methods-reduce-max",
@@ -639,7 +690,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "array-methods-reduce-filter-map-pass",

@@ -155,7 +155,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-two-sum-closest-target",
@@ -303,7 +320,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-two-sum-less-than-k",
@@ -470,7 +504,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-count-pairs-difference-k",
@@ -619,7 +670,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "var-four-sum-count-zero",
@@ -826,7 +894,24 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "var-max-consecutive-ones-k-flips",
@@ -988,7 +1073,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "var-fruit-into-two-baskets",
@@ -1128,7 +1230,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-subarray-product-under-k",
@@ -1276,7 +1395,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-min-size-subarray-sum",
@@ -1418,7 +1554,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-permutation-in-string-check",
@@ -1532,7 +1685,24 @@
     ],
     "optimalTimeComplexity": "O(n!)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-sorted-array-squared",
@@ -1686,7 +1856,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "var-remove-duplicates-twice",
@@ -1880,7 +2067,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-boats-to-save-people",
@@ -2018,7 +2222,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-trapped-rain-water-volume",
@@ -2173,7 +2394,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "var-backspace-editor-match",
@@ -2290,7 +2533,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "var-equilibrium-pivot-index",
@@ -2431,7 +2691,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "var-subarrays-divisible-by-k",
@@ -2592,7 +2869,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-contiguous-equal-zeros-ones",
@@ -2740,7 +3034,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-range-sum-queries-immutable",
@@ -2951,7 +3262,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-min-penalty-shop-closing",
@@ -3069,7 +3397,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-can-attend-all-meetings",
@@ -3221,7 +3566,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "var-min-arrows-burst-balloons",
@@ -3414,7 +3776,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-interval-list-intersections",
@@ -3685,7 +4064,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "var-kth-largest-element-array",
@@ -3846,7 +4242,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "var-last-stone-weight",
@@ -3984,6 +4402,23 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   }
 ]

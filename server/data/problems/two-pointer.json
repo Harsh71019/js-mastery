@@ -263,6 +263,38 @@
         "keyInvariant": "Each pointer step safely eliminates a full row or column of the pair-sum matrix.",
         "code": "function twoSumSorted(nums, target) {\n  let left = 0;\n  let right = nums.length - 1;\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) return [left, right];\n    if (sum < target) left++;\n    else right--;\n  }\n  return [];\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -460,6 +492,38 @@
           }
         ]
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -614,6 +678,33 @@
           }
         ]
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -755,6 +846,38 @@
         "spaceComplexity": "O(1)",
         "keyInvariant": "Moving the taller wall can only shrink width without raising min(height[left], height[right]).",
         "code": "function maxArea(height) {\n  let left = 0;\n  let right = height.length - 1;\n  let max = 0;\n  while (left < right) {\n    const w = right - left;\n    const h = Math.min(height[left], height[right]);\n    max = Math.max(max, w * h);\n    if (height[left] < height[right]) left++;\n    else right--;\n  }\n  return max;\n}"
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
       }
     ]
   },
@@ -975,6 +1098,33 @@
           }
         ]
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1115,7 +1265,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "two-pointer-7",
@@ -1239,7 +1416,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "two-pointer-trapping-rain-water",
@@ -1409,6 +1608,48 @@
         "keyInvariant": "Whenever height[left] < height[right], there is guaranteed to be a bar on the right >= leftMax, so leftMax alone caps water at left.",
         "code": "function trapRainWater(height) {\n  if (!height || height.length <= 2) return 0;\n  let left = 0;\n  let right = height.length - 1;\n  let leftMax = 0;\n  let rightMax = 0;\n  let water = 0;\n\n  while (left < right) {\n    if (height[left] < height[right]) {\n      if (height[left] >= leftMax) {\n        leftMax = height[left];\n      } else {\n        water += leftMax - height[left];\n      }\n      left++;\n    } else {\n      if (height[right] >= rightMax) {\n        rightMax = height[right];\n      } else {\n        water += rightMax - height[right];\n      }\n      right--;\n    }\n  }\n  return water;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -1574,7 +1815,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "two-pointer-3sum-closest",
@@ -1696,7 +1974,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "two-pointer-backspace-string-compare",
@@ -1795,6 +2105,23 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Each pointer advances linearly across the input at most once (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   }
 ]

@@ -850,7 +850,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Performs a linear scan/mutation inside a loop (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "array-methods-format-full-names",
@@ -1166,7 +1178,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "array-methods-group-by-category",
@@ -1289,7 +1313,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "array-methods-check-thresholds",

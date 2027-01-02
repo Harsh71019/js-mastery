@@ -337,7 +337,14 @@
     ],
     "optimalTimeComplexity": "O(n!)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Generates all n! permutations via backtracking (O(n!) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "array-building-4",
@@ -447,7 +454,14 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "array-building-5",
@@ -579,7 +593,34 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "array-building-6",

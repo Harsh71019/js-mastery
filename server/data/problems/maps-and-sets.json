@@ -255,6 +255,23 @@
         "keyInvariant": "Iterating set1 guarantees uniqueness and insertion order while set2.has(val) runs in O(1) average time.",
         "code": "function findCommonUnique(arr1, arr2) {\n  const set1 = new Set(arr1);\n  const set2 = new Set(arr2);\n  const result = [];\n  for (const val of set1) {\n    if (set2.has(val)) {\n      result.push(val);\n    }\n  }\n  return result;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -590,7 +607,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-5",
@@ -3343,7 +3372,24 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-memoize-with-map",
@@ -3453,7 +3499,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-frequency-sort",
@@ -3567,7 +3625,29 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-first-unique-char",
@@ -3648,7 +3728,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "maps-and-sets-group-by-first-letter",

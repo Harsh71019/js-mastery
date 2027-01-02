@@ -61,6 +61,15 @@ const UiCheckSchema = new Schema(
   { _id: false, minimize: false },
 )
 
+const CompanyStatSchema = new Schema(
+  {
+    slug: { type: String, required: true },
+    frequency: { type: Number, enum: [1, 2, 3, 4, 5], required: true },
+    recency: { type: String, enum: ['30d', '3m', '6m', '1y'], required: true },
+  },
+  { _id: false, minimize: false },
+)
+
 const ProblemSchema = new Schema(
   {
     id: { type: String, required: true, unique: true },
@@ -79,6 +88,7 @@ const ProblemSchema = new Schema(
     status: { type: String, enum: ['draft', 'published'], default: 'published' },
     collectionId: { type: String, default: 'general' },
     companies: { type: [String], default: [] },
+    companyStats: { type: [CompanyStatSchema], default: undefined },
 
     // Coding-only (optional for mcq/trick)
     functionName: { type: String },
@@ -119,6 +129,8 @@ const ProblemSchema = new Schema(
 ProblemSchema.index({ status: 1, category: 1, difficulty: 1 })
 ProblemSchema.index({ status: 1, collectionId: 1 })
 ProblemSchema.index({ status: 1, companies: 1 })
+ProblemSchema.index({ status: 1, 'companyStats.slug': 1, 'companyStats.frequency': -1 })
+ProblemSchema.index({ status: 1, 'companyStats.slug': 1, 'companyStats.recency': 1, 'companyStats.frequency': -1 })
 ProblemSchema.index({ status: 1, patternTag: 1 })
 ProblemSchema.index({ status: 1, type: 1 })
 ProblemSchema.index(

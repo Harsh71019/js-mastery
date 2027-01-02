@@ -414,7 +414,19 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Sorting the elements dominates at O(n log n) (O(n log n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "array-methods-reverse-basic",

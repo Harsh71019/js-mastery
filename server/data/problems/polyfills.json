@@ -109,7 +109,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "polyfills-2",
@@ -223,7 +240,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "polyfills-3",
@@ -357,7 +396,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "polyfills-4",
@@ -472,7 +533,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "polyfills-5",
@@ -588,7 +666,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "polyfills-6",
@@ -728,6 +828,23 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   }
 ]

@@ -2,6 +2,16 @@ export type Difficulty = 'Beginner' | 'Easy' | 'Medium' | 'Hard'
 
 export type ProblemType = 'coding' | 'mcq' | 'trick' | 'debug' | 'ui'
 
+export type CompanyRecency = '30d' | '3m' | '6m' | '1y'
+
+export type CompanyFrequency = 1 | 2 | 3 | 4 | 5
+
+export interface CompanyStat {
+  readonly slug: string
+  readonly frequency: CompanyFrequency
+  readonly recency: CompanyRecency
+}
+
 export type CompanySlug =
   | 'google'
   | 'amazon'
@@ -74,6 +84,7 @@ export interface ProblemSummary {
   readonly type?: ProblemType
   readonly collectionId?: string
   readonly companies?: readonly string[]
+  readonly companyStats?: readonly CompanyStat[]
 }
 
 export interface LogicStep {
@@ -125,6 +136,7 @@ export interface Problem {
   readonly estimatedMinutes: number
   readonly collectionId?: string
   readonly companies?: readonly string[]
+  readonly companyStats?: readonly CompanyStat[]
 }
 
 export interface McqProblem {
@@ -142,6 +154,7 @@ export interface McqProblem {
   readonly estimatedMinutes: number
   readonly collectionId?: string
   readonly companies?: readonly string[]
+  readonly companyStats?: readonly CompanyStat[]
 }
 
 export interface TrickProblem {
@@ -160,6 +173,7 @@ export interface TrickProblem {
   readonly estimatedMinutes: number
   readonly collectionId?: string
   readonly companies?: readonly string[]
+  readonly companyStats?: readonly CompanyStat[]
 }
 
 export interface UiCheck {
@@ -188,6 +202,7 @@ export interface UiProblem {
   readonly estimatedMinutes: number
   readonly collectionId?: string
   readonly companies?: readonly string[]
+  readonly companyStats?: readonly CompanyStat[]
 }
 
 export type AnyProblem = Problem | McqProblem | TrickProblem | UiProblem

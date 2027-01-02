@@ -494,7 +494,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "for-in-for-of-6",

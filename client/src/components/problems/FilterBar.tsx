@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import { Search, X, RotateCcw, SlidersHorizontal, ChevronDown } from 'lucide-react'
-import type { Difficulty, CategorySlug, ProblemType } from '@/types/problem'
+import { Link } from 'react-router-dom'
+import { Search, X, RotateCcw, SlidersHorizontal, ChevronDown, Clock, ArrowUpDown, ArrowRight } from 'lucide-react'
+import type { Difficulty, CategorySlug, ProblemType, CompanyRecency } from '@/types/problem'
 import { CATEGORIES } from '@/data/categories'
 import { COMPANIES } from '@/data/companies'
 import { Select } from '@/components/ui/Select'
@@ -10,12 +11,32 @@ import { useStudyListsStore } from '@/store/useStudyListsStore'
 
 type StatusFilter = 'all' | 'solved' | 'unsolved'
 
+const PLAYBOOK_COMPANIES = new Set([
+  'meta',
+  'google',
+  'amazon',
+  'stripe',
+  'apple',
+  'microsoft',
+  'netflix',
+  'airbnb',
+])
+
+const COMPANY_RECENCY_PILLS: readonly { value: CompanyRecency | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: '30d', label: '30d' },
+  { value: '3m', label: '3m' },
+  { value: '6m', label: '6m' },
+]
+
 export interface FilterState {
   readonly search: string
   readonly difficulty: Difficulty | 'all'
   readonly category: CategorySlug | 'all'
   readonly collectionId: string | 'all'
   readonly company?: string | 'all'
+  readonly recency?: CompanyRecency | 'all'
+  readonly sort?: 'default' | 'frequency' | 'recency'
   readonly studyListId?: string | 'all'
   readonly status: StatusFilter
   readonly type: ProblemType | 'all' | 'practice'
@@ -102,6 +123,8 @@ export const FilterBar = ({
 
   const activeStudyListId = filters.studyListId ?? 'all'
   const activeCompany = filters.company ?? 'all'
+  const activeRecency = filters.recency ?? 'all'
+  const activeSort = filters.sort ?? 'default'
 
   const update = (partial: Partial<FilterState>): void =>
     onFiltersChange({ ...filters, ...partial })
@@ -112,6 +135,8 @@ export const FilterBar = ({
     filters.category !== 'all' ||
     filters.collectionId !== 'all' ||
     activeCompany !== 'all' ||
+    activeRecency !== 'all' ||
+    activeSort !== 'default' ||
     activeStudyListId !== 'all' ||
     filters.status !== 'all' ||
     (filters.type !== 'all' && filters.type !== 'practice')
@@ -134,6 +159,8 @@ export const FilterBar = ({
       category: 'all',
       collectionId: 'all',
       company: 'all',
+      recency: 'all',
+      sort: 'default',
       studyListId: 'all',
       status: 'all',
       type: 'practice',
@@ -238,7 +265,16 @@ export const FilterBar = ({
           {/* Company Select */}
           <GlideSelect
             value={activeCompany}
-            onChange={(val) => update({ company: val })}
+            onChange={(val) =>
+              update({
+                company: val,
+                ...(val === 'all'
+                  ? { recency: 'all', sort: 'default' }
+                  : activeSort === 'default'
+                    ? { sort: 'frequency' }
+                    : {}),
+              })
+            }
             options={COMPANY_OPTIONS}
             ariaLabel="Filter by company"
             size="sm"
@@ -298,6 +334,67 @@ export const FilterBar = ({
           </div>
         )}
       </div>
+
+      {/* Company Recency & Frequency Sort Row (visible when a specific company is selected) */}
+      {activeCompany !== 'all' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground-muted mr-1">
+              <Clock size={12} />
+              Recency:
+            </span>
+            {COMPANY_RECENCY_PILLS.map((pill) => {
+              const isSelected = activeRecency === pill.value
+              return (
+                <button
+                  key={pill.value}
+                  type="button"
+                  onClick={() => update({ recency: pill.value })}
+                  className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer tnum ${
+                    isSelected
+                      ? 'border-accent/40 bg-accent/15 text-accent'
+                      : 'border-line bg-surface-muted text-foreground-muted hover:text-foreground hover:border-line-strong'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-muted p-0.5">
+              <span className="pl-1.5 text-foreground-muted">
+                <ArrowUpDown size={11} />
+              </span>
+              {(['frequency', 'recency', 'default'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => update({ sort: mode })}
+                  className={`px-2 py-1 rounded text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+                    activeSort === mode
+                      ? 'bg-surface-elevated text-foreground'
+                      : 'text-foreground-muted hover:text-foreground'
+                  }`}
+                >
+                  {mode === 'default' ? 'Default' : mode}
+                </button>
+              ))}
+            </div>
+
+            {PLAYBOOK_COMPANIES.has(activeCompany) && (
+              <Link
+                to={`/companies/${encodeURIComponent(activeCompany)}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-accent/30 bg-accent/10 text-xs font-medium text-accent hover:bg-accent/15 transition-colors"
+              >
+                <span>Open Playbook</span>
+                <ArrowRight size={12} />
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

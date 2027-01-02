@@ -13,6 +13,8 @@ const DEFAULT_FILTERS: FilterState = {
   category: 'all',
   collectionId: 'all',
   company: 'all',
+  recency: 'all',
+  sort: 'default',
   studyListId: 'all',
   status: 'all',
   type: 'practice',
@@ -23,7 +25,17 @@ export const ProblemsPage = (): React.JSX.Element => {
   const [searchParams, setSearchParams] = useSearchParams()
   const locationState = location.state as { filters?: FilterState } | null
   const companyParam = searchParams.get('company')
+  const recencyParam = searchParams.get('recency')
+  const sortParam = searchParams.get('sort')
   const typeParam = searchParams.get('type')
+  const validRecencyParam =
+    recencyParam === '30d' || recencyParam === '3m' || recencyParam === '6m' || recencyParam === '1y'
+      ? recencyParam
+      : null
+  const validSortParam =
+    sortParam === 'frequency' || sortParam === 'recency' || sortParam === 'default'
+      ? sortParam
+      : null
   const validTypeParam =
     typeParam === 'all' || typeParam === 'coding' || typeParam === 'debug' || typeParam === 'mcq' || typeParam === 'trick'
       ? typeParam
@@ -32,7 +44,8 @@ export const ProblemsPage = (): React.JSX.Element => {
     ? { ...DEFAULT_FILTERS, ...locationState.filters }
     : {
         ...DEFAULT_FILTERS,
-        ...(companyParam ? { company: companyParam } : {}),
+        ...(companyParam ? { company: companyParam, sort: validSortParam ?? 'frequency' } : {}),
+        ...(validRecencyParam ? { recency: validRecencyParam } : {}),
         ...(validTypeParam ? { type: validTypeParam } : {}),
       }
   const [filters, setFilters] = useState<FilterState>(initialFilters)
@@ -57,9 +70,11 @@ export const ProblemsPage = (): React.JSX.Element => {
       status: filters.status,
       collectionId: filters.collectionId === 'all' ? undefined : filters.collectionId,
       company: !filters.company || filters.company === 'all' ? undefined : filters.company,
+      recency: !filters.recency || filters.recency === 'all' ? undefined : filters.recency,
+      sort: !filters.sort || filters.sort === 'default' ? undefined : filters.sort,
       studyListId: !filters.studyListId || filters.studyListId === 'all' ? undefined : filters.studyListId,
     }),
-    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.company, filters.studyListId, filters.status],
+    [filters.search, filters.difficulty, filters.category, filters.type, filters.collectionId, filters.company, filters.recency, filters.sort, filters.studyListId, filters.status],
   )
 
   const { problems, pagination, isLoading, error } = useProblems(apiFilters, page)
@@ -92,6 +107,7 @@ export const ProblemsPage = (): React.JSX.Element => {
           isLoading={isLoading}
           error={error}
           startIndex={(page - 1) * pagination.limit}
+          activeCompany={filters.company && filters.company !== 'all' ? filters.company : undefined}
         />
 
         <ProblemPagination pagination={pagination} onPageChange={setPage} />

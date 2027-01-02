@@ -1569,7 +1569,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-word-frequency-counter",
@@ -1677,7 +1689,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-mask-sensitive-string",
@@ -1766,7 +1790,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "ladder-run-length-decode",
@@ -1853,7 +1889,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "ladder-camel-to-snake-case",
@@ -1941,7 +1989,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-find-missing-one-to-n",
@@ -2045,7 +2105,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "ladder-group-by-key-fn",
@@ -2247,7 +2324,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-deep-pick-nested",
@@ -2394,7 +2488,24 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "ladder-symmetric-array-diff",
@@ -2564,7 +2675,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-build-hierarchy-tree",
@@ -2790,7 +2918,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-multi-key-object-sort",
@@ -2999,7 +3144,24 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space)."
+    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "ladder-chunk-and-sum",
@@ -3145,7 +3307,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "ladder-deep-diff-objects",
@@ -3357,7 +3531,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "ladder-evaluate-rpn",
@@ -3505,7 +3701,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-task-scheduler-cooldown",
@@ -3626,7 +3844,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "ladder-min-jumps-to-end",
@@ -3747,7 +3987,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-shortest-word-ladder",
@@ -3887,7 +4149,29 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space)."
+    "complexityExplanation": "Visits each vertex V and edge E once (O(V + E) time) and stores the graph adjacency/visited structures (O(V + E) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "ladder-parse-query-string",
@@ -4017,6 +4301,28 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   }
 ]

@@ -7,7 +7,11 @@
     "difficulty": "Medium",
     "status": "published",
     "collectionId": "general",
-    "companies": ["stripe", "amazon", "uber"],
+    "companies": [
+      "stripe",
+      "amazon",
+      "uber"
+    ],
     "patternTag": "Off-by-One",
     "patternExplanation": "Sliding-window boundary bugs happen when inclusive vs. exclusive intervals (`<=` vs `<`) or pre-insert capacity checks (`>` vs `>=`) are off by 1, causing either burst leaks or false throttling.",
     "estimatedMinutes": 12,
@@ -27,41 +31,164 @@
     "skeletonHint": "Inspect two comparisons: (1) when a timestamp equals `currentTs - windowMs`, is it still inside `[ts - windowMs + 1, ts]` or expired? (2) When `currentLoad === maxRequests`, should another request be admitted?",
     "traceTable": {
       "inputLabel": "timestamps = [0, 500, 999, 1000], windowMs = 1000, maxRequests = 2",
-      "columns": ["ts", "cutoff", "activeBefore", "decision", "activeAfter"],
+      "columns": [
+        "ts",
+        "cutoff",
+        "activeBefore",
+        "decision",
+        "activeAfter"
+      ],
       "rows": [
-        { "ts": 0, "cutoff": -1000, "activeBefore": "[]", "decision": "true", "activeAfter": "[0]" },
-        { "ts": 500, "cutoff": -500, "activeBefore": "[0]", "decision": "true", "activeAfter": "[0, 500]" },
-        { "ts": 999, "cutoff": -1, "activeBefore": "[0, 500]", "decision": "false", "activeAfter": "[0, 500]" },
-        { "ts": 1000, "cutoff": 0, "activeBefore": "[500]", "decision": "true", "activeAfter": "[500, 1000]" }
+        {
+          "ts": 0,
+          "cutoff": -1000,
+          "activeBefore": "[]",
+          "decision": "true",
+          "activeAfter": "[0]"
+        },
+        {
+          "ts": 500,
+          "cutoff": -500,
+          "activeBefore": "[0]",
+          "decision": "true",
+          "activeAfter": "[0, 500]"
+        },
+        {
+          "ts": 999,
+          "cutoff": -1,
+          "activeBefore": "[0, 500]",
+          "decision": "false",
+          "activeAfter": "[0, 500]"
+        },
+        {
+          "ts": 1000,
+          "cutoff": 0,
+          "activeBefore": "[500]",
+          "decision": "true",
+          "activeAfter": "[500, 1000]"
+        }
       ]
     },
     "tests": [
       {
         "label": "Exact window expiry boundary",
-        "input": [[0, 500, 999, 1000], 1000, 2],
-        "expected": [true, true, false, true]
+        "input": [
+          [
+            0,
+            500,
+            999,
+            1000
+          ],
+          1000,
+          2
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          true
+        ]
       },
       {
         "label": "Burst exceeding maxRequests",
-        "input": [[100, 100, 100, 100], 1000, 2],
-        "expected": [true, true, false, false]
+        "input": [
+          [
+            100,
+            100,
+            100,
+            100
+          ],
+          1000,
+          2
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          false
+        ]
       },
       {
         "label": "Rejected requests do not block later window",
-        "input": [[0, 100, 200, 1000, 1050], 1000, 2],
-        "expected": [true, true, false, true, false]
+        "input": [
+          [
+            0,
+            100,
+            200,
+            1000,
+            1050
+          ],
+          1000,
+          2
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          true,
+          false
+        ]
       },
       {
         "label": "Zero capacity rejects all",
-        "input": [[0, 10, 20], 100, 0],
-        "expected": [false, false, false],
+        "input": [
+          [
+            0,
+            10,
+            20
+          ],
+          100,
+          0
+        ],
+        "expected": [
+          false,
+          false,
+          false
+        ],
         "hidden": true
       },
       {
         "label": "Multiple sequential windows",
-        "input": [[0, 100, 200, 300, 1000, 1100, 1200], 1000, 3],
-        "expected": [true, true, true, false, true, true, true],
+        "input": [
+          [
+            0,
+            100,
+            200,
+            300,
+            1000,
+            1100,
+            1200
+          ],
+          1000,
+          3
+        ],
+        "expected": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "1y"
       }
     ]
   },
@@ -73,7 +200,11 @@
     "difficulty": "Medium",
     "status": "published",
     "collectionId": "general",
-    "companies": ["meta", "stripe", "google"],
+    "companies": [
+      "meta",
+      "stripe",
+      "google"
+    ],
     "patternTag": "Async Race Condition",
     "patternExplanation": "When multiple async requests are in flight concurrently, slower earlier responses can resolve after faster newer ones and overwrite UI state unless responses are guarded by a monotonic request ID or AbortController.",
     "estimatedMinutes": 15,
@@ -93,39 +224,160 @@
     "skeletonHint": "Tag each request with its dispatch sequence number (`idx + 1`) and track `latestCommittedId`. If a resolving response has `requestId < latestCommittedId`, increment `state.staleDropped` and return early.",
     "traceTable": {
       "inputLabel": "requests = [{query: 're', delayMs: 40}, {query: 'react', delayMs: 5}]",
-      "columns": ["t (ms)", "event", "requestId", "latestCommittedId", "activeQuery"],
+      "columns": [
+        "t (ms)",
+        "event",
+        "requestId",
+        "latestCommittedId",
+        "activeQuery"
+      ],
       "rows": [
-        { "t (ms)": 5, "event": "resolve('react')", "requestId": 2, "latestCommittedId": 2, "activeQuery": "'react'" },
-        { "t (ms)": 40, "event": "resolve('re')", "requestId": 1, "latestCommittedId": 2, "activeQuery": "'react' (dropped)" }
+        {
+          "t (ms)": 5,
+          "event": "resolve('react')",
+          "requestId": 2,
+          "latestCommittedId": 2,
+          "activeQuery": "'react'"
+        },
+        {
+          "t (ms)": 40,
+          "event": "resolve('re')",
+          "requestId": 1,
+          "latestCommittedId": 2,
+          "activeQuery": "'react' (dropped)"
+        }
       ]
     },
     "tests": [
       {
         "label": "Slow first request resolves after fast second request",
-        "input": [[{ "query": "re", "delayMs": 35 }, { "query": "react", "delayMs": 5 }]],
-        "expected": { "activeQuery": "react", "results": ["react:1", "react:2"], "staleDropped": 1 }
+        "input": [
+          [
+            {
+              "query": "re",
+              "delayMs": 35
+            },
+            {
+              "query": "react",
+              "delayMs": 5
+            }
+          ]
+        ],
+        "expected": {
+          "activeQuery": "react",
+          "results": [
+            "react:1",
+            "react:2"
+          ],
+          "staleDropped": 1
+        }
       },
       {
         "label": "Three requests resolving in reverse order",
-        "input": [[{ "query": "a", "delayMs": 45 }, { "query": "ab", "delayMs": 25 }, { "query": "abc", "delayMs": 5 }]],
-        "expected": { "activeQuery": "abc", "results": ["abc:1", "abc:2"], "staleDropped": 2 }
+        "input": [
+          [
+            {
+              "query": "a",
+              "delayMs": 45
+            },
+            {
+              "query": "ab",
+              "delayMs": 25
+            },
+            {
+              "query": "abc",
+              "delayMs": 5
+            }
+          ]
+        ],
+        "expected": {
+          "activeQuery": "abc",
+          "results": [
+            "abc:1",
+            "abc:2"
+          ],
+          "staleDropped": 2
+        }
       },
       {
         "label": "In-order responses drop nothing",
-        "input": [[{ "query": "j", "delayMs": 5 }, { "query": "js", "delayMs": 20 }]],
-        "expected": { "activeQuery": "js", "results": ["js:1", "js:2"], "staleDropped": 0 }
+        "input": [
+          [
+            {
+              "query": "j",
+              "delayMs": 5
+            },
+            {
+              "query": "js",
+              "delayMs": 20
+            }
+          ]
+        ],
+        "expected": {
+          "activeQuery": "js",
+          "results": [
+            "js:1",
+            "js:2"
+          ],
+          "staleDropped": 0
+        }
       },
       {
         "label": "Empty request list",
-        "input": [[]],
-        "expected": { "activeQuery": null, "results": [], "staleDropped": 0 },
+        "input": [
+          []
+        ],
+        "expected": {
+          "activeQuery": null,
+          "results": [],
+          "staleDropped": 0
+        },
         "hidden": true
       },
       {
         "label": "Middle request is slowest and arrives last",
-        "input": [[{ "query": "n", "delayMs": 5 }, { "query": "no", "delayMs": 45 }, { "query": "node", "delayMs": 15 }]],
-        "expected": { "activeQuery": "node", "results": ["node:1", "node:2"], "staleDropped": 1 },
+        "input": [
+          [
+            {
+              "query": "n",
+              "delayMs": 5
+            },
+            {
+              "query": "no",
+              "delayMs": 45
+            },
+            {
+              "query": "node",
+              "delayMs": 15
+            }
+          ]
+        ],
+        "expected": {
+          "activeQuery": "node",
+          "results": [
+            "node:1",
+            "node:2"
+          ],
+          "staleDropped": 1
+        },
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
       }
     ]
   },
@@ -137,7 +389,11 @@
     "difficulty": "Medium",
     "status": "published",
     "collectionId": "general",
-    "companies": ["meta", "amazon", "uber"],
+    "companies": [
+      "meta",
+      "amazon",
+      "uber"
+    ],
     "patternTag": "Closure & Scope",
     "patternExplanation": "Using function-scoped `var` inside loops or capturing a single mutated context object across closures causes every deferred callback to read the final iteration's state.",
     "estimatedMinutes": 10,
@@ -156,42 +412,119 @@
     "skeletonHint": "Look at what `runJob` closes over: `var i` is shared across all loop iterations, and `jobContext` is mutated in-place on every iteration.",
     "traceTable": {
       "inputLabel": "jobs = [{id: 'email', priority: 'high', retries: 3}, {id: 'sync', retries: 0}]",
-      "columns": ["slot", "captured id", "priority", "retries", "output"],
+      "columns": [
+        "slot",
+        "captured id",
+        "priority",
+        "retries",
+        "output"
+      ],
       "rows": [
-        { "slot": 0, "captured id": "'email'", "priority": "'high'", "retries": 3, "output": "'[slot:0] email (p:high, retries:3)'" },
-        { "slot": 1, "captured id": "'sync'", "priority": "'normal'", "retries": 0, "output": "'[slot:1] sync (p:normal, retries:0)'" }
+        {
+          "slot": 0,
+          "captured id": "'email'",
+          "priority": "'high'",
+          "retries": 3,
+          "output": "'[slot:0] email (p:high, retries:3)'"
+        },
+        {
+          "slot": 1,
+          "captured id": "'sync'",
+          "priority": "'normal'",
+          "retries": 0,
+          "output": "'[slot:1] sync (p:normal, retries:0)'"
+        }
       ]
     },
     "tests": [
       {
         "label": "Two distinct jobs with custom priorities",
-        "input": [[{ "id": "email", "priority": "high", "retries": 3 }, { "id": "sync", "priority": "low", "retries": 0 }]],
-        "expected": ["[slot:0] email (p:high, retries:3)", "[slot:1] sync (p:low, retries:0)"]
+        "input": [
+          [
+            {
+              "id": "email",
+              "priority": "high",
+              "retries": 3
+            },
+            {
+              "id": "sync",
+              "priority": "low",
+              "retries": 0
+            }
+          ]
+        ],
+        "expected": [
+          "[slot:0] email (p:high, retries:3)",
+          "[slot:1] sync (p:low, retries:0)"
+        ]
       },
       {
         "label": "Defaults applied when priority or retries omitted",
-        "input": [[{ "id": "billing" }, { "id": "cleanup", "priority": "low" }]],
-        "expected": ["[slot:0] billing (p:normal, retries:1)", "[slot:1] cleanup (p:low, retries:1)"]
+        "input": [
+          [
+            {
+              "id": "billing"
+            },
+            {
+              "id": "cleanup",
+              "priority": "low"
+            }
+          ]
+        ],
+        "expected": [
+          "[slot:0] billing (p:normal, retries:1)",
+          "[slot:1] cleanup (p:low, retries:1)"
+        ]
       },
       {
         "label": "Empty job batch",
-        "input": [[]],
+        "input": [
+          []
+        ],
         "expected": []
       },
       {
         "label": "Single job preserves slot 0",
-        "input": [[{ "id": "solo", "priority": "critical", "retries": 5 }]],
-        "expected": ["[slot:0] solo (p:critical, retries:5)"],
+        "input": [
+          [
+            {
+              "id": "solo",
+              "priority": "critical",
+              "retries": 5
+            }
+          ]
+        ],
+        "expected": [
+          "[slot:0] solo (p:critical, retries:5)"
+        ],
         "hidden": true
       },
       {
         "label": "Four jobs keep independent snapshots",
-        "input": [[
-          { "id": "j1", "priority": "high", "retries": 2 },
-          { "id": "j2", "priority": "normal", "retries": 0 },
-          { "id": "j3", "priority": "low", "retries": 4 },
-          { "id": "j4", "priority": "high", "retries": 1 }
-        ]],
+        "input": [
+          [
+            {
+              "id": "j1",
+              "priority": "high",
+              "retries": 2
+            },
+            {
+              "id": "j2",
+              "priority": "normal",
+              "retries": 0
+            },
+            {
+              "id": "j3",
+              "priority": "low",
+              "retries": 4
+            },
+            {
+              "id": "j4",
+              "priority": "high",
+              "retries": 1
+            }
+          ]
+        ],
         "expected": [
           "[slot:0] j1 (p:high, retries:2)",
           "[slot:1] j2 (p:normal, retries:0)",
@@ -199,6 +532,23 @@
           "[slot:3] j4 (p:high, retries:1)"
         ],
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
       }
     ]
   },
@@ -210,7 +560,11 @@
     "difficulty": "Easy",
     "status": "published",
     "collectionId": "general",
-    "companies": ["stripe", "amazon", "airbnb"],
+    "companies": [
+      "stripe",
+      "amazon",
+      "airbnb"
+    ],
     "patternTag": "State Mutation",
     "patternExplanation": "Shallow-copying an array of objects (`[...items]`) only copies object references. Mutating fields on elements inside the copy corrupts both the caller's original data and subsequent calculations.",
     "estimatedMinutes": 10,
@@ -230,27 +584,63 @@
     "skeletonHint": "`[...items]` only copies the outer array, so `item.price = ...` mutates the objects inside `cart` itself. Compute the discounted price without mutating `item`, or clone each item object.",
     "traceTable": {
       "inputLabel": "cart = [{sku:'A', category:'tech', price:100, qty:1}], coupons = [{code:'SAVE10', category:'all', percentOff:10}, {code:'TECH20', category:'tech', percentOff:20}]",
-      "columns": ["coupon", "item.price used", "scenario total", "cart[0].price after"],
+      "columns": [
+        "coupon",
+        "item.price used",
+        "scenario total",
+        "cart[0].price after"
+      ],
       "rows": [
-        { "coupon": "SAVE10", "item.price used": 100, "scenario total": 90, "cart[0].price after": 100 },
-        { "coupon": "TECH20", "item.price used": 100, "scenario total": 80, "cart[0].price after": 100 }
+        {
+          "coupon": "SAVE10",
+          "item.price used": 100,
+          "scenario total": 90,
+          "cart[0].price after": 100
+        },
+        {
+          "coupon": "TECH20",
+          "item.price used": 100,
+          "scenario total": 80,
+          "cart[0].price after": 100
+        }
       ]
     },
     "tests": [
       {
         "label": "Multiple overlapping coupons do not compound",
         "input": [
-          [{ "sku": "LAPTOP", "category": "tech", "price": 100, "qty": 1 }],
           [
-            { "code": "SAVE10", "category": "all", "percentOff": 10 },
-            { "code": "TECH20", "category": "tech", "percentOff": 20 }
+            {
+              "sku": "LAPTOP",
+              "category": "tech",
+              "price": 100,
+              "qty": 1
+            }
+          ],
+          [
+            {
+              "code": "SAVE10",
+              "category": "all",
+              "percentOff": 10
+            },
+            {
+              "code": "TECH20",
+              "category": "tech",
+              "percentOff": 20
+            }
           ]
         ],
         "expected": {
           "originalTotal": 100,
           "scenarios": [
-            { "code": "SAVE10", "total": 90 },
-            { "code": "TECH20", "total": 80 }
+            {
+              "code": "SAVE10",
+              "total": 90
+            },
+            {
+              "code": "TECH20",
+              "total": 80
+            }
           ]
         }
       },
@@ -258,44 +648,118 @@
         "label": "Mixed categories with quantities",
         "input": [
           [
-            { "sku": "BOOK1", "category": "books", "price": 20, "qty": 2 },
-            { "sku": "MUG", "category": "home", "price": 15, "qty": 1 }
+            {
+              "sku": "BOOK1",
+              "category": "books",
+              "price": 20,
+              "qty": 2
+            },
+            {
+              "sku": "MUG",
+              "category": "home",
+              "price": 15,
+              "qty": 1
+            }
           ],
           [
-            { "code": "READ50", "category": "books", "percentOff": 50 },
-            { "code": "VIP10", "category": "all", "percentOff": 10 }
+            {
+              "code": "READ50",
+              "category": "books",
+              "percentOff": 50
+            },
+            {
+              "code": "VIP10",
+              "category": "all",
+              "percentOff": 10
+            }
           ]
         ],
         "expected": {
           "originalTotal": 55,
           "scenarios": [
-            { "code": "READ50", "total": 35 },
-            { "code": "VIP10", "total": 49.5 }
+            {
+              "code": "READ50",
+              "total": 35
+            },
+            {
+              "code": "VIP10",
+              "total": 49.5
+            }
           ]
         }
       },
       {
         "label": "Empty cart",
-        "input": [[], [{ "code": "ANY", "category": "all", "percentOff": 25 }]],
-        "expected": { "originalTotal": 0, "scenarios": [] }
+        "input": [
+          [],
+          [
+            {
+              "code": "ANY",
+              "category": "all",
+              "percentOff": 25
+            }
+          ]
+        ],
+        "expected": {
+          "originalTotal": 0,
+          "scenarios": []
+        }
       },
       {
         "label": "Coupon targeting non-matching category leaves total unchanged",
         "input": [
-          [{ "sku": "SHIRT", "category": "apparel", "price": 50, "qty": 2 }],
           [
-            { "code": "TECH30", "category": "tech", "percentOff": 30 },
-            { "code": "APPAREL15", "category": "apparel", "percentOff": 15 }
+            {
+              "sku": "SHIRT",
+              "category": "apparel",
+              "price": 50,
+              "qty": 2
+            }
+          ],
+          [
+            {
+              "code": "TECH30",
+              "category": "tech",
+              "percentOff": 30
+            },
+            {
+              "code": "APPAREL15",
+              "category": "apparel",
+              "percentOff": 15
+            }
           ]
         ],
         "expected": {
           "originalTotal": 100,
           "scenarios": [
-            { "code": "TECH30", "total": 100 },
-            { "code": "APPAREL15", "total": 85 }
+            {
+              "code": "TECH30",
+              "total": 100
+            },
+            {
+              "code": "APPAREL15",
+              "total": 85
+            }
           ]
         },
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "1y"
       }
     ]
   },
@@ -307,7 +771,11 @@
     "difficulty": "Hard",
     "status": "published",
     "collectionId": "general",
-    "companies": ["google", "meta", "microsoft"],
+    "companies": [
+      "google",
+      "meta",
+      "microsoft"
+    ],
     "patternTag": "Prototype Safety",
     "patternExplanation": "Recursive object merges in JS must reject dangerous prototype keys (`__proto__`, `constructor`, `prototype`), check own properties (`Object.hasOwn`), and distinguish `undefined` from valid falsy values (`false`, `0`, `\"\"`).",
     "estimatedMinutes": 15,
@@ -327,28 +795,72 @@
     "skeletonHint": "Check two places: (1) block `'__proto__'`, `'constructor'`, and `'prototype'` using `Object.keys()` + a `Set`, and (2) replace `sourceVal || targetVal` with an explicit `sourceVal !== undefined` check.",
     "traceTable": {
       "inputLabel": "defaults = { darkMode: true, retries: 3 }, overrides = { darkMode: false, retries: 0 }",
-      "columns": ["key", "sourceVal", "sourceVal !== undefined", "merged[key]"],
+      "columns": [
+        "key",
+        "sourceVal",
+        "sourceVal !== undefined",
+        "merged[key]"
+      ],
       "rows": [
-        { "key": "darkMode", "sourceVal": "false", "sourceVal !== undefined": "true", "merged[key]": "false" },
-        { "key": "retries", "sourceVal": "0", "sourceVal !== undefined": "true", "merged[key]": "0" }
+        {
+          "key": "darkMode",
+          "sourceVal": "false",
+          "sourceVal !== undefined": "true",
+          "merged[key]": "false"
+        },
+        {
+          "key": "retries",
+          "sourceVal": "0",
+          "sourceVal !== undefined": "true",
+          "merged[key]": "0"
+        }
       ]
     },
     "tests": [
       {
         "label": "Falsy overrides (false, 0, empty string) win over defaults",
         "input": [
-          { "darkMode": true, "maxRetries": 5, "bannerText": "Welcome" },
-          { "darkMode": false, "maxRetries": 0, "bannerText": "" }
+          {
+            "darkMode": true,
+            "maxRetries": 5,
+            "bannerText": "Welcome"
+          },
+          {
+            "darkMode": false,
+            "maxRetries": 0,
+            "bannerText": ""
+          }
         ],
-        "expected": { "darkMode": false, "maxRetries": 0, "bannerText": "" }
+        "expected": {
+          "darkMode": false,
+          "maxRetries": 0,
+          "bannerText": ""
+        }
       },
       {
         "label": "Nested object merge preserves sibling defaults and falsy leaves",
         "input": [
-          { "billing": { "enabled": true, "taxRate": 0.1, "currency": "USD" } },
-          { "billing": { "enabled": false, "taxRate": 0 } }
+          {
+            "billing": {
+              "enabled": true,
+              "taxRate": 0.1,
+              "currency": "USD"
+            }
+          },
+          {
+            "billing": {
+              "enabled": false,
+              "taxRate": 0
+            }
+          }
         ],
-        "expected": { "billing": { "enabled": false, "taxRate": 0, "currency": "USD" } }
+        "expected": {
+          "billing": {
+            "enabled": false,
+            "taxRate": 0,
+            "currency": "USD"
+          }
+        }
       },
       {
         "label": "Blocks __proto__ and constructor keys safely",
@@ -357,15 +869,33 @@
           "JSON.parse('{\"__proto__\":{\"polluted\":true},\"constructor\":{\"bad\":1},\"beta\":true}')"
         ],
         "isEval": true,
-        "expected": { "darkMode": true, "beta": true }
+        "expected": {
+          "darkMode": true,
+          "beta": true
+        }
       },
       {
         "label": "Arrays replace rather than merge",
         "input": [
-          { "regions": ["us-east", "eu-west"], "enabled": true },
-          { "regions": ["ap-south"] }
+          {
+            "regions": [
+              "us-east",
+              "eu-west"
+            ],
+            "enabled": true
+          },
+          {
+            "regions": [
+              "ap-south"
+            ]
+          }
         ],
-        "expected": { "regions": ["ap-south"], "enabled": true },
+        "expected": {
+          "regions": [
+            "ap-south"
+          ],
+          "enabled": true
+        },
         "hidden": true
       },
       {
@@ -375,8 +905,28 @@
           "{ webhookUrl: null, timeoutMs: undefined }"
         ],
         "isEval": true,
-        "expected": { "webhookUrl": null, "timeoutMs": 3000 },
+        "expected": {
+          "webhookUrl": null,
+          "timeoutMs": 3000
+        },
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
       }
     ]
   }

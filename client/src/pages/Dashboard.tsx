@@ -243,18 +243,29 @@ export const Dashboard = (): React.JSX.Element => {
             Asked at FAANG &amp; Top Tech
           </h2>
           <div className="h-px bg-line flex-1 mx-3 min-w-4" />
-          <span className="text-xs text-foreground-muted shrink-0">
-            Company tracks
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/companies')}
+            className="text-xs font-medium text-accent hover:underline shrink-0 cursor-pointer"
+          >
+            Company Playbooks →
+          </button>
         </div>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {GLOBAL_COMPANIES.map((company) => {
             const count = companyCounts[company.slug] ?? 0
+            const hasPlaybook = ['meta', 'google', 'amazon', 'stripe', 'apple', 'microsoft', 'netflix', 'airbnb'].includes(company.slug)
             return (
               <button
                 type="button"
                 key={company.slug}
-                onClick={() => navigate(`/problems?company=${encodeURIComponent(company.slug)}`)}
+                onClick={() =>
+                  navigate(
+                    hasPlaybook
+                      ? `/companies/${encodeURIComponent(company.slug)}`
+                      : `/problems?company=${encodeURIComponent(company.slug)}`,
+                  )
+                }
                 className="w-full text-left rounded-lg border border-line bg-panel hover:border-line-strong hover:bg-surface-elevated transition-colors p-3.5 group/company cursor-pointer flex flex-col justify-between"
                 style={{ borderTopColor: `${company.accentColor}88`, borderTopWidth: '2px' }}
               >

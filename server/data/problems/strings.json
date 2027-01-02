@@ -1689,7 +1689,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "strings-remove-newlines",
@@ -2116,7 +2128,14 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "strings-split-csv-line",
@@ -2267,7 +2286,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "strings-count-word-occurrences",
@@ -2717,7 +2758,14 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "strings-censor-bad-words",

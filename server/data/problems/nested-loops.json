@@ -142,7 +142,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "nested-loops-2",
@@ -521,7 +533,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "nested-loops-5",
@@ -638,7 +667,19 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "nested-loops-6",
@@ -770,7 +811,24 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space)."
+    "complexityExplanation": "Traverses all m rows by n columns once (O(m * n) time) and allocates a 2D structure proportional to m x n cells (O(m * n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "nested-loops-7",
@@ -891,7 +949,24 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "nested-loops-8",

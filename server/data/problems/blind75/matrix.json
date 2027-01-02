@@ -167,7 +167,44 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Shrinking four boundary pointers visits each of the m * n elements once using O(1) auxiliary space beyond the output."
+    "complexityExplanation": "Shrinking four boundary pointers visits each of the m * n elements once using O(1) auxiliary space beyond the output.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "set-matrix-zeroes",
@@ -344,7 +381,39 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Using the first row and column as in-place marker flags zeroes the matrix in O(m * n) time and O(1) extra space."
+    "complexityExplanation": "Using the first row and column as in-place marker flags zeroes the matrix in O(m * n) time and O(1) extra space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "search-a-2d-matrix",
@@ -474,7 +543,39 @@
     ],
     "optimalTimeComplexity": "O(log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Treating the sorted m x n matrix as a flat sorted array allows binary search in O(log(m * n)) time and O(1) space."
+    "complexityExplanation": "Treating the sorted m x n matrix as a flat sorted array allows binary search in O(log(m * n)) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "word-search",
@@ -621,7 +722,49 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "DFS backtracking explores paths from each cell (worst-case exponential in word length L) with O(L) recursion stack space."
+    "complexityExplanation": "DFS backtracking explores paths from each cell (worst-case exponential in word length L) with O(L) recursion stack space.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "word-search-ii",
@@ -761,7 +904,44 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A Trie prunes invalid prefixes during grid DFS, storing all dictionary characters in the Trie."
+    "complexityExplanation": "A Trie prunes invalid prefixes during grid DFS, storing all dictionary characters in the Trie.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "rotate-image",
@@ -920,6 +1100,38 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Transposing and reversing each row visits all n^2 cells once and rotates the n x n matrix completely in-place."
+    "complexityExplanation": "Transposing and reversing each row visits all n^2 cells once and rotates the n x n matrix completely in-place.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   }
 ]

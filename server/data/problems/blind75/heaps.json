@@ -108,7 +108,49 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Bucket sort by frequency finds the top k elements in O(n) time and O(n) space (or O(n log k) with a min-heap)."
+    "complexityExplanation": "Bucket sort by frequency finds the top k elements in O(n) time and O(n) space (or O(n log k) with a min-heap).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "find-median-from-data-stream",
@@ -259,7 +301,49 @@
     ],
     "optimalTimeComplexity": "O(log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Two balanced heaps support O(log n) insertion and O(1) median lookup while storing all n elements."
+    "complexityExplanation": "Two balanced heaps support O(log n) insertion and O(1) median lookup while storing all n elements.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "kth-largest-element-in-an-array",
@@ -394,7 +478,44 @@
     ],
     "optimalTimeComplexity": "O(n log k)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Maintaining a min-heap of size k takes O(n log k) time (QuickSelect achieves O(n) average time)."
+    "complexityExplanation": "Maintaining a min-heap of size k takes O(n log k) time (QuickSelect achieves O(n) average time).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "top-k-frequent-words",
@@ -525,7 +646,34 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Counting frequencies takes O(n) and sorting unique words by frequency/lexicographical order takes O(n log n) time and O(n) space."
+    "complexityExplanation": "Counting frequencies takes O(n) and sorting unique words by frequency/lexicographical order takes O(n log n) time and O(n) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "task-scheduler",
@@ -640,6 +788,38 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Counting the 26 task frequencies and applying the idle-slot formula runs in O(n) time and O(1) fixed-alphabet space."
+    "complexityExplanation": "Counting the 26 task frequencies and applying the idle-slot formula runs in O(n) time and O(1) fixed-alphabet space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   }
 ]

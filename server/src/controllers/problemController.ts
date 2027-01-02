@@ -3,6 +3,7 @@ import { catchAsync } from '../middleware/catchAsync'
 import { NotFoundError } from '../middleware/AppError'
 import * as problemService from '../services/problemService'
 import * as patternRoadmapService from '../services/patternRoadmapService'
+import * as companyPlaybookService from '../services/companyPlaybookService'
 import { getStudyPlans } from '../services/studyPlanService'
 import { success, paginated } from '../utils/apiResponse'
 import { param } from '../utils/param'
@@ -43,6 +44,32 @@ export const collectionCounts = catchAsync(async (_req: Request, res: Response) 
 
 export const companyCounts = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await problemService.getCompanyCounts()))
+})
+
+export const companyPlaybooks = catchAsync(async (_req: Request, res: Response) => {
+  res.json(success(await companyPlaybookService.getCompanyPlaybooks()))
+})
+
+export const companyPlaybookBySlug = catchAsync(async (req: Request, res: Response) => {
+  const slug = param(req, 'slug')
+  const recency = typeof req.query.recency === 'string' ? req.query.recency.trim() : undefined
+  const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty.trim() : undefined
+  const rawMinFreq = typeof req.query.minFrequency === 'string' ? Number.parseInt(req.query.minFrequency, 10) : undefined
+  const minFrequency = rawMinFreq && Number.isFinite(rawMinFreq) && rawMinFreq >= 1 && rawMinFreq <= 5
+    ? rawMinFreq
+    : undefined
+  const sort = req.query.sort === 'recency' ? 'recency' : 'frequency'
+
+  const playbook = await companyPlaybookService.getCompanyPlaybookBySlug(slug, {
+    recency,
+    difficulty,
+    minFrequency,
+    sort,
+  })
+  if (!playbook) {
+    throw new NotFoundError('Company playbook not found')
+  }
+  res.json(success(playbook))
 })
 
 export const studyPlans = catchAsync(async (_req: Request, res: Response) => {

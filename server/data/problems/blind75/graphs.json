@@ -99,7 +99,44 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Topological sort (Kahn BFS or DFS) visits each course vertex V and prerequisite edge E once, storing the adjacency list."
+    "complexityExplanation": "Topological sort (Kahn BFS or DFS) visits each course vertex V and prerequisite edge E once, storing the adjacency list.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "number-of-islands",
@@ -227,7 +264,44 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "DFS/BFS visits each cell of the m x n grid at most once; worst-case recursion/queue holds O(m * n) cells."
+    "complexityExplanation": "DFS/BFS visits each cell of the m x n grid at most once; worst-case recursion/queue holds O(m * n) cells.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "alien-dictionary",
@@ -315,7 +389,39 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Building the character precedence graph and running topological sort scales linearly with unique characters V and edges E."
+    "complexityExplanation": "Building the character precedence graph and running topological sort scales linearly with unique characters V and edges E.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "graph-valid-tree",
@@ -421,7 +527,29 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "DFS/BFS or Union-Find checks connectivity and acyclicity across all V vertices and E edges."
+    "complexityExplanation": "DFS/BFS or Union-Find checks connectivity and acyclicity across all V vertices and E edges.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "number-of-connected-components-in-an-undirected-graph",
@@ -536,7 +664,29 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Traversing the adjacency list (or Union-Find) visits every node and edge once in O(V + E) time and space."
+    "complexityExplanation": "Traversing the adjacency list (or Union-Find) visits every node and edge once in O(V + E) time and space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "pacific-atlantic-water-flow",
@@ -709,7 +859,29 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "Reverse DFS/BFS from both ocean borders visits each cell at most twice, with two O(m * n) visited matrices."
+    "complexityExplanation": "Reverse DFS/BFS from both ocean borders visits each cell at most twice, with two O(m * n) visited matrices.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "clone-graph",
@@ -796,7 +968,39 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "DFS/BFS with a visited Hash Map clones each node V and reconnects each edge E once."
+    "complexityExplanation": "DFS/BFS with a visited Hash Map clones each node V and reconnects each edge E once.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "course-schedule-ii",
@@ -907,6 +1111,43 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(V + E)",
-    "complexityExplanation": "Kahn's algorithm processes each vertex and directed edge once while storing the adjacency list and in-degree counts."
+    "complexityExplanation": "Kahn's algorithm processes each vertex and directed edge once while storing the adjacency list and in-degree counts.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   }
 ]

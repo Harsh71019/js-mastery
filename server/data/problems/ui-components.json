@@ -6,7 +6,12 @@
     "category": "ui-components",
     "difficulty": "Medium",
     "collectionId": "faang-frontend-ui",
-    "companies": ["meta", "google", "amazon", "airbnb"],
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "airbnb"
+    ],
     "patternTag": "Combobox & Keyboard Nav",
     "patternExplanation": "Combine controlled input filtering, ARIA combobox/listbox roles, and roving activeIndex state for ArrowDown/ArrowUp/Enter/Escape keyboard navigation.",
     "estimatedMinutes": 25,
@@ -40,6 +45,28 @@
         "label": "Closes dropdown and updates aria-expanded on Escape",
         "testCode": "const input = document.getElementById('ac-input');\nconst list = document.getElementById('ac-list');\ninput.value = 't';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\ninput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));\nif (!list.hidden) throw new Error('Expected #ac-list to be hidden after Escape');\nif (input.getAttribute('aria-expanded') !== 'false') throw new Error('Expected aria-expanded=\"false\"');"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -49,7 +76,12 @@
     "category": "ui-components",
     "difficulty": "Easy",
     "collectionId": "faang-frontend-ui",
-    "companies": ["google", "stripe", "airbnb", "uber"],
+    "companies": [
+      "google",
+      "stripe",
+      "airbnb",
+      "uber"
+    ],
     "patternTag": "Debounce & Async State",
     "patternExplanation": "Delay expensive search work with a resettable timer so rapid keystrokes coalesce into a single query, preventing redundant network requests and UI thrashing.",
     "estimatedMinutes": 20,
@@ -78,6 +110,28 @@
         "label": "Coalesces rapid keystrokes into a single debounced search after 250ms",
         "testCode": "const input = document.getElementById('search-input');\nconst keystrokeEl = document.getElementById('keystroke-count');\nconst searchEl = document.getElementById('search-count');\nfor (const val of ['w', 'we', 'web']) {\n  input.value = val;\n  input.dispatchEvent(new Event('input', { bubbles: true }));\n}\nif (Number(keystrokeEl.textContent) !== 3) throw new Error('Expected 3 keystrokes');\nif (Number(searchEl.textContent) !== 0) throw new Error('Search should not fire synchronously before debounce delay');\nawait new Promise((r) => setTimeout(r, 320));\nif (Number(searchEl.textContent) !== 1) throw new Error('Expected exactly 1 debounced search, got ' + searchEl.textContent);\nconst results = Array.from(document.querySelectorAll('#search-results li')).map((li) => li.textContent);\nif (results.length !== 1 || !results[0].includes('Web Workers')) {\n  throw new Error('Expected filtered Web Workers result, got ' + JSON.stringify(results));\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -87,7 +141,12 @@
     "category": "ui-components",
     "difficulty": "Easy",
     "collectionId": "faang-frontend-ui",
-    "companies": ["meta", "microsoft", "apple", "airbnb"],
+    "companies": [
+      "meta",
+      "microsoft",
+      "apple",
+      "airbnb"
+    ],
     "patternTag": "ARIA Tabs & Roving Tabindex",
     "patternExplanation": "Implement WAI-ARIA Tabs with role=\"tablist\"/\"tab\"/\"tabpanel\", synchronized aria-selected + hidden states, and roving tabindex controlled by ArrowLeft/ArrowRight/Home/End.",
     "estimatedMinutes": 20,
@@ -115,6 +174,28 @@
         "label": "ArrowRight and ArrowLeft cycle tabs with wrap-around",
         "testCode": "const htmlTab = document.getElementById('tab-html');\nconst jsTab = document.getElementById('tab-js');\nhtmlTab.click();\nhtmlTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));\nif (jsTab.getAttribute('aria-selected') !== 'true') throw new Error('Expected ArrowLeft from first tab to wrap to last tab');\njsTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));\nif (htmlTab.getAttribute('aria-selected') !== 'true') throw new Error('Expected Home key to return to first tab');"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -124,7 +205,12 @@
     "category": "ui-components",
     "difficulty": "Easy",
     "collectionId": "faang-frontend-ui",
-    "companies": ["amazon", "airbnb", "uber", "netflix"],
+    "companies": [
+      "amazon",
+      "airbnb",
+      "uber",
+      "netflix"
+    ],
     "patternTag": "Hover Preview vs Committed State",
     "patternExplanation": "Separate transient hover preview state from committed rating state so hovering previews 1..N stars and leaving restores the committed selection cleanly.",
     "estimatedMinutes": 15,
@@ -153,6 +239,28 @@
         "label": "Hover previews stars without changing committed rating, and Reset clears to 0",
         "testCode": "const group = document.getElementById('star-group');\nconst stars = document.querySelectorAll('.star');\nstars[1].click();\nstars[4].dispatchEvent(new MouseEvent('mouseenter'));\nif (document.querySelectorAll('.star.filled').length !== 5) throw new Error('Expected 5 filled stars on hover preview');\ngroup.dispatchEvent(new MouseEvent('mouseleave'));\nif (document.querySelectorAll('.star.filled').length !== 2) throw new Error('Expected 2 filled stars after mouseleave');\ndocument.getElementById('rating-reset').click();\nif (document.querySelectorAll('.star.filled').length !== 0) throw new Error('Expected 0 filled stars after reset');"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -162,7 +270,12 @@
     "category": "ui-components",
     "difficulty": "Medium",
     "collectionId": "faang-frontend-ui",
-    "companies": ["google", "meta", "stripe", "apple"],
+    "companies": [
+      "google",
+      "meta",
+      "stripe",
+      "apple"
+    ],
     "patternTag": "Focus Trap & Dialog A11y",
     "patternExplanation": "Trap Tab / Shift+Tab cycling between the first and last focusable descendants inside role=\"dialog\" aria-modal=\"true\", close on Escape or backdrop click, and restore focus to the opener.",
     "estimatedMinutes": 25,
@@ -195,6 +308,28 @@
         "label": "Closes on Escape and restores focus to trigger button",
         "testCode": "const openBtn = document.getElementById('open-modal-btn');\nconst backdrop = document.getElementById('modal-backdrop');\ndocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));\nif (!backdrop.hidden) throw new Error('Expected Escape to hide modal');\nif (document.activeElement !== openBtn) throw new Error('Expected focus to restore to #open-modal-btn');"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -204,7 +339,12 @@
     "category": "ui-components",
     "difficulty": "Medium",
     "collectionId": "faang-frontend-ui",
-    "companies": ["google", "apple", "meta", "microsoft"],
+    "companies": [
+      "google",
+      "apple",
+      "meta",
+      "microsoft"
+    ],
     "patternTag": "Two-Stack History (Past / Future)",
     "patternExplanation": "Maintain immutable past, present, and future stacks: new edits push present onto past and clear future; undo pops past and pushes present onto future; redo pops future.",
     "estimatedMinutes": 20,
@@ -233,6 +373,28 @@
         "label": "Clears redo stack when a new edit occurs after Undo",
         "testCode": "const input = document.getElementById('editor-input');\nconst undoBtn = document.getElementById('undo-btn');\nconst redoBtn = document.getElementById('redo-btn');\nundoBtn.click();\nif (redoBtn.disabled) throw new Error('Expected Redo button enabled after Undo');\ninput.value = 'Hello FAANG';\ninput.dispatchEvent(new Event('input', { bubbles: true }));\nif (!redoBtn.disabled) throw new Error('Expected Redo button disabled after branching edit');"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -242,7 +404,12 @@
     "category": "ui-components",
     "difficulty": "Hard",
     "collectionId": "faang-frontend-ui",
-    "companies": ["meta", "google", "netflix", "uber"],
+    "companies": [
+      "meta",
+      "google",
+      "netflix",
+      "uber"
+    ],
     "patternTag": "Windowed DOM Virtualization",
     "patternExplanation": "Size a spacer element to totalItems * rowHeight, compute visible [startIndex, endIndex] from scrollTop on scroll, and translate only the visible slice into view to keep DOM node count O(viewport).",
     "estimatedMinutes": 30,
@@ -270,6 +437,28 @@
         "id": "scroll-updates-window",
         "label": "Updates rendered slice when scrolling deep into the list",
         "testCode": "const viewport = document.getElementById('vlist-viewport');\nviewport.scrollTop = 40000;\nviewport.dispatchEvent(new Event('scroll'));\nconst indices = Array.from(document.querySelectorAll('.vrow')).map((el) => Number(el.dataset.index));\nif (!indices.includes(1000)) throw new Error('Expected row index 1000 to be mounted at scrollTop=40000, got ' + JSON.stringify(indices));"
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
       }
     ]
   }

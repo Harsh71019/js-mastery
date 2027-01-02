@@ -1,5 +1,12 @@
 import { z } from 'zod'
 import { Difficulty, ProblemType, ProblemStatus } from '../../constants'
+import { COMPANY_RECENCY_VALUES } from '../../utils/companyStats'
+
+export const CompanyStatSchema = z.object({
+  slug:      z.string().trim().min(1).max(64),
+  frequency: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  recency:   z.enum(COMPANY_RECENCY_VALUES),
+})
 
 const TestCaseSchema = z.object({
   input:            z.unknown(),
@@ -60,6 +67,7 @@ const BaseProblemSchema = z.object({
   status:             z.enum([ProblemStatus.Draft, ProblemStatus.Published]).optional(),
   collectionId:       z.string().optional(),
   companies:          z.array(z.string().min(1)).optional(),
+  companyStats:       z.array(CompanyStatSchema).optional(),
 })
 
 export const CreateProblemSchema = BaseProblemSchema.extend({
@@ -136,6 +144,9 @@ export const ProblemListQuerySchema = z.object({
   patternTag: filterValue,
   collectionId: filterValue,
   company: filterValue,
+  recency: z.enum(['30d', '3m', '6m', '1y', 'all']).optional(),
+  minFrequency: z.string().regex(/^[1-5]$/).optional(),
+  sort: z.enum(['default', 'frequency', 'recency']).optional(),
   studyListId: filterValue,
   status: z.enum(['all', 'solved', 'unsolved']).optional(),
 })

@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { CheckCircle2, Circle, X } from 'lucide-react'
 import { format } from 'date-fns'
 import type { ProblemSummary } from '@/types/problem'
-import { DifficultyBadge, CategoryBadge, TypeBadge, CompanyBadge } from '@/components/ui/Badge'
+import { DifficultyBadge, CategoryBadge, TypeBadge, CompanyBadge, FrequencyBadge, RecencyBadge } from '@/components/ui/Badge'
 import { BookmarkListButton } from '@/components/problems/BookmarkListButton'
 import { CATEGORIES } from '@/data/categories'
 
@@ -13,6 +13,7 @@ interface ProblemTableProps {
   readonly isLoading?: boolean
   readonly error?: string | null
   readonly startIndex?: number
+  readonly activeCompany?: string
   readonly onRemoveFromList?: (problemId: string) => void
 }
 
@@ -59,6 +60,7 @@ const ProblemCard = memo(({
   displayIndex,
   isSolved,
   solvedAt,
+  activeCompany,
   navigate,
   onRemoveFromList,
 }: {
@@ -66,9 +68,14 @@ const ProblemCard = memo(({
   displayIndex: number
   isSolved: boolean
   solvedAt?: string
+  activeCompany?: string
   navigate: ReturnType<typeof useNavigate>
   onRemoveFromList?: (problemId: string) => void
-}) => (
+}) => {
+  const activeCompanyStat = activeCompany
+    ? problem.companyStats?.find((s) => s.slug === activeCompany)
+    : undefined
+  return (
   <Link
     to={`/problem/${problem.id}`}
     className="p-3.5 border-b border-line hover:bg-surface-elevated transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent flex flex-col gap-2 group select-none"
@@ -135,6 +142,12 @@ const ProblemCard = memo(({
     </div>
 
     <div className="flex items-center gap-2 flex-wrap pl-0 sm:pl-6 text-xs">
+      {activeCompanyStat && (
+        <>
+          <FrequencyBadge frequency={activeCompanyStat.frequency} />
+          <RecencyBadge recency={activeCompanyStat.recency} />
+        </>
+      )}
       <CategoryBadge
         label={getCategoryTitle(problem.category)}
         color={getCategoryColor(problem.category)}
@@ -168,13 +181,15 @@ const ProblemCard = memo(({
       </div>
     )}
   </Link>
-))
+  )
+})
 
 const ProblemRow = memo(({ 
   problem, 
   displayIndex, 
   isSolved, 
   solvedAt, 
+  activeCompany,
   navigate,
   onRemoveFromList,
 }: { 
@@ -182,9 +197,14 @@ const ProblemRow = memo(({
   displayIndex: number, 
   isSolved: boolean, 
   solvedAt?: string, 
+  activeCompany?: string,
   navigate: ReturnType<typeof useNavigate>,
   onRemoveFromList?: (problemId: string) => void,
-}) => (
+}) => {
+  const activeCompanyStat = activeCompany
+    ? problem.companyStats?.find((s) => s.slug === activeCompany)
+    : undefined
+  return (
   <tr
     onClick={() => navigate(`/problem/${problem.id}`)}
     className="border-b border-line last:border-b-0 hover:bg-surface-elevated transition-colors cursor-pointer group"
@@ -199,6 +219,12 @@ const ProblemRow = memo(({
           </Link>
           {problem.type && problem.type !== 'coding' && (
             <TypeBadge type={problem.type} />
+          )}
+          {activeCompanyStat && (
+            <>
+              <FrequencyBadge frequency={activeCompanyStat.frequency} />
+              <RecencyBadge recency={activeCompanyStat.recency} />
+            </>
           )}
         </span>
         {problem.companies && problem.companies.length > 0 && (
@@ -280,7 +306,8 @@ const ProblemRow = memo(({
       )}
     </td>
   </tr>
-))
+  )
+})
 
 export const ProblemTable = memo(function ProblemTable({
   problems,
@@ -288,6 +315,7 @@ export const ProblemTable = memo(function ProblemTable({
   isLoading = false,
   error,
   startIndex = 0,
+  activeCompany,
   onRemoveFromList,
 }: ProblemTableProps): React.JSX.Element {
   const navigate = useNavigate()
@@ -364,6 +392,7 @@ export const ProblemTable = memo(function ProblemTable({
               displayIndex={startIndex + index + 1}
               isSolved={isSolved}
               solvedAt={solvedEntry?.solvedAt}
+              activeCompany={activeCompany}
               navigate={navigate}
               onRemoveFromList={onRemoveFromList}
             />

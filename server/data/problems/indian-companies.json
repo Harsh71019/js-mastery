@@ -7,7 +7,11 @@
     "difficulty": "Beginner",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["tcs", "wipro", "cognizant"],
+    "companies": [
+      "tcs",
+      "wipro",
+      "cognizant"
+    ],
     "functionName": "countVehicleTypes",
     "description": "An automobile factory builds only **two-wheelers** (2 wheels) and **four-wheelers** (4 wheels). Given the total number of vehicles `vehicles` and total number of wheels `wheels`, return `[twoWheelers, fourWheelers]`.\n\nReturn `null` if the inputs cannot produce a valid non-negative integer solution (for example, odd wheel count, fewer than `2 * vehicles` wheels, or more than `4 * vehicles` wheels).\n\n### Example\n\n**Input:** `vehicles = 200, wheels = 540`  \n**Output:** `[130, 70]`  \n*Explanation:* `130 + 70 = 200` vehicles and `130 * 2 + 70 * 4 = 540` wheels.",
     "whatShouldHappen": [
@@ -20,9 +24,19 @@
     "solution": "function countVehicleTypes(vehicles, wheels) {\n  if (vehicles < 0 || wheels < 2 * vehicles || wheels > 4 * vehicles || wheels % 2 !== 0) {\n    return null;\n  }\n  const fourWheelers = (wheels - 2 * vehicles) / 2;\n  const twoWheelers = vehicles - fourWheelers;\n  return [twoWheelers, fourWheelers];\n}",
     "traceTable": {
       "inputLabel": "vehicles = 200, wheels = 540",
-      "columns": ["check", "fourWheelers", "twoWheelers", "output"],
+      "columns": [
+        "check",
+        "fourWheelers",
+        "twoWheelers",
+        "output"
+      ],
       "rows": [
-        { "check": "even & in [400, 800]", "fourWheelers": 70, "twoWheelers": 130, "output": "[130, 70]" }
+        {
+          "check": "even & in [400, 800]",
+          "fourWheelers": 70,
+          "twoWheelers": 130,
+          "output": "[130, 70]"
+        }
       ]
     },
     "patternTag": "Linear Equation Solving",
@@ -32,12 +46,86 @@
     "optimalSpaceComplexity": "O(1)",
     "complexityExplanation": "Performs constant-time validation and arithmetic with no loops or extra memory.",
     "tests": [
-      { "input": [200, 540], "expected": [130, 70], "label": "classic TCS NQT case" },
-      { "input": [10, 20], "expected": [10, 0], "label": "all two-wheelers" },
-      { "input": [10, 40], "expected": [0, 10], "label": "all four-wheelers" },
-      { "input": [10, 25], "expected": null, "label": "odd wheel count", "hidden": true },
-      { "input": [10, 44], "expected": null, "label": "too many wheels", "hidden": true },
-      { "input": [0, 0], "expected": [0, 0], "label": "zero vehicles and wheels", "hidden": true }
+      {
+        "input": [
+          200,
+          540
+        ],
+        "expected": [
+          130,
+          70
+        ],
+        "label": "classic TCS NQT case"
+      },
+      {
+        "input": [
+          10,
+          20
+        ],
+        "expected": [
+          10,
+          0
+        ],
+        "label": "all two-wheelers"
+      },
+      {
+        "input": [
+          10,
+          40
+        ],
+        "expected": [
+          0,
+          10
+        ],
+        "label": "all four-wheelers"
+      },
+      {
+        "input": [
+          10,
+          25
+        ],
+        "expected": null,
+        "label": "odd wheel count",
+        "hidden": true
+      },
+      {
+        "input": [
+          10,
+          44
+        ],
+        "expected": null,
+        "label": "too many wheels",
+        "hidden": true
+      },
+      {
+        "input": [
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "label": "zero vehicles and wheels",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "tcs",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "cognizant",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -48,7 +136,12 @@
     "difficulty": "Beginner",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["tcs", "infosys", "wipro", "cognizant"],
+    "companies": [
+      "tcs",
+      "infosys",
+      "wipro",
+      "cognizant"
+    ],
     "functionName": "countStringStats",
     "description": "Given a string `text`, return an object `{ vowels, consonants, digits, spaces }` counting:\n\n- **vowels**: `a, e, i, o, u` (case-insensitive)\n- **consonants**: all other ASCII English letters (`a-z` / `A-Z`)\n- **digits**: `0-9`\n- **spaces**: `' '` space characters\n\nIgnore punctuation and symbols.\n\n### Example\n\n**Input:** `text = \"Hello World 123!\"`  \n**Output:** `{ vowels: 3, consonants: 7, digits: 3, spaces: 2 }`",
     "whatShouldHappen": [
@@ -61,13 +154,37 @@
     "solution": "function countStringStats(text) {\n  const stats = { vowels: 0, consonants: 0, digits: 0, spaces: 0 };\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i].toLowerCase();\n    if (ch === ' ') {\n      stats.spaces++;\n    } else if (ch >= '0' && ch <= '9') {\n      stats.digits++;\n    } else if (ch >= 'a' && ch <= 'z') {\n      if ('aeiou'.includes(ch)) stats.vowels++;\n      else stats.consonants++;\n    }\n  }\n  return stats;\n}",
     "traceTable": {
       "inputLabel": "text = \"A1 b!\"",
-      "columns": ["char", "bucket", "stats"],
+      "columns": [
+        "char",
+        "bucket",
+        "stats"
+      ],
       "rows": [
-        { "char": "A", "bucket": "vowel", "stats": "{v:1,c:0,d:0,s:0}" },
-        { "char": "1", "bucket": "digit", "stats": "{v:1,c:0,d:1,s:0}" },
-        { "char": " ", "bucket": "space", "stats": "{v:1,c:0,d:1,s:1}" },
-        { "char": "b", "bucket": "consonant", "stats": "{v:1,c:1,d:1,s:1}" },
-        { "char": "!", "bucket": "ignored", "stats": "{v:1,c:1,d:1,s:1}" }
+        {
+          "char": "A",
+          "bucket": "vowel",
+          "stats": "{v:1,c:0,d:0,s:0}"
+        },
+        {
+          "char": "1",
+          "bucket": "digit",
+          "stats": "{v:1,c:0,d:1,s:0}"
+        },
+        {
+          "char": " ",
+          "bucket": "space",
+          "stats": "{v:1,c:0,d:1,s:1}"
+        },
+        {
+          "char": "b",
+          "bucket": "consonant",
+          "stats": "{v:1,c:1,d:1,s:1}"
+        },
+        {
+          "char": "!",
+          "bucket": "ignored",
+          "stats": "{v:1,c:1,d:1,s:1}"
+        }
       ]
     },
     "patternTag": "Character Classification",
@@ -77,11 +194,90 @@
     "optimalSpaceComplexity": "O(1)",
     "complexityExplanation": "Inspects each character once and updates four scalar properties on the result object.",
     "tests": [
-      { "input": ["Hello World 123!"], "expected": { "vowels": 3, "consonants": 7, "digits": 3, "spaces": 2 }, "label": "mixed sentence" },
-      { "input": ["AEIOU"], "expected": { "vowels": 5, "consonants": 0, "digits": 0, "spaces": 0 }, "label": "uppercase vowels" },
-      { "input": ["!!!???"], "expected": { "vowels": 0, "consonants": 0, "digits": 0, "spaces": 0 }, "label": "only punctuation" },
-      { "input": [""], "expected": { "vowels": 0, "consonants": 0, "digits": 0, "spaces": 0 }, "label": "empty string", "hidden": true },
-      { "input": ["TCS NQT 2025"], "expected": { "vowels": 0, "consonants": 6, "digits": 4, "spaces": 2 }, "label": "no vowels", "hidden": true }
+      {
+        "input": [
+          "Hello World 123!"
+        ],
+        "expected": {
+          "vowels": 3,
+          "consonants": 7,
+          "digits": 3,
+          "spaces": 2
+        },
+        "label": "mixed sentence"
+      },
+      {
+        "input": [
+          "AEIOU"
+        ],
+        "expected": {
+          "vowels": 5,
+          "consonants": 0,
+          "digits": 0,
+          "spaces": 0
+        },
+        "label": "uppercase vowels"
+      },
+      {
+        "input": [
+          "!!!???"
+        ],
+        "expected": {
+          "vowels": 0,
+          "consonants": 0,
+          "digits": 0,
+          "spaces": 0
+        },
+        "label": "only punctuation"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": {
+          "vowels": 0,
+          "consonants": 0,
+          "digits": 0,
+          "spaces": 0
+        },
+        "label": "empty string",
+        "hidden": true
+      },
+      {
+        "input": [
+          "TCS NQT 2025"
+        ],
+        "expected": {
+          "vowels": 0,
+          "consonants": 6,
+          "digits": 4,
+          "spaces": 2
+        },
+        "label": "no vowels",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "tcs",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "infosys",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "cognizant",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -92,7 +288,12 @@
     "difficulty": "Easy",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["tcs", "wipro", "cognizant", "infosys"],
+    "companies": [
+      "tcs",
+      "wipro",
+      "cognizant",
+      "infosys"
+    ],
     "functionName": "findArmstrongNumbers",
     "description": "An **Armstrong (narcissistic) number** of `d` digits is a non-negative integer equal to the sum of its own digits each raised to the power `d`.\n\nReturn all Armstrong numbers in the inclusive range `[start, end]` in ascending order.\n\n### Example\n\n**Input:** `start = 100, end = 500`  \n**Output:** `[153, 370, 371, 407]`  \n*Explanation:* For example, `1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153`.",
     "whatShouldHappen": [
@@ -105,11 +306,31 @@
     "solution": "function findArmstrongNumbers(start, end) {\n  const result = [];\n  for (let n = Math.max(0, start); n <= end; n++) {\n    const digits = String(n).length;\n    let temp = n;\n    let sum = 0;\n    while (temp > 0) {\n      const d = temp % 10;\n      sum += d ** digits;\n      temp = Math.floor(temp / 10);\n    }\n    if (sum === n) result.push(n);\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "n = 153 (d = 3)",
-      "columns": ["temp", "digit", "digit^3", "sum"],
+      "columns": [
+        "temp",
+        "digit",
+        "digit^3",
+        "sum"
+      ],
       "rows": [
-        { "temp": 153, "digit": 3, "digit^3": 27, "sum": 27 },
-        { "temp": 15, "digit": 5, "digit^3": 125, "sum": 152 },
-        { "temp": 1, "digit": 1, "digit^3": 1, "sum": 153 }
+        {
+          "temp": 153,
+          "digit": 3,
+          "digit^3": 27,
+          "sum": 27
+        },
+        {
+          "temp": 15,
+          "digit": 5,
+          "digit^3": 125,
+          "sum": 152
+        },
+        {
+          "temp": 1,
+          "digit": 1,
+          "digit^3": 1,
+          "sum": 153
+        }
       ]
     },
     "patternTag": "Digit Extraction Loop",
@@ -119,11 +340,95 @@
     "optimalSpaceComplexity": "O(1)",
     "complexityExplanation": "Tests each integer across the range of size n against its k digits using constant auxiliary space (excluding output).",
     "tests": [
-      { "input": [100, 500], "expected": [153, 370, 371, 407], "label": "3-digit range" },
-      { "input": [0, 12], "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "label": "single digits and zero" },
-      { "input": [10, 99], "expected": [], "label": "no 2-digit Armstrong numbers" },
-      { "input": [1600, 1700], "expected": [1634], "label": "4-digit Armstrong number", "hidden": true },
-      { "input": [-50, 5], "expected": [0, 1, 2, 3, 4, 5], "label": "negative lower bound clamped", "hidden": true }
+      {
+        "input": [
+          100,
+          500
+        ],
+        "expected": [
+          153,
+          370,
+          371,
+          407
+        ],
+        "label": "3-digit range"
+      },
+      {
+        "input": [
+          0,
+          12
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "label": "single digits and zero"
+      },
+      {
+        "input": [
+          10,
+          99
+        ],
+        "expected": [],
+        "label": "no 2-digit Armstrong numbers"
+      },
+      {
+        "input": [
+          1600,
+          1700
+        ],
+        "expected": [
+          1634
+        ],
+        "label": "4-digit Armstrong number",
+        "hidden": true
+      },
+      {
+        "input": [
+          -50,
+          5
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "label": "negative lower bound clamped",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "tcs",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "cognizant",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "infosys",
+        "frequency": 3,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -134,7 +439,12 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["infosys", "flipkart", "amazon", "swiggy"],
+    "companies": [
+      "infosys",
+      "flipkart",
+      "amazon",
+      "swiggy"
+    ],
     "functionName": "maxNonOverlappingMeetings",
     "description": "Given an array of meetings `[start, end]` representing start and end times in a single conference room, return the **maximum number of meetings** that can be held without overlapping.\n\nA meeting starting at time `end` of the previous meeting is allowed (`nextStart >= lastEnd`).\n\n### Example\n\n**Input:** `meetings = [[1, 2], [3, 4], [0, 6], [5, 7], [8, 9], [5, 9]]`  \n**Output:** `4`  \n*Explanation:* Pick `[1, 2], [3, 4], [5, 7], [8, 9]`.",
     "whatShouldHappen": [
@@ -147,14 +457,49 @@
     "solution": "function maxNonOverlappingMeetings(meetings) {\n  if (meetings.length === 0) return 0;\n  const sorted = meetings.slice().sort((a, b) => a[1] - b[1]);\n  let count = 0;\n  let lastEnd = -Infinity;\n  for (const [start, end] of sorted) {\n    if (start >= lastEnd) {\n      count++;\n      lastEnd = end;\n    }\n  }\n  return count;\n}",
     "traceTable": {
       "inputLabel": "sorted = [[1,2],[3,4],[0,6],[5,7],[8,9],[5,9]]",
-      "columns": ["meeting", "start >= lastEnd", "count", "lastEnd"],
+      "columns": [
+        "meeting",
+        "start >= lastEnd",
+        "count",
+        "lastEnd"
+      ],
       "rows": [
-        { "meeting": "[1,2]", "start >= lastEnd": "yes", "count": 1, "lastEnd": 2 },
-        { "meeting": "[3,4]", "start >= lastEnd": "yes", "count": 2, "lastEnd": 4 },
-        { "meeting": "[0,6]", "start >= lastEnd": "no", "count": 2, "lastEnd": 4 },
-        { "meeting": "[5,7]", "start >= lastEnd": "yes", "count": 3, "lastEnd": 7 },
-        { "meeting": "[8,9]", "start >= lastEnd": "yes", "count": 4, "lastEnd": 9 },
-        { "meeting": "[5,9]", "start >= lastEnd": "no", "count": 4, "lastEnd": 9 }
+        {
+          "meeting": "[1,2]",
+          "start >= lastEnd": "yes",
+          "count": 1,
+          "lastEnd": 2
+        },
+        {
+          "meeting": "[3,4]",
+          "start >= lastEnd": "yes",
+          "count": 2,
+          "lastEnd": 4
+        },
+        {
+          "meeting": "[0,6]",
+          "start >= lastEnd": "no",
+          "count": 2,
+          "lastEnd": 4
+        },
+        {
+          "meeting": "[5,7]",
+          "start >= lastEnd": "yes",
+          "count": 3,
+          "lastEnd": 7
+        },
+        {
+          "meeting": "[8,9]",
+          "start >= lastEnd": "yes",
+          "count": 4,
+          "lastEnd": 9
+        },
+        {
+          "meeting": "[5,9]",
+          "start >= lastEnd": "no",
+          "count": 4,
+          "lastEnd": 9
+        }
       ]
     },
     "patternTag": "Greedy Interval Scheduling",
@@ -164,11 +509,137 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Sorting by end time dominates at O(n log n), and cloning the array prevents mutating input (O(n) space).",
     "tests": [
-      { "input": [[[1, 2], [3, 4], [0, 6], [5, 7], [8, 9], [5, 9]]], "expected": 4, "label": "classic activity selection" },
-      { "input": [[[10, 20], [12, 25], [20, 30]]], "expected": 2, "label": "touching endpoints allowed" },
-      { "input": [[]], "expected": 0, "label": "empty schedule" },
-      { "input": [[[1, 10], [2, 3], [3, 4], [4, 5]]], "expected": 3, "label": "short meetings beat one long meeting", "hidden": true },
-      { "input": [[[5, 8], [1, 4], [2, 5], [6, 7]]], "expected": 2, "label": "unsorted input", "hidden": true }
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              5,
+              9
+            ]
+          ]
+        ],
+        "expected": 4,
+        "label": "classic activity selection"
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              20
+            ],
+            [
+              12,
+              25
+            ],
+            [
+              20,
+              30
+            ]
+          ]
+        ],
+        "expected": 2,
+        "label": "touching endpoints allowed"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "empty schedule"
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 3,
+        "label": "short meetings beat one long meeting",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              8
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ],
+        "expected": 2,
+        "label": "unsorted input",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "infosys",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "flipkart",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "swiggy",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -179,7 +650,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["wipro", "zoho", "amazon", "infosys", "flipkart"],
+    "companies": [
+      "wipro",
+      "zoho",
+      "amazon",
+      "infosys",
+      "flipkart"
+    ],
     "functionName": "longestZeroSumSubarray",
     "description": "Given an integer array `nums` (which may contain negative numbers and zeros), return the **length of the longest contiguous subarray** whose elements sum to `0`.\n\n### Example\n\n**Input:** `nums = [15, -2, 2, -8, 1, 7, 10, 23]`  \n**Output:** `5`  \n*Explanation:* The subarray `[-2, 2, -8, 1, 7]` sums to `0`.",
     "whatShouldHappen": [
@@ -192,14 +669,56 @@
     "solution": "function longestZeroSumSubarray(nums) {\n  const firstSeen = new Map([[0, -1]]);\n  let prefix = 0;\n  let maxLen = 0;\n  for (let i = 0; i < nums.length; i++) {\n    prefix += nums[i];\n    if (firstSeen.has(prefix)) {\n      const len = i - firstSeen.get(prefix);\n      if (len > maxLen) maxLen = len;\n    } else {\n      firstSeen.set(prefix, i);\n    }\n  }\n  return maxLen;\n}",
     "traceTable": {
       "inputLabel": "nums = [15, -2, 2, -8, 1, 7]",
-      "columns": ["i", "nums[i]", "prefix", "firstSeen?", "maxLen"],
+      "columns": [
+        "i",
+        "nums[i]",
+        "prefix",
+        "firstSeen?",
+        "maxLen"
+      ],
       "rows": [
-        { "i": 0, "nums[i]": 15, "prefix": 15, "firstSeen?": "store 15→0", "maxLen": 0 },
-        { "i": 1, "nums[i]": -2, "prefix": 13, "firstSeen?": "store 13→1", "maxLen": 0 },
-        { "i": 2, "nums[i]": 2, "prefix": 15, "firstSeen?": "hit 0 (len 2)", "maxLen": 2 },
-        { "i": 3, "nums[i]": -8, "prefix": 7, "firstSeen?": "store 7→3", "maxLen": 2 },
-        { "i": 4, "nums[i]": 1, "prefix": 8, "firstSeen?": "store 8→4", "maxLen": 2 },
-        { "i": 5, "nums[i]": 7, "prefix": 15, "firstSeen?": "hit 0 (len 5)", "maxLen": 5 }
+        {
+          "i": 0,
+          "nums[i]": 15,
+          "prefix": 15,
+          "firstSeen?": "store 15→0",
+          "maxLen": 0
+        },
+        {
+          "i": 1,
+          "nums[i]": -2,
+          "prefix": 13,
+          "firstSeen?": "store 13→1",
+          "maxLen": 0
+        },
+        {
+          "i": 2,
+          "nums[i]": 2,
+          "prefix": 15,
+          "firstSeen?": "hit 0 (len 2)",
+          "maxLen": 2
+        },
+        {
+          "i": 3,
+          "nums[i]": -8,
+          "prefix": 7,
+          "firstSeen?": "store 7→3",
+          "maxLen": 2
+        },
+        {
+          "i": 4,
+          "nums[i]": 1,
+          "prefix": 8,
+          "firstSeen?": "store 8→4",
+          "maxLen": 2
+        },
+        {
+          "i": 5,
+          "nums[i]": 7,
+          "prefix": 15,
+          "firstSeen?": "hit 0 (len 5)",
+          "maxLen": 5
+        }
       ]
     },
     "patternTag": "Prefix Sum + First-Seen Map",
@@ -209,11 +728,96 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "One linear scan with O(1) Map lookups yields O(n) time and O(n) worst-case space.",
     "tests": [
-      { "input": [[15, -2, 2, -8, 1, 7, 10, 23]], "expected": 5, "label": "standard sample" },
-      { "input": [[1, 2, 3]], "expected": 0, "label": "no zero-sum subarray" },
-      { "input": [[1, -1, 3, -3]], "expected": 4, "label": "entire array sums to zero" },
-      { "input": [[0, 0, 0]], "expected": 3, "label": "all zeros", "hidden": true },
-      { "input": [[1, 0, 3]], "expected": 1, "label": "single zero element", "hidden": true }
+      {
+        "input": [
+          [
+            15,
+            -2,
+            2,
+            -8,
+            1,
+            7,
+            10,
+            23
+          ]
+        ],
+        "expected": 5,
+        "label": "standard sample"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0,
+        "label": "no zero-sum subarray"
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            3,
+            -3
+          ]
+        ],
+        "expected": 4,
+        "label": "entire array sums to zero"
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 3,
+        "label": "all zeros",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            3
+          ]
+        ],
+        "expected": 1,
+        "label": "single zero element",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "wipro",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "zoho",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "infosys",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "flipkart",
+        "frequency": 3,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -224,7 +828,13 @@
     "difficulty": "Easy",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["cognizant", "tcs", "wipro", "microsoft", "amazon"],
+    "companies": [
+      "cognizant",
+      "tcs",
+      "wipro",
+      "microsoft",
+      "amazon"
+    ],
     "functionName": "findMajorityElement",
     "description": "Given an array `nums`, return the **majority element** — the element that appears **strictly more than `nums.length / 2`** times.\n\nIf no majority element exists, return `null`. Aim for `O(n)` time and `O(1)` extra space using the **Boyer-Moore Voting Algorithm**.\n\n### Examples\n\n**Input:** `nums = [2, 2, 1, 1, 1, 2, 2]` → `2`\n\n**Input:** `nums = [1, 2, 3, 4]` → `null`",
     "whatShouldHappen": [
@@ -254,15 +864,47 @@
     ],
     "traceTable": {
       "inputLabel": "nums = [2, 2, 1, 1, 1, 2, 2]",
-      "columns": ["x", "candidate", "count"],
+      "columns": [
+        "x",
+        "candidate",
+        "count"
+      ],
       "rows": [
-        { "x": 2, "candidate": 2, "count": 1 },
-        { "x": 2, "candidate": 2, "count": 2 },
-        { "x": 1, "candidate": 2, "count": 1 },
-        { "x": 1, "candidate": 2, "count": 0 },
-        { "x": 1, "candidate": 1, "count": 1 },
-        { "x": 2, "candidate": 1, "count": 0 },
-        { "x": 2, "candidate": 2, "count": 1 }
+        {
+          "x": 2,
+          "candidate": 2,
+          "count": 1
+        },
+        {
+          "x": 2,
+          "candidate": 2,
+          "count": 2
+        },
+        {
+          "x": 1,
+          "candidate": 2,
+          "count": 1
+        },
+        {
+          "x": 1,
+          "candidate": 2,
+          "count": 0
+        },
+        {
+          "x": 1,
+          "candidate": 1,
+          "count": 1
+        },
+        {
+          "x": 2,
+          "candidate": 1,
+          "count": 0
+        },
+        {
+          "x": 2,
+          "candidate": 2,
+          "count": 1
+        }
       ]
     },
     "patternTag": "Boyer-Moore Voting",
@@ -272,11 +914,92 @@
     "optimalSpaceComplexity": "O(1)",
     "complexityExplanation": "Two linear passes using only candidate, count, and freq scalars deliver O(n) time and O(1) extra space.",
     "tests": [
-      { "input": [[2, 2, 1, 1, 1, 2, 2]], "expected": 2, "label": "majority exists" },
-      { "input": [[3, 2, 3]], "expected": 3, "label": "short majority" },
-      { "input": [[1, 2, 3, 4]], "expected": null, "label": "no majority" },
-      { "input": [[1, 1, 2, 2]], "expected": null, "label": "exact tie is not strictly > n/2", "hidden": true },
-      { "input": [[]], "expected": null, "label": "empty array", "hidden": true }
+      {
+        "input": [
+          [
+            2,
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": 2,
+        "label": "majority exists"
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 3,
+        "label": "short majority"
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": null,
+        "label": "no majority"
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": null,
+        "label": "exact tie is not strictly > n/2",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": null,
+        "label": "empty array",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "cognizant",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "tcs",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -287,7 +1010,12 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["zoho", "tcs", "infosys", "freshworks"],
+    "companies": [
+      "zoho",
+      "tcs",
+      "infosys",
+      "freshworks"
+    ],
     "functionName": "expandEncodedString",
     "description": "Given an encoded string `s` consisting of letters (or tokens of consecutive non-digits) followed by non-negative multi-digit integers, repeat each preceding character by the number immediately after it.\n\n### Examples\n\n**Input:** `s = \"a1b10\"`  \n**Output:** `\"abbbbbbbbbb\"`\n\n**Input:** `s = \"b3c6d15\"`  \n**Output:** `\"bbbccccccddddddddddddddd\"`\n\n**Input:** `s = \"a0b2\"`  \n**Output:** `\"bb\"`",
     "whatShouldHappen": [
@@ -300,10 +1028,25 @@
     "solution": "function expandEncodedString(s) {\n  let out = '';\n  let i = 0;\n  while (i < s.length) {\n    const ch = s[i++];\n    let numStr = '';\n    while (i < s.length && s[i] >= '0' && s[i] <= '9') {\n      numStr += s[i++];\n    }\n    const count = numStr === '' ? 1 : Number(numStr);\n    out += ch.repeat(count);\n  }\n  return out;\n}",
     "traceTable": {
       "inputLabel": "s = \"a1b10\"",
-      "columns": ["ch", "numStr", "count", "out"],
+      "columns": [
+        "ch",
+        "numStr",
+        "count",
+        "out"
+      ],
       "rows": [
-        { "ch": "a", "numStr": "1", "count": 1, "out": "a" },
-        { "ch": "b", "numStr": "10", "count": 10, "out": "abbbbbbbbbb" }
+        {
+          "ch": "a",
+          "numStr": "1",
+          "count": 1,
+          "out": "a"
+        },
+        {
+          "ch": "b",
+          "numStr": "10",
+          "count": 10,
+          "out": "abbbbbbbbbb"
+        }
       ]
     },
     "patternTag": "Cursor-Based String Parser",
@@ -313,11 +1056,65 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Where n is the decoded output length, every input token is parsed once and every output character is emitted once.",
     "tests": [
-      { "input": ["a1b10"], "expected": "abbbbbbbbbb", "label": "multi-digit repeat" },
-      { "input": ["b3c6d15"], "expected": "bbbccccccddddddddddddddd", "label": "classic Zoho example" },
-      { "input": ["a0b2"], "expected": "bb", "label": "zero count drops letter" },
-      { "input": ["abc"], "expected": "abc", "label": "missing digits default to 1", "hidden": true },
-      { "input": [""], "expected": "", "label": "empty string", "hidden": true }
+      {
+        "input": [
+          "a1b10"
+        ],
+        "expected": "abbbbbbbbbb",
+        "label": "multi-digit repeat"
+      },
+      {
+        "input": [
+          "b3c6d15"
+        ],
+        "expected": "bbbccccccddddddddddddddd",
+        "label": "classic Zoho example"
+      },
+      {
+        "input": [
+          "a0b2"
+        ],
+        "expected": "bb",
+        "label": "zero count drops letter"
+      },
+      {
+        "input": [
+          "abc"
+        ],
+        "expected": "abc",
+        "label": "missing digits default to 1",
+        "hidden": true
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": "",
+        "label": "empty string",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "zoho",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "tcs",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "infosys",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "freshworks",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -328,7 +1125,11 @@
     "difficulty": "Easy",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["zoho", "tcs", "wipro"],
+    "companies": [
+      "zoho",
+      "tcs",
+      "wipro"
+    ],
     "functionName": "buildDiagonalXPattern",
     "description": "Given an **odd-length** string `word`, return an array of `n` strings (`n = word.length`) forming an `n × n` X-pattern:\n\n- On row `i`, place `word[i]` at column `i` (main diagonal) and `word[n - 1 - i]` at column `n - 1 - i` (anti-diagonal).\n- Fill every other cell with a single space `' '`.\n\n### Example\n\n**Input:** `word = \"PROGRAM\"`  \n**Output:**\n```js\n[\n  \"P     M\",\n  \" R   A \",\n  \"  O R  \",\n  \"   G   \",\n  \"  O R  \",\n  \" R   A \",\n  \"P     M\"\n]\n```",
     "whatShouldHappen": [
@@ -341,11 +1142,31 @@
     "solution": "function buildDiagonalXPattern(word) {\n  const n = word.length;\n  const rows = [];\n  for (let i = 0; i < n; i++) {\n    const line = new Array(n).fill(' ');\n    line[i] = word[i];\n    line[n - 1 - i] = word[n - 1 - i];\n    rows.push(line.join(''));\n  }\n  return rows;\n}",
     "traceTable": {
       "inputLabel": "word = \"ABC\"",
-      "columns": ["i", "main diag", "anti diag", "row"],
+      "columns": [
+        "i",
+        "main diag",
+        "anti diag",
+        "row"
+      ],
       "rows": [
-        { "i": 0, "main diag": "(0,0)=A", "anti diag": "(0,2)=C", "row": "\"A C\"" },
-        { "i": 1, "main diag": "(1,1)=B", "anti diag": "(1,1)=B", "row": "\" B \"" },
-        { "i": 2, "main diag": "(2,2)=C", "anti diag": "(2,0)=A", "row": "\"A C\"" }
+        {
+          "i": 0,
+          "main diag": "(0,0)=A",
+          "anti diag": "(0,2)=C",
+          "row": "\"A C\""
+        },
+        {
+          "i": 1,
+          "main diag": "(1,1)=B",
+          "anti diag": "(1,1)=B",
+          "row": "\" B \""
+        },
+        {
+          "i": 2,
+          "main diag": "(2,2)=C",
+          "anti diag": "(2,0)=A",
+          "row": "\"A C\""
+        }
       ]
     },
     "patternTag": "2D Coordinate Mapping",
@@ -355,11 +1176,80 @@
     "optimalSpaceComplexity": "O(n^2)",
     "complexityExplanation": "Produces an n × n grid of characters, requiring O(n^2) time and O(n^2) space for the output.",
     "tests": [
-      { "input": ["PROGRAM"], "expected": ["P     M", " R   A ", "  O R  ", "   G   ", "  O R  ", " R   A ", "P     M"], "label": "classic Zoho PROGRAM pattern" },
-      { "input": ["ABC"], "expected": ["A C", " B ", "A C"], "label": "3-letter X" },
-      { "input": ["Z"], "expected": ["Z"], "label": "single letter" },
-      { "input": ["ZOHO1"], "expected": ["Z   1", " O O ", "  H  ", " O O ", "Z   1"], "label": "5-letter X", "hidden": true },
-      { "input": [""], "expected": [], "label": "empty string", "hidden": true }
+      {
+        "input": [
+          "PROGRAM"
+        ],
+        "expected": [
+          "P     M",
+          " R   A ",
+          "  O R  ",
+          "   G   ",
+          "  O R  ",
+          " R   A ",
+          "P     M"
+        ],
+        "label": "classic Zoho PROGRAM pattern"
+      },
+      {
+        "input": [
+          "ABC"
+        ],
+        "expected": [
+          "A C",
+          " B ",
+          "A C"
+        ],
+        "label": "3-letter X"
+      },
+      {
+        "input": [
+          "Z"
+        ],
+        "expected": [
+          "Z"
+        ],
+        "label": "single letter"
+      },
+      {
+        "input": [
+          "ZOHO1"
+        ],
+        "expected": [
+          "Z   1",
+          " O O ",
+          "  H  ",
+          " O O ",
+          "Z   1"
+        ],
+        "label": "5-letter X",
+        "hidden": true
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": [],
+        "label": "empty string",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "zoho",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "tcs",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 4,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -370,7 +1260,12 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["zoho", "meta", "amazon", "freshworks"],
+    "companies": [
+      "zoho",
+      "meta",
+      "amazon",
+      "freshworks"
+    ],
     "functionName": "removeUnbalancedParens",
     "description": "Given an expression string `s` containing lowercase letters, operators, `'('`, and `')'`, remove the **minimum number** of invalid `'('` and `')'` characters so the remaining expression has properly balanced parentheses.\n\nKeep all non-parenthesis characters in their original order.\n\n### Examples\n\n**Input:** `s = \"((abc)((de))\"`  \n**Output:** `\"((abc)(de))\"` (or another minimum-removal balanced string — here removing extra `'('` leaves indices balanced).\n\n**Input:** `s = \"(((ab)\"`  \n**Output:** `\"(ab)\"`",
     "whatShouldHappen": [
@@ -384,13 +1279,43 @@
     "solution": "function removeUnbalancedParens(s) {\n  const openStack = [];\n  const toRemove = new Set();\n  for (let i = 0; i < s.length; i++) {\n    if (s[i] === '(') {\n      openStack.push(i);\n    } else if (s[i] === ')') {\n      if (openStack.length === 0) toRemove.add(i);\n      else openStack.pop();\n    }\n  }\n  for (const idx of openStack) toRemove.add(idx);\n  let result = '';\n  for (let i = 0; i < s.length; i++) {\n    if (!toRemove.has(i)) result += s[i];\n  }\n  return result;\n}",
     "traceTable": {
       "inputLabel": "s = \"(((ab)\"",
-      "columns": ["i", "char", "openStack", "toRemove"],
+      "columns": [
+        "i",
+        "char",
+        "openStack",
+        "toRemove"
+      ],
       "rows": [
-        { "i": 0, "char": "(", "openStack": "[0]", "toRemove": "{}" },
-        { "i": 1, "char": "(", "openStack": "[0,1]", "toRemove": "{}" },
-        { "i": 2, "char": "(", "openStack": "[0,1,2]", "toRemove": "{}" },
-        { "i": 5, "char": ")", "openStack": "[0,1]", "toRemove": "{}" },
-        { "i": "end", "char": "-", "openStack": "[]", "toRemove": "{0,1}" }
+        {
+          "i": 0,
+          "char": "(",
+          "openStack": "[0]",
+          "toRemove": "{}"
+        },
+        {
+          "i": 1,
+          "char": "(",
+          "openStack": "[0,1]",
+          "toRemove": "{}"
+        },
+        {
+          "i": 2,
+          "char": "(",
+          "openStack": "[0,1,2]",
+          "toRemove": "{}"
+        },
+        {
+          "i": 5,
+          "char": ")",
+          "openStack": "[0,1]",
+          "toRemove": "{}"
+        },
+        {
+          "i": "end",
+          "char": "-",
+          "openStack": "[]",
+          "toRemove": "{0,1}"
+        }
       ]
     },
     "patternTag": "Index Stack Filtering",
@@ -400,11 +1325,65 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "One pass finds all invalid indices and a second pass builds the cleaned string in O(n) time and O(n) space.",
     "tests": [
-      { "input": ["(((ab)"], "expected": "(ab)", "label": "extra opening parens" },
-      { "input": ["a)b(c)d"], "expected": "ab(c)d", "label": "stray closing paren" },
-      { "input": ["))(("], "expected": "", "label": "all invalid" },
-      { "input": ["((a+b)*(c-d))"], "expected": "((a+b)*(c-d))", "label": "already balanced math expression", "hidden": true },
-      { "input": ["lee(t(c)o)de)"], "expected": "lee(t(c)o)de", "label": "single trailing closing paren", "hidden": true }
+      {
+        "input": [
+          "(((ab)"
+        ],
+        "expected": "(ab)",
+        "label": "extra opening parens"
+      },
+      {
+        "input": [
+          "a)b(c)d"
+        ],
+        "expected": "ab(c)d",
+        "label": "stray closing paren"
+      },
+      {
+        "input": [
+          "))(("
+        ],
+        "expected": "",
+        "label": "all invalid"
+      },
+      {
+        "input": [
+          "((a+b)*(c-d))"
+        ],
+        "expected": "((a+b)*(c-d))",
+        "label": "already balanced math expression",
+        "hidden": true
+      },
+      {
+        "input": [
+          "lee(t(c)o)de)"
+        ],
+        "expected": "lee(t(c)o)de",
+        "label": "single trailing closing paren",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "zoho",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "freshworks",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -415,7 +1394,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["freshworks", "atlassian", "amazon", "google", "uber"],
+    "companies": [
+      "freshworks",
+      "atlassian",
+      "amazon",
+      "google",
+      "uber"
+    ],
     "functionName": "createRandomizedSet",
     "description": "Design a data structure `createRandomizedSet()` supporting all three operations in **average `O(1)` time**:\n\n- `insert(val)`: Adds `val` if absent and returns `true`; otherwise returns `false`.\n- `remove(val)`: Removes `val` if present and returns `true`; otherwise returns `false`.\n- `getRandom(rand = Math.random)`: Returns a uniformly random element currently in the set using `rand()` in `[0, 1)`.\n\n*(Accepting `rand` keeps random selection deterministic in unit tests.)*",
     "whatShouldHappen": [
@@ -429,11 +1414,31 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const [ops] = input;\n  const set = fn();\n  const out = [];\n  for (const op of ops) {\n    if (op[0] === 'insert') out.push(set.insert(op[1]));\n    else if (op[0] === 'remove') out.push(set.remove(op[1]));\n    else if (op[0] === 'getRandom') {\n      const fixed = op[1];\n      out.push(set.getRandom(() => fixed));\n    }\n  }\n  return out;\n}",
     "traceTable": {
       "inputLabel": "insert(10), insert(20), remove(10)",
-      "columns": ["op", "values[]", "indexMap", "return"],
+      "columns": [
+        "op",
+        "values[]",
+        "indexMap",
+        "return"
+      ],
       "rows": [
-        { "op": "insert(10)", "values[]": "[10]", "indexMap": "{10:0}", "return": "true" },
-        { "op": "insert(20)", "values[]": "[10, 20]", "indexMap": "{10:0, 20:1}", "return": "true" },
-        { "op": "remove(10)", "values[]": "[20]", "indexMap": "{20:0}", "return": "true" }
+        {
+          "op": "insert(10)",
+          "values[]": "[10]",
+          "indexMap": "{10:0}",
+          "return": "true"
+        },
+        {
+          "op": "insert(20)",
+          "values[]": "[10, 20]",
+          "indexMap": "{10:0, 20:1}",
+          "return": "true"
+        },
+        {
+          "op": "remove(10)",
+          "values[]": "[20]",
+          "indexMap": "{20:0}",
+          "return": "true"
+        }
       ]
     },
     "patternTag": "Array + Index Map Swap-Delete",
@@ -444,25 +1449,168 @@
     "complexityExplanation": "insert, remove, and getRandom each perform O(1) average operations while storing n elements in both an array and a Map.",
     "tests": [
       {
-        "input": [[["insert", 1], ["remove", 2], ["insert", 2], ["getRandom", 0.0], ["getRandom", 0.9], ["remove", 1], ["insert", 2], ["getRandom", 0.5]]],
-        "expected": [true, false, true, 1, 2, true, false, 2],
+        "input": [
+          [
+            [
+              "insert",
+              1
+            ],
+            [
+              "remove",
+              2
+            ],
+            [
+              "insert",
+              2
+            ],
+            [
+              "getRandom",
+              0
+            ],
+            [
+              "getRandom",
+              0.9
+            ],
+            [
+              "remove",
+              1
+            ],
+            [
+              "insert",
+              2
+            ],
+            [
+              "getRandom",
+              0.5
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          true,
+          1,
+          2,
+          true,
+          false,
+          2
+        ],
         "label": "insert, remove, deterministic random"
       },
       {
-        "input": [[["insert", 10], ["insert", 20], ["insert", 30], ["remove", 10], ["getRandom", 0.0], ["getRandom", 0.6]]],
-        "expected": [true, true, true, true, 30, 20],
+        "input": [
+          [
+            [
+              "insert",
+              10
+            ],
+            [
+              "insert",
+              20
+            ],
+            [
+              "insert",
+              30
+            ],
+            [
+              "remove",
+              10
+            ],
+            [
+              "getRandom",
+              0
+            ],
+            [
+              "getRandom",
+              0.6
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          true,
+          true,
+          30,
+          20
+        ],
         "label": "swap tail into removed slot"
       },
       {
-        "input": [[["insert", 7], ["remove", 7], ["remove", 7]]],
-        "expected": [true, true, false],
+        "input": [
+          [
+            [
+              "insert",
+              7
+            ],
+            [
+              "remove",
+              7
+            ],
+            [
+              "remove",
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          false
+        ],
         "label": "remove only element twice"
       },
       {
-        "input": [[["insert", 5], ["insert", 5], ["remove", 99]]],
-        "expected": [true, false, false],
+        "input": [
+          [
+            [
+              "insert",
+              5
+            ],
+            [
+              "insert",
+              5
+            ],
+            [
+              "remove",
+              99
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          false
+        ],
         "label": "duplicate insert and missing remove",
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "freshworks",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "atlassian",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
       }
     ]
   },
@@ -474,7 +1622,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["flipkart", "walmart", "paytm", "amazon", "swiggy"],
+    "companies": [
+      "flipkart",
+      "walmart",
+      "paytm",
+      "amazon",
+      "swiggy"
+    ],
     "functionName": "minPlatformsNeeded",
     "description": "Given two arrays `arrivals` and `departures` of length `n` representing train arrival and departure times (in minutes from midnight), return the **minimum number of railway platforms** needed so no train waits.\n\nIf one train arrives at the exact same minute another departs (`arrival === departure`), they require **separate** platforms.\n\n### Example\n\n**Input:** `arrivals = [540, 580, 590, 660, 900, 1080]`, `departures = [550, 720, 680, 690, 1140, 1200]`  \n**Output:** `3`",
     "whatShouldHappen": [
@@ -488,13 +1642,37 @@
     "solution": "function minPlatformsNeeded(arrivals, departures) {\n  const arr = arrivals.slice().sort((a, b) => a - b);\n  const dep = departures.slice().sort((a, b) => a - b);\n  let i = 0;\n  let j = 0;\n  let active = 0;\n  let maxPlatforms = 0;\n  while (i < arr.length) {\n    if (arr[i] <= dep[j]) {\n      active++;\n      if (active > maxPlatforms) maxPlatforms = active;\n      i++;\n    } else {\n      active--;\n      j++;\n    }\n  }\n  return maxPlatforms;\n}",
     "traceTable": {
       "inputLabel": "arr=[540,580,590,660], dep=[550,680,690,720]",
-      "columns": ["event", "active", "maxPlatforms"],
+      "columns": [
+        "event",
+        "active",
+        "maxPlatforms"
+      ],
       "rows": [
-        { "event": "arr 540", "active": 1, "maxPlatforms": 1 },
-        { "event": "dep 550", "active": 0, "maxPlatforms": 1 },
-        { "event": "arr 580", "active": 1, "maxPlatforms": 1 },
-        { "event": "arr 590", "active": 2, "maxPlatforms": 2 },
-        { "event": "arr 660", "active": 3, "maxPlatforms": 3 }
+        {
+          "event": "arr 540",
+          "active": 1,
+          "maxPlatforms": 1
+        },
+        {
+          "event": "dep 550",
+          "active": 0,
+          "maxPlatforms": 1
+        },
+        {
+          "event": "arr 580",
+          "active": 1,
+          "maxPlatforms": 1
+        },
+        {
+          "event": "arr 590",
+          "active": 2,
+          "maxPlatforms": 2
+        },
+        {
+          "event": "arr 660",
+          "active": 3,
+          "maxPlatforms": 3
+        }
       ]
     },
     "patternTag": "Two-Pointer Sweep Line",
@@ -504,11 +1682,111 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Sorting both arrays takes O(n log n) time and O(n) space, followed by a single linear two-pointer sweep.",
     "tests": [
-      { "input": [[540, 580, 590, 660, 900, 1080], [550, 720, 680, 690, 1140, 1200]], "expected": 3, "label": "peak overlap of 3 trains" },
-      { "input": [[540, 660, 755], [550, 720, 760]], "expected": 1, "label": "no overlapping trains" },
-      { "input": [[100, 200], [200, 300]], "expected": 2, "label": "same-minute arrival and departure" },
-      { "input": [[], []], "expected": 0, "label": "no trains", "hidden": true },
-      { "input": [[10, 10, 10], [20, 20, 20]], "expected": 3, "label": "all simultaneous", "hidden": true }
+      {
+        "input": [
+          [
+            540,
+            580,
+            590,
+            660,
+            900,
+            1080
+          ],
+          [
+            550,
+            720,
+            680,
+            690,
+            1140,
+            1200
+          ]
+        ],
+        "expected": 3,
+        "label": "peak overlap of 3 trains"
+      },
+      {
+        "input": [
+          [
+            540,
+            660,
+            755
+          ],
+          [
+            550,
+            720,
+            760
+          ]
+        ],
+        "expected": 1,
+        "label": "no overlapping trains"
+      },
+      {
+        "input": [
+          [
+            100,
+            200
+          ],
+          [
+            200,
+            300
+          ]
+        ],
+        "expected": 2,
+        "label": "same-minute arrival and departure"
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0,
+        "label": "no trains",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            10,
+            10,
+            10
+          ],
+          [
+            20,
+            20,
+            20
+          ]
+        ],
+        "expected": 3,
+        "label": "all simultaneous",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "flipkart",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "walmart",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "paytm",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "swiggy",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -519,7 +1797,12 @@
     "difficulty": "Easy",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["flipkart", "amazon", "tcs", "wipro"],
+    "companies": [
+      "flipkart",
+      "amazon",
+      "tcs",
+      "wipro"
+    ],
     "functionName": "minChocolateSpread",
     "description": "Given an array `packets` where each entry is the number of chocolates in a packet, and `students` representing the number of students, assign **exactly one packet per student** such that the difference between the **maximum** and **minimum** chocolates distributed is minimized.\n\nReturn that minimum difference, or `0` if `students <= 1` or `packets.length < students`.\n\n### Example\n\n**Input:** `packets = [3, 4, 1, 9, 56, 7, 9, 12], students = 5`  \n**Output:** `6`  \n*Explanation:* Choose `[3, 4, 7, 9, 9]` → `9 - 3 = 6`.",
     "whatShouldHappen": [
@@ -532,12 +1815,42 @@
     "solution": "function minChocolateSpread(packets, students) {\n  if (students <= 1 || packets.length < students) return 0;\n  const sorted = packets.slice().sort((a, b) => a - b);\n  let minDiff = Infinity;\n  for (let i = 0; i <= sorted.length - students; i++) {\n    const diff = sorted[i + students - 1] - sorted[i];\n    if (diff < minDiff) minDiff = diff;\n  }\n  return minDiff;\n}",
     "traceTable": {
       "inputLabel": "sorted = [1, 3, 4, 7, 9, 9, 12, 56], students = 5",
-      "columns": ["window", "min", "max", "diff", "minDiff"],
+      "columns": [
+        "window",
+        "min",
+        "max",
+        "diff",
+        "minDiff"
+      ],
       "rows": [
-        { "window": "[1..9]", "min": 1, "max": 9, "diff": 8, "minDiff": 8 },
-        { "window": "[3..9]", "min": 3, "max": 9, "diff": 6, "minDiff": 6 },
-        { "window": "[4..12]", "min": 4, "max": 12, "diff": 8, "minDiff": 6 },
-        { "window": "[7..56]", "min": 7, "max": 56, "diff": 49, "minDiff": 6 }
+        {
+          "window": "[1..9]",
+          "min": 1,
+          "max": 9,
+          "diff": 8,
+          "minDiff": 8
+        },
+        {
+          "window": "[3..9]",
+          "min": 3,
+          "max": 9,
+          "diff": 6,
+          "minDiff": 6
+        },
+        {
+          "window": "[4..12]",
+          "min": 4,
+          "max": 12,
+          "diff": 8,
+          "minDiff": 6
+        },
+        {
+          "window": "[7..56]",
+          "min": 7,
+          "max": 56,
+          "diff": 49,
+          "minDiff": 6
+        }
       ]
     },
     "patternTag": "Sort + Fixed Sliding Window",
@@ -547,11 +1860,112 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Sorting a cloned copy takes O(n log n) time and O(n) space; the sliding window pass is O(n).",
     "tests": [
-      { "input": [[3, 4, 1, 9, 56, 7, 9, 12], 5], "expected": 6, "label": "5 students" },
-      { "input": [[7, 3, 2, 4, 9, 12, 56], 3], "expected": 2, "label": "3 students" },
-      { "input": [[12, 4, 7, 9, 2, 23, 25, 41, 30, 40, 28, 42, 30, 44, 48, 43, 50], 7], "expected": 10, "label": "large array" },
-      { "input": [[5, 10], 1], "expected": 0, "label": "single student", "hidden": true },
-      { "input": [[5, 5, 5], 3], "expected": 0, "label": "all equal packets", "hidden": true }
+      {
+        "input": [
+          [
+            3,
+            4,
+            1,
+            9,
+            56,
+            7,
+            9,
+            12
+          ],
+          5
+        ],
+        "expected": 6,
+        "label": "5 students"
+      },
+      {
+        "input": [
+          [
+            7,
+            3,
+            2,
+            4,
+            9,
+            12,
+            56
+          ],
+          3
+        ],
+        "expected": 2,
+        "label": "3 students"
+      },
+      {
+        "input": [
+          [
+            12,
+            4,
+            7,
+            9,
+            2,
+            23,
+            25,
+            41,
+            30,
+            40,
+            28,
+            42,
+            30,
+            44,
+            48,
+            43,
+            50
+          ],
+          7
+        ],
+        "expected": 10,
+        "label": "large array"
+      },
+      {
+        "input": [
+          [
+            5,
+            10
+          ],
+          1
+        ],
+        "expected": 0,
+        "label": "single student",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          3
+        ],
+        "expected": 0,
+        "label": "all equal packets",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "flipkart",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "tcs",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -562,7 +1976,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["swiggy", "flipkart", "phonepe", "zomato", "razorpay"],
+    "companies": [
+      "swiggy",
+      "flipkart",
+      "phonepe",
+      "zomato",
+      "razorpay"
+    ],
     "functionName": "minCashFlowTransfers",
     "description": "In a group expense splitter (like Splitwise), each transaction is `[payer, receiver, amount]` meaning `payer` paid `amount` on behalf of `receiver` (so `receiver` owes `payer`).\n\nGiven the list of transactions, return the **minimum number of settlement transfers** needed so every person's net balance becomes `0`.\n\n### Example\n\n**Input:** `txns = [[\"Alice\", \"Bob\", 100], [\"Bob\", \"Carol\", 100]]`  \n**Output:** `1`  \n*Explanation:* Alice is owed `+100`, Bob is settled (`0`), Carol owes `-100`. A single transfer from Carol to Alice settles everyone.",
     "whatShouldHappen": [
@@ -575,11 +1995,27 @@
     "solution": "function minCashFlowTransfers(txns) {\n  const balances = new Map();\n  for (const [payer, receiver, amount] of txns) {\n    balances.set(payer, (balances.get(payer) || 0) + amount);\n    balances.set(receiver, (balances.get(receiver) || 0) - amount);\n  }\n  const debts = Array.from(balances.values()).filter((v) => v !== 0);\n  function dfs(start) {\n    while (start < debts.length && debts[start] === 0) start++;\n    if (start === debts.length) return 0;\n    let minOps = Infinity;\n    for (let i = start + 1; i < debts.length; i++) {\n      if (debts[i] * debts[start] < 0) {\n        debts[i] += debts[start];\n        minOps = Math.min(minOps, 1 + dfs(start + 1));\n        debts[i] -= debts[start];\n      }\n    }\n    return minOps;\n  }\n  return dfs(0);\n}",
     "traceTable": {
       "inputLabel": "txns = [[A,B,100],[B,C,100]]",
-      "columns": ["person", "net balance", "non-zero debts"],
+      "columns": [
+        "person",
+        "net balance",
+        "non-zero debts"
+      ],
       "rows": [
-        { "person": "A", "net balance": "+100", "non-zero debts": "[100, -100]" },
-        { "person": "B", "net balance": "0", "non-zero debts": "dropped" },
-        { "person": "C", "net balance": "-100", "non-zero debts": "1 transfer" }
+        {
+          "person": "A",
+          "net balance": "+100",
+          "non-zero debts": "[100, -100]"
+        },
+        {
+          "person": "B",
+          "net balance": "0",
+          "non-zero debts": "dropped"
+        },
+        {
+          "person": "C",
+          "net balance": "-100",
+          "non-zero debts": "1 transfer"
+        }
       ]
     },
     "patternTag": "Net Balance + Backtracking",
@@ -589,11 +2025,139 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Optimal exact debt settlement is NP-hard; DFS over k non-zero net balances explores opposite-sign pairings using O(n) recursion depth.",
     "tests": [
-      { "input": [[["Alice", "Bob", 100], ["Bob", "Carol", 100]]], "expected": 1, "label": "chain collapses to 1 transfer" },
-      { "input": [[["A", "B", 10], ["B", "C", 10], ["C", "A", 10]]], "expected": 0, "label": "circular debts cancel out" },
-      { "input": [[["A", "B", 10], ["A", "C", 5], ["B", "C", 1], ["B", "A", 5], ["C", "A", 5]]], "expected": 2, "label": "three-person settle" },
-      { "input": [[]], "expected": 0, "label": "no transactions", "hidden": true },
-      { "input": [[["A", "B", 4], ["C", "D", 4], ["B", "C", 4]]], "expected": 1, "label": "four-person chain", "hidden": true }
+      {
+        "input": [
+          [
+            [
+              "Alice",
+              "Bob",
+              100
+            ],
+            [
+              "Bob",
+              "Carol",
+              100
+            ]
+          ]
+        ],
+        "expected": 1,
+        "label": "chain collapses to 1 transfer"
+      },
+      {
+        "input": [
+          [
+            [
+              "A",
+              "B",
+              10
+            ],
+            [
+              "B",
+              "C",
+              10
+            ],
+            [
+              "C",
+              "A",
+              10
+            ]
+          ]
+        ],
+        "expected": 0,
+        "label": "circular debts cancel out"
+      },
+      {
+        "input": [
+          [
+            [
+              "A",
+              "B",
+              10
+            ],
+            [
+              "A",
+              "C",
+              5
+            ],
+            [
+              "B",
+              "C",
+              1
+            ],
+            [
+              "B",
+              "A",
+              5
+            ],
+            [
+              "C",
+              "A",
+              5
+            ]
+          ]
+        ],
+        "expected": 2,
+        "label": "three-person settle"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0,
+        "label": "no transactions",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              "A",
+              "B",
+              4
+            ],
+            [
+              "C",
+              "D",
+              4
+            ],
+            [
+              "B",
+              "C",
+              4
+            ]
+          ]
+        ],
+        "expected": 1,
+        "label": "four-person chain",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "swiggy",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "flipkart",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "phonepe",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "zomato",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "razorpay",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -604,7 +2168,14 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["razorpay", "phonepe", "atlassian", "stripe", "paytm", "uber"],
+    "companies": [
+      "razorpay",
+      "phonepe",
+      "atlassian",
+      "stripe",
+      "paytm",
+      "uber"
+    ],
     "functionName": "createRateLimiter",
     "description": "Build a per-user **Sliding Window Log Rate Limiter** factory `createRateLimiter(maxRequests, windowMs)` returning an object with:\n\n- `allow(userId, timestamp)`: Returns `true` if `userId` has made strictly fewer than `maxRequests` accepted requests inside the rolling window `(timestamp - windowMs, timestamp]`. If allowed, record `timestamp`; otherwise reject without recording.\n\n### Example\n\n```js\nconst limiter = createRateLimiter(2, 1000);\nlimiter.allow('u1', 0);     // true\nlimiter.allow('u1', 500);   // true\nlimiter.allow('u1', 900);   // false (2 accepted in (-100, 900])\nlimiter.allow('u1', 1000);  // true  (timestamp 0 expired!)\n```",
     "whatShouldHappen": [
@@ -618,12 +2189,37 @@
     "testRunnerWrapper": "function runner(fn, input) {\n  const [maxRequests, windowMs, calls] = input;\n  const limiter = fn(maxRequests, windowMs);\n  return calls.map(([userId, ts]) => limiter.allow(userId, ts));\n}",
     "traceTable": {
       "inputLabel": "maxRequests = 2, windowMs = 1000",
-      "columns": ["call", "cutoff", "kept log", "allowed"],
+      "columns": [
+        "call",
+        "cutoff",
+        "kept log",
+        "allowed"
+      ],
       "rows": [
-        { "call": "u1 @ 0", "cutoff": -1000, "kept log": "[0]", "allowed": "true" },
-        { "call": "u1 @ 500", "cutoff": -500, "kept log": "[0, 500]", "allowed": "true" },
-        { "call": "u1 @ 900", "cutoff": -100, "kept log": "[0, 500]", "allowed": "false" },
-        { "call": "u1 @ 1000", "cutoff": 0, "kept log": "[500, 1000]", "allowed": "true" }
+        {
+          "call": "u1 @ 0",
+          "cutoff": -1000,
+          "kept log": "[0]",
+          "allowed": "true"
+        },
+        {
+          "call": "u1 @ 500",
+          "cutoff": -500,
+          "kept log": "[0, 500]",
+          "allowed": "true"
+        },
+        {
+          "call": "u1 @ 900",
+          "cutoff": -100,
+          "kept log": "[0, 500]",
+          "allowed": "false"
+        },
+        {
+          "call": "u1 @ 1000",
+          "cutoff": 0,
+          "kept log": "[500, 1000]",
+          "allowed": "true"
+        }
       ]
     },
     "patternTag": "Sliding Window Log",
@@ -634,25 +2230,156 @@
     "complexityExplanation": "Across n requests, each accepted timestamp is inserted once and evicted at most once; stored logs never exceed maxRequests per active user.",
     "tests": [
       {
-        "input": [2, 1000, [["u1", 0], ["u1", 500], ["u1", 900], ["u1", 1000]]],
-        "expected": [true, true, false, true],
+        "input": [
+          2,
+          1000,
+          [
+            [
+              "u1",
+              0
+            ],
+            [
+              "u1",
+              500
+            ],
+            [
+              "u1",
+              900
+            ],
+            [
+              "u1",
+              1000
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          true
+        ],
         "label": "exact rolling boundary expiry"
       },
       {
-        "input": [2, 1000, [["u1", 0], ["u2", 0], ["u1", 100], ["u2", 100], ["u1", 200], ["u2", 200]]],
-        "expected": [true, true, true, true, false, false],
+        "input": [
+          2,
+          1000,
+          [
+            [
+              "u1",
+              0
+            ],
+            [
+              "u2",
+              0
+            ],
+            [
+              "u1",
+              100
+            ],
+            [
+              "u2",
+              100
+            ],
+            [
+              "u1",
+              200
+            ],
+            [
+              "u2",
+              200
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
         "label": "independent per-user limits"
       },
       {
-        "input": [1, 500, [["u1", 100], ["u1", 200], ["u1", 599], ["u1", 600]]],
-        "expected": [true, false, false, true],
+        "input": [
+          1,
+          500,
+          [
+            [
+              "u1",
+              100
+            ],
+            [
+              "u1",
+              200
+            ],
+            [
+              "u1",
+              599
+            ],
+            [
+              "u1",
+              600
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          false,
+          true
+        ],
         "label": "rejected calls do not extend window"
       },
       {
-        "input": [0, 1000, [["u1", 0]]],
-        "expected": [false],
+        "input": [
+          0,
+          1000,
+          [
+            [
+              "u1",
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          false
+        ],
         "label": "zero quota always rejects",
         "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "razorpay",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "phonepe",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "atlassian",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "paytm",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
       }
     ]
   },
@@ -664,7 +2391,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["paytm", "bloomberg", "amazon", "microsoft", "razorpay"],
+    "companies": [
+      "paytm",
+      "bloomberg",
+      "amazon",
+      "microsoft",
+      "razorpay"
+    ],
     "functionName": "calculateStockSpans",
     "description": "Given an array `prices` where `prices[i]` is the price of a stock on day `i`, compute the **stock span** for every day.\n\nThe span on day `i` is the number of consecutive days ending at day `i` (including day `i` itself) for which the stock price was **less than or equal to** `prices[i]`.\n\n### Example\n\n**Input:** `prices = [100, 80, 60, 70, 60, 75, 85]`  \n**Output:** `[1, 1, 1, 2, 1, 4, 6]`",
     "whatShouldHappen": [
@@ -677,15 +2410,55 @@
     "solution": "function calculateStockSpans(prices) {\n  const spans = new Array(prices.length);\n  const stack = [];\n  for (let i = 0; i < prices.length; i++) {\n    while (stack.length > 0 && prices[stack[stack.length - 1]] <= prices[i]) {\n      stack.pop();\n    }\n    spans[i] = stack.length === 0 ? i + 1 : i - stack[stack.length - 1];\n    stack.push(i);\n  }\n  return spans;\n}",
     "traceTable": {
       "inputLabel": "prices = [100, 80, 60, 70, 60, 75, 85]",
-      "columns": ["i", "price", "stack after pop", "span"],
+      "columns": [
+        "i",
+        "price",
+        "stack after pop",
+        "span"
+      ],
       "rows": [
-        { "i": 0, "price": 100, "stack after pop": "[]", "span": 1 },
-        { "i": 1, "price": 80, "stack after pop": "[0]", "span": 1 },
-        { "i": 2, "price": 60, "stack after pop": "[0,1]", "span": 1 },
-        { "i": 3, "price": 70, "stack after pop": "[0,1]", "span": 2 },
-        { "i": 4, "price": 60, "stack after pop": "[0,1,3]", "span": 1 },
-        { "i": 5, "price": 75, "stack after pop": "[0,1]", "span": 4 },
-        { "i": 6, "price": 85, "stack after pop": "[0]", "span": 6 }
+        {
+          "i": 0,
+          "price": 100,
+          "stack after pop": "[]",
+          "span": 1
+        },
+        {
+          "i": 1,
+          "price": 80,
+          "stack after pop": "[0]",
+          "span": 1
+        },
+        {
+          "i": 2,
+          "price": 60,
+          "stack after pop": "[0,1]",
+          "span": 1
+        },
+        {
+          "i": 3,
+          "price": 70,
+          "stack after pop": "[0,1]",
+          "span": 2
+        },
+        {
+          "i": 4,
+          "price": 60,
+          "stack after pop": "[0,1,3]",
+          "span": 1
+        },
+        {
+          "i": 5,
+          "price": 75,
+          "stack after pop": "[0,1]",
+          "span": 4
+        },
+        {
+          "i": 6,
+          "price": 85,
+          "stack after pop": "[0]",
+          "span": 6
+        }
       ]
     },
     "patternTag": "Monotonic Stack",
@@ -695,11 +2468,114 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Each day index is pushed and popped from the stack at most once, yielding O(n) total time and O(n) space.",
     "tests": [
-      { "input": [[100, 80, 60, 70, 60, 75, 85]], "expected": [1, 1, 1, 2, 1, 4, 6], "label": "classic sample" },
-      { "input": [[10, 20, 30, 40]], "expected": [1, 2, 3, 4], "label": "strictly increasing" },
-      { "input": [[40, 30, 20, 10]], "expected": [1, 1, 1, 1], "label": "strictly decreasing" },
-      { "input": [[5, 5, 5]], "expected": [1, 2, 3], "label": "equal prices count in span", "hidden": true },
-      { "input": [[]], "expected": [], "label": "empty prices", "hidden": true }
+      {
+        "input": [
+          [
+            100,
+            80,
+            60,
+            70,
+            60,
+            75,
+            85
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          4,
+          6
+        ],
+        "label": "classic sample"
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "label": "strictly increasing"
+      },
+      {
+        "input": [
+          [
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "label": "strictly decreasing"
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "label": "equal prices count in span",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": [],
+        "label": "empty prices",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "paytm",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "razorpay",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -710,7 +2586,13 @@
     "difficulty": "Hard",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["walmart", "amazon", "google", "microsoft", "flipkart"],
+    "companies": [
+      "walmart",
+      "amazon",
+      "google",
+      "microsoft",
+      "flipkart"
+    ],
     "functionName": "largestHistogramArea",
     "description": "Given an array of non-negative integers `heights` representing histogram bar heights where every bar has width `1`, return the **area of the largest rectangle** that can be formed inside the histogram.\n\n### Example\n\n**Input:** `heights = [2, 1, 5, 6, 2, 3]`  \n**Output:** `10`  \n*Explanation:* Bars `5` and `6` form a `5 × 2 = 10` rectangle.",
     "whatShouldHappen": [
@@ -723,14 +2605,56 @@
     "solution": "function largestHistogramArea(heights) {\n  const stack = [];\n  let maxArea = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const curr = i === heights.length ? 0 : heights[i];\n    while (stack.length > 0 && curr < heights[stack[stack.length - 1]]) {\n      const h = heights[stack.pop()];\n      const w = stack.length === 0 ? i : i - stack[stack.length - 1] - 1;\n      const area = h * w;\n      if (area > maxArea) maxArea = area;\n    }\n    stack.push(i);\n  }\n  return maxArea;\n}",
     "traceTable": {
       "inputLabel": "heights = [2, 1, 5, 6, 2, 3]",
-      "columns": ["i", "popped h", "width w", "area", "maxArea"],
+      "columns": [
+        "i",
+        "popped h",
+        "width w",
+        "area",
+        "maxArea"
+      ],
       "rows": [
-        { "i": 1, "popped h": 2, "width w": 1, "area": 2, "maxArea": 2 },
-        { "i": 4, "popped h": 6, "width w": 1, "area": 6, "maxArea": 6 },
-        { "i": 4, "popped h": 5, "width w": 2, "area": 10, "maxArea": 10 },
-        { "i": 6, "popped h": 3, "width w": 1, "area": 3, "maxArea": 10 },
-        { "i": 6, "popped h": 2, "width w": 4, "area": 8, "maxArea": 10 },
-        { "i": 6, "popped h": 1, "width w": 6, "area": 6, "maxArea": 10 }
+        {
+          "i": 1,
+          "popped h": 2,
+          "width w": 1,
+          "area": 2,
+          "maxArea": 2
+        },
+        {
+          "i": 4,
+          "popped h": 6,
+          "width w": 1,
+          "area": 6,
+          "maxArea": 6
+        },
+        {
+          "i": 4,
+          "popped h": 5,
+          "width w": 2,
+          "area": 10,
+          "maxArea": 10
+        },
+        {
+          "i": 6,
+          "popped h": 3,
+          "width w": 1,
+          "area": 3,
+          "maxArea": 10
+        },
+        {
+          "i": 6,
+          "popped h": 2,
+          "width w": 4,
+          "area": 8,
+          "maxArea": 10
+        },
+        {
+          "i": 6,
+          "popped h": 1,
+          "width w": 6,
+          "area": 6,
+          "maxArea": 10
+        }
       ]
     },
     "patternTag": "Monotonic Increasing Stack",
@@ -740,11 +2664,94 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Every index is pushed once and popped once across the sentinel-terminated scan, yielding O(n) time and O(n) space.",
     "tests": [
-      { "input": [[2, 1, 5, 6, 2, 3]], "expected": 10, "label": "classic sample" },
-      { "input": [[2, 4]], "expected": 4, "label": "two bars" },
-      { "input": [[6, 2, 5, 4, 5, 1, 6]], "expected": 12, "label": "middle plateau" },
-      { "input": [[0, 0, 0]], "expected": 0, "label": "all zero heights", "hidden": true },
-      { "input": [[5]], "expected": 5, "label": "single bar", "hidden": true }
+      {
+        "input": [
+          [
+            2,
+            1,
+            5,
+            6,
+            2,
+            3
+          ]
+        ],
+        "expected": 10,
+        "label": "classic sample"
+      },
+      {
+        "input": [
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": 4,
+        "label": "two bars"
+      },
+      {
+        "input": [
+          [
+            6,
+            2,
+            5,
+            4,
+            5,
+            1,
+            6
+          ]
+        ],
+        "expected": 12,
+        "label": "middle plateau"
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0,
+        "label": "all zero heights",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 5,
+        "label": "single bar",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "walmart",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "flipkart",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -755,7 +2762,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["infosys", "flipkart", "swiggy", "walmart", "wipro"],
+    "companies": [
+      "infosys",
+      "flipkart",
+      "swiggy",
+      "walmart",
+      "wipro"
+    ],
     "functionName": "scheduleMaxProfitJobs",
     "description": "You are given an array of jobs `[id, deadline, profit]`, where each job takes exactly **1 unit of time** and must finish by its integer `deadline` (1-indexed slot `1..deadline`). Only one job can run in each slot.\n\nReturn `{ count, totalProfit }` for the optimal schedule maximizing total profit.\n\n### Example\n\n**Input:** `jobs = [[1, 4, 20], [2, 1, 10], [3, 1, 40], [4, 1, 30]]`  \n**Output:** `{ count: 2, totalProfit: 60 }`  \n*Explanation:* Run job 3 in slot 1 (profit 40) and job 1 in slot 4 (profit 20).",
     "whatShouldHappen": [
@@ -768,12 +2781,37 @@
     "solution": "function scheduleMaxProfitJobs(jobs) {\n  if (jobs.length === 0) return { count: 0, totalProfit: 0 };\n  const sorted = jobs.slice().sort((a, b) => b[2] - a[2]);\n  let maxDeadline = 0;\n  for (const [, deadline] of sorted) {\n    if (deadline > maxDeadline) maxDeadline = deadline;\n  }\n  const used = new Array(maxDeadline + 1).fill(false);\n  let count = 0;\n  let totalProfit = 0;\n  for (const [, deadline, profit] of sorted) {\n    for (let slot = deadline; slot >= 1; slot--) {\n      if (!used[slot]) {\n        used[slot] = true;\n        count++;\n        totalProfit += profit;\n        break;\n      }\n    }\n  }\n  return { count, totalProfit };\n}",
     "traceTable": {
       "inputLabel": "sorted = [[3,1,40],[4,1,30],[1,4,20],[2,1,10]]",
-      "columns": ["job", "chosen slot", "count", "totalProfit"],
+      "columns": [
+        "job",
+        "chosen slot",
+        "count",
+        "totalProfit"
+      ],
       "rows": [
-        { "job": "[3,1,40]", "chosen slot": 1, "count": 1, "totalProfit": 40 },
-        { "job": "[4,1,30]", "chosen slot": "none", "count": 1, "totalProfit": 40 },
-        { "job": "[1,4,20]", "chosen slot": 4, "count": 2, "totalProfit": 60 },
-        { "job": "[2,1,10]", "chosen slot": "none", "count": 2, "totalProfit": 60 }
+        {
+          "job": "[3,1,40]",
+          "chosen slot": 1,
+          "count": 1,
+          "totalProfit": 40
+        },
+        {
+          "job": "[4,1,30]",
+          "chosen slot": "none",
+          "count": 1,
+          "totalProfit": 40
+        },
+        {
+          "job": "[1,4,20]",
+          "chosen slot": 4,
+          "count": 2,
+          "totalProfit": 60
+        },
+        {
+          "job": "[2,1,10]",
+          "chosen slot": "none",
+          "count": 2,
+          "totalProfit": 60
+        }
       ]
     },
     "patternTag": "Greedy Latest-Slot Assignment",
@@ -783,11 +2821,164 @@
     "optimalSpaceComplexity": "O(n)",
     "complexityExplanation": "Sorting by profit dominates in O(n log n); tracking occupied deadline slots uses space proportional to maxDeadline (or n).",
     "tests": [
-      { "input": [[[1, 4, 20], [2, 1, 10], [3, 1, 40], [4, 1, 30]]], "expected": { "count": 2, "totalProfit": 60 }, "label": "classic 4-job sample" },
-      { "input": [[[1, 2, 100], [2, 1, 19], [3, 2, 27], [4, 1, 25], [5, 1, 15]]], "expected": { "count": 2, "totalProfit": 127 }, "label": "five jobs two slots" },
-      { "input": [[]], "expected": { "count": 0, "totalProfit": 0 }, "label": "empty jobs" },
-      { "input": [[["a", 3, 50], ["b", 3, 40], ["c", 3, 30]]], "expected": { "count": 3, "totalProfit": 120 }, "label": "all fit before shared deadline", "hidden": true },
-      { "input": [[["x", 1, 10], ["y", 2, 100], ["z", 2, 90]]], "expected": { "count": 2, "totalProfit": 190 }, "label": "latest-slot preserves slot 1", "hidden": true }
+      {
+        "input": [
+          [
+            [
+              1,
+              4,
+              20
+            ],
+            [
+              2,
+              1,
+              10
+            ],
+            [
+              3,
+              1,
+              40
+            ],
+            [
+              4,
+              1,
+              30
+            ]
+          ]
+        ],
+        "expected": {
+          "count": 2,
+          "totalProfit": 60
+        },
+        "label": "classic 4-job sample"
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              100
+            ],
+            [
+              2,
+              1,
+              19
+            ],
+            [
+              3,
+              2,
+              27
+            ],
+            [
+              4,
+              1,
+              25
+            ],
+            [
+              5,
+              1,
+              15
+            ]
+          ]
+        ],
+        "expected": {
+          "count": 2,
+          "totalProfit": 127
+        },
+        "label": "five jobs two slots"
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": {
+          "count": 0,
+          "totalProfit": 0
+        },
+        "label": "empty jobs"
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              3,
+              50
+            ],
+            [
+              "b",
+              3,
+              40
+            ],
+            [
+              "c",
+              3,
+              30
+            ]
+          ]
+        ],
+        "expected": {
+          "count": 3,
+          "totalProfit": 120
+        },
+        "label": "all fit before shared deadline",
+        "hidden": true
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              1,
+              10
+            ],
+            [
+              "y",
+              2,
+              100
+            ],
+            [
+              "z",
+              2,
+              90
+            ]
+          ]
+        ],
+        "expected": {
+          "count": 2,
+          "totalProfit": 190
+        },
+        "label": "latest-slot preserves slot 1",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "infosys",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "flipkart",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "swiggy",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "walmart",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "wipro",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -798,7 +2989,13 @@
     "difficulty": "Medium",
     "collectionId": "oa-interview-pack",
     "status": "published",
-    "companies": ["atlassian", "google", "uber", "razorpay", "swiggy"],
+    "companies": [
+      "atlassian",
+      "google",
+      "uber",
+      "razorpay",
+      "swiggy"
+    ],
     "functionName": "rankTeamsByVotes",
     "description": "Each voter submits a ranking string in `votes` containing every team letter once, ordered from **first place** to **last place**.\n\nRank all teams using these rules:\n1. More first-place votes wins.\n2. If tied, compare second-place votes, then third-place, and so on.\n3. If still tied across all positions, sort **alphabetically**.\n\nReturn the final ranking as a single string.\n\n### Example\n\n**Input:** `votes = [\"ABC\", \"ACB\", \"ABC\", \"ACB\", \"ACB\"]`  \n**Output:** `\"ACB\"`",
     "whatShouldHappen": [
@@ -811,11 +3008,35 @@
     "solution": "function rankTeamsByVotes(votes) {\n  if (votes.length === 0) return '';\n  const numTeams = votes[0].length;\n  const counts = new Map();\n  for (const ch of votes[0]) {\n    counts.set(ch, new Array(numTeams).fill(0));\n  }\n  for (const ballot of votes) {\n    for (let pos = 0; pos < numTeams; pos++) {\n      counts.get(ballot[pos])[pos]++;\n    }\n  }\n  return Array.from(counts.keys()).sort((a, b) => {\n    const ca = counts.get(a);\n    const cb = counts.get(b);\n    for (let i = 0; i < numTeams; i++) {\n      if (ca[i] !== cb[i]) return cb[i] - ca[i];\n    }\n    return a < b ? -1 : 1;\n  }).join('');\n}",
     "traceTable": {
       "inputLabel": "votes = [\"ABC\",\"ACB\",\"ABC\",\"ACB\",\"ACB\"]",
-      "columns": ["team", "1st", "2nd", "3rd", "rank"],
+      "columns": [
+        "team",
+        "1st",
+        "2nd",
+        "3rd",
+        "rank"
+      ],
       "rows": [
-        { "team": "A", "1st": 5, "2nd": 0, "3rd": 0, "rank": 1 },
-        { "team": "C", "1st": 0, "2nd": 3, "3rd": 2, "rank": 2 },
-        { "team": "B", "1st": 0, "2nd": 2, "3rd": 3, "rank": 3 }
+        {
+          "team": "A",
+          "1st": 5,
+          "2nd": 0,
+          "3rd": 0,
+          "rank": 1
+        },
+        {
+          "team": "C",
+          "1st": 0,
+          "2nd": 3,
+          "3rd": 2,
+          "rank": 2
+        },
+        {
+          "team": "B",
+          "1st": 0,
+          "2nd": 2,
+          "3rd": 3,
+          "rank": 3
+        }
       ]
     },
     "patternTag": "Positional Histogram Sort",
@@ -825,11 +3046,88 @@
     "optimalSpaceComplexity": "O(m * n)",
     "complexityExplanation": "Counting ballots dominates when there are many voters; sorting at most 26 team keys compares their positional vectors.",
     "tests": [
-      { "input": [["ABC", "ACB", "ABC", "ACB", "ACB"]], "expected": "ACB", "label": "second-place tiebreak" },
-      { "input": [["WXYZ", "XYZW"]], "expected": "XWYZ", "label": "mixed tiebreaks" },
-      { "input": [["ZMNAGUEDSJYLBOPHRQICWFXTVK"]], "expected": "ZMNAGUEDSJYLBOPHRQICWFXTVK", "label": "single ballot" },
-      { "input": [["BCA", "CAB", "CBA", "ABC", "ACB", "BAC"]], "expected": "ABC", "label": "full tie falls back to alphabetical", "hidden": true },
-      { "input": [[]], "expected": "", "label": "no votes", "hidden": true }
+      {
+        "input": [
+          [
+            "ABC",
+            "ACB",
+            "ABC",
+            "ACB",
+            "ACB"
+          ]
+        ],
+        "expected": "ACB",
+        "label": "second-place tiebreak"
+      },
+      {
+        "input": [
+          [
+            "WXYZ",
+            "XYZW"
+          ]
+        ],
+        "expected": "XWYZ",
+        "label": "mixed tiebreaks"
+      },
+      {
+        "input": [
+          [
+            "ZMNAGUEDSJYLBOPHRQICWFXTVK"
+          ]
+        ],
+        "expected": "ZMNAGUEDSJYLBOPHRQICWFXTVK",
+        "label": "single ballot"
+      },
+      {
+        "input": [
+          [
+            "BCA",
+            "CAB",
+            "CBA",
+            "ABC",
+            "ACB",
+            "BAC"
+          ]
+        ],
+        "expected": "ABC",
+        "label": "full tie falls back to alphabetical",
+        "hidden": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": "",
+        "label": "no votes",
+        "hidden": true
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "atlassian",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "razorpay",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "swiggy",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   }
 ]

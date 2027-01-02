@@ -211,6 +211,28 @@
         "keyInvariant": "Before iteration i, prev1 = dp[i - 1] and prev2 = dp[i - 2].",
         "code": "function minCostClimbingStairs(cost) {\n  let prev2 = 0;\n  let prev1 = 0;\n  for (let i = 2; i <= cost.length; i++) {\n    const curr = Math.min(prev1 + cost[i - 1], prev2 + cost[i - 2]);\n    prev2 = prev1;\n    prev1 = curr;\n  }\n  return prev1;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -330,7 +352,34 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "0/1 Knapsack DP checks each of m numbers against subset sums up to target n = sum/2 using a 1D boolean array."
+    "complexityExplanation": "0/1 Knapsack DP checks each of m numbers against subset sums up to target n = sum/2 using a 1D boolean array.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-best-time-stock-ii",
@@ -562,6 +611,33 @@
         "keyInvariant": "Any multi-day rise (p[k] - p[i]) telescopes into the sum of positive daily increments.",
         "code": "function maxProfitII(prices) {\n  let profit = 0;\n  for (let i = 1; i < prices.length; i++) {\n    if (prices[i] > prices[i - 1]) {\n      profit += prices[i] - prices[i - 1];\n    }\n  }\n  return profit;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -667,7 +743,34 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "2D DP computes the minimum edits across all prefix pairs of lengths m and n in O(m * n) time."
+    "complexityExplanation": "2D DP computes the minimum edits across all prefix pairs of lengths m and n in O(m * n) time.",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "grind-target-sum-ways",
@@ -793,7 +896,29 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "State-map or subset-sum DP transitions across m elements and n reachable sums in O(m * n) time and O(n) space."
+    "complexityExplanation": "State-map or subset-sum DP transitions across m elements and n reachable sums in O(m * n) time and O(n) space.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-flood-fill",
@@ -1151,6 +1276,33 @@
           }
         ]
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -1307,7 +1459,39 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "Multi-source BFS spreads minute-by-minute, visiting each grid cell at most once."
+    "complexityExplanation": "Multi-source BFS spreads minute-by-minute, visiting each grid cell at most once.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "grind-find-town-judge",
@@ -1452,7 +1636,29 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Tracking net trust score (in-degree minus out-degree) scans all trust edges E and people V in linear time."
+    "complexityExplanation": "Tracking net trust score (in-degree minus out-degree) scans all trust edges E and people V in linear time.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-shortest-path-binary-matrix",
@@ -1603,7 +1809,29 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n^2)",
-    "complexityExplanation": "8-directional BFS visits each cell of the n x n binary matrix at most once to find the shortest path."
+    "complexityExplanation": "8-directional BFS visits each cell of the n x n binary matrix at most once to find the shortest path.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "grind-is-graph-bipartite",
@@ -1809,7 +2037,34 @@
     ],
     "optimalTimeComplexity": "O(V + E)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "BFS 2-coloring visits every vertex and edge once, storing a color array of size V."
+    "complexityExplanation": "BFS 2-coloring visits every vertex and edge once, storing a color array of size V.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "grind-search-2d-sorted-matrix",
@@ -2034,6 +2289,33 @@
         "spaceComplexity": "O(1)",
         "keyInvariant": "Each comparison eliminates either an entire remaining column (val > target) or an entire remaining row (val < target).",
         "code": "function searchSortedMatrix(matrix, target) {\n  if (!matrix.length || !matrix[0].length) return false;\n  let row = 0;\n  let col = matrix[0].length - 1;\n\n  while (row < matrix.length && col >= 0) {\n    const val = matrix[row][col];\n    if (val === target) return true;\n    if (val > target) {\n      col--;\n    } else {\n      row++;\n    }\n  }\n\n  return false;\n}"
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
       }
     ]
   },
@@ -2635,7 +2917,34 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "A Sudoku board is always fixed at 9 x 9 (81 cells), so validating rows, columns, and boxes takes constant time and space."
+    "complexityExplanation": "A Sudoku board is always fixed at 9 x 9 (81 cells), so validating rows, columns, and boxes takes constant time and space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-reshape-matrix",
@@ -2831,7 +3140,24 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(m * n)",
-    "complexityExplanation": "Mapping flat indices visits every element once to populate the reshaped m x n matrix."
+    "complexityExplanation": "Mapping flat indices visits every element once to populate the reshaped m x n matrix.",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-count-negatives-matrix",
@@ -3084,6 +3410,23 @@
           }
         ]
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -3308,7 +3651,34 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "In-place bit-state encoding updates all m * n cells across two passes with O(1) auxiliary space."
+    "complexityExplanation": "In-place bit-state encoding updates all m * n cells across two passes with O(1) auxiliary space.",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-diameter-binary-tree",
@@ -3482,7 +3852,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Post-order DFS computes subtree heights and updates max diameter in a single O(n) pass with O(h) stack space."
+    "complexityExplanation": "Post-order DFS computes subtree heights and updates max diameter in a single O(n) pass with O(h) stack space.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-balanced-binary-tree",
@@ -3665,7 +4062,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Bottom-up height check prunes unbalanced subtrees early, visiting each node at most once in O(n) time and O(h) space."
+    "complexityExplanation": "Bottom-up height check prunes unbalanced subtrees early, visiting each node at most once in O(n) time and O(h) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "grind-root-to-leaf-path-sum",
@@ -3833,7 +4252,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Top-down DFS checks remaining target sum at every node in O(n) time and O(h) recursion space."
+    "complexityExplanation": "Top-down DFS checks remaining target sum at every node in O(n) time and O(h) recursion space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "grind-symmetric-binary-tree",
@@ -3993,7 +4439,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Mirror DFS compares pairs of symmetric nodes once in O(n) time using O(h) call-stack space."
+    "complexityExplanation": "Mirror DFS compares pairs of symmetric nodes once in O(n) time using O(h) call-stack space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-binary-tree-right-side-view",
@@ -4169,7 +4647,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Level-order BFS visits every node once and records the last node per level, with an O(n) queue."
+    "complexityExplanation": "Level-order BFS visits every node once and records the last node per level, with an O(n) queue.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-leaders-in-array",
@@ -4319,7 +4824,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Scanning right-to-left tracks the running maximum in O(n) time, collecting leader elements into the output array."
+    "complexityExplanation": "Scanning right-to-left tracks the running maximum in O(n) time, collecting leader elements into the output array.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "grind-next-greater-element-right",
@@ -4493,6 +5015,33 @@
         "keyInvariant": "Each element is pushed once and popped at most once; the stack top is always the nearest strictly greater value to the right.",
         "code": "function nextGreaterRight(nums) {\n  const res = new Array(nums.length).fill(-1);\n  const stack = [];\n\n  for (let i = nums.length - 1; i >= 0; i--) {\n    while (stack.length > 0 && stack[stack.length - 1] <= nums[i]) {\n      stack.pop();\n    }\n    if (stack.length > 0) {\n      res[i] = stack[stack.length - 1];\n    }\n    stack.push(nums[i]);\n  }\n\n  return res;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -4658,7 +5207,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "A single loop over i = 0..n-1 reads both primary (i, i) and secondary (i, n-1-i) diagonals in O(n) time and O(1) space."
+    "complexityExplanation": "A single loop over i = 0..n-1 reads both primary (i, i) and secondary (i, n-1-i) diagonals in O(n) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "grind-collect-deep-key-paths",
@@ -4803,7 +5369,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Recursive DFS visits each key-value entry in the nested object once, storing all collected key paths."
+    "complexityExplanation": "Recursive DFS visits each key-value entry in the nested object once, storing all collected key paths.",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "grind-shallow-object-equality",
@@ -4926,6 +5514,28 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Comparing key arrays and values inspects each of the n top-level properties once."
+    "complexityExplanation": "Comparing key arrays and values inspects each of the n top-level properties once.",
+    "companyStats": [
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   }
 ]

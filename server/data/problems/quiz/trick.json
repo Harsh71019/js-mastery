@@ -25,6 +25,33 @@
       "google",
       "meta",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -51,6 +78,28 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -76,6 +125,23 @@
       "amazon",
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -103,6 +169,33 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -128,6 +221,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -154,6 +264,28 @@
       "bloomberg",
       "google",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -180,6 +312,28 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -206,6 +360,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -234,6 +405,33 @@
       "google",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -260,6 +458,23 @@
       "apple",
       "bloomberg",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -287,6 +502,28 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -315,6 +552,33 @@
       "google",
       "meta",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -341,6 +605,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -369,6 +650,33 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -397,6 +705,33 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -422,6 +757,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -449,6 +801,33 @@
       "google",
       "stripe",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -474,6 +853,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -498,6 +894,18 @@
     "companies": [
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -522,6 +930,18 @@
     "companies": [
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -548,6 +968,28 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -573,6 +1015,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -600,6 +1059,33 @@
       "meta",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -624,6 +1110,18 @@
     "companies": [
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -649,6 +1147,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -672,6 +1187,13 @@
     "status": "published",
     "companies": [
       "bloomberg"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -697,6 +1219,23 @@
       "apple",
       "bloomberg",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -722,6 +1261,23 @@
       "airbnb",
       "bloomberg",
       "meta"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -747,6 +1303,23 @@
       "apple",
       "bloomberg",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -771,6 +1344,18 @@
     "companies": [
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -796,6 +1381,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -821,6 +1423,23 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -845,6 +1464,18 @@
     "companies": [
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -871,6 +1502,28 @@
       "apple",
       "google",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -898,6 +1551,33 @@
       "google",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -925,6 +1605,28 @@
       "meta",
       "amazon",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -952,6 +1654,28 @@
       "bloomberg",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -978,6 +1702,23 @@
       "google",
       "microsoft",
       "bloomberg"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1005,6 +1746,28 @@
       "google",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1032,6 +1795,28 @@
       "google",
       "meta",
       "bloomberg"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1059,6 +1844,28 @@
       "meta",
       "netflix",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1086,6 +1893,28 @@
       "meta",
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1113,6 +1942,28 @@
       "uber",
       "bloomberg",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1140,6 +1991,28 @@
       "google",
       "meta",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1167,6 +2040,28 @@
       "bloomberg",
       "microsoft",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -1193,6 +2088,23 @@
       "google",
       "microsoft",
       "bloomberg"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1220,6 +2132,28 @@
       "meta",
       "netflix",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -1248,6 +2182,33 @@
       "meta",
       "uber",
       "airbnb"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -1276,6 +2237,33 @@
       "meta",
       "microsoft",
       "netflix"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -1303,6 +2291,28 @@
       "meta",
       "netflix",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1330,6 +2340,28 @@
       "google",
       "meta",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1357,6 +2389,28 @@
       "apple",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1384,6 +2438,28 @@
       "meta",
       "netflix",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1411,6 +2487,28 @@
       "amazon",
       "google",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1439,6 +2537,33 @@
       "meta",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1466,6 +2591,28 @@
       "amazon",
       "google",
       "meta"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1493,6 +2640,28 @@
       "bloomberg",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1520,6 +2689,28 @@
       "meta",
       "netflix",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1547,6 +2738,28 @@
       "google",
       "meta",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1574,6 +2787,28 @@
       "google",
       "microsoft",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -1601,6 +2836,28 @@
       "google",
       "meta",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1628,6 +2885,28 @@
       "apple",
       "google",
       "meta"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1655,6 +2934,28 @@
       "google",
       "meta",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1682,6 +2983,28 @@
       "google",
       "meta",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1710,6 +3033,33 @@
       "meta",
       "uber",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1738,6 +3088,33 @@
       "google",
       "stripe",
       "uber"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -1765,6 +3142,28 @@
       "apple",
       "meta",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "1y"
+      }
     ]
   },
   {
@@ -1792,6 +3191,28 @@
       "google",
       "meta",
       "netflix"
+    ],
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 3,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1819,6 +3240,28 @@
       "amazon",
       "bloomberg",
       "microsoft"
+    ],
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 1,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1846,6 +3289,28 @@
       "bloomberg",
       "google",
       "stripe"
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 1,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 1,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 2,
+        "recency": "1y"
+      }
     ]
   }
 ]

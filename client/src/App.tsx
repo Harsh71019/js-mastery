@@ -25,6 +25,9 @@ const ListsPage = lazy(() => import('@/pages/ListsPage').then((m) => ({ default:
 const MockInterviewPage = lazy(() =>
   import('@/pages/MockInterviewPage').then((m) => ({ default: m.MockInterviewPage })),
 )
+const CompanyPlaybooksPage = lazy(() =>
+  import('@/pages/CompanyPlaybooksPage').then((m) => ({ default: m.CompanyPlaybooksPage })),
+)
 
 const PageLoader = (): React.JSX.Element => (
   <div className="flex items-center justify-center min-h-[50vh] w-full">
@@ -82,6 +85,8 @@ const Trainer = (): React.JSX.Element => {
               <Route path="problems" element={<ProblemsPage />} />
               <Route path="mock-interview" element={<MockInterviewPage />} />
               <Route path="mock-interview/:sessionId" element={<MockInterviewPage />} />
+              <Route path="companies" element={<CompanyPlaybooksPage />} />
+              <Route path="companies/:slug" element={<CompanyPlaybooksPage />} />
               <Route path="study-plans" element={<StudyPlansPage />} />
               <Route path="lists" element={<ListsPage />} />
               <Route path="category/:slug" element={<CategoryPage />} />
