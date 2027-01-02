@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Repeat2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -14,6 +14,11 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const initialDeepLinkRef = useRef<string>(
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
+  )
+  const isBranchbookLink =
+    new URLSearchParams(window.location.search).get('source')?.toLowerCase() === 'branchbook'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -49,6 +54,10 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
         return
       }
       if (!response.ok) throw new Error('Sign-in unavailable')
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
+      if (initialDeepLinkRef.current && current !== initialDeepLinkRef.current) {
+        window.history.replaceState(null, '', initialDeepLinkRef.current)
+      }
       setStatus(await response.json() as SessionStatus)
       setPassword('')
     } catch {
@@ -69,6 +78,11 @@ export function OwnerAccess({ children }: { children: ReactNode }) {
           </div>
           <h1 className="font-display text-xl font-bold tracking-tight">Sign in to YeetCode</h1>
         </div>
+        {isBranchbookLink && (
+          <p className="rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 text-xs text-foreground-muted">
+            Sign in to open your Branchbook link
+          </p>
+        )}
         {!window.isSecureContext && <p className="text-sm text-foreground-muted">Open YeetCode over HTTPS to sign in securely.</p>}
         {window.isSecureContext && status?.configured && (
           <form className="space-y-4" onSubmit={signIn}>

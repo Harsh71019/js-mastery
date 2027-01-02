@@ -5,6 +5,7 @@ export interface LineSidebarItem {
   readonly to: string
   readonly label: string
   readonly icon: ReactNode
+  readonly exact?: boolean
 }
 
 export interface LineSidebarGroup {
@@ -21,8 +22,8 @@ export interface LineSidebarProps {
   readonly ariaLabel?: string
 }
 
-function isPathActive(activePath: string, itemPath: string): boolean {
-  if (itemPath === '/') return activePath === '/'
+function isPathActive(activePath: string, itemPath: string, exact = false): boolean {
+  if (itemPath === '/' || exact) return activePath === itemPath
   return activePath === itemPath || activePath.startsWith(`${itemPath}/`)
 }
 
@@ -45,7 +46,7 @@ export function LineSidebar({
           )}
 
           {group.items.map((item) => {
-            const active = isPathActive(activePath, item.to)
+            const active = isPathActive(activePath, item.to, item.exact)
 
             return (
               <Link

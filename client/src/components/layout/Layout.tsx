@@ -1,8 +1,9 @@
 import { useLocalText } from '@/hooks/useLocalText'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
-import { PanelLeftOpen } from 'lucide-react'
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { ArrowLeft, PanelLeftOpen } from 'lucide-react'
 import { useAppearanceStore } from '@/store/useAppearanceStore'
+import { getBranchbookContext } from '@/utils/branchbookDeepLink'
 import { Navbar } from './Navbar'
 import { Sidebar } from './Sidebar'
 import { MobileTabBar } from './MobileTabBar'
@@ -17,6 +18,7 @@ export const Layout = (): React.JSX.Element => {
   const isProblemRoute =
     location.pathname.startsWith('/problem/') ||
     location.pathname.startsWith('/mock-interview/')
+  const branchbookCtx = getBranchbookContext(location.search)
 
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
 
@@ -96,6 +98,33 @@ export const Layout = (): React.JSX.Element => {
               : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-6'
           }`}
         >
+          {branchbookCtx.isFromBranchbook && branchbookCtx.validReturnTo && (
+            <div className="border-b border-accent/25 bg-accent/10 px-3 sm:px-5 lg:px-6 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-foreground-muted">
+                  Opened from <span className="font-semibold text-foreground">Branchbook</span>
+                </span>
+                {branchbookCtx.validReturnTo.kind === 'relative' ? (
+                  <Link
+                    to={branchbookCtx.validReturnTo.href}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-accent/40 bg-surface px-2.5 py-1 font-semibold text-accent hover:bg-accent/15 transition-colors"
+                  >
+                    <ArrowLeft size={12} />
+                    Return to Branchbook
+                  </Link>
+                ) : (
+                  <a
+                    href={branchbookCtx.validReturnTo.href}
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-accent/40 bg-surface px-2.5 py-1 font-semibold text-accent hover:bg-accent/15 transition-colors"
+                  >
+                    <ArrowLeft size={12} />
+                    Return to Branchbook
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
           <div key={location.pathname}>
             <Outlet />
           </div>

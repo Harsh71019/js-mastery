@@ -223,11 +223,24 @@ export type BuildExerciseReferenceSolutionInput = z.infer<
   typeof BuildExerciseReferenceSolutionSchema
 >
 
+export const BUILD_DURATION_BUCKETS = ['quick', 'standard', 'deep'] as const
+export const BUILD_READINESS_FILTERS = [
+  'ready',
+  'unavailable',
+  'needs_review',
+  'mastered',
+] as const
+
 export const ListBuildExercisesQuerySchema = z.object({
   runtime: z.enum(BUILD_EXERCISE_RUNTIMES).optional(),
   difficulty: z.enum(BUILD_EXERCISE_DIFFICULTIES).optional(),
   skillId: bb02IdSchema.optional(),
+  skill: z.string().trim().min(1).max(80).optional(),
   transferFamily: bb02IdSchema.optional(),
+  duration: z.enum(BUILD_DURATION_BUCKETS).optional(),
+  readiness: z.enum(BUILD_READINESS_FILTERS).optional(),
+  q: z.string().trim().max(120).optional(),
+  search: z.string().trim().max(120).optional(),
   page: z.coerce.number().int().positive().max(1000).optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
 })

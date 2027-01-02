@@ -1,10 +1,25 @@
 import { type Request, type Response } from 'express'
 import { catchAsync } from '../middleware/catchAsync'
-import { BadRequestError } from '../middleware/AppError'
+import { AppError, BadRequestError } from '../middleware/AppError'
 import * as buildExerciseService from '../services/buildExerciseService'
 import { ListBuildExercisesQuerySchema } from '../types/schemas/buildExerciseSchemas'
 import { paginated, success } from '../utils/apiResponse'
 import { param } from '../utils/param'
+
+export const listRuntimes = catchAsync(async (_req: Request, res: Response) => {
+  const signal = res.locals.abortSignal as AbortSignal | undefined
+  const runtimes = await buildExerciseService.listBuildRuntimes(signal)
+  res.json(success(runtimes))
+})
+
+export const getReviewHub = catchAsync(async (req: Request, res: Response) => {
+  if (!req.userId) {
+    throw new AppError(401, 'Sign-in required')
+  }
+  const signal = res.locals.abortSignal as AbortSignal | undefined
+  const hub = await buildExerciseService.getReviewHub(req.userId, signal)
+  res.json(success(hub))
+})
 
 export const listPublished = catchAsync(async (req: Request, res: Response) => {
   const parsed = ListBuildExercisesQuerySchema.safeParse(req.query)
@@ -15,7 +30,7 @@ export const listPublished = catchAsync(async (req: Request, res: Response) => {
     throw new BadRequestError(message)
   }
   const signal = res.locals.abortSignal as AbortSignal | undefined
-  const result = await buildExerciseService.listPublishedExercises(parsed.data, signal)
+  const result = await buildExerciseService.listPublishedExercises(parsed.data, signal, req.userId)
   res.json(paginated(result.exercises, result.pagination))
 })
 
