@@ -11,7 +11,7 @@ import { requestId } from './middleware/requestId'
 import { requestTimeout } from './middleware/timeout'
 import { errorHandler } from './middleware/errorHandler'
 import { defaultLimiter, strictLimiter } from './middleware/rateLimiter'
-import { ownerAuth, ownerSessions } from './middleware/ownerAuth'
+import { attachUserId, ownerAuth, ownerSessions } from './middleware/ownerAuth'
 import { adminAuth } from './middleware/adminAuth'
 import problemsRouter from './routes/problems'
 import progressRouter from './routes/progress'
@@ -117,6 +117,7 @@ app.get('/api/metrics', metricsAuth, (_req: Request, res: Response) => {
   })
 })
 
+app.use(attachUserId)
 app.use('/api/owner-session', ownerSessions)
 app.use('/api/admin/problems', strictLimiter, adminAuth, adminRouter)
 app.use('/api/problems', problemsRouter)

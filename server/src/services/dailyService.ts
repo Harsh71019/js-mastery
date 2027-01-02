@@ -2,6 +2,7 @@ import type { ClientSession } from 'mongoose'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
+import { USER_ID } from '../constants'
 import { ConflictError, NotFoundError } from '../middleware/AppError'
 import { practiceDate, selectDailyIndex } from '../utils/daily'
 import { updateDailyStreak } from '../utils/dailyStreak'
@@ -37,14 +38,14 @@ export const getDailyProblemId = async (date: string, session?: ClientSession) =
   return id
 }
 
-export const getDailyProblem = async () => {
+export const getDailyProblem = async (userId = USER_ID) => {
   const date = practiceDate()
   const id = await getDailyProblemId(date)
   if (!id) return null
 
   const [problem, progress] = await Promise.all([
     problemRepo.findByIdPublished(id),
-    progressRepo.findOneLean(),
+    progressRepo.findOneLean(userId),
   ])
   if (!problem) return null
 
@@ -61,13 +62,13 @@ export const markDailyComplete = (doc: ProgressDocument, date: string) => {
   doc.set(updated)
 }
 
-export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
+export const completeDaily = (userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
   const date = practiceDate()
   const id = await getDailyProblemId(date)
   if (!id) throw new NotFoundError('No daily challenge available')
   const [doc, problemProgress] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findProblemProgress(id),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findProblemProgress(id, {}, userId),
   ])
   if (!doc.completedDailies.includes(date)) {
     const solvedAt = problemProgress?.solvedAt
@@ -78,7 +79,7 @@ export const completeDaily = () => progressRepo.retryProgressWrite(async () => {
     markDailyComplete(doc, date)
     await doc.save()
   }
-  const problems = await progressRepo.findAllProblemProgress()
+  const problems = await progressRepo.findAllProblemProgress({}, userId)
   return serializeProgress(doc, problems)
 })
 
@@ -88,10 +89,10 @@ const isSolvedOnDate = (iso: string | undefined, targetDate: string): boolean =>
   return Number.isFinite(parsed.getTime()) && practiceDate(parsed) === targetDate
 }
 
-export const getDailyRetentionSummary = async () => {
+export const getDailyRetentionSummary = async (userId = USER_ID) => {
   const now = new Date()
   const today = practiceDate(now)
-  const problemProgressList = await progressRepo.findAllProblemProgress()
+  const problemProgressList = await progressRepo.findAllProblemProgress({}, userId)
 
   const validSolved = problemProgressList.filter((entry) => Boolean(entry.solvedAt))
   if (validSolved.length === 0) {
@@ -114,7 +115,7 @@ export const getDailyRetentionSummary = async () => {
   const solvedIds = validSolved.map((entry) => entry.problemId)
   const [problems, telemetryRows] = await Promise.all([
     problemRepo.findPublishedByIds(solvedIds),
-    submissionRepo.summarizeSolvedTelemetry(solvedIds),
+    submissionRepo.summarizeSolvedTelemetry(solvedIds, userId),
   ])
 
   const problemMap = new Map(problems.map((p) => [p.id, p]))

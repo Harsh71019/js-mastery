@@ -55,13 +55,13 @@ export interface SolvedSummaryRecord {
 const isDuplicateKeyError = (error: unknown): boolean =>
   Boolean(error && typeof error === 'object' && 'code' in error && (error as { code?: unknown }).code === 11000)
 
-export const findOrCreate = async (session?: ClientSession) => {
-  const existing = await Progress.findOne({ userId: USER_ID }, null, { session })
+export const findOrCreate = async (session?: ClientSession, userId = USER_ID) => {
+  const existing = await Progress.findOne({ userId }, null, { session })
   if (existing) return existing
 
   return Progress.findOneAndUpdate(
-    { userId: USER_ID },
-    { $setOnInsert: { userId: USER_ID } },
+    { userId },
+    { $setOnInsert: { userId } },
     { upsert: true, new: true, timestamps: false, session },
   ).orFail()
 }
@@ -77,10 +77,10 @@ export async function retryProgressWrite<T>(operation: () => Promise<T>): Promis
   }
 }
 
-export const resetOne = async () => {
+export const resetOne = async (userId = USER_ID) => {
   const [progress] = await Promise.all([
     Progress.findOneAndUpdate(
-      { userId: USER_ID },
+      { userId },
       {
         $inc: { __v: 1 },
         $set: {
@@ -105,61 +105,66 @@ export const resetOne = async () => {
       },
       { upsert: true },
     ),
-    UserProblemProgress.deleteMany({ userId: USER_ID }),
+    UserProblemProgress.deleteMany({ userId }),
   ])
   return progress
 }
 
-export const replaceProgress = (data: Record<string, unknown>) =>
+export const replaceProgress = (data: Record<string, unknown>, userId = USER_ID) =>
   Progress.findOneAndUpdate(
-    { userId: USER_ID },
+    { userId },
     { $set: { ...data, solvedProblems: {} }, $inc: { __v: 1 } },
     { upsert: true, new: true, runValidators: true },
   )
 
 export const replaceAllProblemProgress = async (
   entries: Record<string, Record<string, unknown>>,
+  userId = USER_ID,
 ) => {
-  await UserProblemProgress.deleteMany({ userId: USER_ID })
+  await UserProblemProgress.deleteMany({ userId })
   const docs = Object.entries(entries).map(([problemId, entry]) => ({
     ...entry,
-    userId: USER_ID,
+    userId,
     problemId,
   }))
   if (docs.length === 0) return []
   await UserProblemProgress.insertMany(docs, { ordered: false })
-  return findAllProblemProgress()
+  return findAllProblemProgress({}, userId)
 }
 
-export const findOne = () =>
-  withMaxTime(Progress.findOne({ userId: USER_ID }))
+export const findOne = (userId = USER_ID) =>
+  withMaxTime(Progress.findOne({ userId }))
 
-export const findOneLean = () =>
-  withMaxTime(Progress.findOne({ userId: USER_ID }, { solvedProblems: 0 })).lean()
+export const findOneLean = (userId = USER_ID) =>
+  withMaxTime(Progress.findOne({ userId }, { solvedProblems: 0 })).lean()
 
 export const findProblemProgress = (
   problemId: string,
   options: ProblemProgressQueryOptions = {},
+  userId = USER_ID,
 ) => {
   const projection = options.includeAcceptedCode
     ? PROBLEM_PROGRESS_FULL_PROJECTION
     : PROBLEM_PROGRESS_SUMMARY_PROJECTION
   return withMaxTime(
     UserProblemProgress.findOne(
-      { userId: USER_ID, problemId },
+      { userId, problemId },
       projection,
       { session: options.session },
     ),
   ).lean<UserProblemProgressDoc | null>()
 }
 
-export const findAllProblemProgress = (options: ProblemProgressQueryOptions = {}) => {
+export const findAllProblemProgress = (
+  options: ProblemProgressQueryOptions = {},
+  userId = USER_ID,
+) => {
   const projection = options.includeAcceptedCode
     ? PROBLEM_PROGRESS_FULL_PROJECTION
     : PROBLEM_PROGRESS_SUMMARY_PROJECTION
   return withMaxTime(
     UserProblemProgress.find(
-      { userId: USER_ID },
+      { userId },
       projection,
       { session: options.session },
     ),
@@ -170,11 +175,12 @@ export const upsertProblemProgress = async (
   problemId: string,
   update: Record<string, unknown>,
   session?: ClientSession,
+  userId = USER_ID,
 ) => {
   for (let attempt = 0; ; attempt++) {
     try {
       return await UserProblemProgress.findOneAndUpdate(
-        { userId: USER_ID, problemId },
+        { userId, problemId },
         update,
         { upsert: true, new: true, runValidators: true, session },
       ).lean<UserProblemProgressDoc>()
@@ -188,37 +194,38 @@ export const updateProblemProgress = (
   problemId: string,
   update: Record<string, unknown>,
   session?: ClientSession,
+  userId = USER_ID,
 ) =>
   UserProblemProgress.findOneAndUpdate(
-    { userId: USER_ID, problemId, solvedAt: { $nin: ['', null] } },
+    { userId, problemId, solvedAt: { $nin: ['', null] } },
     update,
     { new: true, runValidators: true, session },
   ).lean<UserProblemProgressDoc | null>()
 
-export const findTrackedProblemIds = async (): Promise<string[]> =>
-  withMaxTime(UserProblemProgress.distinct('problemId', { userId: USER_ID }))
+export const findTrackedProblemIds = async (userId = USER_ID): Promise<string[]> =>
+  withMaxTime(UserProblemProgress.distinct('problemId', { userId }))
 
-export const findSolvedProblemIds = async (): Promise<string[]> =>
+export const findSolvedProblemIds = async (userId = USER_ID): Promise<string[]> =>
   withMaxTime(
     UserProblemProgress.distinct('problemId', {
-      userId: USER_ID,
+      userId,
       solvedAt: { $nin: ['', null] },
     }),
   )
 
-export const findSolvedProblemSummaries = (): Promise<SolvedSummaryRecord[]> =>
+export const findSolvedProblemSummaries = (userId = USER_ID): Promise<SolvedSummaryRecord[]> =>
   withMaxTime(
     UserProblemProgress.find(
-      { userId: USER_ID, solvedAt: { $nin: ['', null] } },
+      { userId, solvedAt: { $nin: ['', null] } },
       { _id: 0, problemId: 1, solvedAt: 1, attempts: 1 },
     ),
   ).lean<SolvedSummaryRecord[]>()
 
-export const findDueReviews = (today: string): Promise<DueReviewRecord[]> =>
+export const findDueReviews = (today: string, userId = USER_ID): Promise<DueReviewRecord[]> =>
   withMaxTime(
     UserProblemProgress.find(
       {
-        userId: USER_ID,
+        userId,
         solvedAt: { $nin: ['', null] },
         $or: [
           { nextReviewDue: { $lte: today } },
@@ -240,11 +247,11 @@ export const findDueReviews = (today: string): Promise<DueReviewRecord[]> =>
     ),
   ).lean<DueReviewRecord[]>()
 
-export const findExecutionTimeRecords = (): Promise<ExecutionTimeRecord[]> =>
+export const findExecutionTimeRecords = (userId = USER_ID): Promise<ExecutionTimeRecord[]> =>
   withMaxTime(
     UserProblemProgress.find(
       {
-        userId: USER_ID,
+        userId,
         executionTimeMs: { $type: 'number' },
       },
       {

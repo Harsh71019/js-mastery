@@ -81,12 +81,12 @@ export interface ListBehavioralStoriesParams {
   dueOnly?: boolean
 }
 
-export const listBehavioralStories = async (params: ListBehavioralStoriesParams = {}) => {
+export const listBehavioralStories = async (params: ListBehavioralStoriesParams = {}, userId = USER_ID) => {
   const today = practiceDate()
   const theme = parseThemeFilter(params.theme)
   const company = params.company?.trim() || undefined
 
-  const allUserStories = await behavioralStoryRepo.listStories({ userId: USER_ID })
+  const allUserStories = await behavioralStoryRepo.listStories({ userId })
   const summary = buildVaultSummary(allUserStories, today)
 
   let filtered = allUserStories
@@ -129,12 +129,12 @@ export const getRecallQueue = async (params: {
   theme?: string
   limit?: number
   includeUpcoming?: boolean
-} = {}) => {
+} = {}, userId = USER_ID) => {
   const today = practiceDate()
   const theme = parseThemeFilter(params.theme)
   const limit = Math.min(Math.max(params.limit ?? 10, 1), 50)
 
-  const stories = await behavioralStoryRepo.listStories({ userId: USER_ID, theme })
+  const stories = await behavioralStoryRepo.listStories({ userId, theme })
   const sorted = sortRecallQueue(stories, today)
   const dueStories = sorted.filter((story) => isStoryDue(story.nextReviewDue, today))
   const pool =
@@ -148,20 +148,20 @@ export const getRecallQueue = async (params: {
   }
 }
 
-export const getBehavioralStory = async (storyId: string) => {
+export const getBehavioralStory = async (storyId: string, userId = USER_ID) => {
   const today = practiceDate()
-  const story = await behavioralStoryRepo.findByStoryId(storyId, USER_ID)
+  const story = await behavioralStoryRepo.findByStoryId(storyId, userId)
   if (!story) {
     throw new AppError(404, 'Behavioral story not found')
   }
   return serializeStory(story, today)
 }
 
-export const createBehavioralStory = async (input: CreateBehavioralStoryInput) => {
+export const createBehavioralStory = async (input: CreateBehavioralStoryInput, userId = USER_ID) => {
   const today = practiceDate()
   const storyId = `story_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`
   const created = await behavioralStoryRepo.createStory({
-    userId: USER_ID,
+    userId,
     storyId,
     title: input.title,
     prompt: input.prompt,
@@ -184,17 +184,18 @@ export const createBehavioralStory = async (input: CreateBehavioralStoryInput) =
 export const updateBehavioralStory = async (
   storyId: string,
   input: UpdateBehavioralStoryInput,
+  userId = USER_ID,
 ) => {
   const today = practiceDate()
-  const updated = await behavioralStoryRepo.updateByStoryId(storyId, input, USER_ID)
+  const updated = await behavioralStoryRepo.updateByStoryId(storyId, input, userId)
   if (!updated) {
     throw new AppError(404, 'Behavioral story not found')
   }
   return serializeStory(updated, today)
 }
 
-export const deleteBehavioralStory = async (storyId: string) => {
-  const deleted = await behavioralStoryRepo.deleteByStoryId(storyId, USER_ID)
+export const deleteBehavioralStory = async (storyId: string, userId = USER_ID) => {
+  const deleted = await behavioralStoryRepo.deleteByStoryId(storyId, userId)
   if (!deleted) {
     throw new AppError(404, 'Behavioral story not found')
   }
@@ -204,9 +205,10 @@ export const deleteBehavioralStory = async (storyId: string) => {
 export const recordBehavioralRecall = async (
   storyId: string,
   input: PracticeBehavioralStoryInput,
+  userId = USER_ID,
 ) => {
   const today = practiceDate()
-  const doc = await behavioralStoryRepo.findDocumentByStoryId(storyId, USER_ID)
+  const doc = await behavioralStoryRepo.findDocumentByStoryId(storyId, userId)
   if (!doc) {
     throw new AppError(404, 'Behavioral story not found')
   }

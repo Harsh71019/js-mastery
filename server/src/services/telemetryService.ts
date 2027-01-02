@@ -2,7 +2,7 @@ import * as telemetryRepo from '../repositories/telemetryRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as mockSessionRepo from '../repositories/mockSessionRepository'
-import { Verdict } from '../constants'
+import { USER_ID, Verdict } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
 import { runAbortable, throwIfAborted } from '../utils/requestContext'
 import {
@@ -161,8 +161,9 @@ interface TelemetryCacheEntry {
 
 const dashboardCache = new Map<string, TelemetryCacheEntry>()
 
-const buildDashboardCacheKey = (filters?: TelemetryDashboardFilters): string =>
+const buildDashboardCacheKey = (userId: string, filters?: TelemetryDashboardFilters): string =>
   JSON.stringify({
+    userId,
     range: filters?.range ?? 'all',
     difficulty: filters?.difficulty ?? '',
     pattern: filters?.pattern ?? '',
@@ -170,8 +171,17 @@ const buildDashboardCacheKey = (filters?: TelemetryDashboardFilters): string =>
     problemType: filters?.problemType ?? '',
   })
 
-export const invalidateTelemetryDashboardCache = (): void => {
-  dashboardCache.clear()
+export const invalidateTelemetryDashboardCache = (userId?: string): void => {
+  if (!userId) {
+    dashboardCache.clear()
+    return
+  }
+  const prefix = JSON.stringify({ userId }).slice(0, -1) + ','
+  for (const key of dashboardCache.keys()) {
+    if (key.startsWith(prefix)) {
+      dashboardCache.delete(key)
+    }
+  }
 }
 
 export const getTelemetryDashboardCacheSize = (): number => dashboardCache.size
@@ -195,7 +205,11 @@ export const shouldApplySessionUpdate = (
   return true
 }
 
-export const recordSession = async (sessionId: string, data: UpsertCodingSessionInput) => {
+export const recordSession = async (
+  sessionId: string,
+  data: UpsertCodingSessionInput,
+  userId = USER_ID,
+) => {
   const assessment = evaluateIndependence({
     mode: data.mode,
     problemType: data.problemType,
@@ -223,8 +237,8 @@ export const recordSession = async (sessionId: string, data: UpsertCodingSession
     pasteCharsTotal: data.pasteCharsTotal,
   })
 
-  const saved = await telemetryRepo.upsertSession(sessionId, data, assessment)
-  invalidateTelemetryDashboardCache()
+  const saved = await telemetryRepo.upsertSession(sessionId, data, userId, assessment)
+  invalidateTelemetryDashboardCache(userId)
   return saved
 }
 
@@ -734,10 +748,11 @@ export const buildTelemetryDashboard = (
 export const getTelemetryDashboard = async (
   filters?: TelemetryDashboardFilters,
   signal?: AbortSignal,
+  userId = USER_ID,
 ) => {
   throwIfAborted(signal)
 
-  const cacheKey = buildDashboardCacheKey(filters)
+  const cacheKey = buildDashboardCacheKey(userId, filters)
   const now = Date.now()
   const cached = dashboardCache.get(cacheKey)
   if (cached && cached.expiresAt > now) {
@@ -747,10 +762,10 @@ export const getTelemetryDashboard = async (
   const [sessions, submissions, progress, mockSessions] = await runAbortable(
     () =>
       Promise.all([
-        telemetryRepo.findAllSessions(500, signal),
-        submissionRepo.findAllByUserForTelemetry(1000, signal),
-        progressRepo.findOneLean(),
-        mockSessionRepo.findAll(undefined, 50),
+        telemetryRepo.findAllSessions(500, signal, userId),
+        submissionRepo.findAllByUserForTelemetry(1000, signal, userId),
+        progressRepo.findOneLean(userId),
+        mockSessionRepo.findAll(userId, 50),
       ]),
     signal,
   )
@@ -791,10 +806,10 @@ export const getTelemetryDashboard = async (
   return result
 }
 
-export const getProblemTelemetry = async (problemId: string) => {
+export const getProblemTelemetry = async (problemId: string, userId = USER_ID) => {
   const [sessions, submissions] = await Promise.all([
-    telemetryRepo.findSessionsByProblem(problemId, 50),
-    submissionRepo.findByProblem(problemId),
+    telemetryRepo.findSessionsByProblem(problemId, 50, undefined, userId),
+    submissionRepo.findByProblem(problemId, userId),
   ])
 
   const totalActiveMs = sessions.reduce((sum, s) => sum + (s.activeDurationMs || 0), 0)

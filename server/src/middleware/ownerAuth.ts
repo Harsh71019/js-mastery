@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { Router, type Request, type RequestHandler } from 'express'
 import { Owner, getOwnerSessionKey, hashPassword, rotateOwnerSessionKey } from '../models/Owner'
 import { env } from '../config/env'
+import { USER_ID } from '../constants'
 import { strictLimiter } from './rateLimiter'
 
 const sessionCookie = 'yeetcode_session'
@@ -32,11 +33,22 @@ const isOwner = (req: Request, key?: string): boolean => {
     Number(expiry) > Date.now() && matchesSecret(signature, signExpiry(expiry, key)))
 }
 
+export const attachUserId: RequestHandler = (req, _res, next) => {
+  if (!req.userId) {
+    req.userId = USER_ID
+  }
+  next()
+}
+
 export const ownerAuth: RequestHandler = async (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   try {
-    if (isOwner(req, await getOwnerSessionKey())) next()
-    else res.status(401).json({ error: 'Sign-in required' })
+    if (isOwner(req, await getOwnerSessionKey())) {
+      req.userId = USER_ID
+      next()
+    } else {
+      res.status(401).json({ error: 'Sign-in required' })
+    }
   } catch (error) { next(error) }
 }
 

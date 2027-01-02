@@ -15,18 +15,19 @@ export const create = catchAsync(async (req: Request, res: Response) => {
   const body = req.body as CreateSubmissionInput
   const problemId = param(req, 'problemId')
   const archive = req.get('X-JSM-Archive') === '1' && await isPaired(req)
-  const result = await submissionService.createSubmission({ ...body, problemId, archive })
+  const result = await submissionService.createSubmission({ ...body, problemId, archive }, req.userId)
   res.status(201).json(success(result))
 })
 
 export const list = catchAsync(async (req: Request, res: Response) => {
-  res.json(success(await submissionService.listSubmissions(param(req, 'problemId'))))
+  res.json(success(await submissionService.listSubmissions(param(req, 'problemId'), req.userId)))
 })
 
 export const getOne = catchAsync(async (req: Request, res: Response) => {
   const submission = await submissionService.getSubmission(
     param(req, 'problemId'),
     param(req, 'submissionId'),
+    req.userId,
   )
   if (!submission) {
     throw new NotFoundError('Submission not found')
@@ -44,6 +45,7 @@ export const saveReflection = catchAsync(async (req: Request, res: Response) => 
     param(req, 'problemId'),
     param(req, 'submissionId'),
     req.body as SubmissionReflectionInput,
+    req.userId,
   )
   if (!updated) {
     throw new NotFoundError('Submission not found')
@@ -56,6 +58,7 @@ export const saveComplexity = catchAsync(async (req: Request, res: Response) => 
     param(req, 'problemId'),
     param(req, 'submissionId'),
     req.body as SubmissionComplexityInput,
+    req.userId,
   )
   res.json(success(result))
 })

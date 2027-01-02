@@ -14,7 +14,7 @@ import {
 
 export const list = catchAsync(async (req: Request, res: Response) => {
   const query = ProblemListQuerySchema.parse(req.query)
-  const result = await problemService.listProblems({ ...query, query })
+  const result = await problemService.listProblems({ ...query, query }, req.userId)
   res.json(paginated(result.problems as never[], result.pagination))
 })
 
@@ -22,8 +22,8 @@ export const patterns = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await problemService.getPatterns()))
 })
 
-export const patternRoadmap = catchAsync(async (_req: Request, res: Response) => {
-  res.json(success(await patternRoadmapService.getPatternRoadmap()))
+export const patternRoadmap = catchAsync(async (req: Request, res: Response) => {
+  res.json(success(await patternRoadmapService.getPatternRoadmap(req.userId)))
 })
 
 export const patternFlashDrill = catchAsync(async (req: Request, res: Response) => {
@@ -79,8 +79,8 @@ export const studyPlans = catchAsync(async (_req: Request, res: Response) => {
   res.json(success(await getStudyPlans()))
 })
 
-export const quizStats = catchAsync(async (_req: Request, res: Response) => {
-  res.json(success(await problemService.getQuizStats()))
+export const quizStats = catchAsync(async (req: Request, res: Response) => {
+  res.json(success(await problemService.getQuizStats(req.userId)))
 })
 
 export const submitTests = catchAsync(async (req: Request, res: Response) => {
@@ -108,7 +108,7 @@ export const getById = catchAsync(async (req: Request, res: Response) => {
 })
 
 export const getWorkspace = catchAsync(async (req: Request, res: Response) => {
-  const workspace = await problemService.getProblemWorkspace(param(req, 'id'))
+  const workspace = await problemService.getProblemWorkspace(param(req, 'id'), req.userId)
   if (!workspace) {
     throw new NotFoundError('Problem not found')
   }

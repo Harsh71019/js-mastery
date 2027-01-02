@@ -24,14 +24,14 @@ export interface SolvedSubmissionTelemetry {
   failedCount: number
 }
 
-export const findAttemptedProblemIds = () =>
-  withMaxTime(Submission.distinct('problemId', { userId: USER_ID }))
+export const findAttemptedProblemIds = (userId = USER_ID) =>
+  withMaxTime(Submission.distinct('problemId', { userId }))
 
-export const summarizeSolvedTelemetry = (problemIds: readonly string[]) => {
+export const summarizeSolvedTelemetry = (problemIds: readonly string[], userId = USER_ID) => {
   if (problemIds.length === 0) return Promise.resolve<SolvedSubmissionTelemetry[]>([])
   return withAggregateMaxTime(
     Submission.aggregate<SolvedSubmissionTelemetry>([
-      { $match: { userId: USER_ID, problemId: { $in: [...problemIds] } } },
+      { $match: { userId, problemId: { $in: [...problemIds] } } },
       { $sort: { submittedAt: -1, _id: -1 } },
       {
         $group: {
@@ -68,10 +68,10 @@ export const summarizeSolvedTelemetry = (problemIds: readonly string[]) => {
   )
 }
 
-export const summarizeRecentAttempts = (since: string) =>
+export const summarizeRecentAttempts = (since: string, userId = USER_ID) =>
   withAggregateMaxTime(
     Submission.aggregate<PracticeAttempt>([
-      { $match: { userId: USER_ID, submittedAt: { $gte: since } } },
+      { $match: { userId, submittedAt: { $gte: since } } },
       { $sort: { submittedAt: -1, _id: -1 } },
       {
         $group: {
@@ -132,21 +132,22 @@ export interface SubmissionComplexityUpdate {
   complexityCorrect: boolean
 }
 
-export const createOne = async (data: SubmissionData, session?: ClientSession) => {
-  const [submission] = await Submission.create([{ userId: USER_ID, ...data }], { session })
+export const createOne = async (data: SubmissionData, session?: ClientSession, userId = USER_ID) => {
+  const [submission] = await Submission.create([{ userId, ...data }], { session })
   return submission!
 }
 
-export const deleteBySubmissionId = (submissionId: string) =>
-  Submission.deleteOne({ userId: USER_ID, submissionId })
+export const deleteBySubmissionId = (submissionId: string, userId = USER_ID) =>
+  Submission.deleteOne({ userId, submissionId })
 
 export const updateReflection = (
   problemId: string,
   submissionId: string,
   reflection: SubmissionReflectionUpdate,
+  userId = USER_ID,
 ) =>
   Submission.findOneAndUpdate(
-    { userId: USER_ID, problemId, submissionId },
+    { userId, problemId, submissionId },
     { $set: reflection },
     { new: true, projection: { _id: 0, code: 0, __v: 0 } },
   ).lean()
@@ -155,17 +156,18 @@ export const updateComplexity = (
   problemId: string,
   submissionId: string,
   complexity: SubmissionComplexityUpdate,
+  userId = USER_ID,
 ) =>
   Submission.findOneAndUpdate(
-    { userId: USER_ID, problemId, submissionId },
+    { userId, problemId, submissionId },
     { $set: complexity },
     { new: true, projection: { _id: 0, code: 0, __v: 0 } },
   ).lean()
 
-export const findAllByUserForTelemetry = (limit = 1000, signal?: AbortSignal) =>
+export const findAllByUserForTelemetry = (limit = 1000, signal?: AbortSignal, userId = USER_ID) =>
   withMaxTime(
     Submission.find(
-      { userId: USER_ID },
+      { userId },
       { _id: 0, code: 0, __v: 0 },
     )
       .sort({ submittedAt: -1 })
@@ -174,25 +176,25 @@ export const findAllByUserForTelemetry = (limit = 1000, signal?: AbortSignal) =>
     signal,
   ).lean()
 
-export const findBySubmissionId = (submissionId: string, session?: ClientSession) =>
+export const findBySubmissionId = (submissionId: string, session?: ClientSession, userId = USER_ID) =>
   withMaxTime(
-    Submission.findOne({ userId: USER_ID, submissionId }, null, { session }).select('+requestHash'),
+    Submission.findOne({ userId, submissionId }, null, { session }).select('+requestHash'),
   ).lean()
 
-export const findByProblem = (problemId: string) =>
+export const findByProblem = (problemId: string, userId = USER_ID) =>
   withMaxTime(
     Submission.find(
-      { userId: USER_ID, problemId },
+      { userId, problemId },
       { _id: 0, code: 0, __v: 0 },
     )
       .sort({ submittedAt: -1 })
       .limit(MAX_LIST),
   ).lean()
 
-export const findOne = (problemId: string, submissionId: string) =>
+export const findOne = (problemId: string, submissionId: string, userId = USER_ID) =>
   withMaxTime(
     Submission.findOne(
-      { userId: USER_ID, problemId, submissionId },
+      { userId, problemId, submissionId },
       { _id: 0, __v: 0 },
     ),
   ).lean()
@@ -207,10 +209,10 @@ export const findAcceptedByProblem = (problemId: string) =>
       .limit(500),
   ).lean()
 
-export const findUserAcceptedTimings = (problemId: string, session?: ClientSession) =>
+export const findUserAcceptedTimings = (problemId: string, session?: ClientSession, userId = USER_ID) =>
   withMaxTime(
     Submission.find(
-      { userId: USER_ID, problemId, verdict: Verdict.Accepted },
+      { userId, problemId, verdict: Verdict.Accepted },
       {
         _id: 0,
         submissionId: 1,

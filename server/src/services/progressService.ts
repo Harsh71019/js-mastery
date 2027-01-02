@@ -48,20 +48,20 @@ const normalizeSolveDurationMs = (ms?: number): number | undefined =>
     ? Math.round(ms)
     : undefined
 
-export const getProgress = async () => {
+export const getProgress = async (userId = USER_ID) => {
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
   return serializeProgress(doc, problems)
 }
 
-export const solveProgress = (problemId: string, body: SolveBody, session?: ClientSession) => {
-  const solve = () => saveSolve(problemId, body, session)
+export const solveProgress = (problemId: string, body: SolveBody, session?: ClientSession, userId = USER_ID) => {
+  const solve = () => saveSolve(problemId, body, session, userId)
   return session ? solve() : progressRepo.retryProgressWrite(solve)
 }
 
-const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSession) => {
+const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSession, userId = USER_ID) => {
   const { title, category, difficulty, executionTimeMs, memoryBytes, memoryUsageMb, acceptedCode, solveDurationMs } = body
 
   const validExecutionTimeMs = normalizeExecutionMs(executionTimeMs)
@@ -71,8 +71,8 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
   const today = practiceDate(now)
   const [dailyProblemId, doc, existing] = await Promise.all([
     getDailyProblemId(today, session),
-    progressRepo.findOrCreate(session),
-    progressRepo.findProblemProgress(problemId, { session }),
+    progressRepo.findOrCreate(session, userId),
+    progressRepo.findProblemProgress(problemId, { session }, userId),
   ])
   const isFirstSolve = !existing?.solvedAt
 
@@ -125,7 +125,7 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
     $set: setFields,
     $inc: { attempts: 1, runCount: 1, acceptedSolveCount: 1 },
     $setOnInsert: {
-      userId: USER_ID,
+      userId,
       problemId,
       recallCount: 0,
       recallSkipped: 0,
@@ -140,8 +140,8 @@ const saveSolve = async (problemId: string, body: SolveBody, session?: ClientSes
     }
   }
 
-  await progressRepo.upsertProblemProgress(problemId, update, session)
-  const problems = await progressRepo.findAllProblemProgress({ session })
+  await progressRepo.upsertProblemProgress(problemId, update, session, userId)
+  const problems = await progressRepo.findAllProblemProgress({ session }, userId)
   return serializeProgress(doc, problems)
 }
 
@@ -152,6 +152,7 @@ export const attemptProgress = async (
   memoryBytes?: number,
   session?: ClientSession,
   meta?: AttemptMeta,
+  userId = USER_ID,
 ) => {
   const validMs = normalizeExecutionMs(executionTimeMs)
 
@@ -166,7 +167,7 @@ export const attemptProgress = async (
   const update: Record<string, unknown> = {
     $inc: { attempts: 1, runCount: 1 },
     $setOnInsert: {
-      userId: USER_ID,
+      userId,
       problemId,
       solvedAt: '',
       reviewInterval: 1,
@@ -185,10 +186,10 @@ export const attemptProgress = async (
     }
   }
 
-  await progressRepo.upsertProblemProgress(problemId, update, session)
+  await progressRepo.upsertProblemProgress(problemId, update, session, userId)
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(session),
-    progressRepo.findAllProblemProgress({ session }),
+    progressRepo.findOrCreate(session, userId),
+    progressRepo.findAllProblemProgress({ session }, userId),
   ])
   return serializeProgress(doc, problems)
 }
@@ -197,9 +198,10 @@ export const recordAcceptedSolveTiming = async (
   problemId: string,
   solveDurationMs?: number,
   session?: ClientSession,
+  userId = USER_ID,
 ) => {
   const validSolveDurationMs = normalizeSolveDurationMs(solveDurationMs)
-  const existing = await progressRepo.findProblemProgress(problemId, { session })
+  const existing = await progressRepo.findProblemProgress(problemId, { session }, userId)
   const setFields: Record<string, unknown> = {}
   if (validSolveDurationMs !== undefined) {
     setFields.lastSolveDurationMs = validSolveDurationMs
@@ -217,7 +219,7 @@ export const recordAcceptedSolveTiming = async (
     $inc: { acceptedSolveCount: 1 },
     ...(Object.keys(setFields).length > 0 ? { $set: setFields } : {}),
     $setOnInsert: {
-      userId: USER_ID,
+      userId,
       problemId,
       solvedAt: '',
       attempts: 0,
@@ -228,16 +230,16 @@ export const recordAcceptedSolveTiming = async (
       type: 'coding',
     },
   }
-  await progressRepo.upsertProblemProgress(problemId, update, session)
+  await progressRepo.upsertProblemProgress(problemId, update, session, userId)
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(session),
-    progressRepo.findAllProblemProgress({ session }),
+    progressRepo.findOrCreate(session, userId),
+    progressRepo.findAllProblemProgress({ session }, userId),
   ])
   return serializeProgress(doc, problems)
 }
 
-export const recallProgress = async (problemId: string) => {
-  const existing = await progressRepo.findProblemProgress(problemId)
+export const recallProgress = async (problemId: string, userId = USER_ID) => {
+  const existing = await progressRepo.findProblemProgress(problemId, {}, userId)
   if (!existing?.solvedAt) throw new NotFoundError('Solved problem progress not found')
 
   const today = practiceDate()
@@ -250,25 +252,25 @@ export const recallProgress = async (problemId: string) => {
       lastRecalledAt: new Date().toISOString(),
     },
     $inc: { recallCount: 1 },
-  })
+  }, undefined, userId)
   if (!updated) throw new NotFoundError('Solved problem progress not found')
 
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
   return serializeProgress(doc, problems)
 }
 
-export const skipRecallProgress = async (problemId: string) => {
+export const skipRecallProgress = async (problemId: string, userId = USER_ID) => {
   const updated = await progressRepo.updateProblemProgress(problemId, {
     $inc: { recallSkipped: 1 },
-  })
+  }, undefined, userId)
   if (!updated) throw new NotFoundError('Solved problem progress not found')
 
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
   return serializeProgress(doc, problems)
 }
@@ -276,6 +278,7 @@ export const skipRecallProgress = async (problemId: string) => {
 export const recordFollowUpProgress = async (
   problemId: string,
   body: FollowUpProgressBodyInput,
+  userId = USER_ID,
 ) => {
   const { followUpIndex, passed } = body
   const inc: Record<string, number> = { followUpAttempts: 1 }
@@ -288,7 +291,7 @@ export const recordFollowUpProgress = async (
     $inc: inc,
     $set: setFields,
     $setOnInsert: {
-      userId: USER_ID,
+      userId,
       problemId,
       solvedAt: '',
       attempts: 0,
@@ -303,19 +306,19 @@ export const recordFollowUpProgress = async (
     update.$addToSet = { completedFollowUps: followUpIndex }
   }
 
-  await progressRepo.upsertProblemProgress(problemId, update)
+  await progressRepo.upsertProblemProgress(problemId, update, undefined, userId)
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
   return serializeProgress(doc, problems)
 }
 
-export const resetProgress = () => progressRepo.resetOne()
+export const resetProgress = (userId = USER_ID) => progressRepo.resetOne(userId)
 
-export const getReviewQueue = async () => {
+export const getReviewQueue = async (userId = USER_ID) => {
   const today = practiceDate()
-  const records = await progressRepo.findDueReviews(today)
+  const records = await progressRepo.findDueReviews(today, userId)
 
   const due: {
     id:             string
@@ -355,10 +358,10 @@ export const getReviewQueue = async () => {
   return { due, total: due.length }
 }
 
-export const getActivity = async () => {
+export const getActivity = async (userId = USER_ID) => {
   const [solved, doc] = await Promise.all([
-    progressRepo.findSolvedProblemSummaries(),
-    progressRepo.findOneLean(),
+    progressRepo.findSolvedProblemSummaries(userId),
+    progressRepo.findOneLean(userId),
   ])
   const solvedMap = new Map(solved.map((entry) => [entry.problemId, { solvedAt: entry.solvedAt }]))
   return getDailyActivity(
@@ -367,8 +370,8 @@ export const getActivity = async () => {
   )
 }
 
-export const getExecutionTimes = async () => {
-  const records = await progressRepo.findExecutionTimeRecords()
+export const getExecutionTimes = async (userId = USER_ID) => {
+  const records = await progressRepo.findExecutionTimeRecords(userId)
 
   const entries = records.map((entry) => ({
     id:              entry.problemId,
@@ -383,15 +386,15 @@ export const getExecutionTimes = async () => {
   return { entries }
 }
 
-export const dismissBanner = (milestone: number) => progressRepo.retryProgressWrite(async () => {
-  const doc = await progressRepo.findOrCreate()
+export const dismissBanner = (milestone: number, userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
+  const doc = await progressRepo.findOrCreate(undefined, userId)
   doc.dismissedBackupMilestone = milestone
   await doc.save()
-  const problems = await progressRepo.findAllProblemProgress()
+  const problems = await progressRepo.findAllProblemProgress({}, userId)
   return serializeProgress(doc, problems)
 })
 
-export const importProgress = async (body: ImportBodyInput) => {
+export const importProgress = async (body: ImportBodyInput, userId = USER_ID) => {
   const updatePayload: Record<string, unknown> = {
     lastActiveDate:           body.lastActiveDate ?? '',
     currentStreak:            body.currentStreak ?? 0,
@@ -413,16 +416,16 @@ export const importProgress = async (body: ImportBodyInput) => {
   if (body.articleQuizScores !== undefined) updatePayload.articleQuizScores = body.articleQuizScores
 
   const [doc, problems] = await Promise.all([
-    progressRepo.replaceProgress(updatePayload),
-    progressRepo.replaceAllProblemProgress(body.solvedProblems as Record<string, Record<string, unknown>>),
+    progressRepo.replaceProgress(updatePayload, userId),
+    progressRepo.replaceAllProblemProgress(body.solvedProblems as Record<string, Record<string, unknown>>, userId),
   ])
   return serializeProgress(doc!, problems)
 }
 
-export const exportProgress = async () => {
+export const exportProgress = async (userId = USER_ID) => {
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress({ includeAcceptedCode: true }),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({ includeAcceptedCode: true }, userId),
   ])
   const data     = { version: 1, ...serializeProgress(doc, problems) }
   const filename = `js-trainer-progress-${practiceDate()}.json`

@@ -4,9 +4,9 @@ import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas
 import type { IndependenceAssessment } from '../utils/independenceRule'
 import { AGGREGATION_MAX_TIME_MS, withMaxTime } from '../utils/requestContext'
 
-export const findSessionById = (sessionId: string, signal?: AbortSignal) =>
+export const findSessionById = (sessionId: string, signal?: AbortSignal, userId = USER_ID) =>
   withMaxTime(
-    CodingSession.findOne({ userId: USER_ID, sessionId }, { _id: 0, __v: 0 }),
+    CodingSession.findOne({ userId, sessionId }, { _id: 0, __v: 0 }),
     undefined,
     signal,
   ).lean()
@@ -14,10 +14,11 @@ export const findSessionById = (sessionId: string, signal?: AbortSignal) =>
 export const upsertSession = (
   sessionId: string,
   data: UpsertCodingSessionInput,
+  userId = USER_ID,
   independenceAssessment?: IndependenceAssessment,
 ) => {
   const sanitized = {
-    userId: USER_ID,
+    userId,
     sessionId,
     problemId: data.problemId,
     ...(data.problemTitle !== undefined ? { problemTitle: data.problemTitle } : {}),
@@ -120,7 +121,7 @@ export const upsertSession = (
   const filter =
     typeof data.clientRevision === 'number'
       ? {
-          userId: USER_ID,
+          userId,
           sessionId,
           $or: [
             { clientRevision: { $exists: false } },
@@ -128,7 +129,7 @@ export const upsertSession = (
             { clientRevision: { $lte: data.clientRevision } },
           ],
         }
-      : { userId: USER_ID, sessionId }
+      : { userId, sessionId }
 
   return withMaxTime(
     CodingSession.findOneAndUpdate(
@@ -147,35 +148,35 @@ export const upsertSession = (
         'code' in err &&
         (err as { code?: number }).code === 11000
       ) {
-        return findSessionById(sessionId)
+        return findSessionById(sessionId, undefined, userId)
       }
       throw err
     })
 }
 
-export const findAllSessions = (limit = 500, signal?: AbortSignal) =>
+export const findAllSessions = (limit = 500, signal?: AbortSignal, userId = USER_ID) =>
   withMaxTime(
-    CodingSession.find({ userId: USER_ID }, { _id: 0, __v: 0 })
+    CodingSession.find({ userId }, { _id: 0, __v: 0 })
       .sort({ startedAt: -1 })
       .limit(limit),
     AGGREGATION_MAX_TIME_MS,
     signal,
   ).lean()
 
-export const findSessionsByProblem = (problemId: string, limit = 50, signal?: AbortSignal) =>
+export const findSessionsByProblem = (problemId: string, limit = 50, signal?: AbortSignal, userId = USER_ID) =>
   withMaxTime(
-    CodingSession.find({ userId: USER_ID, problemId }, { _id: 0, __v: 0 })
+    CodingSession.find({ userId, problemId }, { _id: 0, __v: 0 })
       .sort({ startedAt: -1 })
       .limit(limit),
     undefined,
     signal,
   ).lean()
 
-export const findSessionsByIds = (sessionIds: readonly string[], signal?: AbortSignal) =>
+export const findSessionsByIds = (sessionIds: readonly string[], signal?: AbortSignal, userId = USER_ID) =>
   sessionIds.length === 0
     ? Promise.resolve([])
     : withMaxTime(
-        CodingSession.find({ userId: USER_ID, sessionId: { $in: [...sessionIds] } }, { _id: 0, __v: 0 }),
+        CodingSession.find({ userId, sessionId: { $in: [...sessionIds] } }, { _id: 0, __v: 0 }),
         undefined,
         signal,
       ).lean()

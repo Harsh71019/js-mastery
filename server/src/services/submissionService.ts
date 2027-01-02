@@ -153,6 +153,7 @@ const saveSubmission = async (
   submissionId: string,
   requestHash?: string,
   session?: ClientSession,
+  userId = USER_ID,
 ) => {
   const {
     problemId,
@@ -237,7 +238,7 @@ const saveSubmission = async (
     usedHint,
     viewedSolution,
     usedMentor,
-  }, session)
+  }, session, userId)
 }
 
 const shouldEvaluateOnServer = (
@@ -311,20 +312,20 @@ const resolveAuthoritativeInput = async (
   }
 }
 
-export const createSubmission = async (input: CreateSubmissionInput) => {
+export const createSubmission = async (input: CreateSubmissionInput, userId = USER_ID) => {
   const { submissionId, archive, ...payload } = input
   if (!submissionId) {
     const problem = await problemRepo.findByIdPublished(input.problemId)
     if (!problem) throw new NotFoundError('Problem not found')
     const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
-    const created = await saveSubmission(resolved, randomUUID())
-    invalidateTelemetryDashboardCache()
+    const created = await saveSubmission(resolved, randomUUID(), undefined, undefined, userId)
+    invalidateTelemetryDashboardCache(userId)
     if (created.verdict === Verdict.Accepted) {
       invalidateProblemDistributionCache(input.problemId)
     }
     const retentionComparison =
       created.verdict === Verdict.Accepted
-        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId))
+        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId, undefined, userId))
         : undefined
     return summarize(created, undefined, retentionComparison, evaluation)
   }
@@ -335,7 +336,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
     if (existing.requestHash !== requestHash) throw new ConflictError('Submission ID already used')
     return summarize(existing)
   }
-  const existing = await submissionRepo.findBySubmissionId(submissionId)
+  const existing = await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
   if (existing) return replay(existing)
   const problem = await problemRepo.findByIdPublished(input.problemId)
   if (!problem) throw new NotFoundError('Problem not found')
@@ -343,13 +344,13 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
 
   // Create the shared progress record outside the transaction if this is the first run.
-  await progressRepo.findOrCreate()
+  await progressRepo.findOrCreate(undefined, userId)
 
   const persist = async (session?: ClientSession) => {
-    const saved = await submissionRepo.findBySubmissionId(submissionId, session)
+    const saved = await submissionRepo.findBySubmissionId(submissionId, session, userId)
     if (saved) return replay(saved)
 
-    const submission = await saveSubmission({ ...resolved, archive }, submissionId, requestHash, session)
+    const submission = await saveSubmission({ ...resolved, archive }, submissionId, requestHash, session, userId)
     let updatedProgress: object | undefined
     try {
       if (resolved.verdict !== Verdict.Accepted) {
@@ -365,6 +366,7 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
             difficulty: problem.difficulty,
             type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
           },
+          userId,
         )
       } else if (!resolved.recall) {
         updatedProgress = await solveProgress(resolved.problemId, {
@@ -377,31 +379,32 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
           memoryUsageMb: resolved.memoryUsageMb,
           acceptedCode: resolved.code,
           solveDurationMs: resolved.solveDurationMs,
-        }, session)
+        }, session, userId)
       } else {
         updatedProgress = await recordAcceptedSolveTiming(
           resolved.problemId,
           resolved.solveDurationMs,
           session,
+          userId,
         )
       }
     } catch (progressError) {
       // Without a replica-set transaction, roll back the submission so retries don't skip progress updates.
       if (!session) {
-        await submissionRepo.deleteBySubmissionId(submissionId).catch(() => undefined)
+        await submissionRepo.deleteBySubmissionId(submissionId, userId).catch(() => undefined)
       }
       throw progressError
     }
     const retentionComparison =
       resolved.verdict === Verdict.Accepted
-        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(resolved.problemId, session))
+        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(resolved.problemId, session, userId))
         : undefined
     return summarize(submission, updatedProgress, retentionComparison, evaluation)
   }
 
   try {
     const result = await mongoose.connection.transaction(async (session) => persist(session))
-    invalidateTelemetryDashboardCache()
+    invalidateTelemetryDashboardCache(userId)
     if (result.verdict === Verdict.Accepted) {
       invalidateProblemDistributionCache(input.problemId)
     }
@@ -409,14 +412,14 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   } catch (error) {
     if (isTransactionUnsupportedError(error)) {
       const result = await persist(undefined)
-      invalidateTelemetryDashboardCache()
+      invalidateTelemetryDashboardCache(userId)
       if (result.verdict === Verdict.Accepted) {
         invalidateProblemDistributionCache(input.problemId)
       }
       return result
     }
     if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
-      const saved = await submissionRepo.findBySubmissionId(submissionId)
+      const saved = await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
       if (saved) return replay(saved)
     }
     throw error
@@ -427,9 +430,10 @@ export const saveReflection = async (
   problemId: string,
   submissionId: string,
   reflection: submissionRepo.SubmissionReflectionUpdate,
+  userId = USER_ID,
 ) => {
-  const updated = await submissionRepo.updateReflection(problemId, submissionId, reflection)
-  if (updated) invalidateTelemetryDashboardCache()
+  const updated = await submissionRepo.updateReflection(problemId, submissionId, reflection, userId)
+  if (updated) invalidateTelemetryDashboardCache(userId)
   return updated
 }
 
@@ -437,10 +441,11 @@ export const gradeAndSaveComplexity = async (
   problemId: string,
   submissionId: string,
   input: { selectedTimeComplexity: string; selectedSpaceComplexity: string },
+  userId = USER_ID,
 ) => {
   const [problem, existingSubmission] = await Promise.all([
     problemRepo.findByIdPublished(problemId),
-    submissionRepo.findOne(problemId, submissionId),
+    submissionRepo.findOne(problemId, submissionId, userId),
   ])
 
   if (!problem) throw new NotFoundError('Problem not found')
@@ -468,7 +473,7 @@ export const gradeAndSaveComplexity = async (
     timeComplexityCorrect: grade.timeCorrect,
     spaceComplexityCorrect: grade.spaceCorrect,
     complexityCorrect: grade.bothCorrect,
-  })
+  }, userId)
 
   const progressUpdate: Record<string, unknown> = {
     $set: {
@@ -478,7 +483,7 @@ export const gradeAndSaveComplexity = async (
       lastComplexityCheckedAt: checkedAt,
     },
     $setOnInsert: {
-      userId: USER_ID,
+      userId,
       problemId,
       solvedAt: '',
       attempts: 0,
@@ -497,11 +502,11 @@ export const gradeAndSaveComplexity = async (
     }
   }
 
-  await progressRepo.upsertProblemProgress(problemId, progressUpdate)
-  invalidateTelemetryDashboardCache()
+  await progressRepo.upsertProblemProgress(problemId, progressUpdate, undefined, userId)
+  invalidateTelemetryDashboardCache(userId)
   const [doc, problems] = await Promise.all([
-    progressRepo.findOrCreate(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findOrCreate(undefined, userId),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
 
   return {
@@ -511,10 +516,10 @@ export const gradeAndSaveComplexity = async (
   }
 }
 
-export const listSubmissions = async (problemId: string) => {
+export const listSubmissions = async (problemId: string, userId = USER_ID) => {
   const [submissions, acceptedTimings] = await Promise.all([
-    submissionRepo.findByProblem(problemId),
-    submissionRepo.findUserAcceptedTimings(problemId),
+    submissionRepo.findByProblem(problemId, userId),
+    submissionRepo.findUserAcceptedTimings(problemId, undefined, userId),
   ])
   return {
     submissions,
@@ -522,8 +527,8 @@ export const listSubmissions = async (problemId: string) => {
   }
 }
 
-export const getSubmission = (problemId: string, submissionId: string) =>
-  submissionRepo.findOne(problemId, submissionId)
+export const getSubmission = (problemId: string, submissionId: string, userId = USER_ID) =>
+  submissionRepo.findOne(problemId, submissionId, userId)
 
 const percentile = (sorted: number[], p: number): number | null => {
   if (sorted.length === 0) return null
