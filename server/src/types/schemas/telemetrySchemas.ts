@@ -84,6 +84,16 @@ export const SessionLifecycleEventSchema = z.object({
   activeMsSnapshot: nonNegMs,
 })
 
+export const ModeTransitionEventSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  fromMode: z.string().min(1).max(40),
+  toMode: z.string().min(1).max(40),
+  occurredAt: z.iso.datetime({ offset: true }),
+  elapsedMs: nonNegMs,
+  preservedAttemptSessionId: z.string().max(128).optional(),
+  reason: z.string().max(240).optional(),
+})
+
 export const UpsertCodingSessionSchema = z.object({
   problemId: z.string().min(1).max(128),
   problemTitle: z.string().max(256).optional(),
@@ -115,6 +125,13 @@ export const UpsertCodingSessionSchema = z.object({
   lifecycleEvents: z.array(SessionLifecycleEventSchema).max(200).optional(),
   processedEventKeys: z.array(z.string().min(1).max(160)).max(500).optional(),
   outcomeLockedAt: z.iso.datetime({ offset: true }).optional(),
+  initialMode: z
+    .enum(['practice', 'recall', 'drill', 'learn', 'independent', 'real_world', 'mock', 'oa'])
+    .optional(),
+  preservedAttemptSessionId: z.string().min(1).max(128).optional(),
+  modeContractAcknowledgedAt: z.iso.datetime({ offset: true }).optional(),
+  autocompleteEnabled: z.boolean().nullable().optional(),
+  modeTransitions: z.array(ModeTransitionEventSchema).max(50).optional(),
   bb02Revision: z.number().int().positive().max(1_000_000).optional(),
 
   startedAt: z.iso.datetime({ offset: true }),

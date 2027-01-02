@@ -26,6 +26,9 @@ export const SocraticRequestSchema = z
     hintLevel: z.number().int().min(1).max(3).optional().default(1),
     codeSnippet: z.string().max(10_000).optional(),
     provider: AiProviderSchema.optional().default('auto'),
+    mode: z
+      .enum(['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa'])
+      .optional(),
   })
   .strict()
 
@@ -98,6 +101,9 @@ export const CodeReviewRequestSchema = z
     executionTimeMs: z.number().min(0).max(300_000).optional(),
     memoryUsageMb: z.number().min(0).max(4096).optional(),
     provider: AiProviderSchema.optional().default('auto'),
+    mode: z
+      .enum(['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa'])
+      .optional(),
   })
   .strict()
 

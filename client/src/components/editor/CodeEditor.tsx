@@ -17,6 +17,9 @@ interface CodeEditorProps {
   readonly value: string
   readonly onChange: (value: string) => void
   readonly language?: 'javascript' | 'html' | 'css'
+  readonly disableAiCompletion?: boolean
+  readonly disableAutocomplete?: boolean
+  readonly onPasteMetrics?: (pastedChars: number) => void
 }
 
 export interface CodeEditorHandle {
@@ -52,11 +55,25 @@ function applyJsDiagnostics(monaco: Monaco, intellisense: boolean): void {
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
-  ({ value, onChange, language = 'javascript' }, ref): React.JSX.Element => {
+  (
+    {
+      value,
+      onChange,
+      language = 'javascript',
+      disableAiCompletion = false,
+      disableAutocomplete = false,
+      onPasteMetrics,
+    },
+    ref,
+  ): React.JSX.Element => {
     const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
     const monacoRef = useRef<Monaco | null>(null)
     const decorationsRef = useRef<string[]>([])
     const vimStatusRef = useRef<HTMLDivElement | null>(null)
+    const onPasteMetricsRef = useRef(onPasteMetrics)
+    onPasteMetricsRef.current = onPasteMetrics
+    const disableAiCompletionRef = useRef(disableAiCompletion)
+    disableAiCompletionRef.current = disableAiCompletion
     const [editorMounted, setEditorMounted] = useState(false)
 
     const [isSmallScreen, setIsSmallScreen] = useState(() =>
@@ -130,11 +147,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       },
     }))
 
-    // Sync JS language diagnostics whenever IntelliSense is toggled
+    // Sync JS language diagnostics whenever IntelliSense or mode autocomplete gate changes
     useEffect(() => {
       if (!editorMounted || !monacoRef.current) return
-      applyJsDiagnostics(monacoRef.current, intellisense)
-    }, [editorMounted, intellisense])
+      applyJsDiagnostics(monacoRef.current, intellisense && !disableAutocomplete)
+    }, [editorMounted, intellisense, disableAutocomplete])
 
     // Sync tabSize on the active text model whenever tabSize changes
     useEffect(() => {
@@ -191,8 +208,27 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         void editorInstance.getAction('editor.action.formatDocument')?.run()
       })
 
+      // Block AI inline completion shortcuts when disabled by the active practice mode
+      editorInstance.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.Backslash, () => {
+        if (disableAiCompletionRef.current) return
+        void editorInstance.getAction('editor.action.inlineSuggest.trigger')?.run()
+      })
+
+      // Record strictly numeric paste length — never store or transmit clipboard text.
+      editorInstance.onDidPaste((e) => {
+        const model = editorInstance.getModel()
+        if (!model || !onPasteMetricsRef.current) return
+        const pastedLength = model.getValueInRange(e.range).length
+        if (pastedLength > 0) {
+          onPasteMetricsRef.current(pastedLength)
+        }
+      })
+
       setEditorMounted(true)
     }
+
+    const effectiveAutocomplete = intellisense && !disableAutocomplete
+    const effectiveInlineSuggest = effectiveAutocomplete && !disableAiCompletion
 
     return (
       <div className="flex flex-col w-full h-full min-h-0">
@@ -226,15 +262,15 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
                 smoothScrolling: true,
                 cursorBlinking: 'smooth',
                 cursorSmoothCaretAnimation: 'on',
-                quickSuggestions: intellisense
+                quickSuggestions: effectiveAutocomplete
                   ? { other: true, comments: false, strings: false }
                   : false,
-                suggestOnTriggerCharacters: intellisense,
-                parameterHints: { enabled: intellisense },
-                hover: { enabled: intellisense && !isTouchDevice },
-                wordBasedSuggestions: intellisense ? 'matchingDocuments' : 'off',
-                inlineSuggest: { enabled: intellisense },
-                suggest: { showWords: intellisense, showSnippets: intellisense },
+                suggestOnTriggerCharacters: effectiveAutocomplete,
+                parameterHints: { enabled: effectiveAutocomplete },
+                hover: { enabled: effectiveAutocomplete && !isTouchDevice },
+                wordBasedSuggestions: effectiveAutocomplete ? 'matchingDocuments' : 'off',
+                inlineSuggest: { enabled: effectiveInlineSuggest },
+                suggest: { showWords: effectiveAutocomplete, showSnippets: effectiveAutocomplete },
                 fontLigatures: true,
               }}
             />

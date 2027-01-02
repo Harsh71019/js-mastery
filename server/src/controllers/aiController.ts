@@ -1,7 +1,9 @@
 import { type Request, type Response } from 'express'
+import { ForbiddenError } from '../middleware/AppError'
 import { catchAsync } from '../middleware/catchAsync'
 import * as aiService from '../services/aiService'
 import { success } from '../utils/apiResponse'
+import { canUseFeatureInMode } from '../utils/practiceModes'
 import type {
   CodeReviewRequestInput,
   PitchGradeRequestInput,
@@ -17,10 +19,14 @@ export const getStatus = catchAsync(async (_req: Request, res: Response) => {
 })
 
 export const socratic = catchAsync(async (req: Request, res: Response) => {
-  const data = await aiService.askSocraticCoach(
-    req.body as SocraticRequestInput,
-    getSignal(res),
-  )
+  const body = req.body as SocraticRequestInput
+  if (body.mode) {
+    const check = canUseFeatureInMode(body.mode, 'ai_coach')
+    if (!check.allowed) {
+      throw new ForbiddenError(check.reason ?? 'AI Coach is disabled in this mode.')
+    }
+  }
+  const data = await aiService.askSocraticCoach(body, getSignal(res))
   res.set('Cache-Control', 'no-store').json(success(data))
 })
 
@@ -33,9 +39,13 @@ export const pitchGrade = catchAsync(async (req: Request, res: Response) => {
 })
 
 export const codeReview = catchAsync(async (req: Request, res: Response) => {
-  const data = await aiService.reviewAcceptedCode(
-    req.body as CodeReviewRequestInput,
-    getSignal(res),
-  )
+  const body = req.body as CodeReviewRequestInput
+  if (body.mode && !body.accepted) {
+    const check = canUseFeatureInMode(body.mode, 'ai_coach')
+    if (!check.allowed) {
+      throw new ForbiddenError(check.reason ?? 'Pre-pass AI code review is disabled in this mode.')
+    }
+  }
+  const data = await aiService.reviewAcceptedCode(body, getSignal(res))
   res.set('Cache-Control', 'no-store').json(success(data))
 })

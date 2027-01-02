@@ -59,13 +59,28 @@ export interface CodingTelemetryState {
   }) => void
   readonly recordFollowUpUnlocked: () => void
   readonly recordFollowUpExecution: (passed: boolean) => void
-  readonly recordOutsideHelpDeclaration: (noOutsideHelp: boolean) => void
+  readonly recordOutsideHelpDeclaration: (noOutsideHelp: boolean, sources?: readonly string[]) => void
+  readonly recordPaste: (charCount: number) => void
+  readonly recordContractAcknowledged: () => void
+  readonly recordAutocompleteSetting: (enabled: boolean) => void
+  readonly switchToAssistedPractice: (nextMode: 'practice' | 'learn') => string
   readonly recordExecutionAuthority: (
     authority: 'server_verified' | 'client_sandbox' | 'mock_session' | 'self_reported' | 'unknown',
   ) => void
+  readonly pasteCount: number
+  readonly pasteCharsTotal: number
+  readonly declaredNoOutsideHelp: boolean | null
+  readonly declaredExternalHelp: { declared: boolean | null; sources: string[]; declaredAt?: string }
+  readonly preservedAttemptSessionId: string | null
+  readonly autocompleteEnabled: boolean | null
   readonly getSnapshotForSubmission: () => {
     sessionId: string
     variantId: string
+    practiceMode: 'learn' | 'practice' | 'independent' | 'real_world' | 'recall'
+    autocompleteEnabled: boolean | null
+    pasteCount: number
+    pasteCharsTotal: number
+    declaredNoOutsideHelp: boolean | null
     solveDurationMs: number
     usedHint: boolean
     viewedSolution: boolean
@@ -85,6 +100,7 @@ export interface CodingTelemetryState {
         | 'docs'
         | 'ai_assistant'
         | 'external_help_declared'
+        | 'mode_switch_assisted'
       helpLevel: 'none' | 'docs' | 'hint' | 'solution' | 'ai' | 'unknown'
       occurredAt: string
       elapsedMs: number
@@ -96,6 +112,15 @@ export interface CodingTelemetryState {
 }
 
 type HelpEventEntry = ReturnType<CodingTelemetryState['getSnapshotForSubmission']>['helpTimeline'][number]
+type ModeTransitionEntry = {
+  eventKey: string
+  fromMode: string
+  toMode: string
+  occurredAt: string
+  elapsedMs: number
+  preservedAttemptSessionId?: string
+  reason?: string
+}
 type LifecycleEventEntry = {
   eventKey: string
   type: 'pause' | 'resume' | 'tab_hidden' | 'tab_visible' | 'tab_close'
@@ -105,11 +130,15 @@ type LifecycleEventEntry = {
 
 export const useCodingTelemetry = (
   problem: Problem,
-  mode: 'practice' | 'recall',
+  mode: 'learn' | 'practice' | 'independent' | 'real_world' | 'recall',
   initialCode: string,
   variantId = 'primary',
 ): CodingTelemetryState => {
   const sessionIdRef = useRef<string>(createTelemetryUuid())
+  const initialModeRef = useRef<string>(mode)
+  const preservedAttemptSessionIdRef = useRef<string | null>(null)
+  const modeContractAcknowledgedAtRef = useRef<string | null>(null)
+  const autocompleteEnabledRef = useRef<boolean | null>(null)
   const startedAtMsRef = useRef<number>(Date.now())
   const startedAtIsoRef = useRef<string>(new Date(startedAtMsRef.current).toISOString())
   const lastActivityMsRef = useRef<number>(Date.now())
@@ -121,6 +150,8 @@ export const useCodingTelemetry = (
   const attemptPausedAfterAcceptRef = useRef<boolean>(false)
   const [activeSeconds, setActiveSeconds] = useState(0)
   const [attemptSeconds, setAttemptSeconds] = useState(0)
+  const [, setMetaVersion] = useState(0)
+  const bumpMeta = useCallback(() => setMetaVersion((v) => v + 1), [])
 
   const currentTabRef = useRef<string>('description')
   const tabEnteredAtRef = useRef<number>(Date.now())
@@ -209,6 +240,7 @@ export const useCodingTelemetry = (
         | 'unknown'
     },
     helpTimeline: [] as HelpEventEntry[],
+    modeTransitions: [] as ModeTransitionEntry[],
     lifecycleEvents: [] as LifecycleEventEntry[],
     processedEventKeys: [] as string[],
     eventSeq: 0,
@@ -312,6 +344,15 @@ export const useCodingTelemetry = (
         patternTag: p.patternTag,
         problemType: p.type === 'debug' ? 'debug' : 'coding',
         mode,
+        initialMode: initialModeRef.current,
+        ...(preservedAttemptSessionIdRef.current
+          ? { preservedAttemptSessionId: preservedAttemptSessionIdRef.current }
+          : {}),
+        ...(modeContractAcknowledgedAtRef.current
+          ? { modeContractAcknowledgedAt: modeContractAcknowledgedAtRef.current }
+          : {}),
+        autocompleteEnabled: autocompleteEnabledRef.current,
+        modeTransitions: m.modeTransitions.slice(-50),
         variantId,
         executionAuthority: m.executionAuthority,
         outcomeAuthority: m.executionAuthority,
@@ -550,10 +591,11 @@ export const useCodingTelemetry = (
       m.firstKeystrokeMs = Math.max(0, now - startedAtMsRef.current)
     }
 
-    // Heuristic: single change adding >= 20 chars is almost certainly a paste
+    // Heuristic: single change adding >= 20 chars when explicit editor paste didn't already capture it
     if (delta >= 20) {
       m.pasteCount += 1
       m.pasteCharsTotal += delta
+      bumpMeta()
     } else if (delta > 0) {
       m.charsTyped += delta
       m.keystrokeCount += delta
@@ -567,7 +609,7 @@ export const useCodingTelemetry = (
     m.finalCodeLines = nextCode.split('\n').length
     if (nextCode.length > m.peakCodeChars) m.peakCodeChars = nextCode.length
     dirtyRef.current = true
-  }, [])
+  }, [bumpMeta])
 
   const recordTabChange = useCallback(
     (tab: string) => {
@@ -862,19 +904,115 @@ export const useCodingTelemetry = (
   )
 
   const recordOutsideHelpDeclaration = useCallback(
-    (noOutsideHelp: boolean) => {
+    (noOutsideHelp: boolean, sources?: readonly string[]) => {
       const m = metricsRef.current
       m.declaredNoOutsideHelp = noOutsideHelp
       m.declaredExternalHelp = {
         declared: !noOutsideHelp,
-        sources: noOutsideHelp ? [] : ['external'],
+        sources: noOutsideHelp ? [] : Array.from(new Set(sources?.length ? sources : ['external'])),
         declaredAt: new Date().toISOString(),
       }
       pushHelpEvent('external_help_declared', noOutsideHelp ? 'none' : 'solution')
       dirtyRef.current = true
+      bumpMeta()
       flush(false)
     },
-    [flush, pushHelpEvent],
+    [bumpMeta, flush, pushHelpEvent],
+  )
+
+  const recordPaste = useCallback(
+    (charCount: number) => {
+      const safeCount = Number.isFinite(charCount) ? Math.max(0, Math.round(charCount)) : 0
+      if (safeCount <= 0) return
+      const m = metricsRef.current
+      m.pasteCount += 1
+      m.pasteCharsTotal += safeCount
+      dirtyRef.current = true
+      bumpMeta()
+    },
+    [bumpMeta],
+  )
+
+  const recordContractAcknowledged = useCallback(() => {
+    if (!modeContractAcknowledgedAtRef.current) {
+      modeContractAcknowledgedAtRef.current = new Date().toISOString()
+      dirtyRef.current = true
+      bumpMeta()
+    }
+  }, [bumpMeta])
+
+  const recordAutocompleteSetting = useCallback(
+    (enabled: boolean) => {
+      autocompleteEnabledRef.current = enabled
+      dirtyRef.current = true
+      bumpMeta()
+    },
+    [bumpMeta],
+  )
+
+  const switchToAssistedPractice = useCallback(
+    (nextMode: 'practice' | 'learn'): string => {
+      const previousSessionId = sessionIdRef.current
+      const nowIso = new Date().toISOString()
+      const elapsedMs = Math.max(0, Date.now() - startedAtMsRef.current)
+      // Seal & flush the original attempt first so it stays preserved on the server.
+      dirtyRef.current = true
+      flush(true)
+
+      const newSessionId = createTelemetryUuid()
+      sessionIdRef.current = newSessionId
+      preservedAttemptSessionIdRef.current = previousSessionId
+      startedAtMsRef.current = Date.now()
+      startedAtIsoRef.current = nowIso
+      activeDurationMsRef.current = 0
+      attemptActiveMsRef.current = 0
+      attemptStartedAtMsRef.current = Date.now()
+      attemptPausedAfterAcceptRef.current = false
+      setActiveSeconds(0)
+      setAttemptSeconds(0)
+
+      const m = metricsRef.current
+      const seq = ++m.eventSeq
+      const transitionKey = `${newSessionId}:mode-switch:${seq}`
+      m.processedEventKeys = [transitionKey]
+      m.modeTransitions = [
+        ...m.modeTransitions,
+        {
+          eventKey: transitionKey,
+          fromMode: mode,
+          toMode: nextMode,
+          occurredAt: nowIso,
+          elapsedMs,
+          preservedAttemptSessionId: previousSessionId,
+          reason: 'user_switched_to_assisted_practice',
+        },
+      ]
+      m.helpTimeline = [
+        {
+          eventKey: transitionKey,
+          type: 'mode_switch_assisted',
+          helpLevel: 'hint',
+          occurredAt: nowIso,
+          elapsedMs,
+          beforeFirstPass: m.firstPass === null && !m.solved,
+          detail: `${mode} -> ${nextMode}`,
+        },
+      ]
+      m.clientRevision = 0
+      m.firstRun = null
+      m.firstPass = null
+      m.solved = false
+      m.solvedIndependently = false
+      m.qualifyingVerdict = null
+      m.runCount = 0
+      m.submitCount = 0
+      m.runsPassedCount = 0
+      m.runsFailedCount = 0
+      dirtyRef.current = true
+      bumpMeta()
+      return previousSessionId
+    },
+    [bumpMeta, flush, mode],
   )
 
   const recordExecutionAuthority = useCallback(
@@ -901,6 +1039,11 @@ export const useCodingTelemetry = (
     return {
       sessionId: sessionIdRef.current,
       variantId,
+      practiceMode: mode,
+      autocompleteEnabled: autocompleteEnabledRef.current,
+      pasteCount: m.pasteCount,
+      pasteCharsTotal: m.pasteCharsTotal,
+      declaredNoOutsideHelp: m.declaredNoOutsideHelp,
       solveDurationMs: attemptElapsed,
       usedHint: m.openedSkeletonHint || m.viewedThinking,
       viewedSolution: m.viewedSolutionBeforeSolve || m.viewedSolution,
@@ -909,7 +1052,7 @@ export const useCodingTelemetry = (
       declaredExternalHelp: m.declaredExternalHelp,
       helpTimeline: m.helpTimeline.slice(-200),
     }
-  }, [variantId])
+  }, [mode, variantId])
 
   return {
     sessionId: sessionIdRef.current,
@@ -930,7 +1073,17 @@ export const useCodingTelemetry = (
     recordFollowUpUnlocked,
     recordFollowUpExecution,
     recordOutsideHelpDeclaration,
+    recordPaste,
+    recordContractAcknowledged,
+    recordAutocompleteSetting,
+    switchToAssistedPractice,
     recordExecutionAuthority,
+    pasteCount: metricsRef.current.pasteCount,
+    pasteCharsTotal: metricsRef.current.pasteCharsTotal,
+    declaredNoOutsideHelp: metricsRef.current.declaredNoOutsideHelp,
+    declaredExternalHelp: metricsRef.current.declaredExternalHelp,
+    preservedAttemptSessionId: preservedAttemptSessionIdRef.current,
+    autocompleteEnabled: autocompleteEnabledRef.current,
     getSnapshotForSubmission,
     flush,
   }

@@ -40,6 +40,13 @@ export const CreateSubmissionSchema = z
     outcomeAuthority: z
       .enum(['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'])
       .optional(),
+    practiceMode: z
+      .enum(['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa'])
+      .optional(),
+    autocompleteEnabled: z.boolean().nullable().optional(),
+    pasteCount: z.number().int().min(0).max(1_000_000).optional(),
+    pasteCharsTotal: z.number().int().min(0).max(5_000_000).optional(),
+    declaredNoOutsideHelp: z.boolean().nullable().optional(),
     declaredExternalHelp: DeclaredExternalHelpSchema.optional(),
     helpTimeline: z.array(HelpTimelineEventSchema).max(200).optional(),
     executionTimeMs: z.number().min(0).optional(),

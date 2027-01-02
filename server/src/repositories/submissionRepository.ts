@@ -106,6 +106,11 @@ export interface SubmissionData {
   query?: string
   files?: SubmittedFileSnapshot[]
   outcomeAuthority?: ExecutionAuthority
+  practiceMode?: string
+  autocompleteEnabled?: boolean | null
+  pasteCount?: number
+  pasteCharsTotal?: number
+  declaredNoOutsideHelp?: boolean | null
   declaredExternalHelp?: DeclaredExternalHelp
   helpTimeline?: HelpTimelineEvent[]
   isFirstAttempt?: boolean
