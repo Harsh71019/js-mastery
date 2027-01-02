@@ -1,6 +1,11 @@
 import { CodingSession } from '../models/CodingSession'
 import { USER_ID } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
+import type {
+  FirstPassSnapshot,
+  FrozenAttemptSnapshot,
+  HelpTimelineEvent,
+} from '../utils/attemptHistory'
 import type { IndependenceAssessment } from '../utils/independenceRule'
 import { AGGREGATION_MAX_TIME_MS, withMaxTime } from '../utils/requestContext'
 
@@ -34,6 +39,26 @@ export const upsertSession = (
       ? { qualifyingVerdict: data.qualifyingVerdict }
       : {}),
     ...(typeof data.clientRevision === 'number' ? { clientRevision: data.clientRevision } : {}),
+    ...(data.eventKey !== undefined ? { eventKey: data.eventKey } : {}),
+    ...(typeof data.attemptNumber === 'number' ? { attemptNumber: data.attemptNumber } : {}),
+    exerciseKind: data.exerciseKind ?? 'problem',
+    variantId: data.variantId ?? 'primary',
+    ...(data.transferFamily !== undefined ? { transferFamily: data.transferFamily } : {}),
+    skillIds: data.skillIds ?? [],
+    outcomeAuthority: data.outcomeAuthority ?? data.executionAuthority ?? 'unknown',
+    ...(data.declaredExternalHelp !== undefined
+      ? { declaredExternalHelp: data.declaredExternalHelp }
+      : {}),
+    ...(data.outcomeLockedAt !== undefined ? { outcomeLockedAt: data.outcomeLockedAt } : {}),
+    bb02Revision: data.bb02Revision ?? 1,
+    ...(data.firstSubmittedAttempt !== undefined
+      ? { firstSubmittedAttempt: data.firstSubmittedAttempt }
+      : {}),
+    ...(data.firstRun !== undefined ? { firstRun: data.firstRun } : {}),
+    ...(data.firstPass !== undefined ? { firstPass: data.firstPass } : {}),
+    helpTimeline: data.helpTimeline ?? [],
+    lifecycleEvents: data.lifecycleEvents ?? [],
+    processedEventKeys: data.processedEventKeys ?? [],
     startedAt: data.startedAt,
     endedAt: data.endedAt,
     activeDurationMs: Math.round(data.activeDurationMs),
@@ -180,3 +205,62 @@ export const findSessionsByIds = (sessionIds: readonly string[], signal?: AbortS
         undefined,
         signal,
       ).lean()
+
+/**
+ * Atomically freezes firstSubmittedAttempt and/or firstPass snapshots on an
+ * existing CodingSession without overwriting already-frozen snapshots or
+ * duplicating event keys.
+ */
+export const freezeSubmissionSnapshotsOnSession = async (
+  sessionId: string,
+  payload: {
+    eventKey: string
+    firstSubmittedAttempt: FrozenAttemptSnapshot
+    firstPass?: FirstPassSnapshot
+    helpTimeline?: readonly HelpTimelineEvent[]
+    variantId?: string
+    outcomeLockedAt?: string
+  },
+  userId = USER_ID,
+) => {
+  const existing = await findSessionById(sessionId, undefined, userId)
+  if (!existing) return null
+
+  const alreadyProcessed = new Set((existing.processedEventKeys ?? []) as string[])
+  const isDuplicateEvent = alreadyProcessed.has(payload.eventKey)
+
+  const $set: Record<string, unknown> = {}
+  if (!existing.firstSubmittedAttempt) {
+    $set.firstSubmittedAttempt = payload.firstSubmittedAttempt
+  }
+  if (!existing.firstPass && payload.firstPass) {
+    $set.firstPass = payload.firstPass
+    $set.solved = true
+    $set.qualifyingVerdict = 'accepted'
+    if (!existing.outcomeLockedAt) {
+      $set.outcomeLockedAt = payload.outcomeLockedAt ?? payload.firstPass.recordedAt
+    }
+    if (typeof existing.timeToFirstPassMs !== 'number') {
+      $set.timeToFirstPassMs = Math.round(payload.firstPass.elapsedMs)
+    }
+  }
+  if (!existing.variantId && payload.variantId) {
+    $set.variantId = payload.variantId
+  }
+
+  const update: Record<string, unknown> = {}
+  if (Object.keys($set).length > 0) update.$set = $set
+  if (!isDuplicateEvent) {
+    update.$addToSet = { processedEventKeys: payload.eventKey }
+    update.$inc = { submitCount: 1 }
+  }
+  if (Object.keys(update).length === 0) return existing
+
+  return withMaxTime(
+    CodingSession.findOneAndUpdate(
+      { userId, sessionId },
+      update,
+      { new: true, projection: { _id: 0, __v: 0 } },
+    ),
+  ).lean()
+}

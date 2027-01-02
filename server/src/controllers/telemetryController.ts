@@ -32,3 +32,16 @@ export const getProblemStats = catchAsync(async (req: Request, res: Response) =>
   const data = await telemetryService.getProblemTelemetry(param(req, 'problemId'), req.userId)
   res.json(success(data))
 })
+
+export const getProblemHistory = catchAsync(async (req: Request, res: Response) => {
+  const variantId =
+    typeof req.query.variantId === 'string' && req.query.variantId.trim()
+      ? req.query.variantId.trim()
+      : undefined
+  const data = await telemetryService.getProblemAttemptHistory(
+    param(req, 'problemId'),
+    req.userId,
+    variantId,
+  )
+  res.json(success(data))
+})

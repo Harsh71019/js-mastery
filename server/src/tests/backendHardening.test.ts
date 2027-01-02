@@ -365,6 +365,10 @@ describe('Backend Hardening Improvements', () => {
       }) as unknown as ReturnType<typeof CodingSession.find>,
     )
 
+    const sessionFindOneMock = t.mock.method(CodingSession, 'findOne', () =>
+      makeLeanChain(async () => null) as unknown as ReturnType<typeof CodingSession.findOne>,
+    )
+
     const sessionUpsertMock = t.mock.method(CodingSession, 'findOneAndUpdate', () =>
       makeLeanChain(async () => ({ sessionId: 'sess-1' })) as unknown as ReturnType<typeof CodingSession.findOneAndUpdate>,
     )
@@ -470,6 +474,7 @@ describe('Backend Hardening Improvements', () => {
       invalidateTelemetryDashboardCache()
       aggMock.mock.restore()
       sessionFindMock.mock.restore()
+      sessionFindOneMock.mock.restore()
       sessionUpsertMock.mock.restore()
       subFindMock.mock.restore()
       progressFindMock.mock.restore()
