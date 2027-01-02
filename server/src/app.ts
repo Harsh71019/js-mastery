@@ -13,6 +13,8 @@ import { errorHandler } from './middleware/errorHandler'
 import { defaultLimiter, strictLimiter } from './middleware/rateLimiter'
 import { attachUserId, ownerAuth, ownerSessions } from './middleware/ownerAuth'
 import { adminAuth } from './middleware/adminAuth'
+import { branchbookAuth } from './middleware/branchbookAuth'
+import { branchbookFeedRouter, branchbookTokenRouter } from './routes/branchbook'
 import problemsRouter from './routes/problems'
 import progressRouter from './routes/progress'
 import adminRouter from './routes/admin'
@@ -135,7 +137,9 @@ app.use('/api/owner-session', ownerSessions)
 app.use('/api/admin/problems', strictLimiter, adminAuth, adminRouter)
 app.use('/api/admin/exercises', strictLimiter, adminAuth, adminBuildExercisesRouter)
 app.use('/api/problems', problemsRouter)
+app.use('/api/integrations/branchbook/v1', branchbookAuth, branchbookFeedRouter)
 app.use('/api', ownerAuth)
+app.use('/api/integrations/branchbook/tokens', branchbookTokenRouter)
 app.use('/api/progress', progressRouter)
 app.use('/api/daily', dailyRouter)
 app.use('/api/tracker', tracker)
