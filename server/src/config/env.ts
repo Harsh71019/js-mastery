@@ -16,7 +16,10 @@ const EnvSchema = z.object({
   ALLOW_CLIENT_SUBMIT_FALLBACK: z.enum(['true', 'false']).optional().default('false'),
 })
 
-const parsed = EnvSchema.safeParse(process.env)
+const parsed = EnvSchema.safeParse({
+  ...process.env,
+  MONGODB_URI: process.env.MONGODB_URI || process.env.JSM_TEST_MONGO_URI,
+})
 
 if (!parsed.success) {
   const missing = parsed.error.issues.map((e) => e.path.join('.')).join(', ')

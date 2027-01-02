@@ -88,7 +88,6 @@ const createTimeoutSignal = (
   const timer = setTimeout(() => {
     controller.abort(new Error(`AI provider request timed out after ${timeoutMs}ms`))
   }, timeoutMs)
-  timer.unref?.()
 
   const onExternalAbort = () => controller.abort(externalSignal?.reason ?? new Error('Aborted'))
   if (externalSignal) {
