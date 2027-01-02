@@ -2,6 +2,7 @@ import { Error as MongooseError, type ClientSession } from 'mongoose'
 import { Progress } from '../models/Progress'
 import { UserProblemProgress, type UserProblemProgressDoc } from '../models/UserProblemProgress'
 import { USER_ID } from '../constants'
+import { withMaxTime } from '../utils/requestContext'
 
 export const PROBLEM_PROGRESS_SUMMARY_PROJECTION = {
   _id: 0,
@@ -131,10 +132,10 @@ export const replaceAllProblemProgress = async (
 }
 
 export const findOne = () =>
-  Progress.findOne({ userId: USER_ID })
+  withMaxTime(Progress.findOne({ userId: USER_ID }))
 
 export const findOneLean = () =>
-  Progress.findOne({ userId: USER_ID }, { solvedProblems: 0 }).lean()
+  withMaxTime(Progress.findOne({ userId: USER_ID }, { solvedProblems: 0 })).lean()
 
 export const findProblemProgress = (
   problemId: string,
@@ -143,10 +144,12 @@ export const findProblemProgress = (
   const projection = options.includeAcceptedCode
     ? PROBLEM_PROGRESS_FULL_PROJECTION
     : PROBLEM_PROGRESS_SUMMARY_PROJECTION
-  return UserProblemProgress.findOne(
-    { userId: USER_ID, problemId },
-    projection,
-    { session: options.session },
+  return withMaxTime(
+    UserProblemProgress.findOne(
+      { userId: USER_ID, problemId },
+      projection,
+      { session: options.session },
+    ),
   ).lean<UserProblemProgressDoc | null>()
 }
 
@@ -154,10 +157,12 @@ export const findAllProblemProgress = (options: ProblemProgressQueryOptions = {}
   const projection = options.includeAcceptedCode
     ? PROBLEM_PROGRESS_FULL_PROJECTION
     : PROBLEM_PROGRESS_SUMMARY_PROJECTION
-  return UserProblemProgress.find(
-    { userId: USER_ID },
-    projection,
-    { session: options.session },
+  return withMaxTime(
+    UserProblemProgress.find(
+      { userId: USER_ID },
+      projection,
+      { session: options.session },
+    ),
   ).lean<UserProblemProgressDoc[]>()
 }
 
@@ -191,57 +196,65 @@ export const updateProblemProgress = (
   ).lean<UserProblemProgressDoc | null>()
 
 export const findTrackedProblemIds = async (): Promise<string[]> =>
-  UserProblemProgress.distinct('problemId', { userId: USER_ID })
+  withMaxTime(UserProblemProgress.distinct('problemId', { userId: USER_ID }))
 
 export const findSolvedProblemIds = async (): Promise<string[]> =>
-  UserProblemProgress.distinct('problemId', {
-    userId: USER_ID,
-    solvedAt: { $nin: ['', null] },
-  })
+  withMaxTime(
+    UserProblemProgress.distinct('problemId', {
+      userId: USER_ID,
+      solvedAt: { $nin: ['', null] },
+    }),
+  )
 
 export const findSolvedProblemSummaries = (): Promise<SolvedSummaryRecord[]> =>
-  UserProblemProgress.find(
-    { userId: USER_ID, solvedAt: { $nin: ['', null] } },
-    { _id: 0, problemId: 1, solvedAt: 1, attempts: 1 },
+  withMaxTime(
+    UserProblemProgress.find(
+      { userId: USER_ID, solvedAt: { $nin: ['', null] } },
+      { _id: 0, problemId: 1, solvedAt: 1, attempts: 1 },
+    ),
   ).lean<SolvedSummaryRecord[]>()
 
 export const findDueReviews = (today: string): Promise<DueReviewRecord[]> =>
-  UserProblemProgress.find(
-    {
-      userId: USER_ID,
-      solvedAt: { $nin: ['', null] },
-      $or: [
-        { nextReviewDue: { $lte: today } },
-        { nextReviewDue: { $exists: false } },
-        { nextReviewDue: null },
-      ],
-    },
-    {
-      _id: 0,
-      problemId: 1,
-      title: 1,
-      category: 1,
-      difficulty: 1,
-      solvedAt: 1,
-      nextReviewDue: 1,
-      reviewInterval: 1,
-      recallCount: 1,
-    },
+  withMaxTime(
+    UserProblemProgress.find(
+      {
+        userId: USER_ID,
+        solvedAt: { $nin: ['', null] },
+        $or: [
+          { nextReviewDue: { $lte: today } },
+          { nextReviewDue: { $exists: false } },
+          { nextReviewDue: null },
+        ],
+      },
+      {
+        _id: 0,
+        problemId: 1,
+        title: 1,
+        category: 1,
+        difficulty: 1,
+        solvedAt: 1,
+        nextReviewDue: 1,
+        reviewInterval: 1,
+        recallCount: 1,
+      },
+    ),
   ).lean<DueReviewRecord[]>()
 
 export const findExecutionTimeRecords = (): Promise<ExecutionTimeRecord[]> =>
-  UserProblemProgress.find(
-    {
-      userId: USER_ID,
-      executionTimeMs: { $type: 'number' },
-    },
-    {
-      _id: 0,
-      problemId: 1,
-      title: 1,
-      category: 1,
-      difficulty: 1,
-      executionTimeMs: 1,
-      solvedAt: 1,
-    },
+  withMaxTime(
+    UserProblemProgress.find(
+      {
+        userId: USER_ID,
+        executionTimeMs: { $type: 'number' },
+      },
+      {
+        _id: 0,
+        problemId: 1,
+        title: 1,
+        category: 1,
+        difficulty: 1,
+        executionTimeMs: 1,
+        solvedAt: 1,
+      },
+    ),
   ).lean<ExecutionTimeRecord[]>()

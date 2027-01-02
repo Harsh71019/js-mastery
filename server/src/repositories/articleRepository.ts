@@ -1,4 +1,5 @@
 import { Article } from '../models/Article'
+import { withAggregateMaxTime, withMaxTime } from '../utils/requestContext'
 
 export interface ArticleFilters {
   company?: string
@@ -27,39 +28,45 @@ export const findPublished = (
   filter: Record<string, unknown>,
   pagination?: ArticlePaginationOptions,
 ) => {
-  const query = Article.find({ ...filter, status: 'published' }, LIST_PROJECTION).sort({ createdAt: -1 })
+  const query = withMaxTime(
+    Article.find({ ...filter, status: 'published' }, LIST_PROJECTION).sort({ createdAt: -1 }),
+  )
   if (pagination?.skip) query.skip(pagination.skip)
   if (pagination?.limit) query.limit(pagination.limit)
   return query.lean()
 }
 
 export const findAllPublishedSortedById = () =>
-  Article.find({ status: 'published' }, LIST_PROJECTION)
-    .sort({ id: 1 })
-    .lean()
+  withMaxTime(
+    Article.find({ status: 'published' }, LIST_PROJECTION).sort({ id: 1 }),
+  ).lean()
 
 export const findAllPublishedIdsAndDomains = () =>
-  Article.find({ status: 'published' }, { _id: 0, id: 1, domain: 1 })
-    .sort({ id: 1 })
-    .lean()
+  withMaxTime(
+    Article.find({ status: 'published' }, { _id: 0, id: 1, domain: 1 }).sort({ id: 1 }),
+  ).lean()
 
 export const findByIdPublished = (id: string) =>
-  Article.findOne({ id, status: 'published' }, { _id: 0, __v: 0 }).lean()
+  withMaxTime(Article.findOne({ id, status: 'published' }, { _id: 0, __v: 0 })).lean()
 
 export const countPublished = (filter: Record<string, unknown> = {}) =>
-  Article.countDocuments({ ...filter, status: 'published' })
+  withMaxTime(Article.countDocuments({ ...filter, status: 'published' }))
 
 export const aggregateDomainCounts = async (): Promise<Array<{ _id: string; count: number }>> => {
-  return Article.aggregate([
-    { $match: { status: 'published' } },
-    { $group: { _id: '$domain', count: { $sum: 1 } } },
-    { $sort: { count: -1 } },
-  ])
+  return withAggregateMaxTime(
+    Article.aggregate([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$domain', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+  )
 }
 
 export const upsertOne = (id: string, doc: Record<string, unknown>) =>
-  Article.updateOne(
-    { id },
-    { $set: { ...doc, status: doc.status ?? 'published' } },
-    { upsert: true },
+  withMaxTime(
+    Article.updateOne(
+      { id },
+      { $set: { ...doc, status: doc.status ?? 'published' } },
+      { upsert: true },
+    ),
   )

@@ -1,6 +1,7 @@
-import type { ClientSession } from 'mongoose'
+import type { ClientSession, PipelineStage } from 'mongoose'
 import { Submission } from '../models/Submission'
 import { USER_ID, Verdict } from '../constants'
+import { AGGREGATION_MAX_TIME_MS, withAggregateMaxTime, withMaxTime } from '../utils/requestContext'
 
 const MAX_LIST = 20
 
@@ -24,61 +25,65 @@ export interface SolvedSubmissionTelemetry {
 }
 
 export const findAttemptedProblemIds = () =>
-  Submission.distinct('problemId', { userId: USER_ID })
+  withMaxTime(Submission.distinct('problemId', { userId: USER_ID }))
 
 export const summarizeSolvedTelemetry = (problemIds: readonly string[]) => {
   if (problemIds.length === 0) return Promise.resolve<SolvedSubmissionTelemetry[]>([])
-  return Submission.aggregate<SolvedSubmissionTelemetry>([
-    { $match: { userId: USER_ID, problemId: { $in: [...problemIds] } } },
-    { $sort: { submittedAt: -1, _id: -1 } },
-    {
-      $group: {
-        _id: '$problemId',
-        lastAcceptedAt: {
-          $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] },
-        },
-        confidence: { $first: '$confidence' },
-        perceivedDifficulty: { $first: '$perceivedDifficulty' },
-        approach: { $first: '$approach' },
-        usedHint: { $first: '$usedHint' },
-        viewedSolution: { $first: '$viewedSolution' },
-        usedMentor: { $first: '$usedMentor' },
-        failedCount: {
-          $sum: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, 1, 0] },
+  return withAggregateMaxTime(
+    Submission.aggregate<SolvedSubmissionTelemetry>([
+      { $match: { userId: USER_ID, problemId: { $in: [...problemIds] } } },
+      { $sort: { submittedAt: -1, _id: -1 } },
+      {
+        $group: {
+          _id: '$problemId',
+          lastAcceptedAt: {
+            $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] },
+          },
+          confidence: { $first: '$confidence' },
+          perceivedDifficulty: { $first: '$perceivedDifficulty' },
+          approach: { $first: '$approach' },
+          usedHint: { $first: '$usedHint' },
+          viewedSolution: { $first: '$viewedSolution' },
+          usedMentor: { $first: '$usedMentor' },
+          failedCount: {
+            $sum: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, 1, 0] },
+          },
         },
       },
-    },
-    {
-      $project: {
-        _id: 0,
-        problemId: '$_id',
-        lastAcceptedAt: 1,
-        confidence: { $ifNull: ['$confidence', null] },
-        perceivedDifficulty: { $ifNull: ['$perceivedDifficulty', null] },
-        approach: { $ifNull: ['$approach', null] },
-        usedHint: { $ifNull: ['$usedHint', null] },
-        viewedSolution: { $ifNull: ['$viewedSolution', null] },
-        usedMentor: { $ifNull: ['$usedMentor', null] },
-        failedCount: 1,
+      {
+        $project: {
+          _id: 0,
+          problemId: '$_id',
+          lastAcceptedAt: 1,
+          confidence: { $ifNull: ['$confidence', null] },
+          perceivedDifficulty: { $ifNull: ['$perceivedDifficulty', null] },
+          approach: { $ifNull: ['$approach', null] },
+          usedHint: { $ifNull: ['$usedHint', null] },
+          viewedSolution: { $ifNull: ['$viewedSolution', null] },
+          usedMentor: { $ifNull: ['$usedMentor', null] },
+          failedCount: 1,
+        },
       },
-    },
-  ])
+    ]),
+  )
 }
 
 export const summarizeRecentAttempts = (since: string) =>
-  Submission.aggregate<PracticeAttempt>([
-    { $match: { userId: USER_ID, submittedAt: { $gte: since } } },
-    { $sort: { submittedAt: -1, _id: -1 } },
-    {
-      $group: {
-        _id: '$problemId',
-        latestVerdict: { $first: '$verdict' },
-        lastFailedAt: { $max: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
-        lastAcceptedAt: { $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
+  withAggregateMaxTime(
+    Submission.aggregate<PracticeAttempt>([
+      { $match: { userId: USER_ID, submittedAt: { $gte: since } } },
+      { $sort: { submittedAt: -1, _id: -1 } },
+      {
+        $group: {
+          _id: '$problemId',
+          latestVerdict: { $first: '$verdict' },
+          lastFailedAt: { $max: { $cond: [{ $ne: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
+          lastAcceptedAt: { $max: { $cond: [{ $eq: ['$verdict', Verdict.Accepted] }, '$submittedAt', null] } },
+        },
       },
-    },
-    { $project: { _id: 0, problemId: '$_id', latestVerdict: 1, lastFailedAt: 1, lastAcceptedAt: 1 } },
-  ])
+      { $project: { _id: 0, problemId: '$_id', latestVerdict: 1, lastFailedAt: 1, lastAcceptedAt: 1 } },
+    ]),
+  )
 
 export interface SubmissionData {
   archive?: boolean
@@ -157,76 +162,211 @@ export const updateComplexity = (
     { new: true, projection: { _id: 0, code: 0, __v: 0 } },
   ).lean()
 
-export const findAllByUserForTelemetry = (limit = 1000) =>
-  Submission.find(
-    { userId: USER_ID },
-    { _id: 0, code: 0, __v: 0 },
-  )
-    .sort({ submittedAt: -1 })
-    .limit(limit)
-    .lean()
+export const findAllByUserForTelemetry = (limit = 1000, signal?: AbortSignal) =>
+  withMaxTime(
+    Submission.find(
+      { userId: USER_ID },
+      { _id: 0, code: 0, __v: 0 },
+    )
+      .sort({ submittedAt: -1 })
+      .limit(limit),
+    AGGREGATION_MAX_TIME_MS,
+    signal,
+  ).lean()
 
 export const findBySubmissionId = (submissionId: string, session?: ClientSession) =>
-  Submission.findOne({ userId: USER_ID, submissionId }, null, { session })
-    .select('+requestHash')
-    .lean()
+  withMaxTime(
+    Submission.findOne({ userId: USER_ID, submissionId }, null, { session }).select('+requestHash'),
+  ).lean()
 
 export const findByProblem = (problemId: string) =>
-  Submission.find(
-    { userId: USER_ID, problemId },
-    { _id: 0, code: 0, __v: 0 },
-  )
-    .sort({ submittedAt: -1 })
-    .limit(MAX_LIST)
-    .lean()
+  withMaxTime(
+    Submission.find(
+      { userId: USER_ID, problemId },
+      { _id: 0, code: 0, __v: 0 },
+    )
+      .sort({ submittedAt: -1 })
+      .limit(MAX_LIST),
+  ).lean()
 
 export const findOne = (problemId: string, submissionId: string) =>
-  Submission.findOne(
-    { userId: USER_ID, problemId, submissionId },
-    { _id: 0, __v: 0 },
+  withMaxTime(
+    Submission.findOne(
+      { userId: USER_ID, problemId, submissionId },
+      { _id: 0, __v: 0 },
+    ),
   ).lean()
 
 export const findAcceptedByProblem = (problemId: string) =>
-  Submission.find(
-    { problemId, verdict: Verdict.Accepted },
-    { _id: 0, executionTimeMs: 1, memoryUsageMb: 1, submittedAt: 1 },
-  )
-    .sort({ submittedAt: -1 })
-    .limit(500)
-    .lean()
+  withMaxTime(
+    Submission.find(
+      { problemId, verdict: Verdict.Accepted },
+      { _id: 0, executionTimeMs: 1, memoryUsageMb: 1, submittedAt: 1 },
+    )
+      .sort({ submittedAt: -1 })
+      .limit(500),
+  ).lean()
 
 export const findUserAcceptedTimings = (problemId: string, session?: ClientSession) =>
-  Submission.find(
-    { userId: USER_ID, problemId, verdict: Verdict.Accepted },
-    {
-      _id: 0,
-      submissionId: 1,
-      submittedAt: 1,
-      solveDurationMs: 1,
-      isRecall: 1,
-      usedHint: 1,
-      viewedSolution: 1,
-      executionTimeMs: 1,
-    },
-    { session },
+  withMaxTime(
+    Submission.find(
+      { userId: USER_ID, problemId, verdict: Verdict.Accepted },
+      {
+        _id: 0,
+        submissionId: 1,
+        submittedAt: 1,
+        solveDurationMs: 1,
+        isRecall: 1,
+        usedHint: 1,
+        viewedSolution: 1,
+        executionTimeMs: 1,
+      },
+      { session },
+    )
+      .sort({ submittedAt: 1, _id: 1 })
+      .limit(200),
+  ).lean()
+
+export interface BeatsFacetResult {
+  totalAccepted: number
+  slowerCount: number
+  higherMemoryCount: number
+}
+
+export const computeBeatsFacet = async (
+  problemId: string,
+  executionTimeMs?: number,
+  memoryUsageMb?: number,
+  session?: ClientSession,
+): Promise<BeatsFacetResult> => {
+  const facets: Record<string, PipelineStage.FacetPipelineStage[]> = {
+    total: [{ $count: 'count' }],
+  }
+  if (typeof executionTimeMs === 'number') {
+    facets.slower = [
+      { $match: { executionTimeMs: { $gt: executionTimeMs } } },
+      { $count: 'count' },
+    ]
+  }
+  if (typeof memoryUsageMb === 'number') {
+    facets.higherMemory = [
+      { $match: { memoryUsageMb: { $gt: memoryUsageMb } } },
+      { $count: 'count' },
+    ]
+  }
+
+  const agg = withAggregateMaxTime(
+    Submission.aggregate<{
+      total: Array<{ count: number }>
+      slower?: Array<{ count: number }>
+      higherMemory?: Array<{ count: number }>
+    }>([
+      { $match: { problemId, verdict: Verdict.Accepted } },
+      { $facet: facets },
+    ]),
   )
-    .sort({ submittedAt: 1, _id: 1 })
-    .limit(200)
-    .lean()
+  if (session) agg.session(session)
+
+  const [row] = await agg
+  return {
+    totalAccepted: row?.total?.[0]?.count ?? 0,
+    slowerCount: row?.slower?.[0]?.count ?? 0,
+    higherMemoryCount: row?.higherMemory?.[0]?.count ?? 0,
+  }
+}
+
+export interface DistributionBucketRow {
+  _id: number | 'overflow'
+  count: number
+}
+
+export interface ProblemDistributionFacetResult {
+  totalAccepted: number
+  runtimeBuckets: DistributionBucketRow[]
+  memoryBuckets: DistributionBucketRow[]
+  sortedRuntimes: number[]
+  bestMemoryMb: number | null
+}
+
+export const aggregateProblemDistribution = async (
+  problemId: string,
+): Promise<ProblemDistributionFacetResult> => {
+  const [row] = await withAggregateMaxTime(
+    Submission.aggregate<{
+      total: Array<{ count: number }>
+      runtimeBuckets: DistributionBucketRow[]
+      memoryBuckets: DistributionBucketRow[]
+      runtimeStats: Array<{ values: number[] }>
+      memoryStats: Array<{ bestMemoryMb: number | null }>
+    }>([
+      { $match: { problemId, verdict: Verdict.Accepted } },
+      { $sort: { submittedAt: -1 } },
+      { $limit: 500 },
+      {
+        $facet: {
+          total: [{ $count: 'count' }],
+          runtimeBuckets: [
+            { $match: { executionTimeMs: { $type: 'number' } } },
+            {
+              $bucket: {
+                groupBy: '$executionTimeMs',
+                boundaries: [0, 5, 15, 30, 60, 100, 200],
+                default: 'overflow',
+                output: { count: { $sum: 1 } },
+              },
+            },
+          ],
+          memoryBuckets: [
+            { $match: { memoryUsageMb: { $type: 'number' } } },
+            {
+              $bucket: {
+                groupBy: '$memoryUsageMb',
+                boundaries: [0, 45, 48, 52, 56, 62],
+                default: 'overflow',
+                output: { count: { $sum: 1 } },
+              },
+            },
+          ],
+          runtimeStats: [
+            { $match: { executionTimeMs: { $type: 'number' } } },
+            { $sort: { executionTimeMs: 1 } },
+            { $group: { _id: null, values: { $push: '$executionTimeMs' } } },
+          ],
+          memoryStats: [
+            { $match: { memoryUsageMb: { $type: 'number' } } },
+            { $group: { _id: null, bestMemoryMb: { $min: '$memoryUsageMb' } } },
+          ],
+        },
+      },
+    ]),
+  )
+
+  return {
+    totalAccepted: row?.total?.[0]?.count ?? 0,
+    runtimeBuckets: row?.runtimeBuckets ?? [],
+    memoryBuckets: row?.memoryBuckets ?? [],
+    sortedRuntimes: row?.runtimeStats?.[0]?.values ?? [],
+    bestMemoryMb: row?.memoryStats?.[0]?.bestMemoryMb ?? null,
+  }
+}
 
 export const countAccepted = (problemId: string, session?: ClientSession) =>
-  Submission.countDocuments({ problemId, verdict: Verdict.Accepted }, { session })
+  withMaxTime(Submission.countDocuments({ problemId, verdict: Verdict.Accepted }, { session }))
 
 export const countSlower = (problemId: string, executionTimeMs: number, session?: ClientSession) =>
-  Submission.countDocuments({
-    problemId,
-    verdict: Verdict.Accepted,
-    executionTimeMs: { $gt: executionTimeMs },
-  }, { session })
+  withMaxTime(
+    Submission.countDocuments({
+      problemId,
+      verdict: Verdict.Accepted,
+      executionTimeMs: { $gt: executionTimeMs },
+    }, { session }),
+  )
 
 export const countHigherMemory = (problemId: string, memoryUsageMb: number, session?: ClientSession) =>
-  Submission.countDocuments({
-    problemId,
-    verdict: Verdict.Accepted,
-    memoryUsageMb: { $gt: memoryUsageMb },
-  }, { session })
+  withMaxTime(
+    Submission.countDocuments({
+      problemId,
+      verdict: Verdict.Accepted,
+      memoryUsageMb: { $gt: memoryUsageMb },
+    }, { session }),
+  )

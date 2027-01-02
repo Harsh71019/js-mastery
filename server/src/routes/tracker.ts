@@ -1,12 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { Router, type Request } from 'express'
-import mongoose from 'mongoose'
 import { env } from '../config/env'
 import { catchAsync } from '../middleware/catchAsync'
 import { strictLimiter } from '../middleware/rateLimiter'
+import * as trackerRepo from '../repositories/trackerRepository'
 
 const tracker = Router()
-const devices = () => mongoose.connection.collection('trackerDevices')
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 const cookieName = 'jsm_device'
 
@@ -14,7 +13,7 @@ export const isPaired = async (req: Request): Promise<boolean> => {
   const cookie = req.headers.cookie?.split(/;\s*/).find(value => value.startsWith(cookieName + '='))
   const token = cookie?.slice(cookieName.length + 1)
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return false
-  return Boolean(await devices().findOne({ session: digest(token), expires: { $gt: new Date() } }))
+  return Boolean(await trackerRepo.findActiveSession(digest(token)))
 }
 
 tracker.get('/', catchAsync(async (req, res) => {
@@ -29,9 +28,10 @@ tracker.post('/pair', strictLimiter, catchAsync(async (req, res) => {
   }
   const token = randomBytes(32).toString('hex')
   const maxAge = 180 * 86400 * 1000
-  const paired = await devices().updateOne(
-    { invite: digest(code), expires: { $gt: new Date() } },
-    { $unset: { invite: '' }, $set: { session: digest(token), expires: new Date(Date.now() + maxAge) } },
+  const paired = await trackerRepo.pairByInvite(
+    digest(code),
+    digest(token),
+    new Date(Date.now() + maxAge),
   )
   if (!paired.modifiedCount) {
     res.status(403).json({ error: 'Invalid or expired pairing code' })

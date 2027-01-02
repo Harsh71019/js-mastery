@@ -1,4 +1,5 @@
 import { Schema, model } from 'mongoose'
+import { Verdict } from '../constants'
 
 const SubmissionSchema = new Schema(
   {
@@ -7,7 +8,7 @@ const SubmissionSchema = new Schema(
     userId: { type: String, required: true, default: 'default' },
     problemId: { type: String, required: true },
     submissionId: { type: String, required: true, unique: true },
-    verdict: { type: String, required: true },
+    verdict: { type: String, required: true, enum: Object.values(Verdict) },
     code: { type: String, required: true },
     executionTimeMs: { type: Number },
     cpuTimeMs: { type: Number },

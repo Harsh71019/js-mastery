@@ -23,7 +23,8 @@ export const getDashboard = catchAsync(async (req: Request, res: Response) => {
     ...(typeof req.query.mode === 'string' && req.query.mode ? { mode: req.query.mode } : {}),
     ...(typeof req.query.problemType === 'string' && req.query.problemType ? { problemType: req.query.problemType } : {}),
   }
-  const data = await telemetryService.getTelemetryDashboard(filters)
+  const signal = res.locals.abortSignal as AbortSignal | undefined
+  const data = await telemetryService.getTelemetryDashboard(filters, signal)
   res.json(success(data))
 })
 

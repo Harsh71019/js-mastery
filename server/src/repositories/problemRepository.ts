@@ -2,6 +2,7 @@ import { type ClientSession, type FilterQuery, type PipelineStage, type Types } 
 import { Problem } from '../models/Problem'
 import { type PaginationParams } from '../utils/pagination'
 import { getAllowedRecencies } from '../utils/companyStats'
+import { AGGREGATION_MAX_TIME_MS, throwIfAborted, withAggregateMaxTime, withMaxTime } from '../utils/requestContext'
 
 export interface FindProblemsOptions {
   sortByTextScore?: boolean
@@ -22,24 +23,25 @@ export const findPublished = async (
   const queryFilter = { ...filter, status: 'published' }
   if (options.sortByTextScore) {
     const [docs, total] = await Promise.all([
-      Problem.find(queryFilter, {
-        id: 1,
-        title: 1,
-        category: 1,
-        difficulty: 1,
-        patternTag: 1,
-        estimatedMinutes: 1,
-        type: 1,
-        companies: 1,
-        companyStats: 1,
-        _id: 0,
-        score: { $meta: 'textScore' },
-      })
-        .sort({ score: { $meta: 'textScore' }, _id: 1 })
-        .skip(pagination.skip)
-        .limit(pagination.limit)
-        .lean(),
-      Problem.countDocuments(queryFilter),
+      withMaxTime(
+        Problem.find(queryFilter, {
+          id: 1,
+          title: 1,
+          category: 1,
+          difficulty: 1,
+          patternTag: 1,
+          estimatedMinutes: 1,
+          type: 1,
+          companies: 1,
+          companyStats: 1,
+          _id: 0,
+          score: { $meta: 'textScore' },
+        })
+          .sort({ score: { $meta: 'textScore' }, _id: 1 })
+          .skip(pagination.skip)
+          .limit(pagination.limit),
+      ).lean(),
+      withMaxTime(Problem.countDocuments(queryFilter)),
     ])
     const problems = docs.map((doc) => {
       const { score: _score, ...rest } = doc as Record<string, unknown>
@@ -49,13 +51,14 @@ export const findPublished = async (
   }
 
   return Promise.all([
-    Problem.find(queryFilter)
-      .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
-      .sort({ _id: 1 })
-      .skip(pagination.skip)
-      .limit(pagination.limit)
-      .lean(),
-    Problem.countDocuments(queryFilter),
+    withMaxTime(
+      Problem.find(queryFilter)
+        .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
+        .sort({ _id: 1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit),
+    ).lean(),
+    withMaxTime(Problem.countDocuments(queryFilter)),
   ])
 }
 
@@ -176,24 +179,39 @@ export const findPublishedForCompanyPlaybook = (
     .lean()
 
 export const findPublishedByIds = (ids: readonly string[]) =>
-  Problem.find({ id: { $in: [...ids] }, status: 'published' })
-    .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
-    .lean()
+  withMaxTime(
+    Problem.find({ id: { $in: [...ids] }, status: 'published' })
+      .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id'),
+  ).lean()
+
+export const findPublishedMetaByIds = (ids: readonly string[]) =>
+  ids.length === 0
+    ? Promise.resolve([])
+    : withMaxTime(
+        Problem.find(
+          { id: { $in: [...ids] }, status: 'published' },
+          { id: 1, title: 1, category: 1, _id: 0 },
+        ),
+      ).lean()
 
 export const findByIdPublished = (id: string) =>
-  Problem.findOne(
-    { id, status: 'published' },
-    { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+  withMaxTime(
+    Problem.findOne(
+      { id, status: 'published' },
+      { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+    ),
   ).lean()
 
 export const findByIdPublishedWithMongoId = (id: string) =>
-  Problem.findOne(
-    { id, status: 'published' },
-    { __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+  withMaxTime(
+    Problem.findOne(
+      { id, status: 'published' },
+      { __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+    ),
   ).lean()
 
 export const findMongoIdByProblemId = (id: string) =>
-  Problem.findOne({ id, status: 'published' }, { _id: 1 }).lean()
+  withMaxTime(Problem.findOne({ id, status: 'published' }, { _id: 1 })).lean()
 
 export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
   const typeFilter =
@@ -206,147 +224,173 @@ export const findPrevNext = async (mongoId: Types.ObjectId, type?: string) => {
         : { type: { $in: ['coding', null] } }
 
   const [prev, next] = await Promise.all([
-    Problem.findOne(
-      { _id: { $lt: mongoId }, status: 'published', ...typeFilter },
-      { id: 1, _id: 0 },
-    ).sort({ _id: -1 }).lean(),
-    Problem.findOne(
-      { _id: { $gt: mongoId }, status: 'published', ...typeFilter },
-      { id: 1, _id: 0 },
-    ).sort({ _id: 1 }).lean(),
+    withMaxTime(
+      Problem.findOne(
+        { _id: { $lt: mongoId }, status: 'published', ...typeFilter },
+        { id: 1, _id: 0 },
+      ).sort({ _id: -1 }),
+    ).lean(),
+    withMaxTime(
+      Problem.findOne(
+        { _id: { $gt: mongoId }, status: 'published', ...typeFilter },
+        { id: 1, _id: 0 },
+      ).sort({ _id: 1 }),
+    ).lean(),
   ])
   return { prevId: prev?.id ?? null, nextId: next?.id ?? null }
 }
 
 export const findTestsById = (id: string) =>
-  Problem.findOne({ id, status: 'published' }, { _id: 0, tests: 1, testRunnerWrapper: 1, followUps: 1 }).lean()
+  withMaxTime(
+    Problem.findOne({ id, status: 'published' }, { _id: 0, tests: 1, testRunnerWrapper: 1, followUps: 1 }),
+  ).lean()
 
 export const findAllPublishedIds = (session?: ClientSession) =>
-  Problem.find({ status: 'published' }, { id: 1, _id: 0 }, { session }).sort({ _id: 1 }).lean()
+  withMaxTime(
+    Problem.find({ status: 'published' }, { id: 1, _id: 0 }, { session }).sort({ _id: 1 }),
+  ).lean()
 
 export const findPublishedCodingSummaries = (ids?: readonly string[]) =>
-  Problem.find({ status: 'published', type: { $in: ['coding', null] }, ...(ids && { id: { $in: ids } }) })
-    .select('id title category difficulty estimatedMinutes -_id')
+  withMaxTime(
+    Problem.find({ status: 'published', type: { $in: ['coding', null] }, ...(ids && { id: { $in: ids } }) })
+      .select('id title category difficulty estimatedMinutes -_id'),
+  )
     .lean()
     .then((problems) => problems.map(({ id, title, category, difficulty, estimatedMinutes }) =>
       ({ id, title, category, difficulty, estimatedMinutes }),
     ))
 
 export const findPublishedCodingCandidates = (filter: FilterQuery<unknown> = {}) =>
-  Problem.find({ status: 'published', type: { $in: ['coding', null] }, ...filter })
-    .select('id title type category difficulty patternTag companies estimatedMinutes starterCode -_id')
-    .lean()
+  withMaxTime(
+    Problem.find({ status: 'published', type: { $in: ['coding', null] }, ...filter })
+      .select('id title type category difficulty patternTag companies estimatedMinutes starterCode -_id'),
+  ).lean()
 
 export const findPublishedStudyPlanCandidates = (includeUi = false) =>
-  Problem.find({
-    status: 'published',
-    type: { $in: includeUi ? ['coding', 'ui', null] : ['coding', null] },
-  })
-    .select('id title type category difficulty patternTag collectionId companies estimatedMinutes -_id')
-    .lean()
+  withMaxTime(
+    Problem.find({
+      status: 'published',
+      type: { $in: includeUi ? ['coding', 'ui', null] : ['coding', null] },
+    })
+      .select('id title type category difficulty patternTag collectionId companies estimatedMinutes -_id'),
+  ).lean()
 
 export const findPublishedCodingForRoadmap = () =>
-  Problem.find({ status: 'published', type: { $in: ['coding', null] } })
-    .select('id title category difficulty patternTag patternExplanation estimatedMinutes -_id')
-    .lean()
+  withMaxTime(
+    Problem.find({ status: 'published', type: { $in: ['coding', null] } })
+      .select('id title category difficulty patternTag patternExplanation estimatedMinutes -_id'),
+  ).lean()
 
 export const findPublishedCodingForFlashDrill = () =>
-  Problem.find({ status: 'published', type: { $in: ['coding', null] } })
-    .select(
-      'id title category difficulty patternTag patternExplanation description whatShouldHappen companies optimalTimeComplexity optimalSpaceComplexity tests -_id',
-    )
-    .lean()
+  withMaxTime(
+    Problem.find({ status: 'published', type: { $in: ['coding', null] } })
+      .select(
+        'id title category difficulty patternTag patternExplanation description whatShouldHappen companies optimalTimeComplexity optimalSpaceComplexity tests -_id',
+      ),
+  ).lean()
 
 export const findPublishedFullByIds = (ids: readonly string[]) =>
   ids.length === 0
     ? Promise.resolve([])
-    : Problem.find(
-        { id: { $in: [...ids] }, status: 'published' },
-        { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+    : withMaxTime(
+        Problem.find(
+          { id: { $in: [...ids] }, status: 'published' },
+          { _id: 0, __v: 0, status: 0, createdAt: 0, updatedAt: 0 },
+        ),
       ).lean()
 
 export const findQuizProblems = () =>
-  Problem.find(
-    { status: 'published', type: { $in: ['mcq', 'trick'] } },
-    { id: 1, title: 1, type: 1, category: 1, difficulty: 1, patternTag: 1, _id: 0 },
+  withMaxTime(
+    Problem.find(
+      { status: 'published', type: { $in: ['mcq', 'trick'] } },
+      { id: 1, title: 1, type: 1, category: 1, difficulty: 1, patternTag: 1, _id: 0 },
+    ),
   ).lean()
 
 export const aggregatePatterns = () =>
-  Problem.aggregate([
-    { $match: { status: 'published' } },
-    { $group: { _id: '$patternTag', count: { $sum: 1 } } },
-    { $project: { _id: 0, tag: '$_id', count: 1 } },
-    { $sort: { count: -1, tag: 1 } },
-  ])
+  withAggregateMaxTime(
+    Problem.aggregate([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$patternTag', count: { $sum: 1 } } },
+      { $project: { _id: 0, tag: '$_id', count: 1 } },
+      { $sort: { count: -1, tag: 1 } },
+    ]),
+  )
 
 export const aggregateCategoryCounts = () =>
-  Problem.aggregate([
-    { $match: { status: 'published' } },
-    { $group: { _id: '$category', count: { $sum: 1 } } },
-    { $project: { _id: 0, slug: '$_id', count: 1 } },
-    { $sort: { slug: 1 } },
-  ])
+  withAggregateMaxTime(
+    Problem.aggregate([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $project: { _id: 0, slug: '$_id', count: 1 } },
+      { $sort: { slug: 1 } },
+    ]),
+  )
 
 export const aggregateCollectionCounts = () =>
-  Problem.aggregate([
-    { $match: { status: 'published', collectionId: { $exists: true, $ne: 'general' } } },
-    { $group: { _id: '$collectionId', count: { $sum: 1 } } },
-    { $project: { _id: 0, id: '$_id', count: 1 } },
-    { $sort: { id: 1 } },
-  ])
+  withAggregateMaxTime(
+    Problem.aggregate([
+      { $match: { status: 'published', collectionId: { $exists: true, $ne: 'general' } } },
+      { $group: { _id: '$collectionId', count: { $sum: 1 } } },
+      { $project: { _id: 0, id: '$_id', count: 1 } },
+      { $sort: { id: 1 } },
+    ]),
+  )
 
 export const aggregateCompanyCounts = () =>
-  Problem.aggregate([
-    {
-      $match: {
-        status: 'published',
-        $or: [
-          { companies: { $exists: true, $ne: [] } },
-          { companyStats: { $exists: true, $ne: [] } },
-        ],
+  withAggregateMaxTime(
+    Problem.aggregate([
+      {
+        $match: {
+          status: 'published',
+          $or: [
+            { companies: { $exists: true, $ne: [] } },
+            { companyStats: { $exists: true, $ne: [] } },
+          ],
+        },
       },
-    },
-    {
-      $project: {
-        entries: {
-          $cond: {
-            if: { $gt: [{ $size: { $ifNull: ['$companyStats', []] } }, 0] },
-            then: '$companyStats',
-            else: {
-              $map: {
-                input: { $ifNull: ['$companies', []] },
-                as: 'slug',
-                in: { slug: '$$slug', frequency: 0, recency: null },
+      {
+        $project: {
+          entries: {
+            $cond: {
+              if: { $gt: [{ $size: { $ifNull: ['$companyStats', []] } }, 0] },
+              then: '$companyStats',
+              else: {
+                $map: {
+                  input: { $ifNull: ['$companies', []] },
+                  as: 'slug',
+                  in: { slug: '$$slug', frequency: 0, recency: null },
+                },
               },
             },
           },
         },
       },
-    },
-    { $unwind: '$entries' },
-    {
-      $group: {
-        _id: '$entries.slug',
-        count: { $sum: 1 },
-        highFrequencyCount: {
-          $sum: { $cond: [{ $gte: ['$entries.frequency', 4] }, 1, 0] },
-        },
-        recent30dCount: {
-          $sum: { $cond: [{ $eq: ['$entries.recency', '30d'] }, 1, 0] },
+      { $unwind: '$entries' },
+      {
+        $group: {
+          _id: '$entries.slug',
+          count: { $sum: 1 },
+          highFrequencyCount: {
+            $sum: { $cond: [{ $gte: ['$entries.frequency', 4] }, 1, 0] },
+          },
+          recent30dCount: {
+            $sum: { $cond: [{ $eq: ['$entries.recency', '30d'] }, 1, 0] },
+          },
         },
       },
-    },
-    {
-      $project: {
-        _id: 0,
-        slug: '$_id',
-        count: 1,
-        highFrequencyCount: 1,
-        recent30dCount: 1,
+      {
+        $project: {
+          _id: 0,
+          slug: '$_id',
+          count: 1,
+          highFrequencyCount: 1,
+          recent30dCount: 1,
+        },
       },
-    },
-    { $sort: { count: -1, slug: 1 } },
-  ])
+      { $sort: { count: -1, slug: 1 } },
+    ]),
+  )
 
 export const upsertOne = (id: string, doc: Record<string, unknown>) =>
   Problem.updateOne(
@@ -355,7 +399,8 @@ export const upsertOne = (id: string, doc: Record<string, unknown>) =>
     { upsert: true },
   )
 
-export const bulkUpsertOnInsert = async (docs: Record<string, unknown>[]) => {
+export const bulkUpsertOnInsert = async (docs: Record<string, unknown>[], signal?: AbortSignal) => {
+  throwIfAborted(signal)
   if (docs.length === 0) return { inserted: 0, skipped: 0 }
   const ops = docs.map((doc) => ({
     updateOne: {
@@ -382,23 +427,24 @@ export const findAdmin = async (
 ) => {
   if (options.sortByTextScore) {
     const [docs, total] = await Promise.all([
-      Problem.find(filter, {
-        id: 1,
-        title: 1,
-        category: 1,
-        difficulty: 1,
-        status: 1,
-        patternTag: 1,
-        estimatedMinutes: 1,
-        createdAt: 1,
-        _id: 0,
-        score: { $meta: 'textScore' },
-      })
-        .sort({ score: { $meta: 'textScore' }, createdAt: -1 })
-        .skip(pagination.skip)
-        .limit(pagination.limit)
-        .lean(),
-      Problem.countDocuments(filter),
+      withMaxTime(
+        Problem.find(filter, {
+          id: 1,
+          title: 1,
+          category: 1,
+          difficulty: 1,
+          status: 1,
+          patternTag: 1,
+          estimatedMinutes: 1,
+          createdAt: 1,
+          _id: 0,
+          score: { $meta: 'textScore' },
+        })
+          .sort({ score: { $meta: 'textScore' }, createdAt: -1 })
+          .skip(pagination.skip)
+          .limit(pagination.limit),
+      ).lean(),
+      withMaxTime(Problem.countDocuments(filter)),
     ])
     const problems = docs.map((doc) => {
       const { score: _score, ...rest } = doc as Record<string, unknown>
@@ -408,28 +454,31 @@ export const findAdmin = async (
   }
 
   return Promise.all([
-    Problem.find(filter)
-      .select('id title category difficulty status patternTag estimatedMinutes createdAt -_id')
-      .skip(pagination.skip)
-      .limit(pagination.limit)
-      .sort({ createdAt: -1 })
-      .lean(),
-    Problem.countDocuments(filter),
+    withMaxTime(
+      Problem.find(filter)
+        .select('id title category difficulty status patternTag estimatedMinutes createdAt -_id')
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .sort({ createdAt: -1 }),
+    ).lean(),
+    withMaxTime(Problem.countDocuments(filter)),
   ])
 }
 
 export const aggregateAdminStats = () =>
   Promise.all([
-    Problem.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
-    Problem.aggregate([
-      { $group: { _id: { category: '$category', status: '$status' }, count: { $sum: 1 } } },
-      { $project: { _id: 0, category: '$_id.category', status: '$_id.status', count: 1 } },
-      { $sort: { category: 1 } },
-    ]),
+    withAggregateMaxTime(Problem.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }])),
+    withAggregateMaxTime(
+      Problem.aggregate([
+        { $group: { _id: { category: '$category', status: '$status' }, count: { $sum: 1 } } },
+        { $project: { _id: 0, category: '$_id.category', status: '$_id.status', count: 1 } },
+        { $sort: { category: 1 } },
+      ]),
+    ),
   ])
 
 export const findAdminById = (id: string) =>
-  Problem.findOne({ id }, { _id: 0, __v: 0 }).lean()
+  withMaxTime(Problem.findOne({ id }, { _id: 0, __v: 0 })).lean()
 
 export const findDuplicate = (id: string, escapedTitle: string, functionName?: string) => {
   const conditions: Record<string, unknown>[] = [
@@ -439,7 +488,9 @@ export const findDuplicate = (id: string, escapedTitle: string, functionName?: s
   if (functionName && functionName.trim()) {
     conditions.push({ functionName: functionName.trim() })
   }
-  return Problem.findOne({ $or: conditions })
+  return withMaxTime(
+    Problem.findOne({ $or: conditions }),
+  )
     .select('id title functionName -_id')
     .lean()
 }
@@ -448,6 +499,7 @@ export const findDuplicatesBatch = (
   ids: string[],
   escapedTitles: string[],
   functionNames: string[],
+  signal?: AbortSignal,
 ) => {
   const conditions: Record<string, unknown>[] = []
   if (ids.length > 0) conditions.push({ id: { $in: ids } })
@@ -456,7 +508,11 @@ export const findDuplicatesBatch = (
   }
   if (functionNames.length > 0) conditions.push({ functionName: { $in: functionNames } })
   if (conditions.length === 0) return Promise.resolve([])
-  return Problem.find({ $or: conditions })
+  return withMaxTime(
+    Problem.find({ $or: conditions }),
+    AGGREGATION_MAX_TIME_MS,
+    signal,
+  )
     .select('id title functionName -_id')
     .lean()
 }

@@ -1,6 +1,6 @@
 import * as visitRepo from '../repositories/visitRepository'
 import * as progressRepo from '../repositories/progressRepository'
-import { Problem } from '../models/Problem'
+import * as problemRepo from '../repositories/problemRepository'
 
 export const recordVisit = (problemId: string) =>
   visitRepo.createOne(problemId, new Date().toISOString())
@@ -20,10 +20,7 @@ export const getVisitStats = async () => {
   }
 
   const [problems, solvedProblemIds] = await Promise.all([
-    Problem.find(
-      { id: { $in: visitedIds }, status: 'published' },
-      { id: 1, title: 1, category: 1, _id: 0 },
-    ).lean(),
+    problemRepo.findPublishedMetaByIds(visitedIds),
     progressRepo.findSolvedProblemIds(),
   ])
 

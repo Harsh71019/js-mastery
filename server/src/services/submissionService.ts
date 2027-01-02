@@ -16,6 +16,36 @@ import {
   type RunnerTestCase,
   type SanitizedExecutionResult,
 } from './codeRunner'
+import { invalidateTelemetryDashboardCache } from './telemetryService'
+
+export const DISTRIBUTION_CACHE_TTL_MS = 60_000
+const MAX_DISTRIBUTION_CACHE_ENTRIES = 200
+
+export interface ProblemDistributionResult {
+  problemId: string
+  totalAccepted: number
+  isBaseline: boolean
+  summary: {
+    bestRuntimeMs: number | null
+    p50RuntimeMs: number | null
+    p90RuntimeMs: number | null
+    bestMemoryMb: number | null
+  }
+  runtimeDistribution: Array<{ label: string; min: number; max: number | null; count: number }>
+  memoryDistribution: Array<{ label: string; min: number; max: number | null; count: number }>
+}
+
+const distributionCache = new Map<string, { value: ProblemDistributionResult; expiresAt: number }>()
+
+export const invalidateProblemDistributionCache = (problemId?: string): void => {
+  if (problemId) {
+    distributionCache.delete(problemId)
+  } else {
+    distributionCache.clear()
+  }
+}
+
+export const getProblemDistributionCacheSize = (): number => distributionCache.size
 
 export interface CreateSubmissionInput {
   archive?: boolean
@@ -157,16 +187,19 @@ const saveSubmission = async (
   let beatsMemory: number | undefined
 
   if (verdict === Verdict.Accepted) {
-    const totalAccepted = await submissionRepo.countAccepted(problemId, session)
+    const { totalAccepted, slowerCount, higherMemoryCount } = await submissionRepo.computeBeatsFacet(
+      problemId,
+      normalizedExecMs,
+      normalizedMemMb,
+      session,
+    )
 
     if (totalAccepted >= 2) {
       if (typeof normalizedExecMs === 'number') {
-        const slower = await submissionRepo.countSlower(problemId, normalizedExecMs, session)
-        beatsRuntime = Math.min(99.9, Math.max(1.0, +(((slower + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
+        beatsRuntime = Math.min(99.9, Math.max(1.0, +(((slowerCount + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
       if (typeof normalizedMemMb === 'number') {
-        const higher = await submissionRepo.countHigherMemory(problemId, normalizedMemMb, session)
-        beatsMemory = Math.min(99.9, Math.max(1.0, +(((higher + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
+        beatsMemory = Math.min(99.9, Math.max(1.0, +(((higherMemoryCount + 0.5) / (totalAccepted + 1)) * 100).toFixed(1)))
       }
     } else {
       const baseline = computeBaselineBeats(normalizedExecMs, normalizedMemMb)
@@ -285,6 +318,10 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
     if (!problem) throw new NotFoundError('Problem not found')
     const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
     const created = await saveSubmission(resolved, randomUUID())
+    invalidateTelemetryDashboardCache()
+    if (created.verdict === Verdict.Accepted) {
+      invalidateProblemDistributionCache(input.problemId)
+    }
     const retentionComparison =
       created.verdict === Verdict.Accepted
         ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId))
@@ -363,10 +400,20 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   }
 
   try {
-    return await mongoose.connection.transaction(async (session) => persist(session))
+    const result = await mongoose.connection.transaction(async (session) => persist(session))
+    invalidateTelemetryDashboardCache()
+    if (result.verdict === Verdict.Accepted) {
+      invalidateProblemDistributionCache(input.problemId)
+    }
+    return result
   } catch (error) {
     if (isTransactionUnsupportedError(error)) {
-      return await persist(undefined)
+      const result = await persist(undefined)
+      invalidateTelemetryDashboardCache()
+      if (result.verdict === Verdict.Accepted) {
+        invalidateProblemDistributionCache(input.problemId)
+      }
+      return result
     }
     if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
       const saved = await submissionRepo.findBySubmissionId(submissionId)
@@ -376,11 +423,15 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   }
 }
 
-export const saveReflection = (
+export const saveReflection = async (
   problemId: string,
   submissionId: string,
   reflection: submissionRepo.SubmissionReflectionUpdate,
-) => submissionRepo.updateReflection(problemId, submissionId, reflection)
+) => {
+  const updated = await submissionRepo.updateReflection(problemId, submissionId, reflection)
+  if (updated) invalidateTelemetryDashboardCache()
+  return updated
+}
 
 export const gradeAndSaveComplexity = async (
   problemId: string,
@@ -447,6 +498,7 @@ export const gradeAndSaveComplexity = async (
   }
 
   await progressRepo.upsertProblemProgress(problemId, progressUpdate)
+  invalidateTelemetryDashboardCache()
   const [doc, problems] = await Promise.all([
     progressRepo.findOrCreate(),
     progressRepo.findAllProblemProgress(),
@@ -479,9 +531,17 @@ const percentile = (sorted: number[], p: number): number | null => {
   return sorted[idx] ?? null
 }
 
-export const getProblemDistribution = async (problemId: string) => {
-  const accepted = await submissionRepo.findAcceptedByProblem(problemId)
-  const totalAccepted = accepted.length
+export const getProblemDistribution = async (
+  problemId: string,
+): Promise<ProblemDistributionResult> => {
+  const now = Date.now()
+  const cached = distributionCache.get(problemId)
+  if (cached && cached.expiresAt > now) {
+    return cached.value
+  }
+
+  const agg = await submissionRepo.aggregateProblemDistribution(problemId)
+  const totalAccepted = agg.totalAccepted
 
   // Bins for runtime histogram (in ms) — use null instead of Infinity for clean JSON serialization
   const runtimeBins: Array<{ label: string; min: number; max: number | null; count: number }> = [
@@ -509,7 +569,7 @@ export const getProblemDistribution = async (problemId: string) => {
     const defaultRuntimeWeights = [12, 28, 22, 14, 8, 4, 2]
     const defaultMemoryWeights = [8, 32, 26, 16, 7, 3]
 
-    return {
+    const baselineResult: ProblemDistributionResult = {
       problemId,
       totalAccepted: 0,
       isBaseline: true,
@@ -517,31 +577,26 @@ export const getProblemDistribution = async (problemId: string) => {
       runtimeDistribution: runtimeBins.map((bin, i) => ({ ...bin, count: defaultRuntimeWeights[i] || 0 })),
       memoryDistribution: memoryBins.map((bin, i) => ({ ...bin, count: defaultMemoryWeights[i] || 0 })),
     }
+    return baselineResult
   }
 
-  const runtimes: number[] = []
-  const memories: number[] = []
-
-  for (const s of accepted) {
-    if (typeof s.executionTimeMs === 'number') {
-      const ms = s.executionTimeMs
-      runtimes.push(ms)
-      const bin = runtimeBins.find((b) => ms >= b.min && (b.max === null || ms < b.max)) || runtimeBins[runtimeBins.length - 1]
-      if (bin) bin.count++
-    }
-
-    if (typeof s.memoryUsageMb === 'number') {
-      const mb = s.memoryUsageMb
-      memories.push(mb)
-      const bin = memoryBins.find((b) => mb >= b.min && (b.max === null || mb < b.max)) || memoryBins[memoryBins.length - 1]
-      if (bin) bin.count++
-    }
+  for (const bucket of agg.runtimeBuckets) {
+    const bin = bucket._id === 'overflow'
+      ? runtimeBins[runtimeBins.length - 1]
+      : runtimeBins.find((b) => b.min === bucket._id)
+    if (bin) bin.count += bucket.count
   }
 
-  runtimes.sort((a, b) => a - b)
-  memories.sort((a, b) => a - b)
+  for (const bucket of agg.memoryBuckets) {
+    const bin = bucket._id === 'overflow'
+      ? memoryBins[memoryBins.length - 1]
+      : memoryBins.find((b) => b.min === bucket._id)
+    if (bin) bin.count += bucket.count
+  }
 
-  return {
+  const runtimes = agg.sortedRuntimes
+
+  const result: ProblemDistributionResult = {
     problemId,
     totalAccepted,
     isBaseline: false,
@@ -549,9 +604,17 @@ export const getProblemDistribution = async (problemId: string) => {
       bestRuntimeMs: runtimes[0] ?? null,
       p50RuntimeMs: percentile(runtimes, 50),
       p90RuntimeMs: percentile(runtimes, 90),
-      bestMemoryMb: memories[0] ?? null,
+      bestMemoryMb: agg.bestMemoryMb,
     },
     runtimeDistribution: runtimeBins,
     memoryDistribution: memoryBins,
   }
+
+  if (distributionCache.size >= MAX_DISTRIBUTION_CACHE_ENTRIES) {
+    const oldestKey = distributionCache.keys().next().value
+    if (oldestKey !== undefined) distributionCache.delete(oldestKey)
+  }
+  distributionCache.set(problemId, { value: result, expiresAt: Date.now() + DISTRIBUTION_CACHE_TTL_MS })
+
+  return result
 }

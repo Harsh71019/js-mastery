@@ -4,6 +4,7 @@ import * as progressRepo from '../repositories/progressRepository'
 import * as mockSessionRepo from '../repositories/mockSessionRepository'
 import { Verdict } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
+import { runAbortable, throwIfAborted } from '../utils/requestContext'
 import {
   buildNextFocusCoach,
   computeAbandonedQueue,
@@ -133,8 +134,36 @@ export interface TelemetrySubmissionDoc {
   followUpSolved?: boolean | null
 }
 
-export const recordSession = (sessionId: string, data: UpsertCodingSessionInput) =>
-  telemetryRepo.upsertSession(sessionId, data)
+export const TELEMETRY_CACHE_TTL_MS = 60_000
+const MAX_TELEMETRY_CACHE_ENTRIES = 50
+
+interface TelemetryCacheEntry {
+  value: ReturnType<typeof buildTelemetryDashboard> & { solvedProblemsCount: number }
+  expiresAt: number
+}
+
+const dashboardCache = new Map<string, TelemetryCacheEntry>()
+
+const buildDashboardCacheKey = (filters?: TelemetryDashboardFilters): string =>
+  JSON.stringify({
+    range: filters?.range ?? 'all',
+    difficulty: filters?.difficulty ?? '',
+    pattern: filters?.pattern ?? '',
+    mode: filters?.mode ?? '',
+    problemType: filters?.problemType ?? '',
+  })
+
+export const invalidateTelemetryDashboardCache = (): void => {
+  dashboardCache.clear()
+}
+
+export const getTelemetryDashboardCacheSize = (): number => dashboardCache.size
+
+export const recordSession = async (sessionId: string, data: UpsertCodingSessionInput) => {
+  const saved = await telemetryRepo.upsertSession(sessionId, data)
+  invalidateTelemetryDashboardCache()
+  return saved
+}
 
 const median = (values: number[]): number | null => {
   if (values.length === 0) return null
@@ -605,13 +634,31 @@ export const buildTelemetryDashboard = (
   }
 }
 
-export const getTelemetryDashboard = async (filters?: TelemetryDashboardFilters) => {
-  const [sessions, submissions, progress, mockSessions] = await Promise.all([
-    telemetryRepo.findAllSessions(500),
-    submissionRepo.findAllByUserForTelemetry(1000),
-    progressRepo.findOneLean(),
-    mockSessionRepo.findAll(undefined, 50),
-  ])
+export const getTelemetryDashboard = async (
+  filters?: TelemetryDashboardFilters,
+  signal?: AbortSignal,
+) => {
+  throwIfAborted(signal)
+
+  const cacheKey = buildDashboardCacheKey(filters)
+  const now = Date.now()
+  const cached = dashboardCache.get(cacheKey)
+  if (cached && cached.expiresAt > now) {
+    return cached.value
+  }
+
+  const [sessions, submissions, progress, mockSessions] = await runAbortable(
+    () =>
+      Promise.all([
+        telemetryRepo.findAllSessions(500, signal),
+        submissionRepo.findAllByUserForTelemetry(1000, signal),
+        progressRepo.findOneLean(),
+        mockSessionRepo.findAll(undefined, 50),
+      ]),
+    signal,
+  )
+
+  throwIfAborted(signal)
 
   const solvedProblemsMap: Record<string, SolvedProblemMeta> = progress?.solvedProblems
     ? progress.solvedProblems instanceof Map
@@ -633,10 +680,18 @@ export const getTelemetryDashboard = async (filters?: TelemetryDashboardFilters)
     Boolean(e && typeof e === 'object' && e.solvedAt),
   ).length
 
-  return {
+  const result = {
     ...dashboard,
     solvedProblemsCount: solvedCount,
   }
+
+  if (dashboardCache.size >= MAX_TELEMETRY_CACHE_ENTRIES) {
+    const oldestKey = dashboardCache.keys().next().value
+    if (oldestKey !== undefined) dashboardCache.delete(oldestKey)
+  }
+  dashboardCache.set(cacheKey, { value: result, expiresAt: Date.now() + TELEMETRY_CACHE_TTL_MS })
+
+  return result
 }
 
 export const getProblemTelemetry = async (problemId: string) => {
