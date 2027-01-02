@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "exerciseId": "react-task-filter",
+  "variantId": "primary",
+  "files": [
+    {
+      "path": "src/useFilteredTasks.ts",
+      "language": "typescript",
+      "content": "import { useMemo } from 'react'\nimport type { Task, TaskStatusFilter } from './types'\n\nexport function useFilteredTasks(\n  tasks: readonly Task[],\n  status: TaskStatusFilter,\n  query: string,\n): Task[] {\n  const normalizedQuery = query.trim().toLowerCase()\n  return useMemo(() => {\n    return tasks.filter((task) => {\n      if (status === 'active' && task.completed) return false\n      if (status === 'completed' && !task.completed) return false\n      if (normalizedQuery && !task.title.toLowerCase().includes(normalizedQuery)) return false\n      return true\n    })\n  }, [tasks, status, normalizedQuery])\n}\n"
+    },
+    {
+      "path": "src/TaskFilter.tsx",
+      "language": "tsx",
+      "content": "import { useState } from 'react'\nimport type { Task, TaskStatusFilter } from './types'\nimport { useFilteredTasks } from './useFilteredTasks'\n\nexport interface TaskFilterProps {\n  tasks: readonly Task[]\n}\n\nconst STATUSES: readonly TaskStatusFilter[] = ['all', 'active', 'completed']\n\nexport function TaskFilter({ tasks }: TaskFilterProps) {\n  const [status, setStatus] = useState<TaskStatusFilter>('all')\n  const [query, setQuery] = useState('')\n  const visible = useFilteredTasks(tasks, status, query)\n\n  return (\n    <section aria-label=\"Task filter\">\n      <div role=\"group\" aria-label=\"Filter by status\">\n        {STATUSES.map((item) => (\n          <button\n            key={item}\n            type=\"button\"\n            aria-pressed={status === item}\n            onClick={() => setStatus(item)}\n          >\n            {item}\n          </button>\n        ))}\n      </div>\n      <input\n        type=\"search\"\n        aria-label=\"Search tasks\"\n        value={query}\n        onChange={(e) => setQuery(e.target.value)}\n      />\n      {visible.length === 0 ? (\n        <p role=\"status\">No matching tasks found.</p>\n      ) : (\n        <ul>\n          {visible.map((task) => (\n            <li key={task.id}>{task.title}</li>\n          ))}\n        </ul>\n      )}\n    </section>\n  )\n}\n"
+    }
+  ],
+  "explanation": "Derive the filtered task list via useMemo so state stays minimal (status + query). Trim and lowercase the search query before substring matching, and render a polite status empty state when no tasks match.",
+  "keyDecisions": [
+    "Avoid storing filtered tasks in separate state to prevent stale synchronization bugs.",
+    "Preserve original array order by using Array.prototype.filter without in-place mutation.",
+    "Expose aria-pressed on status toggle buttons and role=status for the empty state."
+  ]
+}

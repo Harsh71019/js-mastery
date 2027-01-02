@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": 1,
+  "id": "react-task-filter",
+  "title": "Build a Filterable Task List",
+  "summary": "Implement a multi-file React + TypeScript task filter with status tabs and live search.",
+  "prompt": "Build a reusable TaskFilter component and a custom useFilteredTasks hook. Users must be able to filter tasks by completion status ('all', 'active', 'completed') and perform a case-insensitive title search. Preserve input task order and display an accessible empty state when no tasks match.",
+  "status": "published",
+  "difficulty": "medium",
+  "runtime": "react",
+  "frameworkVersion": "react@19",
+  "skillIds": ["react.components", "react.state", "react.hooks"],
+  "prerequisiteExerciseIds": [],
+  "prerequisiteSkillIds": ["typescript.basics"],
+  "transferFamily": "ui.list-filtering",
+  "targetTimeMinutes": 25,
+  "allowedTools": {
+    "modes": ["learn", "practice", "independent", "real_world"],
+    "docsAllowed": true,
+    "progressiveHintsAllowed": true,
+    "aiAssistanceAllowed": false,
+    "externalPackages": []
+  },
+  "editableFiles": [
+    {
+      "path": "src/useFilteredTasks.ts",
+      "language": "typescript",
+      "starterContent": "import type { Task, TaskStatusFilter } from './types'\n\nexport function useFilteredTasks(\n  tasks: readonly Task[],\n  status: TaskStatusFilter,\n  query: string,\n): Task[] {\n  // TODO: Filter tasks by status and case-insensitive title query\n  return [...tasks]\n}\n",
+      "independentBlankContent": "import type { Task, TaskStatusFilter } from './types'\n\nexport function useFilteredTasks(\n  tasks: readonly Task[],\n  status: TaskStatusFilter,\n  query: string,\n): Task[] {\n  return []\n}\n",
+      "description": "Custom hook that computes filtered tasks without mutating the source array."
+    },
+    {
+      "path": "src/TaskFilter.tsx",
+      "language": "tsx",
+      "starterContent": "import { useState } from 'react'\nimport type { Task, TaskStatusFilter } from './types'\nimport { useFilteredTasks } from './useFilteredTasks'\n\nexport interface TaskFilterProps {\n  tasks: readonly Task[]\n}\n\nexport function TaskFilter({ tasks }: TaskFilterProps) {\n  const [status, setStatus] = useState<TaskStatusFilter>('all')\n  const [query, setQuery] = useState('')\n  const visible = useFilteredTasks(tasks, status, query)\n\n  return (\n    <section aria-label=\"Task filter\">\n      <input\n        type=\"search\"\n        aria-label=\"Search tasks\"\n        value={query}\n        onChange={(e) => setQuery(e.target.value)}\n      />\n      <ul>\n        {visible.map((task) => (\n          <li key={task.id}>{task.title}</li>\n        ))}\n      </ul>\n    </section>\n  )\n}\n",
+      "independentBlankContent": "import type { Task } from './types'\n\nexport interface TaskFilterProps {\n  tasks: readonly Task[]\n}\n\nexport function TaskFilter(_props: TaskFilterProps) {\n  return null\n}\n",
+      "description": "Main React component rendering status controls, search input, results list, and empty state."
+    }
+  ],
+  "fixedSetupFiles": [
+    {
+      "path": "package.json",
+      "language": "json",
+      "content": "{\n  \"name\": \"react-task-filter-fixture\",\n  \"private\": true,\n  \"dependencies\": {\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\"\n  }\n}\n",
+      "readOnly": true,
+      "purpose": "config"
+    },
+    {
+      "path": "tsconfig.json",
+      "language": "json",
+      "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"jsx\": \"react-jsx\",\n    \"strict\": true,\n    \"noEmit\": true\n  }\n}\n",
+      "readOnly": true,
+      "purpose": "config"
+    },
+    {
+      "path": "src/types.ts",
+      "language": "typescript",
+      "content": "export type TaskStatusFilter = 'all' | 'active' | 'completed'\n\nexport interface Task {\n  id: string\n  title: string\n  completed: boolean\n}\n",
+      "readOnly": true,
+      "purpose": "types"
+    },
+    {
+      "path": "src/test-setup.ts",
+      "language": "typescript",
+      "content": "export function assertEqual<T>(actual: T, expected: T, message: string): void {\n  if (JSON.stringify(actual) !== JSON.stringify(expected)) {\n    throw new Error(`${message}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`)\n  }\n}\n",
+      "readOnly": true,
+      "purpose": "harness"
+    }
+  ],
+  "visibleExamples": [
+    {
+      "id": "ex-active-filter",
+      "title": "Filter active tasks",
+      "description": "Selecting the Active status tab hides completed items while preserving original order.",
+      "inputSummary": "3 tasks (2 active, 1 completed), status='active', query=''",
+      "expectedSummary": "Returns the 2 active tasks in their original order."
+    },
+    {
+      "id": "ex-search-case-insensitive",
+      "title": "Case-insensitive search",
+      "description": "Typing a mixed-case query matches titles regardless of casing.",
+      "inputSummary": "tasks=['Write Docs', 'Fix Bug'], status='all', query='docs'",
+      "expectedSummary": "Returns ['Write Docs']."
+    }
+  ],
+  "privateChecks": [
+    {
+      "id": "chk-status-and-query",
+      "label": "Combines status filter and trimmed case-insensitive search",
+      "kind": "unit",
+      "weight": 50,
+      "criterionId": "crit-filtering",
+      "checkCode": "const res = useFilteredTasks(sampleTasks, 'active', '  API  '); assert(res.map(t => t.id).join(',') === 't2')",
+      "timeoutMs": 5000
+    },
+    {
+      "id": "chk-immutability",
+      "label": "Does not mutate the input tasks array",
+      "kind": "unit",
+      "weight": 20,
+      "criterionId": "crit-filtering",
+      "checkCode": "const copy = structuredClone(sampleTasks); useFilteredTasks(sampleTasks, 'completed', ''); assertDeepEqual(sampleTasks, copy)",
+      "timeoutMs": 5000
+    },
+    {
+      "id": "chk-empty-state-and-tabs",
+      "label": "Renders accessible status tab controls and empty state message",
+      "kind": "behavior",
+      "weight": 30,
+      "criterionId": "crit-accessibility",
+      "checkCode": "render(<TaskFilter tasks={sampleTasks} />); expectRole('button', /completed/i); typeSearch('zzzz'); expectText(/no matching tasks/i)",
+      "timeoutMs": 5000
+    }
+  ],
+  "rubric": {
+    "passingScore": 80,
+    "criteria": [
+      {
+        "id": "crit-filtering",
+        "label": "Filtering accuracy & immutability",
+        "description": "Correctly combines status filter and trimmed case-insensitive query without mutating input.",
+        "weight": 70,
+        "required": true
+      },
+      {
+        "id": "crit-accessibility",
+        "label": "Accessible UI controls & empty state",
+        "description": "Provides labeled controls and a clear empty state when zero items match.",
+        "weight": 30,
+        "required": false
+      }
+    ]
+  },
+  "variants": [
+    {
+      "variantId": "primary",
+      "kind": "primary",
+      "title": "Task List Filter",
+      "promptDelta": "Filter tasks by completion status ('all', 'active', 'completed') and case-insensitive title search."
+    },
+    {
+      "variantId": "transfer-issues",
+      "kind": "transfer",
+      "title": "Issue Triage Filter (Transfer)",
+      "transferFamily": "ui.list-filtering",
+      "promptDelta": "Apply the same multi-criterion filtering pattern to filter by status plus case-insensitive substring matching on trimmed labels.",
+      "targetTimeMinutes": 20
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "kind": "guiding_question",
+      "content": "What happens if the user enters leading or trailing spaces in the search box?"
+    },
+    {
+      "level": 2,
+      "kind": "concept",
+      "content": "Deriving filtered results with useMemo keeps state minimal and avoids duplicating task arrays."
+    }
+  ]
+}
