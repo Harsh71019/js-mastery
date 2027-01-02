@@ -22,9 +22,13 @@ import {
   Timer,
   Building2,
   MessageSquareQuote,
+  Layers,
+  AlertCircle,
+  ShieldCheck,
 } from 'lucide-react'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
+import { BUILD_TRACKS } from '@/utils/buildCatalog'
 import { getMasteryRank, MASTERY_RANKS } from '@/utils/ranks'
 
 interface MobileDrawerProps {
@@ -42,6 +46,7 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Dashboard', description: 'Overview & collections', icon: <LayoutDashboard size={17} /> },
   { to: '/daily', label: 'Daily', description: 'Daily challenge', icon: <CalendarDays size={17} /> },
+  { to: '/build', label: 'Build Hub', description: '8 multi-file runtime tracks', icon: <Layers size={17} /> },
   { to: '/problems', label: 'Problems', description: 'Browse coding exercises', icon: <Code2 size={17} /> },
   { to: '/companies', label: 'Companies', description: 'Company playbooks by frequency & recency', icon: <Building2 size={17} /> },
   { to: '/mock-interview', label: 'Mock / OA', description: 'Timed FAANG mock interview & OA', icon: <Timer size={17} /> },
@@ -49,7 +54,9 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/study-plans', label: 'Study Plans', description: 'Follow an ordered practice track', icon: <ListChecks size={17} /> },
   { to: '/lists', label: 'Study Lists', description: 'Bookmarks & custom playlists', icon: <Bookmark size={17} /> },
   { to: '/quiz', label: 'Quiz', description: 'MCQs & JavaScript trivia', icon: <HelpCircle size={17} /> },
-  { to: '/review', label: 'Review', description: 'Spaced repetition review queue', icon: <RefreshCw size={17} /> },
+  { to: '/review/due-today', label: 'Due Today', description: 'Spaced repetition review queue', icon: <RefreshCw size={17} /> },
+  { to: '/review/mistakes', label: 'My Mistakes', description: 'Failed & assisted retries', icon: <AlertCircle size={17} /> },
+  { to: '/review/assessments', label: 'Independent Assessments', description: 'Reassessment checks', icon: <ShieldCheck size={17} /> },
   { to: '/patterns', label: 'Patterns', description: 'Common coding patterns', icon: <Tag size={17} /> },
   { to: '/insights', label: 'Insights', description: 'Engineering articles & guides', icon: <BookOpen size={17} /> },
   { to: '/progress', label: 'Progress', description: 'Activity heatmap & history', icon: <BarChart2 size={17} /> },
@@ -202,6 +209,33 @@ export const MobileDrawer = ({ isOpen, onClose }: MobileDrawerProps): React.JSX.
               </NavLink>
             ))}
           </nav>
+
+          <div className="space-y-2 border-t border-line pt-3">
+            <p className="px-1 font-geist text-[10px] font-semibold uppercase tracking-wider text-text-tertiary">
+              Build Tracks
+            </p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {BUILD_TRACKS.map((track) => (
+                <NavLink
+                  key={track.runtime}
+                  to={`/build/${track.runtime}`}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                      isActive
+                        ? 'border-line-strong bg-surface-elevated text-foreground'
+                        : 'border-line bg-surface text-foreground-muted hover:text-foreground'
+                    }`
+                  }
+                >
+                  <span className="truncate">{track.label}</span>
+                  {!track.defaultAvailable && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-amber shrink-0" title="Unavailable" />
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-line bg-surface-muted flex items-center justify-between gap-2.5 shrink-0">

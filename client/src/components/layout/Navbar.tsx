@@ -20,6 +20,7 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
 
   const problemMatch = useMatch('/problem/:id')
   const mockSessionMatch = useMatch('/mock-interview/:sessionId')
+  const buildExerciseMatch = useMatch('/build/exercise/:id')
   const problemId = problemMatch?.params.id
   const showDesktopTopBar = Boolean(problemId || mockSessionMatch)
 
@@ -92,6 +93,14 @@ export const Navbar = ({ onOpenDrawer, collapsed, onToggleSidebar }: NavbarProps
                 { label: 'Timed Session', active: true },
               ]}
               className="hidden lg:flex"
+            />
+          ) : buildExerciseMatch?.params.id ? (
+            <TechnicalBreadcrumbs
+              items={[
+                { label: 'Build Hub', path: '/build' },
+                { label: buildExerciseMatch.params.id, active: true },
+              ]}
+              className="hidden sm:flex"
             />
           ) : null}
         </div>

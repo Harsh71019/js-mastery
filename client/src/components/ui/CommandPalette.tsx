@@ -1,8 +1,9 @@
 import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen, MessageSquareQuote, X } from 'lucide-react'
+import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen, MessageSquareQuote, Layers, AlertCircle, ShieldCheck, Terminal, X } from 'lucide-react'
 import { useProblems } from '@/hooks/useProblems'
+import { BUILD_TRACKS } from '@/utils/buildCatalog'
 
 interface CommandItem {
   id: string
@@ -37,12 +38,22 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
   const staticActions: CommandItem[] = useMemo(() => [
     { id: 'dash', label: 'Dashboard', icon: <LayoutDashboard size={14} />, path: '/' },
     { id: 'daily', label: 'Daily Challenge', icon: <CalendarDays size={14} />, path: '/daily' },
+    { id: 'build-hub', label: 'Build Hub', icon: <Layers size={14} />, path: '/build', subtitle: '8 RUNTIME TRACKS' },
+    ...BUILD_TRACKS.map((track) => ({
+      id: `build-${track.runtime}`,
+      label: `Build: ${track.label}`,
+      icon: <Terminal size={14} />,
+      path: `/build/${track.runtime}`,
+      subtitle: track.defaultAvailable ? 'BUILD TRACK' : 'UNAVAILABLE ON HOST',
+    })),
     { id: 'prob', label: 'Browse Problems', icon: <Code2 size={14} />, path: '/problems' },
     { id: 'behavioral', label: 'Behavioral Story Vault', icon: <MessageSquareQuote size={14} />, path: '/behavioral' },
     { id: 'study-plans', label: 'Study Plans', icon: <ListChecks size={14} />, path: '/study-plans' },
     { id: 'lists', label: 'Study Lists & Bookmarks', icon: <Bookmark size={14} />, path: '/lists' },
     { id: 'quiz', label: 'Quiz', icon: <HelpCircle size={14} />, path: '/quiz' },
-    { id: 'rev', label: 'Review Queue', icon: <RefreshCw size={14} />, path: '/review' },
+    { id: 'rev', label: 'Review: Due Today', icon: <RefreshCw size={14} />, path: '/review/due-today', subtitle: 'REVIEW HUB' },
+    { id: 'rev-mistakes', label: 'Review: My Mistakes', icon: <AlertCircle size={14} />, path: '/review/mistakes', subtitle: 'REVIEW HUB' },
+    { id: 'rev-assess', label: 'Review: Independent Assessments', icon: <ShieldCheck size={14} />, path: '/review/assessments', subtitle: 'REVIEW HUB' },
     { id: 'pat', label: 'Patterns', icon: <Tag size={14} />, path: '/patterns' },
     { id: 'insights', label: 'Insights', icon: <BookOpen size={14} />, path: '/insights' },
     { id: 'prog', label: 'Progress', icon: <BarChart2 size={14} />, path: '/progress' },

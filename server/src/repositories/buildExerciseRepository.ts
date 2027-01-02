@@ -5,7 +5,7 @@ import type {
   BuildExerciseInput,
   BuildExerciseReferenceSolutionInput,
 } from '../types/schemas/buildExerciseSchemas'
-import { withMaxTime } from '../utils/requestContext'
+import { withAggregateMaxTime, withMaxTime } from '../utils/requestContext'
 
 export const PUBLIC_EXERCISE_PROJECTION = {
   _id: 0,
@@ -14,6 +14,20 @@ export const PUBLIC_EXERCISE_PROJECTION = {
   hints: 0,
   'variants.privateCheckOverrides': 0,
 } as const
+
+export const countPublishedByRuntime = async (
+  signal?: AbortSignal,
+): Promise<Array<{ runtime: string; count: number }>> => {
+  const rows = await withAggregateMaxTime(
+    BuildExercise.aggregate<{ _id: string; count: number }>([
+      { $match: { status: 'published' } },
+      { $group: { _id: '$runtime', count: { $sum: 1 } } },
+    ]),
+    undefined,
+    signal,
+  )
+  return rows.map((row) => ({ runtime: row._id, count: row.count }))
+}
 
 export const findPublicList = (
   filter: FilterQuery<unknown>,

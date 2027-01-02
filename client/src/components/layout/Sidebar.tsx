@@ -22,11 +22,16 @@ import {
   Search,
   Flame,
   CheckCircle2,
+  Layers,
+  AlertCircle,
+  ShieldCheck,
+  Terminal,
 } from 'lucide-react'
 import { LineSidebar, type LineSidebarGroup } from '@/components/bits'
 import { AppearancePopover } from '@/components/ui/AppearancePopover'
 import { useProgress } from '@/hooks/useProgress'
 import { useProblemCounts } from '@/hooks/useProblemCounts'
+import { BUILD_TRACKS } from '@/utils/buildCatalog'
 import { getMasteryRank, MASTERY_RANKS } from '@/utils/ranks'
 
 interface SidebarProps {
@@ -44,6 +49,19 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
     ],
   },
   {
+    id: 'build',
+    label: 'Build Tracks',
+    accent: '#38bdf8',
+    items: [
+      { to: '/build', label: 'Build Hub', icon: <Layers size={15} />, exact: true },
+      ...BUILD_TRACKS.map((track) => ({
+        to: `/build/${track.runtime}`,
+        label: track.label,
+        icon: <Terminal size={14} />,
+      })),
+    ],
+  },
+  {
     id: 'practice',
     label: 'Practice',
     accent: '#2dd4a0',
@@ -55,7 +73,9 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = [
       { to: '/study-plans', label: 'Study Plans', icon: <ListChecks size={15} /> },
       { to: '/lists', label: 'Lists', icon: <Bookmark size={15} /> },
       { to: '/quiz', label: 'Quiz', icon: <HelpCircle size={15} /> },
-      { to: '/review', label: 'Review', icon: <RefreshCw size={15} /> },
+      { to: '/review', label: 'Due Today', icon: <RefreshCw size={15} />, exact: true },
+      { to: '/review/mistakes', label: 'My Mistakes', icon: <AlertCircle size={15} /> },
+      { to: '/review/assessments', label: 'Independent', icon: <ShieldCheck size={15} /> },
     ],
   },
   {

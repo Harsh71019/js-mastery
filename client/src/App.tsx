@@ -31,6 +31,12 @@ const CompanyPlaybooksPage = lazy(() =>
 const BehavioralVaultPage = lazy(() =>
   import('@/pages/BehavioralVaultPage').then((m) => ({ default: m.BehavioralVaultPage })),
 )
+const BuildHubPage = lazy(() =>
+  import('@/pages/BuildHubPage').then((m) => ({ default: m.BuildHubPage })),
+)
+const BuildExercisePage = lazy(() =>
+  import('@/pages/BuildExercisePage').then((m) => ({ default: m.BuildExercisePage })),
+)
 
 const PageLoader = (): React.JSX.Element => (
   <div className="flex items-center justify-center min-h-[50vh] w-full">
@@ -96,7 +102,13 @@ const Trainer = (): React.JSX.Element => {
               <Route path="category/:slug" element={<CategoryPage />} />
               <Route path="problem/:id" element={<ProblemPage />} />
               <Route path="quiz" element={<QuizPage />} />
-              <Route path="review" element={<ReviewPage />} />
+              <Route path="build" element={<BuildHubPage />} />
+              <Route path="build/exercise/:id" element={<BuildExercisePage />} />
+              <Route path="build/:runtime" element={<BuildHubPage />} />
+              <Route path="review" element={<ReviewPage defaultTab="due-today" />} />
+              <Route path="review/due-today" element={<ReviewPage defaultTab="due-today" />} />
+              <Route path="review/mistakes" element={<ReviewPage defaultTab="mistakes" />} />
+              <Route path="review/assessments" element={<ReviewPage defaultTab="assessments" />} />
               <Route path="patterns" element={<PatternsPage />} />
               <Route path="patterns/:tag" element={<PatternPage />} />
               <Route path="insights" element={<InsightsPage />} />
