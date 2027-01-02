@@ -11,6 +11,7 @@ import * as progressRepo from '../repositories/progressRepository'
 import * as studyListRepo from '../repositories/studyListRepository'
 import * as noteRepo from '../repositories/noteRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
+import { USER_ID } from '../constants'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { invalidateDailyProblemCache } from './dailyService'
 import { getOrLoadCatalogCache, invalidateCatalogCache } from '../utils/catalogCache'
@@ -56,7 +57,7 @@ type RawTest = { hidden?: boolean; expected?: unknown; [key: string]: unknown }
 const stripHiddenExpected = (tests: RawTest[]): RawTest[] =>
   tests.map((t) => (t.hidden ? { ...t, expected: null } : t))
 
-export const listProblems = async (opts: ProblemListOptions): Promise<ProblemListResult> => {
+export const listProblems = async (opts: ProblemListOptions, userId = USER_ID): Promise<ProblemListResult> => {
   const {
     query,
     category,
@@ -89,14 +90,14 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
   if (studyListId) {
     const list =
       studyListId === DEFAULT_BOOKMARKS_LIST_ID
-        ? await studyListRepo.ensureDefaultBookmarks()
-        : await studyListRepo.findById(studyListId)
+        ? await studyListRepo.ensureDefaultBookmarks(userId)
+        : await studyListRepo.findById(studyListId, userId)
     listProblemIds = list ? list.problemIds : []
   }
 
   const solvedIds =
     status === 'solved' || status === 'unsolved'
-      ? await progressRepo.findSolvedProblemIds()
+      ? await progressRepo.findSolvedProblemIds(userId)
       : []
 
   const idFilter = resolveProblemIdFilter(listProblemIds, status, solvedIds)
@@ -176,10 +177,10 @@ export const getCollectionCounts = () =>
 export const getCompanyCounts = () =>
   getOrLoadCatalogCache('companyCounts', () => problemRepo.aggregateCompanyCounts())
 
-export const getQuizStats = async () => {
+export const getQuizStats = async (userId = USER_ID) => {
   const [quizzes, solvedSummaries] = await Promise.all([
     problemRepo.findQuizProblems(),
-    progressRepo.findSolvedProblemSummaries(),
+    progressRepo.findSolvedProblemSummaries(userId),
   ])
 
   const totalQuizzes = quizzes.length
@@ -310,13 +311,13 @@ export const getProblemById = async (id: string) => {
   }
 }
 
-export const getProblemWorkspace = async (id: string) => {
+export const getProblemWorkspace = async (id: string, userId = USER_ID) => {
   const problemData = await getProblemById(id)
   if (!problemData) return null
 
   const [note, submissions] = await Promise.all([
-    noteRepo.findByProblem(id).catch(() => null),
-    submissionRepo.findByProblem(id).catch(() => []),
+    noteRepo.findByProblem(id, userId).catch(() => null),
+    submissionRepo.findByProblem(id, userId).catch(() => []),
   ])
 
   const { prevId, nextId, ...problem } = problemData

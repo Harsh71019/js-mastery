@@ -1,3 +1,4 @@
+import { USER_ID } from '../constants'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
@@ -17,13 +18,13 @@ const VALID_PATTERN_IDS = new Set<string>(PATTERN_ROADMAP_NODES.map((n) => n.id)
 export const isValidPatternNodeId = (value: string): value is PatternNodeId =>
   VALID_PATTERN_IDS.has(value)
 
-export const getPatternRoadmap = async (): Promise<PatternRoadmapResponse> => {
+export const getPatternRoadmap = async (userId = USER_ID): Promise<PatternRoadmapResponse> => {
   const now = new Date()
   const today = practiceDate(now)
 
   const [problems, progressList] = await Promise.all([
     problemRepo.findPublishedCodingForRoadmap(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
 
   const solvedIds = progressList
@@ -32,7 +33,7 @@ export const getPatternRoadmap = async (): Promise<PatternRoadmapResponse> => {
 
   const telemetryRows =
     solvedIds.length > 0
-      ? await submissionRepo.summarizeSolvedTelemetry(solvedIds)
+      ? await submissionRepo.summarizeSolvedTelemetry(solvedIds, userId)
       : []
 
   return buildPatternRoadmap(

@@ -10,7 +10,7 @@ const VALID_RANGES = new Set<TelemetryRange>(['7d', '30d', '90d', 'all'])
 
 export const upsertSession = catchAsync(async (req: Request, res: Response) => {
   const sessionId = param(req, 'sessionId')
-  const saved = await telemetryService.recordSession(sessionId, req.body as UpsertCodingSessionInput)
+  const saved = await telemetryService.recordSession(sessionId, req.body as UpsertCodingSessionInput, req.userId)
   res.json(success(saved))
 })
 
@@ -24,11 +24,11 @@ export const getDashboard = catchAsync(async (req: Request, res: Response) => {
     ...(typeof req.query.problemType === 'string' && req.query.problemType ? { problemType: req.query.problemType } : {}),
   }
   const signal = res.locals.abortSignal as AbortSignal | undefined
-  const data = await telemetryService.getTelemetryDashboard(filters, signal)
+  const data = await telemetryService.getTelemetryDashboard(filters, signal, req.userId)
   res.json(success(data))
 })
 
 export const getProblemStats = catchAsync(async (req: Request, res: Response) => {
-  const data = await telemetryService.getProblemTelemetry(param(req, 'problemId'))
+  const data = await telemetryService.getProblemTelemetry(param(req, 'problemId'), req.userId)
   res.json(success(data))
 })

@@ -2,11 +2,13 @@ import * as visitRepo from '../repositories/visitRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as problemRepo from '../repositories/problemRepository'
 
-export const recordVisit = (problemId: string) =>
-  visitRepo.createOne(problemId, new Date().toISOString())
+import { USER_ID } from '../constants'
 
-export const getVisitStats = async () => {
-  const visitRows = await visitRepo.aggregateVisitCounts()
+export const recordVisit = (problemId: string, userId = USER_ID) =>
+  visitRepo.createOne(problemId, new Date().toISOString(), userId)
+
+export const getVisitStats = async (userId = USER_ID) => {
+  const visitRows = await visitRepo.aggregateVisitCounts(userId)
 
   if (visitRows.length === 0) return { byProblem: {}, byCategory: {} }
 
@@ -21,7 +23,7 @@ export const getVisitStats = async () => {
 
   const [problems, solvedProblemIds] = await Promise.all([
     problemRepo.findPublishedMetaByIds(visitedIds),
-    progressRepo.findSolvedProblemIds(),
+    progressRepo.findSolvedProblemIds(userId),
   ])
 
   const problemMeta: Record<string, { title: string; category: string }> = {}

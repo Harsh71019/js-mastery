@@ -25,13 +25,13 @@ import type {
   UpdateTargetStudyPlanInput,
 } from '../types/schemas/targetStudyPlanSchemas'
 
-const loadPlanningContext = async (track: StudyPlanTrack) => {
+const loadPlanningContext = async (track: StudyPlanTrack, userId = USER_ID) => {
   const includeUi = track === 'frontend' || track === 'fullstack'
   const [candidatesRaw, progressEntries, retentionSummary, practiceNext] = await Promise.all([
     problemRepo.findPublishedStudyPlanCandidates(includeUi),
-    progressRepo.findAllProblemProgress(),
-    dailyService.getDailyRetentionSummary(),
-    practiceNextService.getPracticeNext(),
+    progressRepo.findAllProblemProgress({}, userId),
+    dailyService.getDailyRetentionSummary(userId),
+    practiceNextService.getPracticeNext(userId),
   ])
 
   const candidates: StudyPlanCandidate[] = candidatesRaw.map((p) => ({
@@ -78,8 +78,8 @@ const loadPlanningContext = async (track: StudyPlanTrack) => {
   }
 }
 
-const loadProgressMap = async (): Promise<Map<string, ProgressSnapshotEntry>> => {
-  const entries = await progressRepo.findAllProblemProgress()
+const loadProgressMap = async (userId = USER_ID): Promise<Map<string, ProgressSnapshotEntry>> => {
+  const entries = await progressRepo.findAllProblemProgress({}, userId)
   return new Map(
     entries.map((entry) => [
       entry.problemId,
@@ -93,28 +93,28 @@ const loadProgressMap = async (): Promise<Map<string, ProgressSnapshotEntry>> =>
   )
 }
 
-export const listTargetStudyPlans = async (): Promise<HydratedTargetStudyPlan[]> => {
+export const listTargetStudyPlans = async (userId = USER_ID): Promise<HydratedTargetStudyPlan[]> => {
   const [plans, progressMap] = await Promise.all([
-    targetStudyPlanRepo.listPlans(USER_ID),
-    loadProgressMap(),
+    targetStudyPlanRepo.listPlans(userId),
+    loadProgressMap(userId),
   ])
   const today = practiceDate()
   return plans.map((plan) => hydrateTargetStudyPlan(plan as ITargetStudyPlan, progressMap, today))
 }
 
-export const getActiveTargetStudyPlan = async (): Promise<HydratedTargetStudyPlan | null> => {
+export const getActiveTargetStudyPlan = async (userId = USER_ID): Promise<HydratedTargetStudyPlan | null> => {
   const [plan, progressMap] = await Promise.all([
-    targetStudyPlanRepo.findActive(USER_ID),
-    loadProgressMap(),
+    targetStudyPlanRepo.findActive(userId),
+    loadProgressMap(userId),
   ])
   if (!plan) return null
   return hydrateTargetStudyPlan(plan as ITargetStudyPlan, progressMap, practiceDate())
 }
 
-export const getTargetStudyPlan = async (planId: string): Promise<HydratedTargetStudyPlan> => {
+export const getTargetStudyPlan = async (planId: string, userId = USER_ID): Promise<HydratedTargetStudyPlan> => {
   const [plan, progressMap] = await Promise.all([
-    targetStudyPlanRepo.findByPlanId(planId, USER_ID),
-    loadProgressMap(),
+    targetStudyPlanRepo.findByPlanId(planId, userId),
+    loadProgressMap(userId),
   ])
   if (!plan) throw new NotFoundError('Custom study plan not found')
   return hydrateTargetStudyPlan(plan as ITargetStudyPlan, progressMap, practiceDate())
@@ -122,6 +122,7 @@ export const getTargetStudyPlan = async (planId: string): Promise<HydratedTarget
 
 export const createTargetStudyPlan = async (
   input: CreateTargetStudyPlanInput,
+  userId = USER_ID,
 ): Promise<HydratedTargetStudyPlan> => {
   const today = practiceDate()
   let resolved: ReturnType<typeof resolveTargetDate>
@@ -132,7 +133,7 @@ export const createTargetStudyPlan = async (
   }
 
   const targetCompany = input.targetCompany ? input.targetCompany.trim().toLowerCase() : null
-  const context = await loadPlanningContext(input.track)
+  const context = await loadPlanningContext(input.track, userId)
   if (context.candidates.length === 0) {
     throw new BadRequestError('No published problems are available to generate a study plan')
   }
@@ -152,11 +153,11 @@ export const createTargetStudyPlan = async (
   const title =
     input.title?.trim() || buildDefaultPlanTitle(resolved.totalDays, input.track, targetCompany)
 
-  await targetStudyPlanRepo.archiveActivePlans(USER_ID)
+  await targetStudyPlanRepo.archiveActivePlans(userId)
 
   const planId = `plan_${randomUUID().replace(/-/g, '').slice(0, 12)}`
   const created = await targetStudyPlanRepo.createPlan({
-    userId: USER_ID,
+    userId,
     planId,
     title,
     status: 'active',
@@ -179,8 +180,9 @@ export const createTargetStudyPlan = async (
 export const updateTargetStudyPlan = async (
   planId: string,
   input: UpdateTargetStudyPlanInput,
+  userId = USER_ID,
 ): Promise<HydratedTargetStudyPlan> => {
-  const doc = await targetStudyPlanRepo.findDocumentByPlanId(planId, USER_ID)
+  const doc = await targetStudyPlanRepo.findDocumentByPlanId(planId, userId)
   if (!doc) throw new NotFoundError('Custom study plan not found')
 
   const today = practiceDate()
@@ -210,7 +212,7 @@ export const updateTargetStudyPlan = async (
     }
   }
 
-  const context = await loadPlanningContext(nextTrack)
+  const context = await loadPlanningContext(nextTrack, userId)
   const hydratedBefore = hydrateTargetStudyPlan(
     doc.toObject() as ITargetStudyPlan,
     context.progressMap,
@@ -253,16 +255,17 @@ export const updateTargetStudyPlan = async (
 export const rebalanceTargetStudyPlan = async (
   planId: string | 'active',
   input: RebalanceTargetStudyPlanInput = {},
+  userId = USER_ID,
 ): Promise<HydratedTargetStudyPlan> => {
   const doc =
     planId === 'active'
-      ? await targetStudyPlanRepo.findActiveDocument(USER_ID)
-      : await targetStudyPlanRepo.findDocumentByPlanId(planId, USER_ID)
+      ? await targetStudyPlanRepo.findActiveDocument(userId)
+      : await targetStudyPlanRepo.findDocumentByPlanId(planId, userId)
 
   if (!doc) throw new NotFoundError('Custom study plan not found')
 
   const today = practiceDate()
-  const context = await loadPlanningContext(doc.config.track)
+  const context = await loadPlanningContext(doc.config.track, userId)
   const hydratedBefore = hydrateTargetStudyPlan(
     doc.toObject() as ITargetStudyPlan,
     context.progressMap,
@@ -288,8 +291,11 @@ export const rebalanceTargetStudyPlan = async (
   return hydrateTargetStudyPlan(doc.toObject() as ITargetStudyPlan, context.progressMap, today)
 }
 
-export const archiveTargetStudyPlan = async (planId: string): Promise<{ planId: string; archived: boolean }> => {
-  const updated = await targetStudyPlanRepo.archiveByPlanId(planId, USER_ID)
+export const archiveTargetStudyPlan = async (
+  planId: string,
+  userId = USER_ID,
+): Promise<{ planId: string; archived: boolean }> => {
+  const updated = await targetStudyPlanRepo.archiveByPlanId(planId, userId)
   if (!updated) throw new NotFoundError('Custom study plan not found')
   return { planId: updated.planId, archived: true }
 }

@@ -1,5 +1,6 @@
 import * as articleRepo from '../repositories/articleRepository'
 import * as progressRepo from '../repositories/progressRepository'
+import { USER_ID } from '../constants'
 import { NotFoundError, BadRequestError } from '../middleware/AppError'
 import { practiceDate, selectDailyIndex } from '../utils/daily'
 import { getUpdatedReadingStreak } from '../utils/readingStreak'
@@ -43,7 +44,7 @@ export const listArticles = async (options: ListArticlesOptions) => {
   return articleRepo.findPublished(filter, pagination)
 }
 
-export const getDailyArticle = async () => {
+export const getDailyArticle = async (userId = USER_ID) => {
   const today = practiceDate()
   const allArticles = await articleRepo.findAllPublishedIdsAndDomains()
 
@@ -59,7 +60,7 @@ export const getDailyArticle = async () => {
 
   const [article, progress] = await Promise.all([
     articleRepo.findByIdPublished(selected.id),
-    progressRepo.findOneLean(),
+    progressRepo.findOneLean(userId),
   ])
   if (!article) {
     throw new NotFoundError('No articles available')
@@ -75,13 +76,13 @@ export const getDailyArticle = async () => {
   }
 }
 
-export const getArticleById = async (id: string) => {
+export const getArticleById = async (id: string, userId = USER_ID) => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError(`Article '${id}' not found`)
   }
 
-  const progress = await progressRepo.findOneLean()
+  const progress = await progressRepo.findOneLean(userId)
   const readArticles = (progress?.readArticles as string[]) ?? []
   const bookmarkedArticles = (progress?.bookmarkedArticles as string[]) ?? []
 
@@ -112,7 +113,7 @@ export const getArticleById = async (id: string) => {
   }
 }
 
-export const completeArticle = (id: string) => progressRepo.retryProgressWrite(async () => {
+export const completeArticle = (id: string, userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
   const today = practiceDate()
 
   const article = await articleRepo.findByIdPublished(id)
@@ -120,7 +121,7 @@ export const completeArticle = (id: string) => progressRepo.retryProgressWrite(a
     throw new NotFoundError('Article not found')
   }
 
-  const progress = await progressRepo.findOrCreate()
+  const progress = await progressRepo.findOrCreate(undefined, userId)
 
   // Avoid duplicates in readArticles
   if (!progress.readArticles.includes(id)) {
@@ -148,17 +149,17 @@ export const completeArticle = (id: string) => progressRepo.retryProgressWrite(a
   progress.lastArticleReadAt = streakUpdate.lastArticleReadAt
 
   await progress.save()
-  const problems = await progressRepo.findAllProblemProgress()
+  const problems = await progressRepo.findAllProblemProgress({}, userId)
   return serializeProgress(progress, problems)
 })
 
-export const toggleBookmarkArticle = (id: string) => progressRepo.retryProgressWrite(async () => {
+export const toggleBookmarkArticle = (id: string, userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
   }
 
-  const progress = await progressRepo.findOrCreate()
+  const progress = await progressRepo.findOrCreate(undefined, userId)
   const bookmarked: string[] = (progress.bookmarkedArticles as string[]) ?? []
   const idx = bookmarked.indexOf(id)
 
@@ -172,17 +173,17 @@ export const toggleBookmarkArticle = (id: string) => progressRepo.retryProgressW
   progress.markModified('bookmarkedArticles')
 
   await progress.save()
-  const problems = await progressRepo.findAllProblemProgress()
+  const problems = await progressRepo.findAllProblemProgress({}, userId)
   return serializeProgress(progress, problems)
 })
 
-export const saveArticleNote = (id: string, note: string) => progressRepo.retryProgressWrite(async () => {
+export const saveArticleNote = (id: string, note: string, userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
   }
 
-  const progress = await progressRepo.findOrCreate()
+  const progress = await progressRepo.findOrCreate(undefined, userId)
 
   if (!progress.articleNotes) {
     progress.articleNotes = new Map()
@@ -204,7 +205,7 @@ export const saveArticleNote = (id: string, note: string) => progressRepo.retryP
   }
 })
 
-export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo.retryProgressWrite(async () => {
+export const submitArticleQuiz = (id: string, answers: number[], userId = USER_ID) => progressRepo.retryProgressWrite(async () => {
   const article = await articleRepo.findByIdPublished(id)
   if (!article) {
     throw new NotFoundError('Article not found')
@@ -240,7 +241,7 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
   const completedAt = new Date().toISOString()
   const today = practiceDate()
 
-  const progress = await progressRepo.findOrCreate()
+  const progress = await progressRepo.findOrCreate(undefined, userId)
 
   if (!progress.articleQuizScores) {
     progress.articleQuizScores = new Map()
@@ -283,7 +284,7 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
   }
 
   await progress.save()
-  const problems = await progressRepo.findAllProblemProgress()
+  const problems = await progressRepo.findAllProblemProgress({}, userId)
 
   return {
     articleId: id,
@@ -297,10 +298,10 @@ export const submitArticleQuiz = (id: string, answers: number[]) => progressRepo
   }
 })
 
-export const getArticleStats = async () => {
+export const getArticleStats = async (userId = USER_ID) => {
   const [allArticles, progress] = await Promise.all([
     articleRepo.findAllPublishedIdsAndDomains(),
-    progressRepo.findOneLean(),
+    progressRepo.findOneLean(userId),
   ])
 
   const totalArticles = allArticles.length

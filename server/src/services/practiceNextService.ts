@@ -1,5 +1,5 @@
 import { subDays } from 'date-fns'
-import { Difficulty, Verdict } from '../constants'
+import { Difficulty, USER_ID, Verdict } from '../constants'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as submissionRepo from '../repositories/submissionRepository'
@@ -25,13 +25,13 @@ const closestProblem = (problems: ProblemSummary[], target: number, preferredCat
     a.id.localeCompare(b.id),
   )[0]
 
-export const getPracticeNext = async () => {
+export const getPracticeNext = async (userId = USER_ID) => {
   const [problems, recent, visitedIds, attemptedIds, progressIds] = await Promise.all([
     problemRepo.findPublishedCodingSummaries(),
-    submissionRepo.summarizeRecentAttempts(subDays(new Date(), LOOKBACK_DAYS).toISOString()),
-    visitRepo.findVisitedProblemIds(),
-    submissionRepo.findAttemptedProblemIds(),
-    progressRepo.findTrackedProblemIds(),
+    submissionRepo.summarizeRecentAttempts(subDays(new Date(), LOOKBACK_DAYS).toISOString(), userId),
+    visitRepo.findVisitedProblemIds(userId),
+    submissionRepo.findAttemptedProblemIds(userId),
+    progressRepo.findTrackedProblemIds(userId),
   ])
   const catalog = new Map(problems.filter((problem) => levelOf(problem) >= 0)
     .map((problem) => [problem.id, problem]))

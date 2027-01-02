@@ -201,7 +201,7 @@ export const startMockSession = async (
 
   const [candidates, progressDocs] = await Promise.all([
     problemRepo.findPublishedCodingCandidates(),
-    progressRepo.findAllProblemProgress(),
+    progressRepo.findAllProblemProgress({}, userId),
   ])
 
   const solvedIds = new Set(progressDocs.map((p) => p.problemId))
@@ -393,6 +393,8 @@ export const submitMockSession = async (
 
   const linkedCodingSessions = (await telemetryRepo.findSessionsByIds(
     codingSessionIds,
+    undefined,
+    userId,
   )) as unknown as TelemetrySessionDoc[]
   const codingSessionsMap = new Map(linkedCodingSessions.map((s) => [s.sessionId, s]))
 
