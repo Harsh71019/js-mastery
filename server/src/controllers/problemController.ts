@@ -7,7 +7,10 @@ import * as companyPlaybookService from '../services/companyPlaybookService'
 import { getStudyPlans } from '../services/studyPlanService'
 import { success, paginated } from '../utils/apiResponse'
 import { param } from '../utils/param'
-import { ProblemListQuerySchema } from '../types/schemas/problemSchemas'
+import {
+  ProblemListQuerySchema,
+  type EvaluateProblemInput,
+} from '../types/schemas/problemSchemas'
 
 export const list = catchAsync(async (req: Request, res: Response) => {
   const query = ProblemListQuerySchema.parse(req.query)
@@ -85,6 +88,14 @@ export const submitTests = catchAsync(async (req: Request, res: Response) => {
   if (data === null) {
     throw new NotFoundError('Problem not found')
   }
+  res.json(success(data))
+})
+
+export const evaluate = catchAsync(async (req: Request, res: Response) => {
+  const data = await problemService.evaluateProblemCode(
+    param(req, 'id'),
+    req.body as EvaluateProblemInput,
+  )
   res.json(success(data))
 })
 

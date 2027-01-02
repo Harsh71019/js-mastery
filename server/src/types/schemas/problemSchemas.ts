@@ -128,6 +128,13 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
   uiChecks:           z.array(UiCheckSchema).min(1).optional(),
 })
 
+export const EvaluateProblemSchema = z.object({
+  code:          z.string().min(1).max(200_000),
+  followUpIndex: z.number().int().min(0).max(20).optional(),
+  mode:          z.enum(['submit', 'oa', 'mock_interview']).optional().default('submit'),
+})
+
+export type EvaluateProblemInput = z.infer<typeof EvaluateProblemSchema>
 export type CreateProblemInput = z.infer<typeof CreateProblemSchema>
 export type PatchProblemInput  = z.infer<typeof PatchProblemSchema>
 

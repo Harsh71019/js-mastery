@@ -1,22 +1,30 @@
 import { createHash, randomUUID } from 'node:crypto'
 import mongoose, { type ClientSession } from 'mongoose'
+import { env } from '../config/env'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import { attemptProgress, recordAcceptedSolveTiming, solveProgress } from './progressService'
-import { ConflictError, NotFoundError } from '../middleware/AppError'
+import { BadRequestError, ConflictError, NotFoundError } from '../middleware/AppError'
 import * as submissionRepo from '../repositories/submissionRepository'
 import { USER_ID, Verdict } from '../constants'
 import { gradeComplexity } from '../utils/complexity'
 import { serializeProgress } from '../utils/serializeProgress'
 import { buildSolveRetentionSummary, type SolveRetentionSummary } from '../utils/solveTiming'
+import {
+  codeRunnerService,
+  sanitizeExecutionResult,
+  type RunnerTestCase,
+  type SanitizedExecutionResult,
+} from './codeRunner'
 
 export interface CreateSubmissionInput {
   archive?: boolean
   submissionId?: string
   sessionId?: string
   recall?: boolean
+  clientFallback?: boolean
   problemId: string
-  verdict: string
+  verdict?: string
   code: string
   executionTimeMs?: number
   cpuTimeMs?: number
@@ -89,6 +97,7 @@ const summarize = (
   },
   progress?: object,
   retentionComparison?: SolveRetentionSummary,
+  evaluation?: SanitizedExecutionResult,
 ) => ({
   submissionId: submission.submissionId,
   submittedAt: submission.submittedAt,
@@ -104,10 +113,13 @@ const summarize = (
   ...(submission.errorType ? { errorType: submission.errorType } : {}),
   ...(retentionComparison ? { retentionComparison } : {}),
   ...(progress ? { progress } : {}),
+  ...(evaluation ? { evaluation } : {}),
 })
 
+type ResolvedSubmissionInput = CreateSubmissionInput & { verdict: string }
+
 const saveSubmission = async (
-  input: CreateSubmissionInput,
+  input: ResolvedSubmissionInput,
   submissionId: string,
   requestHash?: string,
   session?: ClientSession,
@@ -195,16 +207,89 @@ const saveSubmission = async (
   }, session)
 }
 
+const shouldEvaluateOnServer = (
+  problem: { type?: string | null; functionName?: string | null; tests?: unknown[] | null },
+  clientFallback?: boolean,
+): boolean => {
+  if (
+    clientFallback === true &&
+    env.ALLOW_CLIENT_SUBMIT_FALLBACK === 'true' &&
+    env.NODE_ENV !== 'production'
+  ) {
+    return false
+  }
+  const type = problem.type ?? 'coding'
+  const isExecutableType = type === 'coding' || type === 'debug'
+  return Boolean(
+    isExecutableType &&
+      problem.functionName &&
+      Array.isArray(problem.tests) &&
+      problem.tests.length > 0,
+  )
+}
+
+const resolveAuthoritativeInput = async (
+  input: CreateSubmissionInput,
+  problem: {
+    type?: string | null
+    functionName?: string | null
+    testRunnerWrapper?: string | null
+    tests?: unknown[] | null
+  },
+): Promise<{
+  resolved: ResolvedSubmissionInput
+  evaluation?: SanitizedExecutionResult
+}> => {
+  if (shouldEvaluateOnServer(problem, input.clientFallback)) {
+    const rawEvaluation = await codeRunnerService.evaluateCode({
+      code: input.code,
+      functionName: problem.functionName!,
+      tests: problem.tests as unknown as RunnerTestCase[],
+      testRunnerWrapper: problem.testRunnerWrapper ?? undefined,
+    })
+    const evaluation = sanitizeExecutionResult(rawEvaluation)
+    return {
+      resolved: {
+        ...input,
+        verdict: evaluation.serverVerdict,
+        executionTimeMs: evaluation.executionTimeMs,
+        cpuTimeMs: evaluation.cpuTimeMs,
+        memoryBytes: evaluation.memoryBytes,
+        memoryUsageMb: evaluation.memoryUsageMb,
+        passedTests: evaluation.passedTests,
+        totalTests: evaluation.totalTests,
+        firstFailedTestIndex: evaluation.firstFailedTestIndex,
+        errorType: evaluation.errorType,
+        errorMessage: evaluation.errorMessage,
+      },
+      evaluation,
+    }
+  }
+
+  if (!input.verdict) {
+    throw new BadRequestError('verdict is required for non-executable problem submissions')
+  }
+
+  return {
+    resolved: {
+      ...input,
+      verdict: input.verdict,
+    },
+  }
+}
+
 export const createSubmission = async (input: CreateSubmissionInput) => {
   const { submissionId, archive, ...payload } = input
   if (!submissionId) {
-    if (!await problemRepo.findMongoIdByProblemId(input.problemId)) throw new NotFoundError('Problem not found')
-    const created = await saveSubmission(input, randomUUID())
+    const problem = await problemRepo.findByIdPublished(input.problemId)
+    if (!problem) throw new NotFoundError('Problem not found')
+    const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
+    const created = await saveSubmission(resolved, randomUUID())
     const retentionComparison =
       created.verdict === Verdict.Accepted
         ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId))
         : undefined
-    return summarize(created, undefined, retentionComparison)
+    return summarize(created, undefined, retentionComparison, evaluation)
   }
 
   // The pairing cookie can change between retries. Only the original write sets archive.
@@ -217,6 +302,9 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
   if (existing) return replay(existing)
   const problem = await problemRepo.findByIdPublished(input.problemId)
   if (!problem) throw new NotFoundError('Problem not found')
+
+  const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
+
   // Create the shared progress record outside the transaction if this is the first run.
   await progressRepo.findOrCreate()
 
@@ -224,15 +312,15 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
     const saved = await submissionRepo.findBySubmissionId(submissionId, session)
     if (saved) return replay(saved)
 
-    const submission = await saveSubmission({ ...payload, archive }, submissionId, requestHash, session)
+    const submission = await saveSubmission({ ...resolved, archive }, submissionId, requestHash, session)
     let updatedProgress: object | undefined
     try {
-      if (input.verdict !== Verdict.Accepted) {
+      if (resolved.verdict !== Verdict.Accepted) {
         updatedProgress = await attemptProgress(
-          input.problemId,
-          input.executionTimeMs,
-          input.memoryUsageMb,
-          input.memoryBytes,
+          resolved.problemId,
+          resolved.executionTimeMs,
+          resolved.memoryUsageMb,
+          resolved.memoryBytes,
           session,
           {
             title: problem.title,
@@ -241,22 +329,22 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
             type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
           },
         )
-      } else if (!input.recall) {
-        updatedProgress = await solveProgress(input.problemId, {
+      } else if (!resolved.recall) {
+        updatedProgress = await solveProgress(resolved.problemId, {
           title: problem.title,
           category: problem.category,
           difficulty: problem.difficulty,
           type: (problem.type as 'coding' | 'mcq' | 'trick' | 'debug' | 'ui') ?? 'coding',
-          executionTimeMs: input.executionTimeMs,
-          memoryBytes: input.memoryBytes,
-          memoryUsageMb: input.memoryUsageMb,
-          acceptedCode: input.code,
-          solveDurationMs: input.solveDurationMs,
+          executionTimeMs: resolved.executionTimeMs,
+          memoryBytes: resolved.memoryBytes,
+          memoryUsageMb: resolved.memoryUsageMb,
+          acceptedCode: resolved.code,
+          solveDurationMs: resolved.solveDurationMs,
         }, session)
       } else {
         updatedProgress = await recordAcceptedSolveTiming(
-          input.problemId,
-          input.solveDurationMs,
+          resolved.problemId,
+          resolved.solveDurationMs,
           session,
         )
       }
@@ -268,10 +356,10 @@ export const createSubmission = async (input: CreateSubmissionInput) => {
       throw progressError
     }
     const retentionComparison =
-      input.verdict === Verdict.Accepted
-        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(input.problemId, session))
+      resolved.verdict === Verdict.Accepted
+        ? buildSolveRetentionSummary(await submissionRepo.findUserAcceptedTimings(resolved.problemId, session))
         : undefined
-    return summarize(submission, updatedProgress, retentionComparison)
+    return summarize(submission, updatedProgress, retentionComparison, evaluation)
   }
 
   try {

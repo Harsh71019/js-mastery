@@ -4,7 +4,11 @@ import { ownerAuth } from '../middleware/ownerAuth'
 import { strictLimiter } from '../middleware/rateLimiter'
 import { adminAuth } from '../middleware/adminAuth'
 import { validate } from '../middleware/validate'
-import { CreateProblemSchema, BulkCreateProblemSchema } from '../types/schemas/problemSchemas'
+import {
+  CreateProblemSchema,
+  BulkCreateProblemSchema,
+  EvaluateProblemSchema,
+} from '../types/schemas/problemSchemas'
 
 const router = Router()
 
@@ -24,6 +28,7 @@ router.get('/study-plans',           problemController.studyPlans)
 router.get('/quiz/stats',            problemController.quizStats)
 router.get('/:id/workspace',         problemController.getWorkspace)
 router.get('/:id/submit-tests',      problemController.submitTests)
+router.post('/:id/evaluate',         validate(EvaluateProblemSchema), problemController.evaluate)
 router.get('/:id',                   problemController.getById)
 
 export default router

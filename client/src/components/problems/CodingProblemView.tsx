@@ -118,6 +118,30 @@ interface SubmitTestsPayload {
   readonly followUpTests?: readonly FollowUpSubmitSuite[]
 }
 
+const ALLOW_CLIENT_SUBMIT_FALLBACK =
+  import.meta.env.VITE_ALLOW_CLIENT_SUBMIT_FALLBACK === 'true'
+
+const evaluateOnServer = async (
+  problemId: string,
+  payload: { code: string; followUpIndex?: number; mode?: 'submit' | 'oa' | 'mock_interview' },
+): Promise<Awaited<ReturnType<typeof runTests>>> => {
+  const response = await fetchWithRetry(
+    `/api/problems/${encodeURIComponent(problemId)}/evaluate`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    { retries: 1 },
+  )
+  if (!response.ok) throw new Error(`Server evaluation failed (${response.status})`)
+  const { data } = (await response.json()) as {
+    success: boolean
+    data: Awaited<ReturnType<typeof runTests>>
+  }
+  return data
+}
+
 const fetchFullTests = async (problemId: string): Promise<SubmitTestsPayload> => {
   const response = await fetchWithRetry(`/api/problems/${encodeURIComponent(problemId)}/submit-tests`)
   if (!response.ok) throw new Error(`Failed to fetch submit tests: ${response.status}`)
@@ -164,7 +188,7 @@ interface PendingSubmission {
   problemId: string
   code: string
   recall: boolean
-  execution: Awaited<ReturnType<typeof runTests>>
+  execution?: Awaited<ReturnType<typeof runTests>>
   body: string
 }
 
@@ -694,25 +718,35 @@ export const CodingProblemView = ({
       setMobileTab('results')
     }
 
-    // Follow-up stage (Part 2+) submission: runs the full follow-up test suite without wiping editor code
+    // Follow-up stage (Part 2+) submission: evaluated strictly on the server so hidden tests never leak
     if (activeStage > 0 && activeFollowUp) {
       const followUpIndex = activeStage - 1
       try {
         setVerdict(null)
-        const submitPayload =
-          fullTestsCacheRef.current?.problemId === problem.id
-            ? fullTestsCacheRef.current.payload
-            : await fetchFullTests(problem.id)
-        fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
-
-        const suite = submitPayload.followUpTests?.[followUpIndex]
-        const targetTests = suite?.tests ?? activeFollowUp.tests
-        const targetFn = suite?.functionName ?? activeFollowUp.functionName ?? problem.functionName
-        const targetWrapper =
-          suite?.testRunnerWrapper ?? activeFollowUp.testRunnerWrapper ?? problem.testRunnerWrapper
-
         const start = Date.now()
-        const execution = await runTests(code, targetFn, targetTests, targetWrapper)
+        let execution: Awaited<ReturnType<typeof runTests>>
+
+        if (ALLOW_CLIENT_SUBMIT_FALLBACK) {
+          const submitPayload =
+            fullTestsCacheRef.current?.problemId === problem.id
+              ? fullTestsCacheRef.current.payload
+              : await fetchFullTests(problem.id)
+          fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
+
+          const suite = submitPayload.followUpTests?.[followUpIndex]
+          const targetTests = suite?.tests ?? activeFollowUp.tests
+          const targetFn = suite?.functionName ?? activeFollowUp.functionName ?? problem.functionName
+          const targetWrapper =
+            suite?.testRunnerWrapper ?? activeFollowUp.testRunnerWrapper ?? problem.testRunnerWrapper
+          execution = await runTests(code, targetFn, targetTests, targetWrapper)
+        } else {
+          execution = await evaluateOnServer(problem.id, {
+            code,
+            followUpIndex,
+            mode: 'submit',
+          })
+        }
+
         const elapsed = Date.now() - start
         if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
 
@@ -754,65 +788,89 @@ export const CodingProblemView = ({
 
     let submission = pendingSubmission.current
     try {
+      const start = Date.now()
       if (!submission || submission.problemId !== problem.id || submission.code !== code || submission.recall !== isRecallMode) {
         setVerdict(null)
-        const submitPayload =
-          fullTestsCacheRef.current?.problemId === problem.id
-            ? fullTestsCacheRef.current.payload
-            : await fetchFullTests(problem.id)
-        fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
-
-        const start = Date.now()
-        const execution = await runTests(
-          code,
-          problem.functionName,
-          submitPayload.tests,
-          submitPayload.testRunnerWrapper ?? problem.testRunnerWrapper,
-        )
-        const elapsed = Date.now() - start
-        if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
-
-        telemetry.recordExecution('submit', execution, code)
         const snap = telemetry.getSnapshotForSubmission()
-        const passedTests = execution.results.filter((r) => r.passed).length
-        const firstFailedTestIndex = execution.results.findIndex((r) => !r.passed)
-        const firstErrorMessage = execution.results.find((r) => r.error)?.error ?? undefined
 
-        // Show local execution results immediately even before network sync completes
-        setResults(execution.results)
-        setVerdict(execution.verdict)
-        setExecutionTimeMs(execution.executionTimeMs)
-        setMemoryUsageMb(execution.memoryUsageMb)
+        if (ALLOW_CLIENT_SUBMIT_FALLBACK) {
+          const submitPayload =
+            fullTestsCacheRef.current?.problemId === problem.id
+              ? fullTestsCacheRef.current.payload
+              : await fetchFullTests(problem.id)
+          fullTestsCacheRef.current = { problemId: problem.id, payload: submitPayload }
 
-        submission = {
-          problemId: problem.id,
-          code,
-          recall: isRecallMode,
-          execution,
-          body: JSON.stringify({
-            submissionId: window.crypto.randomUUID?.() ?? newSubmissionId(),
-            sessionId: snap.sessionId,
-            recall: isRecallMode,
-            verdict: toServerVerdict(execution.verdict),
+          const execution = await runTests(
             code,
-            executionTimeMs: execution.executionTimeMs,
-            cpuTimeMs: execution.cpuTimeMs,
-            memoryUsageMb: execution.memoryUsageMb,
-            memoryBytes: execution.memoryBytes,
-            passedTests,
-            totalTests: execution.results.length,
-            firstFailedTestIndex: firstFailedTestIndex >= 0 ? firstFailedTestIndex : null,
-            errorType: extractErrorType(execution),
-            errorMessage: firstErrorMessage ? firstErrorMessage.slice(0, 500) : undefined,
-            codeLines: code.split('\n').length,
-            codeChars: code.length,
-            ...(isDebugMode && debugDiff ? { diffLines: debugDiff.changedLines } : {}),
-            solveDurationMs: snap.solveDurationMs,
-            ...(isDebugMode ? { timeToDiagnoseMs: snap.solveDurationMs } : {}),
-            usedHint: snap.usedHint,
-            viewedSolution: snap.viewedSolution,
-            usedMentor: snap.usedMentor,
-          }),
+            problem.functionName,
+            submitPayload.tests,
+            submitPayload.testRunnerWrapper ?? problem.testRunnerWrapper,
+          )
+          const elapsed = Date.now() - start
+          if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+
+          telemetry.recordExecution('submit', execution, code)
+          const passedTests = execution.results.filter((r) => r.passed).length
+          const firstFailedTestIndex = execution.results.findIndex((r) => !r.passed)
+          const firstErrorMessage = execution.results.find((r) => r.error)?.error ?? undefined
+
+          setResults(execution.results)
+          setVerdict(execution.verdict)
+          setExecutionTimeMs(execution.executionTimeMs)
+          setMemoryUsageMb(execution.memoryUsageMb)
+
+          submission = {
+            problemId: problem.id,
+            code,
+            recall: isRecallMode,
+            execution,
+            body: JSON.stringify({
+              submissionId: window.crypto.randomUUID?.() ?? newSubmissionId(),
+              sessionId: snap.sessionId,
+              recall: isRecallMode,
+              clientFallback: true,
+              verdict: toServerVerdict(execution.verdict),
+              code,
+              executionTimeMs: execution.executionTimeMs,
+              cpuTimeMs: execution.cpuTimeMs,
+              memoryUsageMb: execution.memoryUsageMb,
+              memoryBytes: execution.memoryBytes,
+              passedTests,
+              totalTests: execution.results.length,
+              firstFailedTestIndex: firstFailedTestIndex >= 0 ? firstFailedTestIndex : null,
+              errorType: extractErrorType(execution),
+              errorMessage: firstErrorMessage ? firstErrorMessage.slice(0, 500) : undefined,
+              codeLines: code.split('\n').length,
+              codeChars: code.length,
+              ...(isDebugMode && debugDiff ? { diffLines: debugDiff.changedLines } : {}),
+              solveDurationMs: snap.solveDurationMs,
+              ...(isDebugMode ? { timeToDiagnoseMs: snap.solveDurationMs } : {}),
+              usedHint: snap.usedHint,
+              viewedSolution: snap.viewedSolution,
+              usedMentor: snap.usedMentor,
+            }),
+          }
+        } else {
+          // Server-verified submission: hidden tests & authoritative metrics run strictly on the server
+          submission = {
+            problemId: problem.id,
+            code,
+            recall: isRecallMode,
+            body: JSON.stringify({
+              submissionId: window.crypto.randomUUID?.() ?? newSubmissionId(),
+              sessionId: snap.sessionId,
+              recall: isRecallMode,
+              code,
+              codeLines: code.split('\n').length,
+              codeChars: code.length,
+              ...(isDebugMode && debugDiff ? { diffLines: debugDiff.changedLines } : {}),
+              solveDurationMs: snap.solveDurationMs,
+              ...(isDebugMode ? { timeToDiagnoseMs: snap.solveDurationMs } : {}),
+              usedHint: snap.usedHint,
+              viewedSolution: snap.viewedSolution,
+              usedMentor: snap.usedMentor,
+            }),
+          }
         }
         pendingSubmission.current = submission
       }
@@ -831,13 +889,23 @@ export const CodingProblemView = ({
       const { data } = await response.json() as {
         data: {
           submissionId?: string
+          verdict?: string
+          executionTimeMs?: number
+          memoryUsageMb?: number
           beatsRuntime?: number
           beatsMemory?: number
           solveDurationMs?: number
           retentionComparison?: SolveRetentionSummary
+          evaluation?: Awaited<ReturnType<typeof runTests>>
           progress?: Parameters<ReturnType<typeof useProgressStore.getState>['applyServerProgress']>[0]
         }
       }
+
+      if (!ALLOW_CLIENT_SUBMIT_FALLBACK) {
+        const elapsed = Date.now() - start
+        if (elapsed < MIN_LOADING_MS) await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed))
+      }
+
       pendingSubmission.current = null
       setSyncError(null)
       setSubmissionsRefreshKey((k) => k + 1)
@@ -848,23 +916,34 @@ export const CodingProblemView = ({
         setReflectionSaved(false)
       }
 
-      const { execution } = submission
-      setResults(execution.results)
-      setVerdict(execution.verdict)
-      setExecutionTimeMs(execution.executionTimeMs)
-      setMemoryUsageMb(execution.memoryUsageMb)
+      const execution = data.evaluation ?? submission.execution
+      if (execution) {
+        if (!ALLOW_CLIENT_SUBMIT_FALLBACK) {
+          telemetry.recordExecution('submit', execution, code)
+        }
+        setResults(execution.results)
+        setVerdict(execution.verdict)
+        setExecutionTimeMs(data.executionTimeMs ?? execution.executionTimeMs)
+        setMemoryUsageMb(data.memoryUsageMb ?? execution.memoryUsageMb)
+      } else {
+        setExecutionTimeMs(data.executionTimeMs ?? 0)
+        setMemoryUsageMb(data.memoryUsageMb ?? 0)
+      }
       setBeatsRuntime(data.beatsRuntime ?? undefined)
       setBeatsMemory(data.beatsMemory ?? undefined)
       setLastSolveDurationMs(data.solveDurationMs)
       setLastRetentionComparison(data.retentionComparison ?? null)
 
+      const isAccepted =
+        execution ? execution.verdict === 'Accepted' : data.verdict === 'accepted'
+
       if (data.progress) {
         useProgressStore.getState().applyServerProgress(data.progress)
-      } else if (execution.verdict !== 'Accepted' || !isRecallMode) {
+      } else if (!isAccepted || !isRecallMode) {
         await useProgressStore.getState().loadProgress()
       }
 
-      if (execution.verdict === 'Accepted') {
+      if (isAccepted) {
         if (isDebugMode) {
           setDiagnosedMetrics((prev) =>
             prev ?? {
