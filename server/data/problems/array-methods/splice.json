@@ -1003,6 +1003,13 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   }
 ]

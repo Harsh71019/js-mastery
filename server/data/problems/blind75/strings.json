@@ -76,7 +76,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Counting character frequencies over a fixed alphabet takes O(n) time and O(1) bounded space."
+    "complexityExplanation": "Counting character frequencies over a fixed alphabet takes O(n) time and O(1) bounded space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "longest-substring-without-repeating-characters",
@@ -175,7 +207,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A sliding window with a character index Map advances each pointer at most n times in O(n) time and O(min(n, alphabet)) space."
+    "complexityExplanation": "A sliding window with a character index Map advances each pointer at most n times in O(n) time and O(min(n, alphabet)) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "longest-palindromic-substring",
@@ -272,7 +341,39 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Expanding around each of the 2n - 1 centers takes O(n^2) worst-case time and O(1) auxiliary space."
+    "complexityExplanation": "Expanding around each of the 2n - 1 centers takes O(n^2) worst-case time and O(1) auxiliary space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "valid-parentheses",
@@ -361,7 +462,49 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "A stack pushes and pops each bracket at most once, requiring O(n) time and up to O(n) stack space."
+    "complexityExplanation": "A stack pushes and pops each bracket at most once, requiring O(n) time and up to O(n) stack space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "group-anagrams",
@@ -471,7 +614,44 @@
     ],
     "optimalTimeComplexity": "O(n * k)",
     "optimalSpaceComplexity": "O(n * k)",
-    "complexityExplanation": "Keying n strings of max length k by a 26-char frequency signature runs in O(n * k) time and space (or O(n * k log k) with sorting)."
+    "complexityExplanation": "Keying n strings of max length k by a 26-char frequency signature runs in O(n * k) time and space (or O(n * k log k) with sorting).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "longest-repeating-character-replacement",
@@ -584,7 +764,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Sliding window tracks the max character frequency in a fixed 26-letter array in O(n) time and O(1) space."
+    "complexityExplanation": "Sliding window tracks the max character frequency in a fixed 26-letter array in O(n) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "minimum-window-substring",
@@ -678,7 +880,49 @@
     ],
     "optimalTimeComplexity": "O(n + m)",
     "optimalSpaceComplexity": "O(n + m)",
-    "complexityExplanation": "Sliding window expands and shrinks across string s (length n) using frequency maps built from t (length m)."
+    "complexityExplanation": "Sliding window expands and shrinks across string s (length n) using frequency maps built from t (length m).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "valid-palindrome",
@@ -762,7 +1006,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Two pointers skip non-alphanumeric characters from both ends in O(n) time without allocating a filtered copy."
+    "complexityExplanation": "Two pointers skip non-alphanumeric characters from both ends in O(n) time without allocating a filtered copy.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "palindromic-substrings",
@@ -841,6 +1112,28 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Expanding outward from every odd and even center counts all palindromes in O(n^2) time and O(1) space."
+    "complexityExplanation": "Expanding outward from every odd and even center counts all palindromes in O(n^2) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   }
 ]

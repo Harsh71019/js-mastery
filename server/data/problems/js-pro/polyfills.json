@@ -109,7 +109,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p2-filter",
@@ -225,7 +252,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p3-reduce",
@@ -333,7 +382,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p4-flat",
@@ -479,7 +555,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p5-bind",
@@ -556,7 +659,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p6-call",
@@ -646,7 +771,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p7-apply",
@@ -728,7 +875,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p8-promise",
@@ -796,7 +965,34 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p9-promise-all",
@@ -873,7 +1069,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p10-promise-race",
@@ -940,7 +1163,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p11-promise-any",
@@ -1012,7 +1257,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p12-promise-allsettled",
@@ -1086,7 +1353,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "js-p13-object-create",
@@ -1158,7 +1447,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p14-object-assign",
@@ -1238,7 +1544,24 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "js-p15-debounce",
@@ -1315,7 +1638,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p16-throttle",
@@ -1386,7 +1736,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p17-deep-clone",
@@ -1477,7 +1854,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p18-deep-equal",
@@ -1589,7 +1993,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p19-event-emitter",
@@ -1663,7 +2094,39 @@
     ],
     "optimalTimeComplexity": "O(n^2)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Uses nested loops comparing or combining pairs of elements (O(n^2) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "js-p20-custom-setinterval",
@@ -1723,7 +2186,24 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p21-json-stringify",
@@ -1804,7 +2284,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and uses linear call-stack/auxiliary memory proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 2,
+        "recency": "1y"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p22-json-parse",
@@ -1873,7 +2380,24 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p23-pipe-compose",
@@ -1943,7 +2467,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p24-array-reduceright",
@@ -2028,7 +2574,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 2,
+        "recency": "1y"
+      }
+    ]
   },
   {
     "id": "js-p25-array-find",
@@ -2111,7 +2669,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p26-array-findindex",
@@ -2194,7 +2764,19 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and operates in-place using only constant scalar variables (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p27-string-repeat",
@@ -2265,7 +2847,14 @@
     ],
     "optimalTimeComplexity": "O(log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Halves the problem size on each iteration (O(log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Halves the problem size on each iteration (O(log n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p28-string-startswith",
@@ -2340,7 +2929,14 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 2,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "js-p29-number-isnan",
@@ -2420,7 +3016,19 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space)."
+    "complexityExplanation": "Performs a fixed number of constant-time operations without iterating over input size (O(1) time) and uses constant extra memory (O(1) space).",
+    "companyStats": [
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "js-p30-fetch-timeout",
@@ -2487,6 +3095,23 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   }
 ]

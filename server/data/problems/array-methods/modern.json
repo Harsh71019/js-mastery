@@ -484,6 +484,18 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space)."
+    "complexityExplanation": "Processes each element in a single linear pass (O(n) time) and allocates an auxiliary collection/output proportional to input size (O(n) space).",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 2,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   }
 ]

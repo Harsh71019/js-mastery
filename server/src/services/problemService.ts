@@ -27,6 +27,9 @@ export interface ProblemListOptions {
   patternTag?:  string
   collectionId?: string
   company?:     string
+  recency?:     '30d' | '3m' | '6m' | '1y' | 'all'
+  minFrequency?: string
+  sort?:        'default' | 'frequency' | 'recency'
   studyListId?: string
   status?: string
 }
@@ -42,7 +45,21 @@ const stripHiddenExpected = (tests: RawTest[]): RawTest[] =>
   tests.map((t) => (t.hidden ? { ...t, expected: null } : t))
 
 export const listProblems = async (opts: ProblemListOptions): Promise<ProblemListResult> => {
-  const { query, category, difficulty, search, type, patternTag, collectionId, company, studyListId, status } = opts
+  const {
+    query,
+    category,
+    difficulty,
+    search,
+    type,
+    patternTag,
+    collectionId,
+    company,
+    recency,
+    minFrequency,
+    sort,
+    studyListId,
+    status,
+  } = opts
   const pagination = parsePagination(query)
 
   const baseFilter: Record<string, unknown> = {}
@@ -75,11 +92,32 @@ export const listProblems = async (opts: ProblemListOptions): Promise<ProblemLis
     baseFilter.id = idFilter
   }
 
+  const parsedMinFreq = minFrequency ? Number.parseInt(minFrequency, 10) : undefined
+  const useCompanyStatsPipeline = Boolean(
+    company &&
+      ((recency && recency !== 'all') ||
+        (parsedMinFreq !== undefined && Number.isFinite(parsedMinFreq)) ||
+        sort === 'frequency' ||
+        sort === 'recency'),
+  )
+
   const trimmedSearch = search?.trim() ?? ''
   let problems: unknown[]
   let total: number
 
-  if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
+  if (useCompanyStatsPipeline && company) {
+    const searchFilter = trimmedSearch ? buildRegexSearchFilter(trimmedSearch) : {}
+    ;[problems, total] = await problemRepo.findPublishedByCompanyWithStats(
+      { ...baseFilter, ...searchFilter },
+      pagination,
+      {
+        company,
+        recency,
+        minFrequency: parsedMinFreq,
+        sort: sort ?? 'frequency',
+      },
+    )
+  } else if (trimmedSearch && shouldUseTextSearch(trimmedSearch)) {
     const [textProblems, textTotal] = await problemRepo.findPublished(
       { ...baseFilter, ...buildTextSearchFilter(trimmedSearch) },
       pagination,

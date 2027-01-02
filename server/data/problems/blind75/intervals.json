@@ -136,7 +136,54 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting intervals by start time dominates at O(n log n), followed by a single linear merge pass using O(n) output space."
+    "complexityExplanation": "Sorting intervals by start time dominates at O(n log n), followed by a single linear merge pass using O(n) output space.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "insert-interval",
@@ -283,7 +330,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Because intervals are already sorted, a single linear sweep merges overlapping intervals in O(n) time and space."
+    "complexityExplanation": "Because intervals are already sorted, a single linear sweep merges overlapping intervals in O(n) time and space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "meeting-rooms",
@@ -373,7 +452,34 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Sorting meetings by start time takes O(n log n) and checking adjacent overlaps takes O(n) with O(1) extra space."
+    "complexityExplanation": "Sorting meetings by start time takes O(n log n) and checking adjacent overlaps takes O(n) with O(1) extra space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "meeting-rooms-ii",
@@ -500,7 +606,54 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Sorting start and end timestamps (or using a min-heap) tracks simultaneous rooms in O(n log n) time and O(n) space."
+    "complexityExplanation": "Sorting start and end timestamps (or using a min-heap) tracks simultaneous rooms in O(n log n) time and O(n) space.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "stripe",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "non-overlapping-intervals",
@@ -615,6 +768,28 @@
     ],
     "optimalTimeComplexity": "O(n log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Sorting by end time takes O(n log n), and greedily keeping earliest-ending intervals needs O(1) auxiliary space."
+    "complexityExplanation": "Sorting by end time takes O(n log n), and greedily keeping earliest-ending intervals needs O(1) auxiliary space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   }
 ]

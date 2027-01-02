@@ -120,7 +120,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Fast and slow pointers separated by n nodes locate the target in a single pass with O(1) extra space."
+    "complexityExplanation": "Fast and slow pointers separated by n nodes locate the target in a single pass with O(1) extra space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "merge-two-sorted-lists",
@@ -240,7 +272,39 @@
     ],
     "optimalTimeComplexity": "O(n + m)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Iteratively splicing nodes from both sorted lists visits every node once in O(n + m) time and O(1) space."
+    "complexityExplanation": "Iteratively splicing nodes from both sorted lists visits every node once in O(n + m) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "merge-k-sorted-lists",
@@ -368,7 +432,49 @@
     ],
     "optimalTimeComplexity": "O(n log k)",
     "optimalSpaceComplexity": "O(log k)",
-    "complexityExplanation": "Divide-and-conquer pairwise merging (or a size-k min-heap) processes all n total nodes across log k levels."
+    "complexityExplanation": "Divide-and-conquer pairwise merging (or a size-k min-heap) processes all n total nodes across log k levels.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "reverse-linked-list",
@@ -485,7 +591,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Iterative pointer reversal visits each node once using three constant-space pointers (prev, curr, next)."
+    "complexityExplanation": "Iterative pointer reversal visits each node once using three constant-space pointers (prev, curr, next).",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "linked-list-cycle",
@@ -599,7 +737,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Floyd's tortoise-and-hare fast/slow pointers detect cycles in O(n) time without a visited Hash Set."
+    "complexityExplanation": "Floyd's tortoise-and-hare fast/slow pointers detect cycles in O(n) time without a visited Hash Set.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "reorder-list",
@@ -742,6 +912,33 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Finding the midpoint, reversing the second half in-place, and interleaving both halves runs in O(n) time and O(1) space."
+    "complexityExplanation": "Finding the midpoint, reversing the second half in-place, and interleaving both halves runs in O(n) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   }
 ]

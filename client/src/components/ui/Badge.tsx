@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Difficulty, ProblemType } from '@/types/problem'
+import type { CompanyFrequency, CompanyRecency, Difficulty, ProblemType } from '@/types/problem'
 import { getCompanyMeta } from '@/data/companies'
 import { CompanyLogo } from './CompanyLogo'
 
@@ -119,6 +119,111 @@ export const CompanyBadge = ({ slug, className = '', onClick }: CompanyBadgeProp
     <span className={`${baseClass} gap-1.5`} style={style}>
       <CompanyLogo slug={slug} size={11} fallbackColor={company.accentColor} />
       {company.name}
+    </span>
+  )
+}
+
+const FREQUENCY_META: Record<CompanyFrequency, { label: string; text: string; bar: string; border: string; bg: string }> = {
+  5: {
+    label: 'Very High',
+    text: 'text-accent-green',
+    bar: 'bg-accent-green',
+    border: 'border-accent-green/30',
+    bg: 'bg-accent-green/10',
+  },
+  4: {
+    label: 'High',
+    text: 'text-accent-amber',
+    bar: 'bg-accent-amber',
+    border: 'border-accent-amber/30',
+    bg: 'bg-accent-amber/10',
+  },
+  3: {
+    label: 'Medium',
+    text: 'text-accent',
+    bar: 'bg-accent',
+    border: 'border-accent/30',
+    bg: 'bg-accent/10',
+  },
+  2: {
+    label: 'Low',
+    text: 'text-foreground-muted',
+    bar: 'bg-foreground-muted/70',
+    border: 'border-line',
+    bg: 'bg-surface-muted',
+  },
+  1: {
+    label: 'Rare',
+    text: 'text-text-tertiary',
+    bar: 'bg-text-tertiary/60',
+    border: 'border-line',
+    bg: 'bg-surface-muted',
+  },
+}
+
+interface FrequencyBadgeProps {
+  readonly frequency: CompanyFrequency
+  readonly compact?: boolean
+  readonly className?: string
+}
+
+export const FrequencyBadge = ({
+  frequency,
+  compact = false,
+  className = '',
+}: FrequencyBadgeProps): React.JSX.Element => {
+  const meta = FREQUENCY_META[frequency]
+  return (
+    <span
+      title={`Frequency ${frequency}/5 (${meta.label})`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold tnum ${meta.border} ${meta.bg} ${meta.text} ${className}`}
+    >
+      <span className="inline-flex items-end gap-[2px] h-2.5" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((level) => (
+          <span
+            key={level}
+            className={`w-[2.5px] rounded-[1px] ${level <= frequency ? meta.bar : 'bg-line-strong/50'}`}
+            style={{ height: `${4 + level * 1.2}px` }}
+          />
+        ))}
+      </span>
+      {!compact && <span>{frequency}/5</span>}
+    </span>
+  )
+}
+
+const RECENCY_STYLES: Record<CompanyRecency, { label: string; className: string }> = {
+  '30d': {
+    label: '30d',
+    className: 'border-accent-green/30 bg-accent-green/10 text-accent-green',
+  },
+  '3m': {
+    label: '3m',
+    className: 'border-accent/30 bg-accent/10 text-accent',
+  },
+  '6m': {
+    label: '6m',
+    className: 'border-accent-amber/30 bg-accent-amber/10 text-accent-amber',
+  },
+  '1y': {
+    label: '1y',
+    className: 'border-line bg-surface-muted text-foreground-muted',
+  },
+}
+
+interface RecencyBadgeProps {
+  readonly recency: CompanyRecency
+  readonly className?: string
+}
+
+export const RecencyBadge = ({ recency, className = '' }: RecencyBadgeProps): React.JSX.Element => {
+  const style = RECENCY_STYLES[recency]
+  return (
+    <span
+      title={`Reported within last ${recency}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide tnum ${style.className} ${className}`}
+    >
+      {style.label}
     </span>
   )
 }

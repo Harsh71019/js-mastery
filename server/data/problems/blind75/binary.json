@@ -76,7 +76,29 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Always processes a fixed 32 bits in a constant-iteration loop with scalar variables."
+    "complexityExplanation": "Always processes a fixed 32 bits in a constant-iteration loop with scalar variables.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "number-of-1-bits",
@@ -160,7 +182,34 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Checks at most 32 bits (fixed integer width) using Brian Kernighan or bit shifting in constant space."
+    "complexityExplanation": "Checks at most 32 bits (fixed integer width) using Brian Kernighan or bit shifting in constant space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "sum-of-two-integers",
@@ -236,7 +285,29 @@
     ],
     "optimalTimeComplexity": "O(1)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Bitwise XOR and carry shifting terminate within at most 32 iterations for 32-bit integers using O(1) space."
+    "complexityExplanation": "Bitwise XOR and carry shifting terminate within at most 32 iterations for 32-bit integers using O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "counting-bits",
@@ -325,7 +396,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Dynamic programming computes popcount for each integer 0..n in O(1) from dp[i >> 1], storing an array of length n + 1."
+    "complexityExplanation": "Dynamic programming computes popcount for each integer 0..n in O(1) from dp[i >> 1], storing an array of length n + 1.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "missing-number",
@@ -424,6 +517,38 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "XORing all indices and values (or Gauss sum formula) finds the missing number in one pass with O(1) space."
+    "complexityExplanation": "XORing all indices and values (or Gauss sum formula) finds the missing number in one pass with O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   }
 ]

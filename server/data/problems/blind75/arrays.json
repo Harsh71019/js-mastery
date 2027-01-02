@@ -189,6 +189,43 @@
         "keyInvariant": "At index i, the map holds all previously seen values from [0, i - 1], so lookup never pairs an element with itself.",
         "code": "function twoSum(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const complement = target - nums[i];\n    if (map.has(complement)) {\n      return [map.get(complement), i];\n    }\n    map.set(nums[i], i);\n  }\n  return [];\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -380,6 +417,38 @@
         "keyInvariant": "Before processing nums[i], the Set contains the exact set of unique values from nums[0..i-1].",
         "code": "function containsDuplicate(nums) {\n  const set = new Set();\n  for (const num of nums) {\n    if (set.has(num)) return true;\n    set.add(num);\n  }\n  return false;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -509,6 +578,38 @@
         "spaceComplexity": "O(1)",
         "keyInvariant": "Eliminating the shorter boundary discards only pairs whose width is smaller and height is bounded by that same shorter wall.",
         "code": "function maxArea(height) {\n  let maxWater = 0;\n  let left = 0;\n  let right = height.length - 1;\n\n  while (left < right) {\n    const h = Math.min(height[left], height[right]);\n    const w = right - left;\n    maxWater = Math.max(maxWater, h * w);\n\n    if (height[left] < height[right]) {\n      left++;\n    } else {\n      right--;\n    }\n  }\n\n  return maxWater;\n}"
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
       }
     ]
   },
@@ -658,6 +759,43 @@
         "keyInvariant": "Sorted order lets two pointers adjust the triplet sum monotonically and skip duplicate elements inline without a Set.",
         "code": "function threeSum(nums) {\n  const results = [];\n  nums.sort((a, b) => a - b);\n\n  for (let i = 0; i < nums.length - 2; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue;\n\n    let left = i + 1;\n    let right = nums.length - 1;\n\n    while (left < right) {\n      const sum = nums[i] + nums[left] + nums[right];\n      if (sum === 0) {\n        results.push([nums[i], nums[left], nums[right]]);\n        while (left < right && nums[left] === nums[left + 1]) left++;\n        while (left < right && nums[right] === nums[right - 1]) right--;\n        left++;\n        right--;\n      } else if (sum < 0) {\n        left++;\n      } else {\n        right--;\n      }\n    }\n  }\n\n  return results;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
     ]
   },
   {
@@ -758,7 +896,44 @@
     ],
     "optimalTimeComplexity": "O(log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Modified binary search halves the search space on each iteration using constant pointer space."
+    "complexityExplanation": "Modified binary search halves the search space on each iteration using constant pointer space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "combination-sum",
@@ -890,7 +1065,39 @@
     ],
     "optimalTimeComplexity": "O(2^n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Backtracking explores exponential combinations of candidates up to the target depth, using O(n) recursion stack space."
+    "complexityExplanation": "Backtracking explores exponential combinations of candidates up to the target depth, using O(n) recursion stack space.",
+    "companyStats": [
+      {
+        "slug": "airbnb",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "maximum-subarray",
@@ -1021,6 +1228,38 @@
         "keyInvariant": "currentMax always equals the maximum sum of any contiguous subarray ending exactly at index i.",
         "code": "function maxSubArray(nums) {\n  let maxSoFar = nums[0];\n  let currentMax = nums[0];\n\n  for (let i = 1; i < nums.length; i++) {\n    currentMax = Math.max(nums[i], currentMax + nums[i]);\n    maxSoFar = Math.max(maxSoFar, currentMax);\n  }\n\n  return maxSoFar;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
     ]
   },
   {
@@ -1109,7 +1348,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Greedy tracking of the farthest reachable index requires a single linear pass and constant extra space."
+    "complexityExplanation": "Greedy tracking of the farthest reachable index requires a single linear pass and constant extra space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "maximum-product-subarray",
@@ -1217,7 +1483,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Tracking running max and min products in one pass handles negative sign flips in O(n) time and O(1) space."
+    "complexityExplanation": "Tracking running max and min products in one pass handles negative sign flips in O(n) time and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 3,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "find-minimum-in-rotated-sorted-array",
@@ -1330,7 +1623,39 @@
     ],
     "optimalTimeComplexity": "O(log n)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Binary search discards half of the rotated array each step with constant pointer variables."
+    "complexityExplanation": "Binary search discards half of the rotated array each step with constant pointer variables.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "longest-consecutive-sequence",
@@ -1527,6 +1852,38 @@
         "keyInvariant": "Each unique number is visited at most twice (once in the outer Set loop, once in a while expansion from its root).",
         "code": "function longestConsecutive(nums) {\n  const numSet = new Set(nums);\n  let longest = 0;\n\n  for (const n of numSet) {\n    if (!numSet.has(n - 1)) {\n      let length = 1;\n      while (numSet.has(n + length)) {\n        length++;\n      }\n      longest = Math.max(longest, length);\n    }\n  }\n\n  return longest;\n}"
       }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "6m"
+      }
     ]
   },
   {
@@ -1668,6 +2025,43 @@
         "spaceComplexity": "O(1)",
         "keyInvariant": "Before the reverse pass at index i, result[i] holds the exact left product and rightProduct holds the exact right product.",
         "code": "function productExceptSelf(nums) {\n  const n = nums.length;\n  const result = new Array(n).fill(1);\n\n  let leftProduct = 1;\n  for (let i = 0; i < n; i++) {\n    result[i] = leftProduct;\n    leftProduct *= nums[i];\n  }\n\n  let rightProduct = 1;\n  for (let i = n - 1; i >= 0; i--) {\n    result[i] *= rightProduct;\n    if (result[i] === 0) result[i] = 0;\n    rightProduct *= nums[i];\n  }\n\n  return result;\n}"
+      }
+    ],
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
       }
     ]
   }

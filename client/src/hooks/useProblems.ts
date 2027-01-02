@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { ProblemSummary, Pagination, Difficulty, CategorySlug, ProblemType } from '@/types/problem'
+import type { ProblemSummary, Pagination, Difficulty, CategorySlug, ProblemType, CompanyRecency } from '@/types/problem'
 
 export interface ProblemFilters {
   readonly search:      string
@@ -10,6 +10,8 @@ export interface ProblemFilters {
   readonly patternTag?: string
   readonly collectionId?: string
   readonly company?: string
+  readonly recency?: CompanyRecency | 'all'
+  readonly sort?: 'default' | 'frequency' | 'recency'
   readonly studyListId?: string
 }
 
@@ -32,6 +34,8 @@ const buildQuery = (filters: ProblemFilters, page: number): string => {
   if (filters.patternTag)                     params.set('patternTag', filters.patternTag)
   if (filters.collectionId)                   params.set('collectionId', filters.collectionId)
   if (filters.company)                        params.set('company', filters.company)
+  if (filters.recency && filters.recency !== 'all') params.set('recency', filters.recency)
+  if (filters.sort && filters.sort !== 'default')   params.set('sort', filters.sort)
   if (filters.studyListId)                    params.set('studyListId', filters.studyListId)
   return params.toString()
 }

@@ -1,9 +1,17 @@
-import { type ClientSession, type FilterQuery, type Types } from 'mongoose'
+import { type ClientSession, type FilterQuery, type PipelineStage, type Types } from 'mongoose'
 import { Problem } from '../models/Problem'
 import { type PaginationParams } from '../utils/pagination'
+import { getAllowedRecencies } from '../utils/companyStats'
 
 export interface FindProblemsOptions {
   sortByTextScore?: boolean
+}
+
+export interface CompanyFilterSortOptions {
+  company: string
+  recency?: string
+  minFrequency?: number
+  sort?: 'default' | 'frequency' | 'recency'
 }
 
 export const findPublished = async (
@@ -23,6 +31,7 @@ export const findPublished = async (
         estimatedMinutes: 1,
         type: 1,
         companies: 1,
+        companyStats: 1,
         _id: 0,
         score: { $meta: 'textScore' },
       })
@@ -41,7 +50,7 @@ export const findPublished = async (
 
   return Promise.all([
     Problem.find(queryFilter)
-      .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
+      .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
       .sort({ _id: 1 })
       .skip(pagination.skip)
       .limit(pagination.limit)
@@ -50,9 +59,125 @@ export const findPublished = async (
   ])
 }
 
+export const findPublishedByCompanyWithStats = async (
+  filter: FilterQuery<unknown>,
+  pagination: PaginationParams,
+  options: CompanyFilterSortOptions,
+) => {
+  const { company, recency, minFrequency, sort = 'frequency' } = options
+  const allowedRecencies = getAllowedRecencies(recency)
+  const hasStatFilter = Boolean(allowedRecencies || (minFrequency && minFrequency > 1))
+
+  const elemMatch: Record<string, unknown> = { slug: company }
+  if (allowedRecencies) {
+    elemMatch.recency = { $in: [...allowedRecencies] }
+  }
+  if (minFrequency && minFrequency >= 1) {
+    elemMatch.frequency = { $gte: minFrequency }
+  }
+
+  const companyMatch: Record<string, unknown> = hasStatFilter
+    ? { companyStats: { $elemMatch: elemMatch } }
+    : { $or: [{ 'companyStats.slug': company }, { companies: company }] }
+
+  const cleanFilter: Record<string, unknown> = { ...filter }
+  delete cleanFilter.companies
+
+  const matchStage: Record<string, unknown> = {
+    $and: [
+      { status: 'published' },
+      cleanFilter,
+      companyMatch,
+    ],
+  }
+
+  const sortSpec: Record<string, 1 | -1> =
+    sort === 'recency'
+      ? { _companyRecencyRank: 1, _companyFrequency: -1, _id: 1 }
+      : sort === 'default'
+        ? { _id: 1 }
+        : { _companyFrequency: -1, _companyRecencyRank: 1, _id: 1 }
+
+  const pipeline: PipelineStage[] = [
+    { $match: matchStage },
+    {
+      $addFields: {
+        _matchedCompanyStat: {
+          $first: {
+            $filter: {
+              input: { $ifNull: ['$companyStats', []] },
+              as: 'stat',
+              cond: { $eq: ['$$stat.slug', company] },
+            },
+          },
+        },
+      },
+    },
+    {
+      $addFields: {
+        _companyFrequency: { $ifNull: ['$_matchedCompanyStat.frequency', 0] },
+        _companyRecencyRank: {
+          $switch: {
+            branches: [
+              { case: { $eq: ['$_matchedCompanyStat.recency', '30d'] }, then: 1 },
+              { case: { $eq: ['$_matchedCompanyStat.recency', '3m'] }, then: 2 },
+              { case: { $eq: ['$_matchedCompanyStat.recency', '6m'] }, then: 3 },
+              { case: { $eq: ['$_matchedCompanyStat.recency', '1y'] }, then: 4 },
+            ],
+            default: 5,
+          },
+        },
+      },
+    },
+    { $sort: sortSpec },
+    {
+      $facet: {
+        data: [
+          { $skip: pagination.skip },
+          { $limit: pagination.limit },
+          {
+            $project: {
+              _id: 0,
+              id: 1,
+              title: 1,
+              category: 1,
+              difficulty: 1,
+              patternTag: 1,
+              estimatedMinutes: 1,
+              type: 1,
+              companies: 1,
+              companyStats: 1,
+            },
+          },
+        ],
+        total: [{ $count: 'count' }],
+      },
+    },
+  ]
+
+  const [result] = await Problem.aggregate<{
+    data: Record<string, unknown>[]
+    total: Array<{ count: number }>
+  }>(pipeline)
+
+  return [result?.data ?? [], result?.total[0]?.count ?? 0] as const
+}
+
+export const findPublishedForCompanyPlaybook = (
+  companySlug: string,
+  allowedTypes: readonly (string | null)[],
+) =>
+  Problem.find({
+    status: 'published',
+    type: { $in: [...allowedTypes] },
+    $or: [{ 'companyStats.slug': companySlug }, { companies: companySlug }],
+  })
+    .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
+    .lean()
+
 export const findPublishedByIds = (ids: readonly string[]) =>
   Problem.find({ id: { $in: [...ids] }, status: 'published' })
-    .select('id title category difficulty patternTag estimatedMinutes type companies -_id')
+    .select('id title category difficulty patternTag estimatedMinutes type companies companyStats -_id')
     .lean()
 
 export const findByIdPublished = (id: string) =>
@@ -172,10 +297,54 @@ export const aggregateCollectionCounts = () =>
 
 export const aggregateCompanyCounts = () =>
   Problem.aggregate([
-    { $match: { status: 'published', companies: { $exists: true, $ne: [] } } },
-    { $unwind: '$companies' },
-    { $group: { _id: '$companies', count: { $sum: 1 } } },
-    { $project: { _id: 0, slug: '$_id', count: 1 } },
+    {
+      $match: {
+        status: 'published',
+        $or: [
+          { companies: { $exists: true, $ne: [] } },
+          { companyStats: { $exists: true, $ne: [] } },
+        ],
+      },
+    },
+    {
+      $project: {
+        entries: {
+          $cond: {
+            if: { $gt: [{ $size: { $ifNull: ['$companyStats', []] } }, 0] },
+            then: '$companyStats',
+            else: {
+              $map: {
+                input: { $ifNull: ['$companies', []] },
+                as: 'slug',
+                in: { slug: '$$slug', frequency: 0, recency: null },
+              },
+            },
+          },
+        },
+      },
+    },
+    { $unwind: '$entries' },
+    {
+      $group: {
+        _id: '$entries.slug',
+        count: { $sum: 1 },
+        highFrequencyCount: {
+          $sum: { $cond: [{ $gte: ['$entries.frequency', 4] }, 1, 0] },
+        },
+        recent30dCount: {
+          $sum: { $cond: [{ $eq: ['$entries.recency', '30d'] }, 1, 0] },
+        },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        slug: '$_id',
+        count: 1,
+        highFrequencyCount: 1,
+        recent30dCount: 1,
+      },
+    },
     { $sort: { count: -1, slug: 1 } },
   ])
 

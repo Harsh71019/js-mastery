@@ -142,7 +142,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Insert, search, and startsWith each traverse one node per character (length n) in the word."
+    "complexityExplanation": "Insert, search, and startsWith each traverse one node per character (length n) in the word.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "design-add-and-search-words-data-structure",
@@ -297,7 +334,29 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Exact Trie lookups take O(n) for word length n; wildcard \".\" branches DFS across child nodes."
+    "complexityExplanation": "Exact Trie lookups take O(n) for word length n; wildcard \".\" branches DFS across child nodes.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "maximum-depth-of-binary-tree",
@@ -406,7 +465,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "DFS visits every node once in O(n) time, using O(h) recursion stack space for tree height h."
+    "complexityExplanation": "DFS visits every node once in O(n) time, using O(h) recursion stack space for tree height h.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "same-tree",
@@ -543,7 +634,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Simultaneous DFS compares each pair of nodes once in O(n) time with O(h) call-stack space."
+    "complexityExplanation": "Simultaneous DFS compares each pair of nodes once in O(n) time with O(h) call-stack space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "invert-binary-tree",
@@ -697,7 +815,34 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Swapping left and right children at every node takes O(n) time and O(h) recursion depth."
+    "complexityExplanation": "Swapping left and right children at every node takes O(n) time and O(h) recursion depth.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "binary-tree-maximum-path-sum",
@@ -825,7 +970,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Post-order DFS computes each node gain once in O(n) time using O(h) recursion stack space."
+    "complexityExplanation": "Post-order DFS computes each node gain once in O(n) time using O(h) recursion stack space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 3,
+        "recency": "1y"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      }
+    ]
   },
   {
     "id": "binary-tree-level-order-traversal",
@@ -947,7 +1124,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "BFS visits every node once; the queue holds up to n/2 nodes at the widest level, requiring O(n) space."
+    "complexityExplanation": "BFS visits every node once; the queue holds up to n/2 nodes at the widest level, requiring O(n) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "netflix",
+        "frequency": 4,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "serialize-and-deserialize-binary-tree",
@@ -1077,7 +1291,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "Preorder DFS or BFS encodes and reconstructs all n nodes in linear time and linear space."
+    "complexityExplanation": "Preorder DFS or BFS encodes and reconstructs all n nodes in linear time and linear space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 5,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "subtree-of-another-tree",
@@ -1230,7 +1481,29 @@
     ],
     "optimalTimeComplexity": "O(m * n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Checking tree equality at each of n main-tree nodes against an m-node subtree takes O(m * n) worst-case time and O(h) stack space."
+    "complexityExplanation": "Checking tree equality at each of n main-tree nodes against an m-node subtree takes O(m * n) worst-case time and O(h) stack space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 3,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "construct-binary-tree-from-preorder-and-inorder-traversal",
@@ -1365,7 +1638,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(n)",
-    "complexityExplanation": "An inorder index Hash Map finds each root split in O(1), building all n nodes in O(n) time and O(n) space."
+    "complexityExplanation": "An inorder index Hash Map finds each root split in O(1), building all n nodes in O(n) time and O(n) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "validate-binary-search-tree",
@@ -1498,7 +1803,39 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "DFS validates min/max range bounds at every node once in O(n) time and O(h) recursion space."
+    "complexityExplanation": "DFS validates min/max range bounds at every node once in O(n) time and O(h) recursion space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "meta",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "3m"
+      }
+    ]
   },
   {
     "id": "kth-smallest-element-in-a-bst",
@@ -1621,7 +1958,44 @@
     ],
     "optimalTimeComplexity": "O(n)",
     "optimalSpaceComplexity": "O(h)",
-    "complexityExplanation": "Inorder traversal visits at most k + h nodes (O(n) worst case) using an O(h) stack."
+    "complexityExplanation": "Inorder traversal visits at most k + h nodes (O(n) worst case) using an O(h) stack.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 4,
+        "recency": "3m"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 4,
+        "recency": "30d"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "uber",
+        "frequency": 3,
+        "recency": "30d"
+      }
+    ]
   },
   {
     "id": "lowest-common-ancestor-of-a-binary-search-tree",
@@ -1804,6 +2178,38 @@
     ],
     "optimalTimeComplexity": "O(h)",
     "optimalSpaceComplexity": "O(1)",
-    "complexityExplanation": "Iterative BST descent follows a single root-to-LCA path in O(h) time (O(log n) balanced) and O(1) space."
+    "complexityExplanation": "Iterative BST descent follows a single root-to-LCA path in O(h) time (O(log n) balanced) and O(1) space.",
+    "companyStats": [
+      {
+        "slug": "amazon",
+        "frequency": 4,
+        "recency": "6m"
+      },
+      {
+        "slug": "apple",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "bloomberg",
+        "frequency": 5,
+        "recency": "3m"
+      },
+      {
+        "slug": "google",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "meta",
+        "frequency": 5,
+        "recency": "30d"
+      },
+      {
+        "slug": "microsoft",
+        "frequency": 4,
+        "recency": "3m"
+      }
+    ]
   }
 ]

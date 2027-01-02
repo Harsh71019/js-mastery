@@ -1,4 +1,5 @@
 import { isValidBigOString } from './complexity'
+import { isValidCompanyFrequency, isValidCompanyRecency } from './companyStats'
 
 export interface ValidationError {
   field: string
@@ -36,6 +37,37 @@ const checkShared = (doc: Record<string, unknown>, requireDescription = true): V
 
   if (typeof doc.estimatedMinutes !== 'number' || (doc.estimatedMinutes as number) <= 0) {
     errors.push({ field: 'estimatedMinutes', message: 'required positive number' })
+  }
+
+  if (doc.companyStats !== undefined) {
+    if (!Array.isArray(doc.companyStats)) {
+      errors.push({ field: 'companyStats', message: 'must be an array when provided' })
+    } else {
+      const seenSlugs = new Set<string>()
+      for (let i = 0; i < doc.companyStats.length; i++) {
+        const stat = doc.companyStats[i]
+        if (!stat || typeof stat !== 'object' || Array.isArray(stat)) {
+          errors.push({ field: `companyStats[${i}]`, message: 'must be an object' })
+          continue
+        }
+        const rec = stat as Record<string, unknown>
+        if (typeof rec.slug !== 'string' || !rec.slug.trim()) {
+          errors.push({ field: `companyStats[${i}].slug`, message: 'required non-empty string' })
+        } else {
+          const normalized = rec.slug.trim()
+          if (seenSlugs.has(normalized)) {
+            errors.push({ field: `companyStats[${i}].slug`, message: `duplicate company slug "${normalized}"` })
+          }
+          seenSlugs.add(normalized)
+        }
+        if (!isValidCompanyFrequency(rec.frequency)) {
+          errors.push({ field: `companyStats[${i}].frequency`, message: 'must be an integer from 1 to 5' })
+        }
+        if (!isValidCompanyRecency(rec.recency)) {
+          errors.push({ field: `companyStats[${i}].recency`, message: 'must be one of: 30d, 3m, 6m, 1y' })
+        }
+      }
+    }
   }
 
   return errors
