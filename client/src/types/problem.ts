@@ -111,6 +111,20 @@ export interface SolutionApproach {
   readonly keyInvariant: string
 }
 
+export type ProgressiveHintKind =
+  | 'guiding_question'
+  | 'concept'
+  | 'api_pointer'
+  | 'pseudocode'
+  | 'worked_solution'
+
+export interface ProgressiveHintAuthorStep {
+  readonly level: 1 | 2 | 3 | 4 | 5
+  readonly kind: ProgressiveHintKind
+  readonly title?: string
+  readonly content: string
+}
+
 export interface Problem {
   readonly id: string
   readonly title: string
@@ -123,6 +137,7 @@ export interface Problem {
   readonly starterCode: string
   readonly traceTable: TraceTable
   readonly skeletonHint: string
+  readonly progressiveHints?: readonly ProgressiveHintAuthorStep[]
   readonly testRunnerWrapper?: string
   readonly solution: string
   readonly approaches?: readonly SolutionApproach[]

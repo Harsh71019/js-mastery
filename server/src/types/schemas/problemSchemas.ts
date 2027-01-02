@@ -54,6 +54,56 @@ export const UiCheckSchema = z.object({
   testCode: z.string().trim().min(1),
 })
 
+export const ProgressiveHintStepSchema = z.object({
+  level:   z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  kind:    z.enum(['guiding_question', 'concept', 'api_pointer', 'pseudocode', 'worked_solution']),
+  title:   z.string().trim().min(1).max(120).optional(),
+  content: z.string().trim().min(1).max(8000),
+})
+
+export const RevealHintRequestSchema = z.object({
+  level:                         z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  mode:                          z.enum(['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa']).optional(),
+  revealedLevels:                z.array(z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])).max(5).optional(),
+  firstHintLevel:                z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable().optional(),
+  firstHintAt:                   z.iso.datetime({ offset: true }).nullable().optional(),
+  independentAttemptSealedAt:    z.iso.datetime({ offset: true }).nullable().optional(),
+  hasRecordedSubmission:         z.boolean().optional().default(false),
+  explicitGiveUp:                z.boolean().optional().default(false),
+  isSolved:                      z.boolean().optional().default(false),
+  elapsedMs:                     z.number().min(0).max(24 * 60 * 60 * 1000).optional(),
+  sessionId:                     z.string().min(1).max(128).optional(),
+  confirmSealIndependentAttempt: z.boolean().optional().default(false),
+})
+
+export const PostAttemptReviewRequestSchema = z.object({
+  verdict:                    z.string().max(64).nullable().optional(),
+  errorType:                  z.string().max(64).nullable().optional(),
+  errorMessage:               z.string().max(1000).nullable().optional(),
+  passedTests:                z.number().int().min(0).max(1000).nullable().optional(),
+  totalTests:                 z.number().int().min(0).max(1000).nullable().optional(),
+  firstFailedTestIndex:       z.number().int().min(0).max(1000).nullable().optional(),
+  failedTests:                z.array(z.object({
+    label:    z.string().max(200).optional(),
+    input:    z.unknown().optional(),
+    expected: z.unknown().optional(),
+    actual:   z.unknown().optional(),
+    error:    z.string().max(500).optional(),
+  })).max(10).optional(),
+  code:                       z.string().max(30_000).optional(),
+  revealedLevels:             z.array(z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])).max(5).optional(),
+  firstHintLevel:             z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable().optional(),
+  firstHintAt:                z.iso.datetime({ offset: true }).nullable().optional(),
+  explicitGiveUp:             z.boolean().optional().default(false),
+  independentAttemptSealedAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  aiOptIn:                    z.boolean().optional().default(false),
+  consentToSendCode:          z.boolean().optional().default(false),
+  provider:                   z.enum(['off', 'auto', 'ollama', 'gemini', 'fallback']).optional().default('off'),
+  executionTimeMs:            z.number().min(0).max(300_000).optional(),
+  memoryUsageMb:              z.number().min(0).max(4096).optional(),
+  mode:                       z.enum(['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa']).optional(),
+})
+
 const BaseProblemSchema = z.object({
   id:                 z.string().min(1),
   title:              z.string().min(1),
@@ -78,6 +128,7 @@ export const CreateProblemSchema = BaseProblemSchema.extend({
   approaches:         z.array(ApproachSchema).min(1).max(6).optional(),
   traceTable:         TraceTableSchema.optional(),
   skeletonHint:       z.string().optional(),
+  progressiveHints:   z.array(ProgressiveHintStepSchema).max(5).optional(),
   testRunnerWrapper:  z.string().optional(),
   tests:              z.array(TestCaseSchema).optional(),
   followUps:          z.array(FollowUpSchema).optional(),
@@ -108,6 +159,7 @@ export const PatchProblemSchema = BaseProblemSchema.partial().omit({ id: true })
   approaches:         z.array(ApproachSchema).min(1).max(6).optional(),
   traceTable:         TraceTableSchema.optional(),
   skeletonHint:       z.string().optional(),
+  progressiveHints:   z.array(ProgressiveHintStepSchema).max(5).optional(),
   testRunnerWrapper:  z.string().optional(),
   tests:              z.array(TestCaseSchema).optional(),
   followUps:          z.array(FollowUpSchema).optional(),
@@ -135,6 +187,8 @@ export const EvaluateProblemSchema = z.object({
 })
 
 export type EvaluateProblemInput = z.infer<typeof EvaluateProblemSchema>
+export type RevealHintRequestInput = z.infer<typeof RevealHintRequestSchema>
+export type PostAttemptReviewRequestInput = z.infer<typeof PostAttemptReviewRequestSchema>
 export type CreateProblemInput = z.infer<typeof CreateProblemSchema>
 export type PatchProblemInput  = z.infer<typeof PatchProblemSchema>
 

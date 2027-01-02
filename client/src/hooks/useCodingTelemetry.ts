@@ -38,6 +38,15 @@ export interface CodingTelemetryState {
   readonly recordCodeChange: (prevCode: string, nextCode: string) => void
   readonly recordTabChange: (tab: string) => void
   readonly recordSkeletonHint: () => void
+  readonly recordProgressiveHintReveal: (payload: {
+    level: 1 | 2 | 3 | 4 | 5
+    firstHintLevel: 1 | 2 | 3 | 4 | 5
+    firstHintAt: string
+    revealedLevels: readonly (1 | 2 | 3 | 4 | 5)[]
+    independentAttemptSealedAt: string | null
+    solutionUnlockReason: 'submitted' | 'gave_up' | 'solved' | null
+  }) => void
+  readonly recordExplicitGiveUp: () => void
   readonly recordMentorOpen: () => void
   readonly recordReset: () => void
   readonly resetAttemptTimer: () => void
@@ -184,6 +193,12 @@ export const useCodingTelemetry = (
     solutionTimeMs: 0,
     viewedSolutionBeforeSolve: false,
     firstHintAtMs: null as number | null,
+    firstHintLevel: null as (1 | 2 | 3 | 4 | 5) | null,
+    firstHintAt: null as string | null,
+    revealedHintLevels: [] as Array<1 | 2 | 3 | 4 | 5>,
+    gaveUpAt: null as string | null,
+    solutionUnlockReason: null as ('submitted' | 'gave_up' | 'solved') | null,
+    independentAttemptSealedAt: null as string | null,
     solutionPeekAtMs: null as number | null,
     openedSkeletonHint: false,
     openedSkeletonHintBeforeSolve: false,
@@ -396,6 +411,12 @@ export const useCodingTelemetry = (
         solutionTimeMs: m.solutionTimeMs,
         viewedSolutionBeforeSolve: m.viewedSolutionBeforeSolve,
         firstHintAtMs: m.firstHintAtMs,
+        ...(m.firstHintLevel !== null ? { firstHintLevel: m.firstHintLevel } : {}),
+        ...(m.firstHintAt !== null ? { firstHintAt: m.firstHintAt } : {}),
+        ...(m.revealedHintLevels.length > 0 ? { revealedHintLevels: m.revealedHintLevels } : {}),
+        ...(m.gaveUpAt !== null ? { gaveUpAt: m.gaveUpAt } : {}),
+        ...(m.solutionUnlockReason !== null ? { solutionUnlockReason: m.solutionUnlockReason } : {}),
+        ...(m.independentAttemptSealedAt !== null ? { independentAttemptSealedAt: m.independentAttemptSealedAt } : {}),
         solutionPeekAtMs: m.solutionPeekAtMs,
         openedSkeletonHint: m.openedSkeletonHint,
         openedSkeletonHintBeforeSolve: m.openedSkeletonHintBeforeSolve,
@@ -665,6 +686,58 @@ export const useCodingTelemetry = (
     }
     dirtyRef.current = true
   }, [pushHelpEvent])
+
+  const recordProgressiveHintReveal = useCallback(
+    (payload: {
+      level: 1 | 2 | 3 | 4 | 5
+      firstHintLevel: 1 | 2 | 3 | 4 | 5
+      firstHintAt: string
+      revealedLevels: readonly (1 | 2 | 3 | 4 | 5)[]
+      independentAttemptSealedAt: string | null
+      solutionUnlockReason: 'submitted' | 'gave_up' | 'solved' | null
+    }) => {
+      const now = Date.now()
+      lastActivityMsRef.current = now
+      const m = metricsRef.current
+      if (m.firstHintLevel === null) m.firstHintLevel = payload.firstHintLevel
+      if (m.firstHintAt === null) m.firstHintAt = payload.firstHintAt
+      if (m.firstHintAtMs === null) {
+        m.firstHintAtMs = Math.max(0, now - startedAtMsRef.current)
+      }
+      m.revealedHintLevels = Array.from(new Set([...m.revealedHintLevels, ...payload.revealedLevels])).sort(
+        (a, b) => a - b,
+      )
+      if (m.independentAttemptSealedAt === null && payload.independentAttemptSealedAt) {
+        m.independentAttemptSealedAt = payload.independentAttemptSealedAt
+      }
+      if (payload.solutionUnlockReason && m.solutionUnlockReason === null) {
+        m.solutionUnlockReason = payload.solutionUnlockReason
+      }
+      if (payload.level === 5) {
+        m.viewedSolution = true
+        if (!m.solved) m.viewedSolutionBeforeSolve = true
+      } else {
+        m.openedSkeletonHint = true
+        if (!m.solved) m.openedSkeletonHintBeforeSolve = true
+      }
+      pushHelpEvent(
+        payload.level === 5 ? 'solution_peek' : 'hint',
+        payload.level === 5 ? 'solution' : 'hint',
+        `level:${payload.level}`,
+      )
+      dirtyRef.current = true
+    },
+    [pushHelpEvent],
+  )
+
+  const recordExplicitGiveUp = useCallback(() => {
+    const nowIso = new Date().toISOString()
+    const m = metricsRef.current
+    if (m.gaveUpAt === null) m.gaveUpAt = nowIso
+    if (m.independentAttemptSealedAt === null) m.independentAttemptSealedAt = nowIso
+    if (m.solutionUnlockReason === null) m.solutionUnlockReason = 'gave_up'
+    dirtyRef.current = true
+  }, [])
 
   const recordMentorOpen = useCallback(() => {
     const now = Date.now()
@@ -1061,6 +1134,8 @@ export const useCodingTelemetry = (
     recordCodeChange,
     recordTabChange,
     recordSkeletonHint,
+    recordProgressiveHintReveal,
+    recordExplicitGiveUp,
     recordMentorOpen,
     recordReset,
     resetAttemptTimer,

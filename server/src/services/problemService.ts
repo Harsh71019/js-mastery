@@ -7,6 +7,13 @@ import {
   sanitizeExecutionResult,
   type RunnerTestCase,
 } from './codeRunner'
+import * as aiService from './aiService'
+import {
+  buildPostAttemptReview,
+  evaluateHintReveal,
+  getProgressiveHintMetadata,
+  type ProgressiveHintProblemInput,
+} from '../utils/progressiveHints'
 import * as progressRepo from '../repositories/progressRepository'
 import * as studyListRepo from '../repositories/studyListRepository'
 import * as noteRepo from '../repositories/noteRepository'
@@ -28,6 +35,8 @@ import type {
   CreateProblemInput,
   EvaluateProblemInput,
   PatchProblemInput,
+  RevealHintRequestInput,
+  PostAttemptReviewRequestInput,
 } from '../types/schemas/problemSchemas'
 import { type ParsedQs } from 'qs'
 
@@ -395,6 +404,107 @@ export const evaluateProblemCode = async (
   })
 
   return sanitizeExecutionResult(execution)
+}
+
+export const getProblemHints = async (id: string) => {
+  const problem = await problemRepo.findByIdPublished(id)
+  if (!problem) {
+    throw new NotFoundError('Problem not found')
+  }
+  const steps = getProgressiveHintMetadata(problem as unknown as ProgressiveHintProblemInput)
+  return {
+    problemId: id,
+    steps,
+  }
+}
+
+export const revealProblemHint = async (id: string, input: RevealHintRequestInput) => {
+  const problem = await problemRepo.findByIdPublished(id)
+  if (!problem) {
+    throw new NotFoundError('Problem not found')
+  }
+  return evaluateHintReveal({
+    problem: problem as unknown as ProgressiveHintProblemInput,
+    mode: input.mode,
+    targetLevel: input.level,
+    revealedLevels: input.revealedLevels,
+    firstHintLevel: input.firstHintLevel,
+    firstHintAt: input.firstHintAt,
+    independentAttemptSealedAt: input.independentAttemptSealedAt,
+    hasRecordedSubmission: input.hasRecordedSubmission,
+    explicitGiveUp: input.explicitGiveUp,
+    isSolved: input.isSolved,
+    elapsedMs: input.elapsedMs,
+    sessionId: input.sessionId,
+    confirmSealIndependentAttempt: input.confirmSealIndependentAttempt,
+  })
+}
+
+export const getPostAttemptReview = async (
+  id: string,
+  input: PostAttemptReviewRequestInput,
+  signal?: AbortSignal,
+) => {
+  const problem = await problemRepo.findByIdPublished(id)
+  if (!problem) {
+    throw new NotFoundError('Problem not found')
+  }
+
+  const baseReview = buildPostAttemptReview({
+    problem: problem as unknown as ProgressiveHintProblemInput,
+    verdict: input.verdict,
+    errorType: input.errorType,
+    errorMessage: input.errorMessage,
+    passedTests: input.passedTests,
+    totalTests: input.totalTests,
+    firstFailedTestIndex: input.firstFailedTestIndex,
+    failedTests: input.failedTests,
+    code: input.code,
+    revealedLevels: input.revealedLevels,
+    firstHintLevel: input.firstHintLevel,
+    firstHintAt: input.firstHintAt,
+    explicitGiveUp: input.explicitGiveUp,
+    independentAttemptSealedAt: input.independentAttemptSealedAt,
+  })
+
+  const shouldCallAi =
+    Boolean(input.aiOptIn) &&
+    Boolean(input.consentToSendCode) &&
+    input.provider !== 'off' &&
+    input.provider !== 'fallback' &&
+    Boolean(input.code && input.code.trim().length > 0)
+
+  let aiReview: Awaited<ReturnType<typeof aiService.reviewAcceptedCode>> | null = null
+  let aiTransmitted = false
+  if (shouldCallAi && input.code) {
+    aiReview = await aiService.reviewAcceptedCode(
+      {
+        problemId: id,
+        problemTitle: problem.title,
+        problemDescription: problem.description ?? undefined,
+        patternTag: problem.patternTag,
+        difficulty: problem.difficulty,
+        optimalTimeComplexity: problem.optimalTimeComplexity ?? undefined,
+        optimalSpaceComplexity: problem.optimalSpaceComplexity ?? undefined,
+        code: input.code,
+        accepted: input.verdict === 'Accepted',
+        executionTimeMs: input.executionTimeMs,
+        memoryUsageMb: input.memoryUsageMb,
+        provider: input.provider === 'off' ? 'fallback' : input.provider,
+        consentToSendCode: true,
+        mode: input.mode,
+      },
+      signal,
+    )
+    aiTransmitted = !aiReview.fallback
+  }
+
+  return {
+    problemId: id,
+    ...baseReview,
+    aiTransmitted,
+    aiReview,
+  }
 }
 
 export const createProblem = async (doc: Record<string, unknown>) => {

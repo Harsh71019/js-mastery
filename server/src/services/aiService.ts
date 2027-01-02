@@ -521,7 +521,9 @@ export const askSocraticCoach = async (
     { role: 'user', content: userContent },
   ]
 
-  const routed = await routeLlmRequest(input.provider, messages, {
+  const effectiveProvider: AiProvider =
+    input.consentToSendCode === false && Boolean(input.codeSnippet) ? 'fallback' : input.provider
+  const routed = await routeLlmRequest(effectiveProvider, messages, {
     jsonMode: false,
     temperature: 0.4,
     signal,
@@ -843,7 +845,9 @@ export const reviewAcceptedCode = async (
     { role: 'user', content: `Please review this JavaScript solution:\n${input.code.slice(0, 12_000)}` },
   ]
 
-  const routed = await routeLlmRequest(input.provider, messages, {
+  const effectiveProvider: AiProvider =
+    input.consentToSendCode === false ? 'fallback' : input.provider
+  const routed = await routeLlmRequest(effectiveProvider, messages, {
     jsonMode: true,
     temperature: 0.2,
     signal,
