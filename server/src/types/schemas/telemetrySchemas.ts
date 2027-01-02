@@ -10,7 +10,15 @@ export const UpsertCodingSessionSchema = z.object({
   difficulty: z.string().max(64).optional(),
   patternTag: z.string().max(128).optional(),
   problemType: z.enum(['coding', 'debug', 'mcq', 'trick', 'ui', 'flash_drill']).optional(),
-  mode: z.enum(['practice', 'recall', 'drill']).optional(),
+  mode: z
+    .enum(['practice', 'recall', 'drill', 'learn', 'independent', 'real_world', 'mock', 'oa'])
+    .optional(),
+  executionAuthority: z
+    .enum(['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'])
+    .optional(),
+  declaredNoOutsideHelp: z.boolean().nullable().optional(),
+  qualifyingVerdict: z.string().max(64).nullable().optional(),
+  clientRevision: z.number().int().min(0).max(1_000_000_000).optional(),
 
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }),
@@ -45,8 +53,13 @@ export const UpsertCodingSessionSchema = z.object({
   firstHintAtMs: nonNegMs.nullable().optional(),
   solutionPeekAtMs: nonNegMs.nullable().optional(),
   openedSkeletonHint: z.boolean().default(false),
+  openedSkeletonHintBeforeSolve: z.boolean().optional(),
   openedMentorCount: nonNegInt.default(0),
+  openedMentorBeforeSolve: z.boolean().optional(),
+  viewedThinkingBeforeSolve: z.boolean().optional(),
+  viewedSimulationBeforeSolve: z.boolean().optional(),
   openedNotes: z.boolean().default(false),
+  openedNotesBeforeSolve: z.boolean().optional(),
   customTestCasesAdded: nonNegInt.default(0),
   tabSwitchCount: nonNegInt.default(0),
 

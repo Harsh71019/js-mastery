@@ -1,5 +1,10 @@
 import { useEffect, useRef, useCallback } from 'react'
 import { createTelemetryUuid, extractJsIdioms } from '@/utils/telemetryHelpers'
+import {
+  drainTelemetryRetryQueue,
+  enqueueTelemetryRetry,
+  removeTelemetryRetry,
+} from '@/utils/telemetryQueue'
 
 const IDLE_THRESHOLD_MS = 60_000
 const FLUSH_INTERVAL_MS = 25_000
@@ -13,7 +18,13 @@ export interface LightweightTelemetryConfig {
   readonly difficulty?: string
   readonly patternTag?: string
   readonly problemType: LightweightProblemType
-  readonly mode?: 'practice' | 'recall' | 'drill'
+  readonly mode?: 'practice' | 'recall' | 'drill' | 'learn' | 'independent' | 'real_world'
+  readonly executionAuthority?:
+    | 'server_verified'
+    | 'client_sandbox'
+    | 'mock_session'
+    | 'self_reported'
+    | 'unknown'
 }
 
 export interface LightweightTelemetryHandle {
@@ -22,6 +33,7 @@ export interface LightweightTelemetryHandle {
   readonly recordNotesOpen: () => void
   readonly recordAttempt: (passed: boolean, passPct?: number, code?: string) => void
   readonly recordReset: () => void
+  readonly recordOutsideHelpDeclaration: (noOutsideHelp: boolean) => void
   readonly flush: (isFinal?: boolean) => void
 }
 
@@ -44,11 +56,14 @@ export const useLightweightTelemetry = (
     keystrokeCount: 0,
     charsTyped: 0,
     charsDeleted: 0,
+    pasteCount: 0,
+    pasteCharsTotal: 0,
     resetCount: 0,
     viewedSolution: false,
     viewedSolutionBeforeSolve: false,
     solutionPeekAtMs: null as number | null,
     openedNotes: false,
+    openedNotesBeforeSolve: false,
     tabSwitchCount: 0,
     runCount: 0,
     submitCount: 0,
@@ -57,6 +72,9 @@ export const useLightweightTelemetry = (
     runPassCurve: [] as number[],
     verdicts: [] as string[],
     jsIdioms: [] as string[],
+    declaredNoOutsideHelp: null as boolean | null,
+    qualifyingVerdict: null as string | null,
+    clientRevision: 0,
     solved: false,
     solvedIndependently: false,
   })
@@ -73,6 +91,11 @@ export const useLightweightTelemetry = (
       patternTag: c.patternTag,
       problemType: c.problemType,
       mode: c.mode ?? (c.problemType === 'flash_drill' ? 'drill' : 'practice'),
+      executionAuthority:
+        c.executionAuthority ?? (c.problemType === 'ui' ? 'client_sandbox' : 'self_reported'),
+      declaredNoOutsideHelp: m.declaredNoOutsideHelp,
+      qualifyingVerdict: m.qualifyingVerdict,
+      clientRevision: ++m.clientRevision,
       startedAt: startedAtIsoRef.current,
       endedAt: new Date(now).toISOString(),
       activeDurationMs: activeDurationMsRef.current,
@@ -83,11 +106,14 @@ export const useLightweightTelemetry = (
       keystrokeCount: m.keystrokeCount,
       charsTyped: m.charsTyped,
       charsDeleted: m.charsDeleted,
+      pasteCount: m.pasteCount,
+      pasteCharsTotal: m.pasteCharsTotal,
       resetCount: m.resetCount,
       viewedSolution: m.viewedSolution,
       viewedSolutionBeforeSolve: m.viewedSolutionBeforeSolve,
       solutionPeekAtMs: m.solutionPeekAtMs,
       openedNotes: m.openedNotes,
+      openedNotesBeforeSolve: m.openedNotesBeforeSolve,
       tabSwitchCount: m.tabSwitchCount,
       runCount: m.runCount,
       submitCount: m.submitCount,
@@ -115,7 +141,9 @@ export const useLightweightTelemetry = (
       dirtyRef.current = false
 
       const url = `/api/telemetry/sessions/${sessionIdRef.current}`
-      const payload = JSON.stringify(buildPayload(isFinal))
+      const built = buildPayload(isFinal)
+      const revision = built.clientRevision
+      const payload = JSON.stringify(built)
 
       if (isFinal && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
         const blob = new Blob([payload], { type: 'application/json' })
@@ -127,9 +155,20 @@ export const useLightweightTelemetry = (
         headers: { 'Content-Type': 'application/json' },
         body: payload,
         keepalive: payload.length < 60_000,
-      }).catch(() => {
-        dirtyRef.current = true
       })
+        .then((res) => {
+          if (res.ok) {
+            removeTelemetryRetry(sessionIdRef.current, revision)
+            void drainTelemetryRetryQueue()
+          } else if (res.status >= 500) {
+            enqueueTelemetryRetry(sessionIdRef.current, url, payload, revision)
+            dirtyRef.current = true
+          }
+        })
+        .catch(() => {
+          enqueueTelemetryRetry(sessionIdRef.current, url, payload, revision)
+          dirtyRef.current = true
+        })
     },
     [buildPayload],
   )
@@ -148,6 +187,10 @@ export const useLightweightTelemetry = (
       }
     }
     const onPageHide = () => flush(true)
+    const onOnline = () => {
+      void drainTelemetryRetryQueue()
+    }
+    void drainTelemetryRetryQueue()
 
     const tick = window.setInterval(() => {
       if (!document.hidden && Date.now() - lastActivityMsRef.current < IDLE_THRESHOLD_MS) {
@@ -162,6 +205,7 @@ export const useLightweightTelemetry = (
     window.addEventListener('pointerdown', touch, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('online', onOnline)
 
     return () => {
       window.clearInterval(tick)
@@ -170,6 +214,7 @@ export const useLightweightTelemetry = (
       window.removeEventListener('pointerdown', touch)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('online', onOnline)
       flush(true)
     }
   }, [flush])
@@ -181,7 +226,10 @@ export const useLightweightTelemetry = (
     if (m.firstKeystrokeMs === null) {
       m.firstKeystrokeMs = Math.max(0, now - startedAtMsRef.current)
     }
-    if (charsDelta > 0 && charsDelta < 20) {
+    if (charsDelta >= 20) {
+      m.pasteCount += 1
+      m.pasteCharsTotal += charsDelta
+    } else if (charsDelta > 0) {
       m.charsTyped += charsDelta
       m.keystrokeCount += charsDelta
     } else if (charsDelta < 0) {
@@ -208,7 +256,9 @@ export const useLightweightTelemetry = (
 
   const recordNotesOpen = useCallback(() => {
     lastActivityMsRef.current = Date.now()
-    metricsRef.current.openedNotes = true
+    const m = metricsRef.current
+    m.openedNotes = true
+    if (!m.solved) m.openedNotesBeforeSolve = true
     dirtyRef.current = true
   }, [])
 
@@ -228,7 +278,15 @@ export const useLightweightTelemetry = (
         if (m.timeToFirstPassMs === null) m.timeToFirstPassMs = elapsed
         if (!m.solved) {
           m.solved = true
-          m.solvedIndependently = !m.viewedSolutionBeforeSolve
+          m.qualifyingVerdict = 'accepted'
+          const c = configRef.current
+          const effectiveMode = c.mode ?? (c.problemType === 'flash_drill' ? 'drill' : 'practice')
+          m.solvedIndependently =
+            effectiveMode !== 'drill' &&
+            effectiveMode !== 'learn' &&
+            c.problemType === 'ui' &&
+            !m.viewedSolutionBeforeSolve &&
+            !m.openedNotesBeforeSolve
         }
         if (code) {
           m.jsIdioms = extractJsIdioms(code)
@@ -253,12 +311,22 @@ export const useLightweightTelemetry = (
     dirtyRef.current = true
   }, [])
 
+  const recordOutsideHelpDeclaration = useCallback(
+    (noOutsideHelp: boolean) => {
+      metricsRef.current.declaredNoOutsideHelp = noOutsideHelp
+      dirtyRef.current = true
+      flush(false)
+    },
+    [flush],
+  )
+
   return {
     recordInteraction,
     recordSolutionPeek,
     recordNotesOpen,
     recordAttempt,
     recordReset,
+    recordOutsideHelpDeclaration,
     flush,
   }
 }
