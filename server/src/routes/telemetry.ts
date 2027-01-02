@@ -6,6 +6,7 @@ import { UpsertCodingSessionSchema } from '../types/schemas/telemetrySchemas'
 const router = Router()
 
 router.get('/dashboard', telemetryController.getDashboard)
+router.get('/problems/:problemId/history', telemetryController.getProblemHistory)
 router.get('/problems/:problemId', telemetryController.getProblemStats)
 router.put('/sessions/:sessionId', validate(UpsertCodingSessionSchema), telemetryController.upsertSession)
 // POST alias for navigator.sendBeacon which only supports POST

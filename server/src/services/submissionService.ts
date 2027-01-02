@@ -3,6 +3,17 @@ import mongoose, { type ClientSession } from 'mongoose'
 import { env } from '../config/env'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
+import * as telemetryRepo from '../repositories/telemetryRepository'
+import {
+  classifyNewSubmission,
+  deriveHelpLevelFromTimeline,
+  isAttemptAssisted,
+  type AttemptRecordForProgression,
+  type DeclaredExternalHelp,
+  type HelpTimelineEvent,
+  type SubmittedFileSnapshot,
+} from '../utils/attemptHistory'
+import type { ExecutionAuthority } from '../utils/independenceRule'
 import { attemptProgress, recordAcceptedSolveTiming, solveProgress } from './progressService'
 import { BadRequestError, ConflictError, NotFoundError } from '../middleware/AppError'
 import * as submissionRepo from '../repositories/submissionRepository'
@@ -50,12 +61,20 @@ export const getProblemDistributionCacheSize = (): number => distributionCache.s
 export interface CreateSubmissionInput {
   archive?: boolean
   submissionId?: string
+  eventKey?: string
+  variantId?: string
+  attemptNumber?: number
   sessionId?: string
   recall?: boolean
   clientFallback?: boolean
   problemId: string
   verdict?: string
-  code: string
+  code?: string
+  query?: string
+  files?: SubmittedFileSnapshot[]
+  outcomeAuthority?: ExecutionAuthority
+  declaredExternalHelp?: DeclaredExternalHelp
+  helpTimeline?: HelpTimelineEvent[]
   executionTimeMs?: number
   cpuTimeMs?: number
   memoryBytes?: number
@@ -146,7 +165,19 @@ const summarize = (
   ...(evaluation ? { evaluation } : {}),
 })
 
-type ResolvedSubmissionInput = CreateSubmissionInput & { verdict: string }
+type ResolvedSubmissionInput = Omit<CreateSubmissionInput, 'code'> & {
+  code: string
+  verdict: string
+}
+
+const serializeSubmissionCode = (input: Pick<CreateSubmissionInput, 'code' | 'query' | 'files'>): string => {
+  if (input.code && input.code.length > 0) return input.code
+  if (input.query && input.query.length > 0) return input.query
+  if (input.files && input.files.length > 0) {
+    return input.files.map((f) => `// file: ${f.path}\n${f.content}`).join('\n\n')
+  }
+  return ''
+}
 
 const saveSubmission = async (
   input: ResolvedSubmissionInput,
@@ -179,6 +210,31 @@ const saveSubmission = async (
     usedMentor,
   } = input
   const submittedAt = new Date().toISOString()
+  const variantId = input.variantId ?? 'primary'
+  const priorForVariant = await submissionRepo.findByProblemAndVariant(
+    problemId,
+    variantId,
+    userId,
+    session,
+  )
+  const classification = classifyNewSubmission(
+    priorForVariant as unknown as AttemptRecordForProgression[],
+    {
+      submissionId,
+      problemId,
+      variantId,
+      submittedAt,
+      verdict,
+      usedHint,
+      viewedSolution,
+      usedMentor,
+      declaredExternalHelp: input.declaredExternalHelp,
+      helpTimeline: input.helpTimeline,
+      outcomeAuthority: input.outcomeAuthority,
+    },
+  )
+  const attemptNumber = input.attemptNumber ?? priorForVariant.length + 1
+  const outcomeAuthority: ExecutionAuthority = input.outcomeAuthority ?? 'unknown'
   const normalizedExecMs = normalizeDurationMs(executionTimeMs)
   const normalizedMemMb = typeof memoryUsageMb === 'number' && Number.isFinite(memoryUsageMb)
     ? +memoryUsageMb.toFixed(2)
@@ -209,14 +265,26 @@ const saveSubmission = async (
     }
   }
 
-  return submissionRepo.createOne({
+  const saved = await submissionRepo.createOne({
     requestHash,
     archive: input.archive === true && verdict === Verdict.Accepted,
     problemId,
     submissionId,
+    ...(input.eventKey ? { eventKey: input.eventKey } : {}),
+    variantId,
+    attemptNumber,
     sessionId,
     verdict,
     code,
+    ...(input.query ? { query: input.query } : {}),
+    ...(input.files ? { files: input.files } : {}),
+    outcomeAuthority,
+    ...(input.declaredExternalHelp ? { declaredExternalHelp: input.declaredExternalHelp } : {}),
+    ...(input.helpTimeline ? { helpTimeline: input.helpTimeline } : {}),
+    isFirstAttempt: classification.isFirstAttempt,
+    isFirstPass: classification.isFirstPass,
+    isAssistedCompletion: classification.isAssistedCompletion,
+    isIndependentRetry: classification.isIndependentRetry,
     executionTimeMs: normalizedExecMs,
     cpuTimeMs: typeof cpuTimeMs === 'number' && Number.isFinite(cpuTimeMs) ? +cpuTimeMs.toFixed(2) : undefined,
     memoryBytes: typeof memoryBytes === 'number' && Number.isFinite(memoryBytes) ? Math.round(memoryBytes) : undefined,
@@ -239,6 +307,75 @@ const saveSubmission = async (
     viewedSolution,
     usedMentor,
   }, session, userId)
+
+  if (sessionId) {
+    const eventKey = input.eventKey ?? `submission:${submissionId}`
+    const wasAssisted = isAttemptAssisted({
+      submissionId,
+      problemId,
+      variantId,
+      submittedAt,
+      verdict,
+      usedHint,
+      viewedSolution,
+      usedMentor,
+      declaredExternalHelp: input.declaredExternalHelp,
+      helpTimeline: input.helpTimeline,
+      outcomeAuthority,
+    })
+    const helpLevelAtPass = deriveHelpLevelFromTimeline(input.helpTimeline ?? [], {
+      beforeFirstPassOnly: true,
+      declaredExternalHelp: input.declaredExternalHelp,
+    })
+    await telemetryRepo
+      .freezeSubmissionSnapshotsOnSession(
+        sessionId,
+        {
+          eventKey,
+          variantId,
+          firstSubmittedAttempt: {
+            eventKey,
+            recordedAt: submittedAt,
+            verdict,
+            outcomeAuthority,
+            ...(input.code ? { code: input.code } : {}),
+            ...(input.query ? { query: input.query } : {}),
+            ...(input.files ? { files: input.files } : {}),
+            ...(typeof passedTests === 'number' ? { passedTests } : {}),
+            ...(typeof totalTests === 'number' ? { totalTests } : {}),
+            ...(errorType ? { errorType } : {}),
+            ...(typeof solveDurationMs === 'number'
+              ? { activeMsAtAttempt: Math.round(solveDurationMs) }
+              : {}),
+          },
+          ...(verdict === Verdict.Accepted
+            ? {
+                firstPass: {
+                  eventKey,
+                  recordedAt: submittedAt,
+                  elapsedMs: typeof solveDurationMs === 'number' ? Math.round(solveDurationMs) : 0,
+                  submissionId,
+                  outcomeAuthority,
+                  wasAssisted,
+                  helpLevelAtPass: wasAssisted && helpLevelAtPass === 'none' ? 'hint' : helpLevelAtPass,
+                  independenceStatusAtPass: wasAssisted
+                    ? 'assisted'
+                    : outcomeAuthority === 'unknown'
+                      ? 'unknown'
+                      : outcomeAuthority === 'self_reported'
+                        ? 'unverified'
+                        : 'independent',
+                },
+                outcomeLockedAt: submittedAt,
+              }
+            : {}),
+        },
+        userId,
+      )
+      .catch(() => undefined)
+  }
+
+  return saved
 }
 
 const shouldEvaluateOnServer = (
@@ -274,9 +411,14 @@ const resolveAuthoritativeInput = async (
   resolved: ResolvedSubmissionInput
   evaluation?: SanitizedExecutionResult
 }> => {
+  const canonicalCode = serializeSubmissionCode(input)
+  if (!canonicalCode) {
+    throw new BadRequestError('One of code, query, or files is required')
+  }
+
   if (shouldEvaluateOnServer(problem, input.clientFallback)) {
     const rawEvaluation = await codeRunnerService.evaluateCode({
-      code: input.code,
+      code: canonicalCode,
       functionName: problem.functionName!,
       tests: problem.tests as unknown as RunnerTestCase[],
       testRunnerWrapper: problem.testRunnerWrapper ?? undefined,
@@ -285,6 +427,8 @@ const resolveAuthoritativeInput = async (
     return {
       resolved: {
         ...input,
+        code: canonicalCode,
+        outcomeAuthority: input.outcomeAuthority ?? 'server_verified',
         verdict: evaluation.serverVerdict,
         executionTimeMs: evaluation.executionTimeMs,
         cpuTimeMs: evaluation.cpuTimeMs,
@@ -307,14 +451,17 @@ const resolveAuthoritativeInput = async (
   return {
     resolved: {
       ...input,
+      code: canonicalCode,
+      outcomeAuthority: input.outcomeAuthority ?? (input.clientFallback ? 'client_sandbox' : 'unknown'),
       verdict: input.verdict,
     },
   }
 }
 
 export const createSubmission = async (input: CreateSubmissionInput, userId = USER_ID) => {
-  const { submissionId, archive, ...payload } = input
-  if (!submissionId) {
+  const { submissionId, eventKey, archive, ...payload } = input
+  const hasIdempotencyKey = Boolean(submissionId || eventKey)
+  if (!hasIdempotencyKey) {
     const problem = await problemRepo.findByIdPublished(input.problemId)
     if (!problem) throw new NotFoundError('Problem not found')
     const { resolved, evaluation } = await resolveAuthoritativeInput(input, problem)
@@ -333,11 +480,18 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
   // The pairing cookie can change between retries. Only the original write sets archive.
   const requestHash = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
   const replay = (existing: SavedSubmission) => {
-    if (existing.requestHash !== requestHash) throw new ConflictError('Submission ID already used')
+    if (existing.requestHash !== requestHash) {
+      throw new ConflictError(
+        eventKey ? 'Event key already used with different payload' : 'Submission ID already used',
+      )
+    }
     return summarize(existing)
   }
-  const existing = await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
+  const existing = submissionId
+    ? await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
+    : await submissionRepo.findByEventKey(eventKey!, undefined, userId)
   if (existing) return replay(existing)
+  const resolvedSubmissionId = submissionId ?? randomUUID()
   const problem = await problemRepo.findByIdPublished(input.problemId)
   if (!problem) throw new NotFoundError('Problem not found')
 
@@ -347,10 +501,18 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
   await progressRepo.findOrCreate(undefined, userId)
 
   const persist = async (session?: ClientSession) => {
-    const saved = await submissionRepo.findBySubmissionId(submissionId, session, userId)
+    const saved = submissionId
+      ? await submissionRepo.findBySubmissionId(submissionId, session, userId)
+      : await submissionRepo.findByEventKey(eventKey!, session, userId)
     if (saved) return replay(saved)
 
-    const submission = await saveSubmission({ ...resolved, archive }, submissionId, requestHash, session, userId)
+    const submission = await saveSubmission(
+      { ...resolved, archive },
+      resolvedSubmissionId,
+      requestHash,
+      session,
+      userId,
+    )
     let updatedProgress: object | undefined
     try {
       if (resolved.verdict !== Verdict.Accepted) {
@@ -391,7 +553,7 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
     } catch (progressError) {
       // Without a replica-set transaction, roll back the submission so retries don't skip progress updates.
       if (!session) {
-        await submissionRepo.deleteBySubmissionId(submissionId, userId).catch(() => undefined)
+        await submissionRepo.deleteBySubmissionId(resolvedSubmissionId, userId).catch(() => undefined)
       }
       throw progressError
     }
@@ -419,7 +581,9 @@ export const createSubmission = async (input: CreateSubmissionInput, userId = US
       return result
     }
     if (error && typeof error === 'object' && 'code' in error && error.code === 11000) {
-      const saved = await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
+      const saved = submissionId
+        ? await submissionRepo.findBySubmissionId(submissionId, undefined, userId)
+        : await submissionRepo.findByEventKey(eventKey!, undefined, userId)
       if (saved) return replay(saved)
     }
     throw error

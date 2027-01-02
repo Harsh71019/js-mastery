@@ -6,6 +6,13 @@ import { USER_ID, Verdict } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
 import { runAbortable, throwIfAborted } from '../utils/requestContext'
 import {
+  buildBranchbookSafeAttemptAggregates,
+  classifyAttemptProgression,
+  mergeCodingSessionMonotonic,
+  type AttemptRecordForProgression,
+  type MergeableCodingSession,
+} from '../utils/attemptHistory'
+import {
   INDEPENDENCE_RULE_VERSION,
   evaluateIndependence,
   isLegacyIndependenceSession,
@@ -210,36 +217,82 @@ export const recordSession = async (
   data: UpsertCodingSessionInput,
   userId = USER_ID,
 ) => {
-  const assessment = evaluateIndependence({
-    mode: data.mode,
-    problemType: data.problemType,
-    solved: data.solved,
-    qualifyingVerdict: data.qualifyingVerdict,
-    verdicts: data.verdicts,
-    executionAuthority: data.executionAuthority,
-    declaredNoOutsideHelp: data.declaredNoOutsideHelp,
-    timeToFirstPassMs: data.timeToFirstPassMs,
-    firstHintAtMs: data.firstHintAtMs,
-    solutionPeekAtMs: data.solutionPeekAtMs,
-    viewedSolution: data.viewedSolution,
-    viewedSolutionBeforeSolve: data.viewedSolutionBeforeSolve,
-    openedSkeletonHint: data.openedSkeletonHint,
-    openedSkeletonHintBeforeSolve: data.openedSkeletonHintBeforeSolve,
-    openedMentorCount: data.openedMentorCount,
-    openedMentorBeforeSolve: data.openedMentorBeforeSolve,
-    viewedThinking: data.viewedThinking,
-    viewedThinkingBeforeSolve: data.viewedThinkingBeforeSolve,
-    viewedSimulation: data.viewedSimulation,
-    viewedSimulationBeforeSolve: data.viewedSimulationBeforeSolve,
-    openedNotes: data.openedNotes,
-    openedNotesBeforeSolve: data.openedNotesBeforeSolve,
-    pasteCount: data.pasteCount,
-    pasteCharsTotal: data.pasteCharsTotal,
-  })
+  const existing = await telemetryRepo.findSessionById(sessionId, undefined, userId)
+  const { merged, outcomePreserved } = mergeCodingSessionMonotonic(
+    existing as unknown as MergeableCodingSession | null,
+    data as unknown as MergeableCodingSession & UpsertCodingSessionInput,
+  )
 
-  const saved = await telemetryRepo.upsertSession(sessionId, data, userId, assessment)
+  const assessment =
+    outcomePreserved && existing?.independenceAssessment
+      ? (existing.independenceAssessment as IndependenceAssessment)
+      : evaluateIndependence({
+          mode: merged.mode,
+          problemType: merged.problemType,
+          solved: merged.solved,
+          qualifyingVerdict: merged.qualifyingVerdict,
+          verdicts: merged.verdicts,
+          executionAuthority: merged.outcomeAuthority ?? merged.executionAuthority,
+          declaredNoOutsideHelp:
+            merged.declaredExternalHelp?.declared === true
+              ? false
+              : merged.declaredExternalHelp?.declared === false
+                ? true
+                : merged.declaredNoOutsideHelp,
+          timeToFirstPassMs: merged.timeToFirstPassMs,
+          firstHintAtMs: merged.firstHintAtMs,
+          solutionPeekAtMs: merged.solutionPeekAtMs,
+          viewedSolution: merged.viewedSolution,
+          viewedSolutionBeforeSolve: merged.viewedSolutionBeforeSolve,
+          openedSkeletonHint: merged.openedSkeletonHint,
+          openedSkeletonHintBeforeSolve: merged.openedSkeletonHintBeforeSolve,
+          openedMentorCount: merged.openedMentorCount,
+          openedMentorBeforeSolve: merged.openedMentorBeforeSolve,
+          viewedThinking: merged.viewedThinking,
+          viewedThinkingBeforeSolve: merged.viewedThinkingBeforeSolve,
+          viewedSimulation: merged.viewedSimulation,
+          viewedSimulationBeforeSolve: merged.viewedSimulationBeforeSolve,
+          openedNotes: merged.openedNotes,
+          openedNotesBeforeSolve: merged.openedNotesBeforeSolve,
+          pasteCount: merged.pasteCount,
+          pasteCharsTotal: merged.pasteCharsTotal,
+        })
+
+  const saved = await telemetryRepo.upsertSession(sessionId, merged, userId, assessment)
   invalidateTelemetryDashboardCache(userId)
   return saved
+}
+
+export const getProblemAttemptHistory = async (
+  problemId: string,
+  userId = USER_ID,
+  variantId?: string,
+) => {
+  const [rawSessions, rawSubmissions] = await Promise.all([
+    telemetryRepo.findSessionsByProblem(problemId, 100, undefined, userId),
+    submissionRepo.findByProblemAndVariant(problemId, variantId, userId),
+  ])
+
+  const sessions = variantId
+    ? rawSessions.filter((s) => (s.variantId ?? 'primary') === variantId)
+    : rawSessions
+
+  const progression = classifyAttemptProgression(
+    rawSubmissions as unknown as AttemptRecordForProgression[],
+  )
+  const aggregates = buildBranchbookSafeAttemptAggregates(
+    sessions as unknown as MergeableCodingSession[],
+    rawSubmissions as unknown as AttemptRecordForProgression[],
+  )
+
+  return {
+    problemId,
+    ...(variantId ? { variantId } : {}),
+    progression,
+    aggregates,
+    sessions,
+    submissions: rawSubmissions,
+  }
 }
 
 const median = (values: number[]): number | null => {
