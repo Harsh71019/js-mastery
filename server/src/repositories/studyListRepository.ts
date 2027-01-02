@@ -5,36 +5,39 @@ import {
   type StudyListColor,
 } from '../models/StudyList'
 import { USER_ID } from '../constants'
+import { withMaxTime } from '../utils/requestContext'
 
 const PROJECTION = { _id: 0, __v: 0 } as const
 
 export const ensureDefaultBookmarks = (userId = USER_ID) =>
-  StudyList.findOneAndUpdate(
-    { userId, id: DEFAULT_BOOKMARKS_LIST_ID },
-    {
-      $setOnInsert: {
-        userId,
-        id: DEFAULT_BOOKMARKS_LIST_ID,
-        name: 'Bookmarks',
-        description: 'Quick-saved problems to revisit later',
-        color: 'amber' satisfies StudyListColor,
-        isDefault: true,
-        problemIds: [],
+  withMaxTime(
+    StudyList.findOneAndUpdate(
+      { userId, id: DEFAULT_BOOKMARKS_LIST_ID },
+      {
+        $setOnInsert: {
+          userId,
+          id: DEFAULT_BOOKMARKS_LIST_ID,
+          name: 'Bookmarks',
+          description: 'Quick-saved problems to revisit later',
+          color: 'amber' satisfies StudyListColor,
+          isDefault: true,
+          problemIds: [],
+        },
       },
-    },
-    { new: true, upsert: true, projection: PROJECTION },
+      { new: true, upsert: true, projection: PROJECTION },
+    ),
   ).lean<IStudyList | null>()
 
 export const findAll = (userId = USER_ID) =>
-  StudyList.find({ userId }, PROJECTION)
-    .sort({ isDefault: -1, createdAt: 1 })
-    .lean<IStudyList[]>()
+  withMaxTime(
+    StudyList.find({ userId }, PROJECTION).sort({ isDefault: -1, createdAt: 1 }),
+  ).lean<IStudyList[]>()
 
 export const findById = (id: string, userId = USER_ID) =>
-  StudyList.findOne({ userId, id }, PROJECTION).lean<IStudyList | null>()
+  withMaxTime(StudyList.findOne({ userId, id }, PROJECTION)).lean<IStudyList | null>()
 
 export const countCustomLists = (userId = USER_ID) =>
-  StudyList.countDocuments({ userId, isDefault: false })
+  withMaxTime(StudyList.countDocuments({ userId, isDefault: false }))
 
 export const createOne = async (
   doc: Omit<IStudyList, 'createdAt' | 'updatedAt'>,

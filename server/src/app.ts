@@ -1,4 +1,4 @@
-import express, { type Request, type Response } from 'express'
+import express, { type NextFunction, type Request, type Response } from 'express'
 import compression from 'compression'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -71,18 +71,42 @@ app.get('/api/health', (_req: Request, res: Response) => {
   const dbState = mongoose.connection.readyState
   const isHealthy = dbState === 1
   const dbStatus = isHealthy ? 'connected' : 'disconnected'
-  const mem = process.memoryUsage()
-  const cpu = process.cpuUsage()
   res.status(isHealthy ? 200 : 503).json({
     ok: isHealthy,
     db: dbStatus,
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
+  })
+})
+
+const metricsAuth = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.headers.authorization?.startsWith('Bearer ')) {
+    adminAuth(req, res, next)
+    return
+  }
+  ownerAuth(req, res, next)
+}
+
+app.get('/api/metrics', metricsAuth, (_req: Request, res: Response) => {
+  const dbState = mongoose.connection.readyState
+  const isHealthy = dbState === 1
+  const mem = process.memoryUsage()
+  const cpu = process.cpuUsage()
+  res.set('Cache-Control', 'no-store').status(200).json({
+    ok: isHealthy,
+    db: isHealthy ? 'connected' : 'disconnected',
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+    process: {
+      pid: process.pid,
+      nodeVersion: process.version,
+    },
     metrics: {
       memory: {
         rssMb: Number((mem.rss / 1024 / 1024).toFixed(2)),
         heapUsedMb: Number((mem.heapUsed / 1024 / 1024).toFixed(2)),
         heapTotalMb: Number((mem.heapTotal / 1024 / 1024).toFixed(2)),
+        externalMb: Number((mem.external / 1024 / 1024).toFixed(2)),
       },
       cpu: {
         userMicroseconds: cpu.user,

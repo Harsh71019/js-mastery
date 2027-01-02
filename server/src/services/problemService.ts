@@ -14,6 +14,7 @@ import * as submissionRepo from '../repositories/submissionRepository'
 import { DEFAULT_BOOKMARKS_LIST_ID } from '../models/StudyList'
 import { invalidateDailyProblemCache } from './dailyService'
 import { getOrLoadCatalogCache, invalidateCatalogCache } from '../utils/catalogCache'
+import { throwIfAborted } from '../utils/requestContext'
 import { escapeRegex, validateProblem, type ValidationError } from '../utils/problem-validation'
 import {
   shouldUseTextSearch,
@@ -490,7 +491,8 @@ export const adminCreateProblem = async (doc: CreateProblemInput) => {
   return { id: problem.id }
 }
 
-export const adminBulkCreate = async (items: CreateProblemInput[]) => {
+export const adminBulkCreate = async (items: CreateProblemInput[], signal?: AbortSignal) => {
+  throwIfAborted(signal)
   const inserted:   string[] = []
   const duplicates: Array<{ index: number; id: string; matchedId: string }> = []
   const invalid:    Array<{ index: number; id?: string; errors: ValidationError[] }> = []
@@ -508,13 +510,17 @@ export const adminBulkCreate = async (items: CreateProblemInput[]) => {
     validItems.push({ index: i, doc })
   }
 
+  throwIfAborted(signal)
   const existing = await problemRepo.findDuplicatesBatch(
     validItems.map(({ doc }) => doc.id),
     validItems.map(({ doc }) => escapeRegex(doc.title)),
     validItems
       .map(({ doc }) => doc.functionName?.trim())
       .filter((fn): fn is string => Boolean(fn)),
+    signal,
   )
+
+  throwIfAborted(signal)
 
   const seenIds = new Map<string, string>()
   const seenTitles = new Map<string, string>()

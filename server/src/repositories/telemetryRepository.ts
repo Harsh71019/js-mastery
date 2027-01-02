@@ -1,6 +1,7 @@
 import { CodingSession } from '../models/CodingSession'
 import { USER_ID } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
+import { AGGREGATION_MAX_TIME_MS, withMaxTime } from '../utils/requestContext'
 
 export const upsertSession = (sessionId: string, data: UpsertCodingSessionInput) => {
   const sanitized = {
@@ -76,26 +77,38 @@ export const upsertSession = (sessionId: string, data: UpsertCodingSessionInput)
     followUpSolved: data.followUpSolved,
   }
 
-  return CodingSession.findOneAndUpdate(
-    { userId: USER_ID, sessionId },
-    { $set: sanitized },
-    { upsert: true, new: true, projection: { _id: 0, __v: 0 } },
+  return withMaxTime(
+    CodingSession.findOneAndUpdate(
+      { userId: USER_ID, sessionId },
+      { $set: sanitized },
+      { upsert: true, new: true, projection: { _id: 0, __v: 0 } },
+    ),
   ).lean()
 }
 
-export const findAllSessions = (limit = 500) =>
-  CodingSession.find({ userId: USER_ID }, { _id: 0, __v: 0 })
-    .sort({ startedAt: -1 })
-    .limit(limit)
-    .lean()
+export const findAllSessions = (limit = 500, signal?: AbortSignal) =>
+  withMaxTime(
+    CodingSession.find({ userId: USER_ID }, { _id: 0, __v: 0 })
+      .sort({ startedAt: -1 })
+      .limit(limit),
+    AGGREGATION_MAX_TIME_MS,
+    signal,
+  ).lean()
 
-export const findSessionsByProblem = (problemId: string, limit = 50) =>
-  CodingSession.find({ userId: USER_ID, problemId }, { _id: 0, __v: 0 })
-    .sort({ startedAt: -1 })
-    .limit(limit)
-    .lean()
+export const findSessionsByProblem = (problemId: string, limit = 50, signal?: AbortSignal) =>
+  withMaxTime(
+    CodingSession.find({ userId: USER_ID, problemId }, { _id: 0, __v: 0 })
+      .sort({ startedAt: -1 })
+      .limit(limit),
+    undefined,
+    signal,
+  ).lean()
 
-export const findSessionsByIds = (sessionIds: readonly string[]) =>
+export const findSessionsByIds = (sessionIds: readonly string[], signal?: AbortSignal) =>
   sessionIds.length === 0
     ? Promise.resolve([])
-    : CodingSession.find({ userId: USER_ID, sessionId: { $in: [...sessionIds] } }, { _id: 0, __v: 0 }).lean()
+    : withMaxTime(
+        CodingSession.find({ userId: USER_ID, sessionId: { $in: [...sessionIds] } }, { _id: 0, __v: 0 }),
+        undefined,
+        signal,
+      ).lean()

@@ -35,7 +35,8 @@ export const create = catchAsync(async (req: Request, res: Response) => {
 })
 
 export const bulkCreate = catchAsync(async (req: Request, res: Response) => {
-  const result = await problemService.adminBulkCreate(req.body as CreateProblemInput[])
+  const signal = res.locals.abortSignal as AbortSignal | undefined
+  const result = await problemService.adminBulkCreate(req.body as CreateProblemInput[], signal)
   res.status(201).json(success(result))
 })
 

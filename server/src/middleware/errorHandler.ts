@@ -49,6 +49,17 @@ export const errorHandler = (
     return
   }
 
+  // Handle MongoDB MaxTimeMSExpired (code 50)
+  if (
+    err &&
+    typeof err === 'object' &&
+    (('code' in err && (err as { code: number }).code === 50) ||
+      ('codeName' in err && (err as { codeName: string }).codeName === 'MaxTimeMSExpired'))
+  ) {
+    res.status(503).json({ error: 'Database query timed out' })
+    return
+  }
+
   // Handle Mongoose Validation Error
   if (err && typeof err === 'object' && 'name' in err && (err as { name: string }).name === 'ValidationError') {
     res.status(422).json({ error: (err as Error).message || 'Database validation failed' })

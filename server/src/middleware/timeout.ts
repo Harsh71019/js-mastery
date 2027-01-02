@@ -1,9 +1,11 @@
 import { type Request, type Response, type NextFunction } from 'express'
+import { runWithRequestContext } from '../utils/requestContext'
 
-const TIMEOUT_MS = 30_000
+export const REQUEST_TIMEOUT_MS = 30_000
 
 export const requestTimeout = (req: Request, res: Response, next: NextFunction): void => {
   const controller = new AbortController()
+  const deadlineMs = Date.now() + REQUEST_TIMEOUT_MS
   res.locals.abortSignal = controller.signal
   res.locals.timedOut = false
 
@@ -13,7 +15,7 @@ export const requestTimeout = (req: Request, res: Response, next: NextFunction):
     if (!res.headersSent) {
       res.status(503).json({ error: 'Request timeout' })
     }
-  }, TIMEOUT_MS)
+  }, REQUEST_TIMEOUT_MS)
   timer.unref()
 
   res.on('finish', () => clearTimeout(timer))
@@ -29,5 +31,5 @@ export const requestTimeout = (req: Request, res: Response, next: NextFunction):
     controller.abort(new Error('Request aborted'))
   })
 
-  next()
+  runWithRequestContext({ signal: controller.signal, deadlineMs }, next)
 }
