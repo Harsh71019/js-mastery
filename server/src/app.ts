@@ -27,6 +27,10 @@ import mockSessionsRouter from './routes/mockSessions'
 import targetStudyPlansRouter from './routes/targetStudyPlans'
 import behavioralStoriesRouter from './routes/behavioralStories'
 import aiRouter from './routes/ai'
+import {
+  buildExercisesRouter,
+  adminBuildExercisesRouter,
+} from './routes/buildExercises'
 import docsRouter from './routes/docs'
 
 export const app = express()
@@ -129,6 +133,7 @@ if (env.NODE_ENV !== 'production') {
 app.use(attachUserId)
 app.use('/api/owner-session', ownerSessions)
 app.use('/api/admin/problems', strictLimiter, adminAuth, adminRouter)
+app.use('/api/admin/exercises', strictLimiter, adminAuth, adminBuildExercisesRouter)
 app.use('/api/problems', problemsRouter)
 app.use('/api', ownerAuth)
 app.use('/api/progress', progressRouter)
@@ -144,6 +149,7 @@ app.use('/api/mock-sessions', mockSessionsRouter)
 app.use('/api/study-plans/custom', targetStudyPlansRouter)
 app.use('/api/behavioral-stories', behavioralStoriesRouter)
 app.use('/api/ai', aiRouter)
+app.use('/api/exercises', buildExercisesRouter)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' })

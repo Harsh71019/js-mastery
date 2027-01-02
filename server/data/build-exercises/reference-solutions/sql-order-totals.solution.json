@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "exerciseId": "sql-order-totals",
+  "variantId": "primary",
+  "files": [
+    {
+      "path": "query.sql",
+      "language": "sql",
+      "content": "SELECT\n  c.customer_id,\n  c.full_name,\n  COUNT(o.order_id)::INT AS paid_order_count,\n  COALESCE(SUM(o.amount_cents), 0)::INT AS net_paid_cents\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n  AND o.status = 'paid'\nGROUP BY c.customer_id, c.full_name\nORDER BY net_paid_cents DESC, c.customer_id ASC;\n"
+    }
+  ],
+  "explanation": "Filtering o.status = 'paid' inside the LEFT JOIN ON predicate keeps customers who only have pending, refunded, or zero orders. COUNT(o.order_id) ignores NULLs from unmatched joins and COALESCE converts NULL sums to 0.",
+  "keyDecisions": [
+    "Avoid WHERE o.status = 'paid', which silently turns the LEFT JOIN into an INNER JOIN.",
+    "Use COUNT(o.order_id) instead of COUNT(*) so zero-order customers report 0 rather than 1.",
+    "Tie-break on c.customer_id ASC for deterministic ordering across datasets."
+  ]
+}
