@@ -74,6 +74,16 @@ import { RunTimingGraph } from '@/components/problems/RunTimingGraph'
 import { TraceTable } from '@/components/problems/TraceTable'
 import { SkeletonHint } from '@/components/problems/SkeletonHint'
 import { SolutionPanel } from '@/components/problems/SolutionPanel'
+import { ModeContractCard, ModeSelectorBar } from '@/components/problems/ModeSelectorContract'
+import {
+  OUTSIDE_HELP_SOURCE_OPTIONS,
+  canUseFeatureInMode,
+  getModeContract,
+  guardKeyboardShortcut,
+  isCorePracticeMode,
+  resolveCorePracticeMode,
+  type CorePracticeMode,
+} from '@/utils/practiceModes'
 import { RelatedArticles } from '@/components/insights/RelatedArticles'
 import { RecallDiffPanel } from '@/components/review/RecallDiffPanel'
 import { ComplexityQuizModal } from '@/components/problems/ComplexityQuizModal'
@@ -207,18 +217,28 @@ export const CodingProblemView = ({
   isMockSession = false,
 }: CodingProblemViewProps): React.JSX.Element => {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const modeParam = searchParams.get('mode')
   const isRecallMode = modeParam === 'recall'
   const isTimedMockParam = modeParam === 'mock' || modeParam === 'oa'
+  const activeCoreMode: CorePracticeMode = resolveCorePracticeMode(modeParam)
+  const modeContract = useMemo(() => getModeContract(activeCoreMode), [activeCoreMode])
+  const telemetryMode: CorePracticeMode | 'recall' = isRecallMode ? 'recall' : activeCoreMode
   const isDebugMode = problem.type === 'debug'
   const editorRef = useRef<CodeEditorHandle>(null)
   const mobileEditorRef = useRef<MobileCodeEditorHandle>(null)
   const pendingSubmission = useRef<PendingSubmission | null>(null)
   const fullTestsCacheRef = useRef<{ problemId: string; payload: SubmitTestsPayload } | null>(null)
+  const draftModeKey = isRecallMode ? 'recall' : activeCoreMode
   const { value: draft, save: saveDraft, saveFailed } = useLocalText(
-    `js-trainer-draft:${isRecallMode ? 'recall' : 'practice'}:${problem.id}`,
+    `js-trainer-draft:${draftModeKey}:${problem.id}`,
   )
+  const [contractAcceptedForMode, setContractAcceptedForMode] = useState<string | null>(() =>
+    isCorePracticeMode(modeParam) ? null : activeCoreMode,
+  )
+  const [blockedShortcutMsg, setBlockedShortcutMsg] = useState<string | null>(null)
+  const [isSwitchModeModalOpen, setIsSwitchModeModalOpen] = useState(false)
+  const [outsideHelpSources, setOutsideHelpSources] = useState<string[]>([])
   const [results, setResults] = useState<readonly TestResult[] | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -370,12 +390,74 @@ export const CodingProblemView = ({
     nudgeHeight,
   } = useVerticalResize()
 
-  const code = draft ?? (isRecallMode ? '' : savedCode ?? problem.starterCode)
+  const code =
+    draft ?? (modeContract.startsBlankEditable || isRecallMode ? '' : savedCode ?? problem.starterCode)
   const debugDiff = useMemo(
     () => (isDebugMode ? computeLineDiffStats(problem.starterCode, code) : null),
     [isDebugMode, problem.starterCode, code],
   )
-  const telemetry = useCodingTelemetry(problem, isRecallMode ? 'recall' : 'practice', code)
+  const telemetry = useCodingTelemetry(problem, telemetryMode, code)
+  const editorIntellisense = useEditorSettingsStore((s) => s.intellisense)
+  const setEditorIntellisense = useEditorSettingsStore((s) => s.setIntellisense)
+  const showModeContract =
+    !isRecallMode && !isMockSession && !isTimedMockParam && contractAcceptedForMode !== activeCoreMode
+
+  const notifyBlockedFeature = useCallback((reason?: string) => {
+    setBlockedShortcutMsg(reason ?? `Disabled in ${modeContract.label} mode.`)
+  }, [modeContract.label])
+
+  useEffect(() => {
+    if (!blockedShortcutMsg) return
+    const timer = window.setTimeout(() => setBlockedShortcutMsg(null), 3500)
+    return () => window.clearTimeout(timer)
+  }, [blockedShortcutMsg])
+
+  // Force-close disallowed tabs and mentor modal when mode restricts them.
+  useEffect(() => {
+    if (!modeContract.allowMentor && isMentorOpen) {
+      setIsMentorOpen(false)
+    }
+    const tabFeatureMap: Partial<Record<typeof activeLeftTab, Parameters<typeof canUseFeatureInMode>[1]>> = {
+      thinking: 'thinking',
+      simulation: 'simulation',
+      solution: 'solution',
+      notes: 'notes',
+      ai: 'ai_coach',
+    }
+    const feature = tabFeatureMap[activeLeftTab]
+    if (feature && !canUseFeatureInMode(activeCoreMode, feature).allowed) {
+      setActiveLeftTab('description')
+    }
+  }, [activeCoreMode, activeLeftTab, isMentorOpen, modeContract.allowMentor])
+
+  const handleSelectCoreMode = useCallback(
+    (nextMode: CorePracticeMode) => {
+      if (nextMode === activeCoreMode) return
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('mode', nextMode)
+      setSearchParams(nextParams, { replace: true })
+      setContractAcceptedForMode(null)
+      setBlockedShortcutMsg(null)
+    },
+    [activeCoreMode, searchParams, setSearchParams],
+  )
+
+  const handleStartModeAttempt = useCallback(() => {
+    setContractAcceptedForMode(activeCoreMode)
+    telemetry.recordAutocompleteSetting(
+      modeContract.allowOptionalAutocomplete ? editorIntellisense : false,
+    )
+    telemetry.recordContractAcknowledged()
+  }, [activeCoreMode, editorIntellisense, modeContract.allowOptionalAutocomplete, telemetry])
+
+  const handleConfirmSwitchToAssisted = useCallback(() => {
+    telemetry.switchToAssistedPractice('practice')
+    setIsSwitchModeModalOpen(false)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('mode', 'practice')
+    setSearchParams(nextParams, { replace: true })
+    setContractAcceptedForMode('practice')
+  }, [searchParams, setSearchParams, telemetry])
 
   const handleCodeChange = useCallback(
     (nextCode: string) => {
@@ -387,10 +469,25 @@ export const CodingProblemView = ({
 
   const handleLeftTabChange = useCallback(
     (tab: typeof activeLeftTab) => {
+      const featureMap: Partial<Record<typeof activeLeftTab, Parameters<typeof canUseFeatureInMode>[1]>> = {
+        thinking: 'thinking',
+        simulation: 'simulation',
+        solution: 'solution',
+        notes: 'notes',
+        ai: 'ai_coach',
+      }
+      const feature = featureMap[tab]
+      if (feature) {
+        const check = canUseFeatureInMode(activeCoreMode, feature)
+        if (!check.allowed) {
+          notifyBlockedFeature(check.reason)
+          return
+        }
+      }
       setActiveLeftTab(tab)
       telemetry.recordTabChange(tab)
     },
-    [telemetry],
+    [activeCoreMode, notifyBlockedFeature, telemetry],
   )
 
   const handleCopyCode = useCallback(async () => {
@@ -850,6 +947,12 @@ export const CodingProblemView = ({
               usedHint: snap.usedHint,
               viewedSolution: snap.viewedSolution,
               usedMentor: snap.usedMentor,
+              practiceMode: snap.practiceMode,
+              autocompleteEnabled: snap.autocompleteEnabled,
+              pasteCount: snap.pasteCount,
+              pasteCharsTotal: snap.pasteCharsTotal,
+              declaredNoOutsideHelp: snap.declaredNoOutsideHelp,
+              declaredExternalHelp: snap.declaredExternalHelp,
             }),
           }
         } else {
@@ -871,6 +974,12 @@ export const CodingProblemView = ({
               usedHint: snap.usedHint,
               viewedSolution: snap.viewedSolution,
               usedMentor: snap.usedMentor,
+              practiceMode: snap.practiceMode,
+              autocompleteEnabled: snap.autocompleteEnabled,
+              pasteCount: snap.pasteCount,
+              pasteCharsTotal: snap.pasteCharsTotal,
+              declaredNoOutsideHelp: snap.declaredNoOutsideHelp,
+              declaredExternalHelp: snap.declaredExternalHelp,
             }),
           }
         }
@@ -987,12 +1096,49 @@ export const CodingProblemView = ({
   useKeyboardShortcut('Enter', handleSubmit)
   useKeyboardShortcut('Enter', handleRun, { ctrl: true, meta: true, shift: true })
 
+  // Guard aid/completion keyboard shortcuts according to the active mode contract.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return
+      const key = event.key.toLowerCase()
+      const shortcutMap: Record<string, Parameters<typeof guardKeyboardShortcut>[1]> = {
+        s: 'open_solution',
+        h: 'open_skeleton',
+        m: 'open_mentor',
+        a: 'open_ai',
+        '\\': 'trigger_ai_completion',
+      }
+      const shortcut = shortcutMap[key]
+      if (!shortcut) return
+      const guard = guardKeyboardShortcut(activeCoreMode, shortcut)
+      if (!guard.allowed) {
+        event.preventDefault()
+        event.stopPropagation()
+        notifyBlockedFeature(guard.blockedReason)
+        return
+      }
+      if (shortcut === 'open_solution') {
+        event.preventDefault()
+        handleLeftTabChange('solution')
+      } else if (shortcut === 'open_ai') {
+        event.preventDefault()
+        handleLeftTabChange('ai')
+      } else if (shortcut === 'open_mentor' && mentorFeaturesEnabled) {
+        event.preventDefault()
+        telemetry.recordMentorOpen()
+        setIsMentorOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, { capture: true })
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
+  }, [activeCoreMode, handleLeftTabChange, mentorFeaturesEnabled, notifyBlockedFeature, telemetry])
+
   const handleReset = useCallback((): void => {
     telemetry.recordReset()
     telemetry.resetAttemptTimer()
-    saveDraft(isRecallMode ? '' : problem.starterCode)
+    saveDraft(modeContract.startsBlankEditable || isRecallMode ? '' : problem.starterCode)
     setIsResetModalOpen(false)
-  }, [problem.starterCode, isRecallMode, saveDraft, telemetry, setIsResetModalOpen])
+  }, [modeContract.startsBlankEditable, problem.starterCode, isRecallMode, saveDraft, telemetry, setIsResetModalOpen])
 
   const handleRecallComplete = useCallback(async () => {
     if (isGaveUp) {
@@ -1017,17 +1163,54 @@ export const CodingProblemView = ({
 
   const sections = [
     { id: 'description', label: 'Problem', icon: <FileText size={13} /> },
-    ...(!isRecallMode && problem.whatShouldHappen?.length ? [{ id: 'thinking', label: 'Thinking', icon: <Lightbulb size={13} />, count: problem.whatShouldHappen.length }] : []),
-    ...(!isRecallMode && problem.traceTable ? [{ id: 'simulation', label: 'Simulation', icon: <Table2 size={13} /> }] : []),
-    ...(!isRecallMode ? [{ id: 'solution', label: 'Solution', icon: <Code2 size={13} /> }] : []),
+    ...(!isRecallMode && modeContract.allowThinking && problem.whatShouldHappen?.length
+      ? [{ id: 'thinking', label: 'Thinking', icon: <Lightbulb size={13} />, count: problem.whatShouldHappen.length }]
+      : []),
+    ...(!isRecallMode && modeContract.allowSimulation && problem.traceTable
+      ? [{ id: 'simulation', label: 'Simulation', icon: <Table2 size={13} /> }]
+      : []),
+    ...(!isRecallMode && modeContract.allowSolution
+      ? [{ id: 'solution', label: 'Solution', icon: <Code2 size={13} /> }]
+      : []),
     ...(!isRecallMode ? [{ id: 'submissions', label: 'Submissions', icon: <History size={13} /> }] : []),
-    ...(!isRecallMode ? [{ id: 'notes', label: 'Notes', icon: <StickyNote size={13} />, hasIndicator: hasNote }] : []),
-    ...(!isRecallMode ? [{ id: 'ai', label: 'AI Coach', icon: <Bot size={13} /> }] : []),
-    ...(relatedArticles.length > 0 ? [{ id: 'articles', label: 'Articles', icon: <BookOpen size={13} />, count: relatedArticles.length }] : []),
+    ...(!isRecallMode && modeContract.allowNotes
+      ? [{ id: 'notes', label: 'Notes', icon: <StickyNote size={13} />, hasIndicator: hasNote }]
+      : []),
+    ...(!isRecallMode && modeContract.allowAiCoach
+      ? [{ id: 'ai', label: 'AI Coach', icon: <Bot size={13} /> }]
+      : []),
+    ...(relatedArticles.length > 0 && modeContract.allowDocs
+      ? [{ id: 'articles', label: 'Articles', icon: <BookOpen size={13} />, count: relatedArticles.length }]
+      : []),
   ]
 
   return (
     <div ref={workspace} className="flex flex-col h-[calc(var(--workspace-height,100dvh)-var(--app-header-height))] overflow-hidden bg-surface">
+      {!isRecallMode && !isMockSession && (
+        <ModeSelectorBar
+          activeMode={activeCoreMode}
+          onSelectMode={handleSelectCoreMode}
+          onSwitchToAssisted={
+            activeCoreMode === 'independent' || activeCoreMode === 'real_world'
+              ? () => setIsSwitchModeModalOpen(true)
+              : undefined
+          }
+          preservedAttemptSessionId={telemetry.preservedAttemptSessionId}
+          blockedMessage={blockedShortcutMsg}
+        />
+      )}
+      {showModeContract && (
+        <ModeContractCard
+          mode={activeCoreMode}
+          autocompleteEnabled={editorIntellisense}
+          onToggleAutocomplete={(enabled) => {
+            setEditorIntellisense(enabled)
+            telemetry.recordAutocompleteSetting(enabled)
+          }}
+          onSelectMode={handleSelectCoreMode}
+          onStartAttempt={handleStartModeAttempt}
+        />
+      )}
       {/* Mobile Workspace Switcher */}
       <div className="flex lg:hidden items-center border-b border-line bg-surface-muted/80 backdrop-blur-md shrink-0 px-2.5 py-2 gap-1.5 z-20">
         <button
@@ -1343,7 +1526,7 @@ export const CodingProblemView = ({
                     )}
                   </div>
 
-                  {!isRecallMode && mentorFeaturesEnabled && (
+                  {!isRecallMode && mentorFeaturesEnabled && modeContract.allowSkeletonHint && (
                     <div className="flex flex-col gap-3">
                       <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Quick Skeleton Logic</h2>
                       <SkeletonHint hint={problem.skeletonHint} onReveal={telemetry.recordSkeletonHint} />
@@ -1669,7 +1852,7 @@ export const CodingProblemView = ({
               >
                 <Settings size={13} />
               </Button>
-              {mentorFeaturesEnabled && (
+              {mentorFeaturesEnabled && modeContract.allowMentor && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -1816,7 +1999,13 @@ export const CodingProblemView = ({
                     </div>
                   }
                 >
-                  <MobileCodeEditor ref={mobileEditorRef} value={code} onChange={handleCodeChange} />
+                  <MobileCodeEditor
+                    ref={mobileEditorRef}
+                    value={code}
+                    onChange={handleCodeChange}
+                    disableAutocomplete={!modeContract.allowOptionalAutocomplete}
+                    onPasteMetrics={telemetry.recordPaste}
+                  />
                 </Suspense>
                 <MobileCodeToolbar
                   editorRef={mobileEditorRef}
@@ -1825,7 +2014,14 @@ export const CodingProblemView = ({
                 />
               </>
             ) : (
-              <CodeEditor ref={editorRef} value={code} onChange={handleCodeChange} />
+              <CodeEditor
+                ref={editorRef}
+                value={code}
+                onChange={handleCodeChange}
+                disableAiCompletion={!modeContract.allowAiCompletion}
+                disableAutocomplete={!modeContract.allowOptionalAutocomplete}
+                onPasteMetrics={telemetry.recordPaste}
+              />
             )}
           </div>
 
@@ -2105,6 +2301,103 @@ export const CodingProblemView = ({
                 )}
               </div>
             )}
+            {(results || verdict) && !isRecallMode && (
+              <div
+                role="region"
+                aria-label="Mode contract and outside-help declaration"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-1.5 bg-surface-muted/80 border-b border-line text-[10px] font-geist shrink-0"
+              >
+                <div className="flex flex-wrap items-center gap-2 text-foreground-muted">
+                  <span className="px-2 py-0.5 rounded-full border border-line-strong bg-surface-elevated text-foreground font-bold uppercase tracking-wider">
+                    {modeContract.label}
+                  </span>
+                  {telemetry.preservedAttemptSessionId && (
+                    <span className="px-2 py-0.5 rounded-full border border-accent-blue/30 bg-accent-blue/10 text-accent-blue font-semibold">
+                      Switched from preserved attempt
+                    </span>
+                  )}
+                  <span title={modeContract.allowedTools.join(', ')}>
+                    Allowed: <span className="text-foreground">{modeContract.allowedTools.slice(0, 2).join(', ')}</span>
+                  </span>
+                  <span>
+                    Autocomplete:{' '}
+                    <span className="text-foreground">
+                      {modeContract.allowOptionalAutocomplete
+                        ? (telemetry.autocompleteEnabled ?? editorIntellisense) ? 'On' : 'Off'
+                        : 'Off'}
+                    </span>
+                  </span>
+                  {telemetry.pasteCount > 0 && (
+                    <span className="text-accent-amber">
+                      Paste recorded: {telemetry.pasteCount} ({telemetry.pasteCharsTotal} chars · no clipboard text saved)
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="uppercase tracking-wider text-text-tertiary">Outside help:</span>
+                  <button
+                    type="button"
+                    aria-pressed={telemetry.declaredNoOutsideHelp === true}
+                    onClick={() => {
+                      setOutsideHelpSources([])
+                      telemetry.recordOutsideHelpDeclaration(true, [])
+                    }}
+                    className={`px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                      telemetry.declaredNoOutsideHelp === true
+                        ? 'bg-accent-green/15 border-accent-green/40 text-accent-green'
+                        : 'border-line text-foreground-muted hover:text-foreground'
+                    }`}
+                  >
+                    None used
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={telemetry.declaredNoOutsideHelp === false}
+                    onClick={() =>
+                      telemetry.recordOutsideHelpDeclaration(
+                        false,
+                        outsideHelpSources.length > 0 ? outsideHelpSources : ['docs'],
+                      )
+                    }
+                    className={`px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                      telemetry.declaredNoOutsideHelp === false
+                        ? 'bg-accent-amber/15 border-accent-amber/40 text-accent-amber'
+                        : 'border-line text-foreground-muted hover:text-foreground'
+                    }`}
+                  >
+                    Used help
+                  </button>
+                  {telemetry.declaredNoOutsideHelp === false &&
+                    OUTSIDE_HELP_SOURCE_OPTIONS.map((opt) => {
+                      const active = outsideHelpSources.includes(opt.id)
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            const next = active
+                              ? outsideHelpSources.filter((s) => s !== opt.id)
+                              : [...outsideHelpSources, opt.id]
+                            setOutsideHelpSources(next)
+                            telemetry.recordOutsideHelpDeclaration(false, next.length ? next : ['external'])
+                          }}
+                          className={`px-1.5 py-0.5 rounded border cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-accent-amber/20 border-accent-amber/40 text-accent-amber'
+                              : 'border-line text-text-tertiary hover:text-foreground'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  <span className="text-text-tertiary hidden xl:inline">
+                    · {modeContract.honestyNotice}
+                  </span>
+                </div>
+              </div>
+            )}
             <StressTestPanel
               report={stressReport}
               isRunning={isStressTesting}
@@ -2167,9 +2460,19 @@ export const CodingProblemView = ({
       />
 
       <JsMentorModal
-        isOpen={isMentorOpen && mentorFeaturesEnabled}
+        isOpen={isMentorOpen && mentorFeaturesEnabled && modeContract.allowMentor}
         onClose={() => setIsMentorOpen(false)}
         code={code}
+      />
+
+      <Modal
+        isOpen={isSwitchModeModalOpen}
+        title="Switch to Assisted Practice?"
+        message="Your current attempt will be sealed and preserved intact. A new Practice session will begin with subsequent hints and help clearly marked."
+        confirmLabel="Preserve & Switch"
+        cancelLabel="Stay in Mode"
+        onConfirm={handleConfirmSwitchToAssisted}
+        onCancel={() => setIsSwitchModeModalOpen(false)}
       />
 
       <EditorSettingsModal

@@ -38,6 +38,8 @@ import type { CodeEditorHandle } from '@/components/editor/CodeEditor'
 export interface MobileCodeEditorProps {
   readonly value: string
   readonly onChange: (value: string) => void
+  readonly disableAutocomplete?: boolean
+  readonly onPasteMetrics?: (pastedChars: number) => void
 }
 
 export interface MobileCodeEditorHandle extends CodeEditorHandle {
@@ -258,11 +260,13 @@ const formatJsCode = (source: string): string => {
 }
 
 export const MobileCodeEditor = forwardRef<MobileCodeEditorHandle, MobileCodeEditorProps>(
-  ({ value, onChange }, ref): React.JSX.Element => {
+  ({ value, onChange, disableAutocomplete = false, onPasteMetrics }, ref): React.JSX.Element => {
     const containerRef = useRef<HTMLDivElement | null>(null)
     const viewRef = useRef<EditorView | null>(null)
     const onChangeRef = useRef(onChange)
     onChangeRef.current = onChange
+    const onPasteMetricsRef = useRef(onPasteMetrics)
+    onPasteMetricsRef.current = onPasteMetrics
     const initialValueRef = useRef(value)
 
     useEffect(() => {
@@ -277,7 +281,7 @@ export const MobileCodeEditor = forwardRef<MobileCodeEditorHandle, MobileCodeEdi
           indentOnInput(),
           bracketMatching(),
           closeBrackets(),
-          autocompletion({ activateOnTyping: true }),
+          ...(disableAutocomplete ? [] : [autocompletion({ activateOnTyping: true })]),
           lineNumbers(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
@@ -289,7 +293,7 @@ export const MobileCodeEditor = forwardRef<MobileCodeEditorHandle, MobileCodeEdi
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...historyKeymap,
-            ...completionKeymap,
+            ...(disableAutocomplete ? [] : completionKeymap),
             indentWithTab,
           ]),
           EditorView.contentAttributes.of({
@@ -299,6 +303,15 @@ export const MobileCodeEditor = forwardRef<MobileCodeEditorHandle, MobileCodeEdi
             spellcheck: 'false',
             enterkeyhint: 'enter',
             'aria-label': 'JavaScript mobile code editor',
+          }),
+          EditorView.domEventHandlers({
+            paste: (event) => {
+              const text = event.clipboardData?.getData('text/plain')
+              if (text && text.length > 0 && onPasteMetricsRef.current) {
+                onPasteMetricsRef.current(text.length)
+              }
+              return false
+            },
           }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
@@ -318,7 +331,7 @@ export const MobileCodeEditor = forwardRef<MobileCodeEditorHandle, MobileCodeEdi
         view.destroy()
         viewRef.current = null
       }
-    }, [])
+    }, [disableAutocomplete])
 
     // Sync external value changes (e.g., Reset, problem switch, load submission)
     useEffect(() => {

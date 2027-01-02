@@ -45,6 +45,25 @@ const CodingSessionSchema = new Schema(
       declaredAt: { type: String },
     },
     outcomeLockedAt: { type: String },
+    initialMode: { type: String },
+    preservedAttemptSessionId: { type: String },
+    modeContractAcknowledgedAt: { type: String },
+    autocompleteEnabled: { type: Boolean, default: null },
+    modeTransitions: {
+      type: [
+        {
+          _id: false,
+          eventKey: { type: String, required: true },
+          fromMode: { type: String, required: true },
+          toMode: { type: String, required: true },
+          occurredAt: { type: String, required: true },
+          elapsedMs: { type: Number, required: true },
+          preservedAttemptSessionId: { type: String },
+          reason: { type: String },
+        },
+      ],
+      default: [],
+    },
     bb02Revision: { type: Number, default: 1 },
     firstSubmittedAttempt: {
       eventKey: { type: String },
@@ -121,6 +140,7 @@ const CodingSessionSchema = new Schema(
               'docs',
               'ai_assistant',
               'external_help_declared',
+              'mode_switch_assisted',
             ],
             required: true,
           },

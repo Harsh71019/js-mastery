@@ -16,6 +16,7 @@ export const HELP_TIMELINE_EVENT_TYPES = [
   'docs',
   'ai_assistant',
   'external_help_declared',
+  'mode_switch_assisted',
 ] as const
 export type HelpTimelineEventType = (typeof HELP_TIMELINE_EVENT_TYPES)[number]
 
@@ -90,6 +91,16 @@ export interface SessionLifecycleEvent {
   type: LifecycleEventType
   occurredAt: string
   activeMsSnapshot: number
+}
+
+export interface ModeTransitionEvent {
+  eventKey: string
+  fromMode: string
+  toMode: string
+  occurredAt: string
+  elapsedMs: number
+  preservedAttemptSessionId?: string
+  reason?: string
 }
 
 const AUTHORITY_RANK: Readonly<Record<ExecutionAuthority, number>> = {
@@ -192,6 +203,7 @@ const dedupeStrings = (
 }
 
 export interface MergeableCodingSession {
+  mode?: string | null
   clientRevision?: number | null
   executionAuthority?: ExecutionAuthority | null
   outcomeAuthority?: ExecutionAuthority | null
@@ -218,6 +230,11 @@ export interface MergeableCodingSession {
   solvedIndependently?: boolean
   isFinal?: boolean
   outcomeLockedAt?: string | null
+  initialMode?: string | null
+  preservedAttemptSessionId?: string | null
+  modeContractAcknowledgedAt?: string | null
+  autocompleteEnabled?: boolean | null
+  modeTransitions?: ModeTransitionEvent[]
   firstSubmittedAttempt?: FrozenAttemptSnapshot | null
   firstRun?: FirstRunSnapshot | null
   firstPass?: FirstPassSnapshot | null
@@ -249,6 +266,7 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
   if (!existing) {
     const helpTimeline = dedupeByEventKeySorted([], incoming.helpTimeline, 200)
     const lifecycleEvents = dedupeByEventKeySorted([], incoming.lifecycleEvents, 200)
+    const modeTransitions = dedupeByEventKeySorted([], incoming.modeTransitions, 50)
     const processedEventKeys = dedupeStrings([], incoming.processedEventKeys, 500)
     const outcomeAuthority = pickStrongerAuthority(
       incoming.outcomeAuthority,
@@ -262,6 +280,7 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
         executionAuthority: outcomeAuthority,
         helpTimeline,
         lifecycleEvents,
+        modeTransitions,
         processedEventKeys,
         ...(isLocked && !incoming.outcomeLockedAt
           ? { outcomeLockedAt: incoming.endedAt ?? new Date().toISOString() }
@@ -287,6 +306,11 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
     existing.lifecycleEvents,
     incoming.lifecycleEvents,
     200,
+  )
+  const modeTransitions = dedupeByEventKeySorted(
+    existing.modeTransitions,
+    incoming.modeTransitions,
+    50,
   )
   const existingKeysSet = new Set(existing.processedEventKeys ?? [])
   const incomingKeys = incoming.processedEventKeys ?? []
@@ -402,6 +426,28 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
             : null,
       ...(qualifyingVerdict ? { qualifyingVerdict } : {}),
       ...(outcomeLockedAt ? { outcomeLockedAt } : {}),
+      ...(existing.initialMode ?? incoming.initialMode
+        ? { initialMode: existing.initialMode ?? incoming.initialMode }
+        : {}),
+      ...(existing.preservedAttemptSessionId ?? incoming.preservedAttemptSessionId
+        ? {
+            preservedAttemptSessionId:
+              existing.preservedAttemptSessionId ?? incoming.preservedAttemptSessionId,
+          }
+        : {}),
+      ...(existing.modeContractAcknowledgedAt ?? incoming.modeContractAcknowledgedAt
+        ? {
+            modeContractAcknowledgedAt:
+              existing.modeContractAcknowledgedAt ?? incoming.modeContractAcknowledgedAt,
+          }
+        : {}),
+      autocompleteEnabled:
+        typeof incoming.autocompleteEnabled === 'boolean'
+          ? incoming.autocompleteEnabled
+          : typeof existing.autocompleteEnabled === 'boolean'
+            ? existing.autocompleteEnabled
+            : null,
+      modeTransitions,
       ...(firstSubmittedAttempt ? { firstSubmittedAttempt } : {}),
       ...(firstRun ? { firstRun } : {}),
       ...(firstPass ? { firstPass } : {}),

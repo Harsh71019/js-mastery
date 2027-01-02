@@ -13,6 +13,10 @@ import {
   type HelpTimelineEvent,
   type SubmittedFileSnapshot,
 } from '../utils/attemptHistory'
+import {
+  buildSubmissionModeSummary,
+  type SubmissionModeSummary,
+} from '../utils/practiceModes'
 import type { ExecutionAuthority } from '../utils/independenceRule'
 import { attemptProgress, recordAcceptedSolveTiming, solveProgress } from './progressService'
 import { BadRequestError, ConflictError, NotFoundError } from '../middleware/AppError'
@@ -73,6 +77,11 @@ export interface CreateSubmissionInput {
   query?: string
   files?: SubmittedFileSnapshot[]
   outcomeAuthority?: ExecutionAuthority
+  practiceMode?: string
+  autocompleteEnabled?: boolean | null
+  pasteCount?: number
+  pasteCharsTotal?: number
+  declaredNoOutsideHelp?: boolean | null
   declaredExternalHelp?: DeclaredExternalHelp
   helpTimeline?: HelpTimelineEvent[]
   executionTimeMs?: number
@@ -143,27 +152,48 @@ const summarize = (
     errorType?: string | null
     solveDurationMs?: number | null
     isRecall?: boolean | null
+    practiceMode?: string | null
+    autocompleteEnabled?: boolean | null
+    pasteCount?: number | null
+    pasteCharsTotal?: number | null
+    declaredNoOutsideHelp?: boolean | null
+    declaredExternalHelp?: {
+      declared?: boolean | null
+      sources?: readonly string[]
+      declaredAt?: string | null
+    } | null
   },
   progress?: object,
   retentionComparison?: SolveRetentionSummary,
   evaluation?: SanitizedExecutionResult,
-) => ({
-  submissionId: submission.submissionId,
-  submittedAt: submission.submittedAt,
-  verdict: submission.verdict,
-  executionTimeMs: submission.executionTimeMs,
-  memoryUsageMb: submission.memoryUsageMb,
-  beatsRuntime: submission.beatsRuntime,
-  beatsMemory: submission.beatsMemory,
-  ...(typeof submission.solveDurationMs === 'number' ? { solveDurationMs: submission.solveDurationMs } : {}),
-  ...(submission.isRecall ? { isRecall: true } : {}),
-  ...(typeof submission.passedTests === 'number' ? { passedTests: submission.passedTests } : {}),
-  ...(typeof submission.totalTests === 'number' ? { totalTests: submission.totalTests } : {}),
-  ...(submission.errorType ? { errorType: submission.errorType } : {}),
-  ...(retentionComparison ? { retentionComparison } : {}),
-  ...(progress ? { progress } : {}),
-  ...(evaluation ? { evaluation } : {}),
-})
+) => {
+  const modeSummary: SubmissionModeSummary = buildSubmissionModeSummary({
+    mode: submission.practiceMode ?? (submission.isRecall ? 'independent' : 'practice'),
+    autocompleteEnabled: submission.autocompleteEnabled,
+    pasteCount: submission.pasteCount,
+    pasteCharsTotal: submission.pasteCharsTotal,
+    declaredNoOutsideHelp: submission.declaredNoOutsideHelp,
+    declaredExternalHelp: submission.declaredExternalHelp,
+  })
+  return {
+    submissionId: submission.submissionId,
+    submittedAt: submission.submittedAt,
+    verdict: submission.verdict,
+    executionTimeMs: submission.executionTimeMs,
+    memoryUsageMb: submission.memoryUsageMb,
+    beatsRuntime: submission.beatsRuntime,
+    beatsMemory: submission.beatsMemory,
+    ...(typeof submission.solveDurationMs === 'number' ? { solveDurationMs: submission.solveDurationMs } : {}),
+    ...(submission.isRecall ? { isRecall: true } : {}),
+    ...(typeof submission.passedTests === 'number' ? { passedTests: submission.passedTests } : {}),
+    ...(typeof submission.totalTests === 'number' ? { totalTests: submission.totalTests } : {}),
+    ...(submission.errorType ? { errorType: submission.errorType } : {}),
+    modeSummary,
+    ...(retentionComparison ? { retentionComparison } : {}),
+    ...(progress ? { progress } : {}),
+    ...(evaluation ? { evaluation } : {}),
+  }
+}
 
 type ResolvedSubmissionInput = Omit<CreateSubmissionInput, 'code'> & {
   code: string
@@ -279,6 +309,19 @@ const saveSubmission = async (
     ...(input.query ? { query: input.query } : {}),
     ...(input.files ? { files: input.files } : {}),
     outcomeAuthority,
+    ...(input.practiceMode ? { practiceMode: input.practiceMode } : {}),
+    ...(typeof input.autocompleteEnabled === 'boolean'
+      ? { autocompleteEnabled: input.autocompleteEnabled }
+      : {}),
+    ...(typeof input.pasteCount === 'number'
+      ? { pasteCount: Math.max(0, Math.round(input.pasteCount)) }
+      : {}),
+    ...(typeof input.pasteCharsTotal === 'number'
+      ? { pasteCharsTotal: Math.max(0, Math.round(input.pasteCharsTotal)) }
+      : {}),
+    ...(typeof input.declaredNoOutsideHelp === 'boolean'
+      ? { declaredNoOutsideHelp: input.declaredNoOutsideHelp }
+      : {}),
     ...(input.declaredExternalHelp ? { declaredExternalHelp: input.declaredExternalHelp } : {}),
     ...(input.helpTimeline ? { helpTimeline: input.helpTimeline } : {}),
     isFirstAttempt: classification.isFirstAttempt,

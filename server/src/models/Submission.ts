@@ -30,6 +30,14 @@ const SubmissionSchema = new Schema(
       enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
       default: 'unknown',
     },
+    practiceMode: {
+      type: String,
+      enum: ['learn', 'practice', 'independent', 'real_world', 'recall', 'drill', 'mock', 'oa'],
+    },
+    autocompleteEnabled: { type: Boolean, default: null },
+    pasteCount: { type: Number, default: 0 },
+    pasteCharsTotal: { type: Number, default: 0 },
+    declaredNoOutsideHelp: { type: Boolean, default: null },
     declaredExternalHelp: {
       declared: { type: Boolean, default: null },
       sources: { type: [String], default: [] },
@@ -53,6 +61,7 @@ const SubmissionSchema = new Schema(
               'docs',
               'ai_assistant',
               'external_help_declared',
+              'mode_switch_assisted',
             ],
             required: true,
           },

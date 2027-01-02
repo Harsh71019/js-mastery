@@ -50,6 +50,16 @@ export const upsertSession = (
       ? { declaredExternalHelp: data.declaredExternalHelp }
       : {}),
     ...(data.outcomeLockedAt !== undefined ? { outcomeLockedAt: data.outcomeLockedAt } : {}),
+    ...(data.initialMode !== undefined ? { initialMode: data.initialMode } : {}),
+    ...(data.preservedAttemptSessionId !== undefined
+      ? { preservedAttemptSessionId: data.preservedAttemptSessionId }
+      : {}),
+    ...(data.modeContractAcknowledgedAt !== undefined
+      ? { modeContractAcknowledgedAt: data.modeContractAcknowledgedAt }
+      : {}),
+    autocompleteEnabled:
+      typeof data.autocompleteEnabled === 'boolean' ? data.autocompleteEnabled : null,
+    modeTransitions: data.modeTransitions ?? [],
     bb02Revision: data.bb02Revision ?? 1,
     ...(data.firstSubmittedAttempt !== undefined
       ? { firstSubmittedAttempt: data.firstSubmittedAttempt }
