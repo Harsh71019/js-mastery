@@ -1,7 +1,7 @@
 import { OverlayDialog } from '@/components/ui/OverlayDialog'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen, X } from 'lucide-react'
+import { Search, Code2, HelpCircle, RefreshCw, BarChart2, Tag, CalendarDays, LineChart, LayoutDashboard, Bookmark, ListChecks, Activity, BookOpen, MessageSquareQuote, X } from 'lucide-react'
 import { useProblems } from '@/hooks/useProblems'
 
 interface CommandItem {
@@ -38,6 +38,7 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps): React.JSX.Elem
     { id: 'dash', label: 'Dashboard', icon: <LayoutDashboard size={14} />, path: '/' },
     { id: 'daily', label: 'Daily Challenge', icon: <CalendarDays size={14} />, path: '/daily' },
     { id: 'prob', label: 'Browse Problems', icon: <Code2 size={14} />, path: '/problems' },
+    { id: 'behavioral', label: 'Behavioral Story Vault', icon: <MessageSquareQuote size={14} />, path: '/behavioral' },
     { id: 'study-plans', label: 'Study Plans', icon: <ListChecks size={14} />, path: '/study-plans' },
     { id: 'lists', label: 'Study Lists & Bookmarks', icon: <Bookmark size={14} />, path: '/lists' },
     { id: 'quiz', label: 'Quiz', icon: <HelpCircle size={14} />, path: '/quiz' },

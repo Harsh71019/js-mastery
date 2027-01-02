@@ -28,6 +28,9 @@ const MockInterviewPage = lazy(() =>
 const CompanyPlaybooksPage = lazy(() =>
   import('@/pages/CompanyPlaybooksPage').then((m) => ({ default: m.CompanyPlaybooksPage })),
 )
+const BehavioralVaultPage = lazy(() =>
+  import('@/pages/BehavioralVaultPage').then((m) => ({ default: m.BehavioralVaultPage })),
+)
 
 const PageLoader = (): React.JSX.Element => (
   <div className="flex items-center justify-center min-h-[50vh] w-full">
@@ -87,6 +90,7 @@ const Trainer = (): React.JSX.Element => {
               <Route path="mock-interview/:sessionId" element={<MockInterviewPage />} />
               <Route path="companies" element={<CompanyPlaybooksPage />} />
               <Route path="companies/:slug" element={<CompanyPlaybooksPage />} />
+              <Route path="behavioral" element={<BehavioralVaultPage />} />
               <Route path="study-plans" element={<StudyPlansPage />} />
               <Route path="lists" element={<ListsPage />} />
               <Route path="category/:slug" element={<CategoryPage />} />
