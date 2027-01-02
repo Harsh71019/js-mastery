@@ -6,6 +6,12 @@ import { USER_ID, Verdict } from '../constants'
 import type { UpsertCodingSessionInput } from '../types/schemas/telemetrySchemas'
 import { runAbortable, throwIfAborted } from '../utils/requestContext'
 import {
+  INDEPENDENCE_RULE_VERSION,
+  evaluateIndependence,
+  isLegacyIndependenceSession,
+  type IndependenceAssessment,
+} from '../utils/independenceRule'
+import {
   buildNextFocusCoach,
   computeAbandonedQueue,
   computeCodeChurn,
@@ -36,6 +42,10 @@ export interface TelemetrySessionDoc {
   patternTag?: string | null
   problemType?: string | null
   mode?: string | null
+  executionAuthority?: string | null
+  declaredNoOutsideHelp?: boolean | null
+  qualifyingVerdict?: string | null
+  clientRevision?: number | null
   startedAt: string
   endedAt: string
   activeDurationMs: number
@@ -67,8 +77,13 @@ export interface TelemetrySessionDoc {
   firstHintAtMs?: number | null
   solutionPeekAtMs?: number | null
   openedSkeletonHint: boolean
+  openedSkeletonHintBeforeSolve?: boolean | null
   openedMentorCount: number
+  openedMentorBeforeSolve?: boolean | null
+  viewedThinkingBeforeSolve?: boolean | null
+  viewedSimulationBeforeSolve?: boolean | null
   openedNotes: boolean
+  openedNotesBeforeSolve?: boolean | null
   customTestCasesAdded: number
   tabSwitchCount: number
   runCount: number
@@ -84,6 +99,8 @@ export interface TelemetrySessionDoc {
   bestMemoryMb?: number | null
   solved: boolean
   solvedIndependently: boolean
+  independenceRuleVersion?: string | null
+  independenceAssessment?: IndependenceAssessment | null
   confidence?: string | null
   perceivedDifficulty?: string | null
   approach?: string | null
@@ -169,8 +186,58 @@ export const invalidateTelemetryDashboardCache = (userId?: string): void => {
 
 export const getTelemetryDashboardCacheSize = (): number => dashboardCache.size
 
-export const recordSession = async (sessionId: string, data: UpsertCodingSessionInput, userId = USER_ID) => {
-  const saved = await telemetryRepo.upsertSession(sessionId, data, userId)
+/**
+ * Pure helper deciding whether an incoming telemetry upsert should be accepted
+ * when guarding against delayed offline retries overwriting a newer revision.
+ */
+export const shouldApplySessionUpdate = (
+  existing: { clientRevision?: number | null } | null | undefined,
+  incoming: { clientRevision?: number | null },
+): boolean => {
+  if (!existing) return true
+  if (
+    typeof existing.clientRevision === 'number' &&
+    typeof incoming.clientRevision === 'number' &&
+    incoming.clientRevision < existing.clientRevision
+  ) {
+    return false
+  }
+  return true
+}
+
+export const recordSession = async (
+  sessionId: string,
+  data: UpsertCodingSessionInput,
+  userId = USER_ID,
+) => {
+  const assessment = evaluateIndependence({
+    mode: data.mode,
+    problemType: data.problemType,
+    solved: data.solved,
+    qualifyingVerdict: data.qualifyingVerdict,
+    verdicts: data.verdicts,
+    executionAuthority: data.executionAuthority,
+    declaredNoOutsideHelp: data.declaredNoOutsideHelp,
+    timeToFirstPassMs: data.timeToFirstPassMs,
+    firstHintAtMs: data.firstHintAtMs,
+    solutionPeekAtMs: data.solutionPeekAtMs,
+    viewedSolution: data.viewedSolution,
+    viewedSolutionBeforeSolve: data.viewedSolutionBeforeSolve,
+    openedSkeletonHint: data.openedSkeletonHint,
+    openedSkeletonHintBeforeSolve: data.openedSkeletonHintBeforeSolve,
+    openedMentorCount: data.openedMentorCount,
+    openedMentorBeforeSolve: data.openedMentorBeforeSolve,
+    viewedThinking: data.viewedThinking,
+    viewedThinkingBeforeSolve: data.viewedThinkingBeforeSolve,
+    viewedSimulation: data.viewedSimulation,
+    viewedSimulationBeforeSolve: data.viewedSimulationBeforeSolve,
+    openedNotes: data.openedNotes,
+    openedNotesBeforeSolve: data.openedNotesBeforeSolve,
+    pasteCount: data.pasteCount,
+    pasteCharsTotal: data.pasteCharsTotal,
+  })
+
+  const saved = await telemetryRepo.upsertSession(sessionId, data, userId, assessment)
   invalidateTelemetryDashboardCache(userId)
   return saved
 }
@@ -230,6 +297,30 @@ export const buildTelemetryDashboard = (
     (s) => !s.solvedIndependently && !s.viewedSolutionBeforeSolve && (s.openedSkeletonHint || s.viewedThinking || s.viewedSimulation || s.openedMentorCount > 0),
   ).length
   const solutionPeekedSolves = solvedSessions.filter((s) => s.viewedSolutionBeforeSolve).length
+
+  // Honest v1 independence breakdown — legacy rows are strictly isolated under legacyHistorical.
+  const honestIndependence = {
+    independent: 0,
+    assisted: 0,
+    ineligibleMode: 0,
+    unverified: 0,
+    unknown: 0,
+    notPassed: 0,
+    legacyHistorical: 0,
+  }
+  for (const s of sessions) {
+    if (isLegacyIndependenceSession(s)) {
+      honestIndependence.legacyHistorical++
+      continue
+    }
+    const status = s.independenceAssessment?.status
+    if (status === 'independent') honestIndependence.independent++
+    else if (status === 'assisted') honestIndependence.assisted++
+    else if (status === 'ineligible_mode') honestIndependence.ineligibleMode++
+    else if (status === 'unverified') honestIndependence.unverified++
+    else if (status === 'not_passed') honestIndependence.notPassed++
+    else honestIndependence.unknown++
+  }
 
   const solveTimesMs = solvedSessions
     .map((s) => s.timeToFirstPassMs ?? s.activeDurationMs)
@@ -589,10 +680,12 @@ export const buildTelemetryDashboard = (
     complexity: complexityStats,
     followUps: followUpStats,
     independence: {
+      ruleVersion: INDEPENDENCE_RULE_VERSION,
       totalSolvedSessions: solvedSessions.length,
       independent: independentSolves,
       hintAssisted: hintAssistedSolves,
       solutionPeeked: solutionPeekedSolves,
+      honest: honestIndependence,
     },
     errorDna,
     patternBreakdown,
@@ -636,6 +729,14 @@ export const buildTelemetryDashboard = (
       openedSkeletonHint: s.openedSkeletonHint,
       solved: s.solved,
       solvedIndependently: s.solvedIndependently,
+      isLegacyIndependence: isLegacyIndependenceSession(s),
+      independenceRuleVersion: s.independenceAssessment?.ruleVersion ?? null,
+      independenceStatus: isLegacyIndependenceSession(s)
+        ? 'legacy_historical'
+        : s.independenceAssessment?.status ?? 'unknown',
+      executionAuthority: s.executionAuthority ?? 'unknown',
+      declaredNoOutsideHelp:
+        typeof s.declaredNoOutsideHelp === 'boolean' ? s.declaredNoOutsideHelp : null,
       bestRuntimeMs: s.bestRuntimeMs ?? null,
       confidence: s.confidence ?? null,
       followUpAttempts: s.followUpAttempts ?? 0,

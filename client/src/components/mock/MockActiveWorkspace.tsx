@@ -33,6 +33,7 @@ import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { Modal } from '@/components/ui/Modal'
 import { runTests, type ExecutionResult, type TestResult, type Verdict } from '@/runner/executor'
 import { extractErrorType } from '@/hooks/useCodingTelemetry'
+import { enqueueTelemetryRetry } from '@/utils/telemetryQueue'
 import { fetchWithRetry } from '@/utils/apiClient'
 import { checkpointMockSessionApi, submitMockSessionApi } from '@/hooks/useMockSessions'
 import type { TestCase } from '@/types/problem'
@@ -147,6 +148,7 @@ export const MockActiveWorkspace = ({
   const [states, setStates] = useState<Record<string, ProblemRuntimeState>>(initialStates)
   const statesRef = useRef(states)
   statesRef.current = states
+  const pasteCharsByProblemRef = useRef<Map<string, number>>(new Map())
 
   const activeProblem = problems[activeIdx]
   const activeProblemId = activeProblem?.id ?? ''
@@ -255,7 +257,13 @@ export const MockActiveWorkspace = ({
       const now = Date.now()
       const firstKeystrokeMs =
         cur.telemetry.firstKeystrokeMs ?? Math.max(100, now - cur.startedAtMs)
-      const isPaste = delta > 20
+      const isPaste = delta >= 20
+      if (isPaste) {
+        pasteCharsByProblemRef.current.set(
+          activeProblemId,
+          (pasteCharsByProblemRef.current.get(activeProblemId) ?? 0) + delta,
+        )
+      }
       return {
         ...prev,
         [activeProblemId]: {
@@ -523,69 +531,85 @@ export const MockActiveWorkspace = ({
                     ? 'Runtime Error'
                     : 'Wrong Answer'
 
+          const telemetryUrl = `/api/telemetry/sessions/${encodeURIComponent(st.codingSessionId)}`
+          const telemetryBody = JSON.stringify({
+            problemId: problem.id,
+            problemTitle: problem.title,
+            category: problem.category,
+            difficulty: problem.difficulty,
+            mode: isOA ? 'oa' : 'mock',
+            executionAuthority: allowClientFallback ? 'client_sandbox' : 'server_verified',
+            // Mock workspace does not yet prompt for outside-help declaration: unknown stays unknown.
+            declaredNoOutsideHelp: null,
+            qualifyingVerdict: uiVerdictLabel,
+            clientRevision: 1,
+            startedAt: session.startedAt,
+            endedAt: endedIso,
+            activeDurationMs: finalTelemetry.activeDurationMs,
+            totalDurationMs: Math.max(
+              finalTelemetry.activeDurationMs,
+              Date.now() - new Date(session.startedAt).getTime(),
+            ),
+            ...(finalTelemetry.firstKeystrokeMs !== null
+              ? { firstKeystrokeMs: finalTelemetry.firstKeystrokeMs }
+              : {}),
+            ...(finalTelemetry.timeToFirstRunMs !== null
+              ? { timeToFirstRunMs: finalTelemetry.timeToFirstRunMs }
+              : {}),
+            ...(finalTelemetry.timeToFirstPassMs !== null
+              ? { timeToFirstPassMs: finalTelemetry.timeToFirstPassMs }
+              : {}),
+            keystrokeCount: finalTelemetry.keystrokeCount,
+            pasteCount: finalTelemetry.pasteCount,
+            pasteCharsTotal: pasteCharsByProblemRef.current.get(problem.id) ?? 0,
+            resetCount: 0,
+            formatCount: 0,
+            copyCount: 0,
+            finalCodeLines: lines,
+            finalCodeChars: st.code.length,
+            peakCodeChars: st.code.length,
+            viewedThinking: false,
+            viewedThinkingBeforeSolve: false,
+            thinkingTimeMs: 0,
+            viewedSimulation: false,
+            viewedSimulationBeforeSolve: false,
+            simulationTimeMs: 0,
+            viewedSolution: false,
+            solutionTimeMs: 0,
+            viewedSolutionBeforeSolve: false,
+            openedSkeletonHint: false,
+            openedSkeletonHintBeforeSolve: false,
+            openedMentorCount: 0,
+            openedMentorBeforeSolve: false,
+            openedNotes: false,
+            openedNotesBeforeSolve: false,
+            customTestCasesAdded: finalTelemetry.customTestCasesAdded,
+            tabSwitchCount: finalTelemetry.tabSwitchCount,
+            runCount: finalTelemetry.runCount,
+            submitCount: 1,
+            runsPassedCount: finalTelemetry.runsPassedCount + (solved ? 1 : 0),
+            runsFailedCount: finalTelemetry.runsFailedCount + (solved ? 0 : 1),
+            verdicts: [uiVerdictLabel],
+            errorTypes: finalTelemetry.errorTypes,
+            bestRuntimeMs: gradedEntry?.result.executionTimeMs ?? 0,
+            bestMemoryMb: 0,
+            solved,
+            // Historical compatibility field only; v1 independenceAssessment stays unknown without declaration.
+            solvedIndependently: false,
+            isFinal: true,
+          })
+
           void fetchWithRetry(
-            `/api/telemetry/sessions/${encodeURIComponent(st.codingSessionId)}`,
+            telemetryUrl,
             {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                problemId: problem.id,
-                problemTitle: problem.title,
-                category: problem.category,
-                difficulty: problem.difficulty,
-                mode: 'practice',
-                startedAt: session.startedAt,
-                endedAt: endedIso,
-                activeDurationMs: finalTelemetry.activeDurationMs,
-                totalDurationMs: Math.max(
-                  finalTelemetry.activeDurationMs,
-                  Date.now() - new Date(session.startedAt).getTime(),
-                ),
-                ...(finalTelemetry.firstKeystrokeMs !== null
-                  ? { firstKeystrokeMs: finalTelemetry.firstKeystrokeMs }
-                  : {}),
-                ...(finalTelemetry.timeToFirstRunMs !== null
-                  ? { timeToFirstRunMs: finalTelemetry.timeToFirstRunMs }
-                  : {}),
-                ...(finalTelemetry.timeToFirstPassMs !== null
-                  ? { timeToFirstPassMs: finalTelemetry.timeToFirstPassMs }
-                  : {}),
-                keystrokeCount: finalTelemetry.keystrokeCount,
-                pasteCount: finalTelemetry.pasteCount,
-                pasteCharsTotal: 0,
-                resetCount: 0,
-                formatCount: 0,
-                copyCount: 0,
-                finalCodeLines: lines,
-                finalCodeChars: st.code.length,
-                peakCodeChars: st.code.length,
-                viewedThinking: false,
-                thinkingTimeMs: 0,
-                viewedSimulation: false,
-                simulationTimeMs: 0,
-                viewedSolution: false,
-                solutionTimeMs: 0,
-                viewedSolutionBeforeSolve: false,
-                openedSkeletonHint: false,
-                openedMentorCount: 0,
-                openedNotes: false,
-                customTestCasesAdded: finalTelemetry.customTestCasesAdded,
-                tabSwitchCount: finalTelemetry.tabSwitchCount,
-                runCount: finalTelemetry.runCount,
-                submitCount: 1,
-                runsPassedCount: finalTelemetry.runsPassedCount + (solved ? 1 : 0),
-                runsFailedCount: finalTelemetry.runsFailedCount + (solved ? 0 : 1),
-                verdicts: [uiVerdictLabel],
-                errorTypes: finalTelemetry.errorTypes,
-                bestRuntimeMs: gradedEntry?.result.executionTimeMs ?? 0,
-                bestMemoryMb: 0,
-                solved,
-                solvedIndependently: solved,
-                isFinal: true,
-              }),
+              body: telemetryBody,
             },
             { retries: 1 },
-          ).catch(() => {})
+          ).catch(() => {
+            enqueueTelemetryRetry(st.codingSessionId, telemetryUrl, telemetryBody, 1)
+          })
         }
 
         onCompleted(graded)
@@ -594,7 +618,7 @@ export const MockActiveWorkspace = ({
         setIsSubmitting(false)
       }
     },
-    [isSubmitting, onCompleted, problems, session.sessionId, session.startedAt],
+    [isOA, isSubmitting, onCompleted, problems, session.sessionId, session.startedAt],
   )
 
   // Auto-submit when clock hits 00:00

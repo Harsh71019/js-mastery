@@ -29,6 +29,7 @@ import {
   Lock,
   Layers,
   ArrowRight,
+  Bot,
   Bug,
   GitCompare,
   Settings,
@@ -64,6 +65,7 @@ import { StressTestPanel } from '@/components/editor/StressTestPanel'
 import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
+import { SocraticAIPanel } from '@/components/problems/SocraticAIPanel'
 import { JsMentorModal } from '@/components/editor/JsMentorModal'
 import { useProblemNote } from '@/hooks/useProblemNote'
 import { Button } from '@/components/ui/Button'
@@ -248,7 +250,7 @@ export const CodingProblemView = ({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const mentorFeaturesEnabled = useEditorSettingsStore((s) => s.mentorFeatures)
   const [focusRequested, setIsFocusMode] = useState(false)
-  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'thinking' | 'simulation' | 'solution' | 'articles' | 'submissions' | 'notes'>('description')
+  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'thinking' | 'simulation' | 'solution' | 'articles' | 'submissions' | 'notes' | 'ai'>('description')
   const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null)
   const [isRecallSuccess, setIsRecallSuccess] = useState(false)
   const [isGaveUp, setIsGaveUp] = useState(false)
@@ -1020,6 +1022,7 @@ export const CodingProblemView = ({
     ...(!isRecallMode ? [{ id: 'solution', label: 'Solution', icon: <Code2 size={13} /> }] : []),
     ...(!isRecallMode ? [{ id: 'submissions', label: 'Submissions', icon: <History size={13} /> }] : []),
     ...(!isRecallMode ? [{ id: 'notes', label: 'Notes', icon: <StickyNote size={13} />, hasIndicator: hasNote }] : []),
+    ...(!isRecallMode ? [{ id: 'ai', label: 'AI Coach', icon: <Bot size={13} /> }] : []),
     ...(relatedArticles.length > 0 ? [{ id: 'articles', label: 'Articles', icon: <BookOpen size={13} />, count: relatedArticles.length }] : []),
   ]
 
@@ -1447,6 +1450,25 @@ export const CodingProblemView = ({
                   <NotesPanel
                     problemId={problem.id}
                     problemTitle={problem.title}
+                  />
+                </div>
+              )}
+
+              {activeLeftTab === 'ai' && !isRecallMode && (
+                <div className="flex flex-col gap-4 flex-1 min-h-0">
+                  <SocraticAIPanel
+                    problemId={problem.id}
+                    problemTitle={problem.title}
+                    problemDescription={problem.description}
+                    patternTag={problem.patternTag}
+                    difficulty={problem.difficulty}
+                    optimalTimeComplexity={problem.optimalTimeComplexity}
+                    optimalSpaceComplexity={problem.optimalSpaceComplexity}
+                    code={code}
+                    isAccepted={isAccepted}
+                    isSolved={isSolved}
+                    executionTimeMs={executionTimeMs}
+                    memoryUsageMb={memoryUsageMb}
                   />
                 </div>
               )}

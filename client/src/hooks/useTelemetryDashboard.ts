@@ -84,10 +84,20 @@ export interface TelemetryDashboardData {
     readonly completionRate: number
   }
   readonly independence: {
+    readonly ruleVersion?: string
     readonly totalSolvedSessions: number
     readonly independent: number
     readonly hintAssisted: number
     readonly solutionPeeked: number
+    readonly honest?: {
+      readonly independent: number
+      readonly assisted: number
+      readonly ineligibleMode: number
+      readonly unverified: number
+      readonly unknown: number
+      readonly notPassed: number
+      readonly legacyHistorical: number
+    }
   }
   readonly errorDna: readonly { readonly type: string; readonly count: number }[]
   readonly patternBreakdown: readonly {
@@ -313,6 +323,11 @@ export interface TelemetryDashboardData {
     readonly openedSkeletonHint: boolean
     readonly solved: boolean
     readonly solvedIndependently: boolean
+    readonly isLegacyIndependence?: boolean
+    readonly independenceRuleVersion?: string | null
+    readonly independenceStatus?: string
+    readonly executionAuthority?: string
+    readonly declaredNoOutsideHelp?: boolean | null
     readonly bestRuntimeMs: number | null
     readonly confidence: string | null
     readonly followUpAttempts?: number

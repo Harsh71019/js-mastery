@@ -26,6 +26,7 @@ import telemetryRouter from './routes/telemetry'
 import mockSessionsRouter from './routes/mockSessions'
 import targetStudyPlansRouter from './routes/targetStudyPlans'
 import behavioralStoriesRouter from './routes/behavioralStories'
+import aiRouter from './routes/ai'
 
 export const app = express()
 app.set('trust proxy', env.TRUST_PROXY_HOPS)
@@ -133,6 +134,7 @@ app.use('/api/telemetry', telemetryRouter)
 app.use('/api/mock-sessions', mockSessionsRouter)
 app.use('/api/study-plans/custom', targetStudyPlansRouter)
 app.use('/api/behavioral-stories', behavioralStoriesRouter)
+app.use('/api/ai', aiRouter)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' })
