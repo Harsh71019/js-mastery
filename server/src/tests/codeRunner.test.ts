@@ -469,9 +469,16 @@ describe('Server-Verified Problem, Submission, and Mock OA Flows', () => {
       return Array.isArray(docs) ? [doc] : doc
     }) as unknown as typeof Submission.create)
     const countSubMock = t.mock.method(Submission, 'countDocuments', (async () => 0) as unknown as typeof Submission.countDocuments)
-    const findSubMock = t.mock.method(Submission, 'find', () => ({
-      select: () => ({ sort: () => ({ lean: async () => [] }) }),
-    }) as unknown as ReturnType<typeof Submission.find>)
+    const findSubMock = t.mock.method(Submission, 'find', () => {
+      const chain = {
+        select: () => chain,
+        sort: () => chain,
+        limit: () => chain,
+        maxTimeMS: () => chain,
+        lean: async () => [],
+      }
+      return chain as unknown as ReturnType<typeof Submission.find>
+    })
     const findProgressMock = t.mock.method(Progress, 'findOne', () => ({
       lean: async () => null,
     }) as unknown as ReturnType<typeof Progress.findOne>)

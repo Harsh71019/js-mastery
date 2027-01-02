@@ -85,14 +85,33 @@ export const summarizeRecentAttempts = (since: string, userId = USER_ID) =>
     ]),
   )
 
+import type {
+  DeclaredExternalHelp,
+  HelpTimelineEvent,
+  SubmittedFileSnapshot,
+} from '../utils/attemptHistory'
+import type { ExecutionAuthority } from '../utils/independenceRule'
+
 export interface SubmissionData {
   archive?: boolean
   requestHash?: string
   problemId: string
   submissionId: string
+  eventKey?: string
+  variantId?: string
+  attemptNumber?: number
   sessionId?: string
   verdict: string
   code: string
+  query?: string
+  files?: SubmittedFileSnapshot[]
+  outcomeAuthority?: ExecutionAuthority
+  declaredExternalHelp?: DeclaredExternalHelp
+  helpTimeline?: HelpTimelineEvent[]
+  isFirstAttempt?: boolean
+  isFirstPass?: boolean
+  isAssistedCompletion?: boolean
+  isIndependentRetry?: boolean
   executionTimeMs?: number
   cpuTimeMs?: number
   memoryBytes?: number
@@ -179,6 +198,31 @@ export const findAllByUserForTelemetry = (limit = 1000, signal?: AbortSignal, us
 export const findBySubmissionId = (submissionId: string, session?: ClientSession, userId = USER_ID) =>
   withMaxTime(
     Submission.findOne({ userId, submissionId }, null, { session }).select('+requestHash'),
+  ).lean()
+
+export const findByEventKey = (eventKey: string, session?: ClientSession, userId = USER_ID) =>
+  withMaxTime(
+    Submission.findOne({ userId, eventKey }, null, { session }).select('+requestHash'),
+  ).lean()
+
+export const findByProblemAndVariant = (
+  problemId: string,
+  variantId?: string,
+  userId = USER_ID,
+  session?: ClientSession,
+) =>
+  withMaxTime(
+    Submission.find(
+      {
+        userId,
+        problemId,
+        ...(variantId ? { variantId } : {}),
+      },
+      { _id: 0, code: 0, query: 0, files: 0, __v: 0 },
+      { session },
+    )
+      .sort({ submittedAt: 1, _id: 1 })
+      .limit(200),
   ).lean()
 
 export const findByProblem = (problemId: string, userId = USER_ID) =>

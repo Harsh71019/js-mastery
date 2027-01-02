@@ -65,18 +65,49 @@ export interface CodingTelemetryState {
   ) => void
   readonly getSnapshotForSubmission: () => {
     sessionId: string
+    variantId: string
     solveDurationMs: number
     usedHint: boolean
     viewedSolution: boolean
     usedMentor: boolean
+    outcomeAuthority: 'server_verified' | 'client_sandbox' | 'mock_session' | 'self_reported' | 'unknown'
+    declaredExternalHelp: { declared: boolean | null; sources: string[]; declaredAt?: string }
+    helpTimeline: Array<{
+      eventKey: string
+      type:
+        | 'hint'
+        | 'skeleton_hint'
+        | 'thinking_tab'
+        | 'simulation_tab'
+        | 'notes'
+        | 'solution_peek'
+        | 'mentor'
+        | 'docs'
+        | 'ai_assistant'
+        | 'external_help_declared'
+      helpLevel: 'none' | 'docs' | 'hint' | 'solution' | 'ai' | 'unknown'
+      occurredAt: string
+      elapsedMs: number
+      beforeFirstPass: boolean
+      detail?: string
+    }>
   }
   readonly flush: (isFinal?: boolean) => void
+}
+
+type HelpEventEntry = ReturnType<CodingTelemetryState['getSnapshotForSubmission']>['helpTimeline'][number]
+type LifecycleEventEntry = {
+  eventKey: string
+  type: 'pause' | 'resume' | 'tab_hidden' | 'tab_visible' | 'tab_close'
+  occurredAt: string
+  activeMsSnapshot: number
 }
 
 export const useCodingTelemetry = (
   problem: Problem,
   mode: 'practice' | 'recall',
   initialCode: string,
+  variantId = 'primary',
 ): CodingTelemetryState => {
   const sessionIdRef = useRef<string>(createTelemetryUuid())
   const startedAtMsRef = useRef<number>(Date.now())
@@ -136,8 +167,51 @@ export const useCodingTelemetry = (
       | 'self_reported'
       | 'unknown',
     declaredNoOutsideHelp: null as boolean | null,
+    declaredExternalHelp: { declared: null as boolean | null, sources: [] as string[] } as {
+      declared: boolean | null
+      sources: string[]
+      declaredAt?: string
+    },
     qualifyingVerdict: null as string | null,
     clientRevision: 0,
+    firstRun: null as null | {
+      eventKey: string
+      recordedAt: string
+      elapsedMs: number
+      verdict: string
+      passedTests?: number
+      totalTests?: number
+      outcomeAuthority:
+        | 'server_verified'
+        | 'client_sandbox'
+        | 'mock_session'
+        | 'self_reported'
+        | 'unknown'
+    },
+    firstPass: null as null | {
+      eventKey: string
+      recordedAt: string
+      elapsedMs: number
+      outcomeAuthority:
+        | 'server_verified'
+        | 'client_sandbox'
+        | 'mock_session'
+        | 'self_reported'
+        | 'unknown'
+      wasAssisted: boolean
+      helpLevelAtPass: 'none' | 'docs' | 'hint' | 'solution' | 'ai' | 'unknown'
+      independenceStatusAtPass:
+        | 'independent'
+        | 'assisted'
+        | 'ineligible_mode'
+        | 'unverified'
+        | 'not_passed'
+        | 'unknown'
+    },
+    helpTimeline: [] as HelpEventEntry[],
+    lifecycleEvents: [] as LifecycleEventEntry[],
+    processedEventKeys: [] as string[],
+    eventSeq: 0,
     customTestCasesAdded: 0,
     tabSwitchCount: 0,
     runCount: 0,
@@ -181,6 +255,49 @@ export const useCodingTelemetry = (
     else if (tab === 'solution') metricsRef.current.solutionTimeMs += elapsed
   }, [])
 
+  const pushHelpEvent = useCallback(
+    (
+      type: HelpEventEntry['type'],
+      helpLevel: HelpEventEntry['helpLevel'],
+      detail?: string,
+    ) => {
+      const m = metricsRef.current
+      const now = Date.now()
+      const elapsedMs = Math.max(0, now - startedAtMsRef.current)
+      const seq = ++m.eventSeq
+      const eventKey = `${sessionIdRef.current}:help:${type}:${seq}`
+      if (!m.processedEventKeys.includes(eventKey)) {
+        m.processedEventKeys.push(eventKey)
+      }
+      m.helpTimeline.push({
+        eventKey,
+        type,
+        helpLevel,
+        occurredAt: new Date(now).toISOString(),
+        elapsedMs,
+        beforeFirstPass: m.firstPass === null && !m.solved,
+        ...(detail ? { detail } : {}),
+      })
+    },
+    [],
+  )
+
+  const pushLifecycleEvent = useCallback((type: LifecycleEventEntry['type']) => {
+    const m = metricsRef.current
+    const now = Date.now()
+    const seq = ++m.eventSeq
+    const eventKey = `${sessionIdRef.current}:life:${type}:${seq}`
+    if (!m.processedEventKeys.includes(eventKey)) {
+      m.processedEventKeys.push(eventKey)
+    }
+    m.lifecycleEvents.push({
+      eventKey,
+      type,
+      occurredAt: new Date(now).toISOString(),
+      activeMsSnapshot: activeDurationMsRef.current,
+    })
+  }, [])
+
   const buildPayload = useCallback(
     (isFinal: boolean) => {
       accumulateCurrentTabTime()
@@ -195,10 +312,18 @@ export const useCodingTelemetry = (
         patternTag: p.patternTag,
         problemType: p.type === 'debug' ? 'debug' : 'coding',
         mode,
+        variantId,
         executionAuthority: m.executionAuthority,
+        outcomeAuthority: m.executionAuthority,
         declaredNoOutsideHelp: m.declaredNoOutsideHelp,
+        declaredExternalHelp: m.declaredExternalHelp,
         qualifyingVerdict: m.qualifyingVerdict,
         clientRevision: ++m.clientRevision,
+        ...(m.firstRun ? { firstRun: m.firstRun } : {}),
+        ...(m.firstPass ? { firstPass: m.firstPass } : {}),
+        helpTimeline: m.helpTimeline.slice(-200),
+        lifecycleEvents: m.lifecycleEvents.slice(-200),
+        processedEventKeys: m.processedEventKeys.slice(-500),
         startedAt: startedAtIsoRef.current,
         endedAt: new Date(now).toISOString(),
         activeDurationMs: activeDurationMsRef.current,
@@ -267,7 +392,7 @@ export const useCodingTelemetry = (
         followUpSolved: m.followUpSolved,
       }
     },
-    [accumulateCurrentTabTime, mode],
+    [accumulateCurrentTabTime, mode, variantId],
   )
 
   const flush = useCallback(
@@ -333,16 +458,21 @@ export const useCodingTelemetry = (
     const onVisibilityChange = () => {
       if (document.hidden) {
         metricsRef.current.tabSwitchCount += 1
+        pushLifecycleEvent('tab_hidden')
+        pushLifecycleEvent('pause')
         dirtyRef.current = true
         flush(false)
       } else {
         touchActivity()
         lastCodeActivityMsRef.current = Date.now()
         tabEnteredAtRef.current = Date.now()
+        pushLifecycleEvent('tab_visible')
+        pushLifecycleEvent('resume')
       }
     }
 
     const onPageHide = () => {
+      pushLifecycleEvent('tab_close')
       flush(true)
     }
 
@@ -385,7 +515,7 @@ export const useCodingTelemetry = (
       window.removeEventListener('online', onOnline)
       flush(true)
     }
-  }, [flush])
+  }, [flush, pushLifecycleEvent])
 
   const resetAttemptTimer = useCallback(() => {
     attemptActiveMsRef.current = 0
@@ -449,22 +579,26 @@ export const useCodingTelemetry = (
       const elapsed = Math.max(0, now - startedAtMsRef.current)
       if (tab === 'thinking') {
         m.viewedThinking = true
+        pushHelpEvent('thinking_tab', 'hint')
         if (!m.solved) {
           m.viewedThinkingBeforeSolve = true
           if (m.firstHintAtMs === null) m.firstHintAtMs = elapsed
         }
       } else if (tab === 'simulation') {
         m.viewedSimulation = true
+        pushHelpEvent('simulation_tab', 'hint')
         if (!m.solved) {
           m.viewedSimulationBeforeSolve = true
         }
       } else if (tab === 'notes') {
         m.openedNotes = true
+        pushHelpEvent('notes', 'docs')
         if (!m.solved) {
           m.openedNotesBeforeSolve = true
         }
       } else if (tab === 'solution') {
         m.viewedSolution = true
+        pushHelpEvent('solution_peek', 'solution')
         if (!m.solved) {
           m.viewedSolutionBeforeSolve = true
           if (m.solutionPeekAtMs === null) m.solutionPeekAtMs = elapsed
@@ -472,7 +606,7 @@ export const useCodingTelemetry = (
       }
       dirtyRef.current = true
     },
-    [accumulateCurrentTabTime],
+    [accumulateCurrentTabTime, pushHelpEvent],
   )
 
   const recordSkeletonHint = useCallback(() => {
@@ -480,6 +614,7 @@ export const useCodingTelemetry = (
     lastActivityMsRef.current = now
     const m = metricsRef.current
     m.openedSkeletonHint = true
+    pushHelpEvent('skeleton_hint', 'hint')
     if (!m.solved) {
       m.openedSkeletonHintBeforeSolve = true
       if (m.firstHintAtMs === null) {
@@ -487,13 +622,14 @@ export const useCodingTelemetry = (
       }
     }
     dirtyRef.current = true
-  }, [])
+  }, [pushHelpEvent])
 
   const recordMentorOpen = useCallback(() => {
     const now = Date.now()
     lastActivityMsRef.current = now
     const m = metricsRef.current
     m.openedMentorCount += 1
+    pushHelpEvent('mentor', 'ai')
     if (!m.solved) {
       m.openedMentorBeforeSolve = true
       if (m.firstHintAtMs === null) {
@@ -501,7 +637,7 @@ export const useCodingTelemetry = (
       }
     }
     dirtyRef.current = true
-  }, [])
+  }, [pushHelpEvent])
 
   const recordReset = useCallback(() => {
     lastActivityMsRef.current = Date.now()
@@ -553,8 +689,24 @@ export const useCodingTelemetry = (
 
       // Track run-to-run pass curve (% of tests passed)
       const totalTests = execution.results.length
-      if (totalTests > 0) {
-        const passedTests = execution.results.filter((r) => r.passed).length
+      const passedTests = totalTests > 0 ? execution.results.filter((r) => r.passed).length : undefined
+      if (m.firstRun === null) {
+        const seq = ++m.eventSeq
+        const firstRunKey = `${sessionIdRef.current}:first-run:${seq}`
+        if (!m.processedEventKeys.includes(firstRunKey)) {
+          m.processedEventKeys.push(firstRunKey)
+        }
+        m.firstRun = {
+          eventKey: firstRunKey,
+          recordedAt: new Date().toISOString(),
+          elapsedMs: elapsed,
+          verdict: execution.verdict,
+          ...(typeof passedTests === 'number' ? { passedTests } : {}),
+          ...(totalTests > 0 ? { totalTests } : {}),
+          outcomeAuthority: m.executionAuthority,
+        }
+      }
+      if (totalTests > 0 && passedTests !== undefined) {
         m.runPassCurve.push(Math.round((passedTests / totalTests) * 100))
       } else {
         m.runPassCurve.push(execution.verdict === 'Accepted' ? 100 : 0)
@@ -587,6 +739,49 @@ export const useCodingTelemetry = (
           m.jsIdioms = extractJsIdioms(code)
           attemptPausedAfterAcceptRef.current = true
           if (m.timeToFirstPassMs === null) m.timeToFirstPassMs = elapsed
+          if (m.firstPass === null) {
+            const seq = ++m.eventSeq
+            const firstPassKey = `${sessionIdRef.current}:first-pass:${seq}`
+            if (!m.processedEventKeys.includes(firstPassKey)) {
+              m.processedEventKeys.push(firstPassKey)
+            }
+            const wasAssisted =
+              m.viewedSolutionBeforeSolve ||
+              m.openedSkeletonHintBeforeSolve ||
+              m.openedMentorBeforeSolve ||
+              m.viewedThinkingBeforeSolve ||
+              m.viewedSimulationBeforeSolve ||
+              m.openedNotesBeforeSolve ||
+              m.declaredExternalHelp.declared === true
+            const helpLevelAtPass: HelpEventEntry['helpLevel'] = m.viewedSolutionBeforeSolve
+              ? 'solution'
+              : m.openedMentorBeforeSolve
+                ? 'ai'
+                : m.openedSkeletonHintBeforeSolve || m.viewedThinkingBeforeSolve
+                  ? 'hint'
+                  : m.openedNotesBeforeSolve
+                    ? 'docs'
+                    : m.declaredExternalHelp.declared === true
+                      ? 'solution'
+                      : m.declaredExternalHelp.declared === null
+                        ? 'unknown'
+                        : 'none'
+            m.firstPass = {
+              eventKey: firstPassKey,
+              recordedAt: new Date().toISOString(),
+              elapsedMs: elapsed,
+              outcomeAuthority: m.executionAuthority,
+              wasAssisted,
+              helpLevelAtPass,
+              independenceStatusAtPass: wasAssisted
+                ? 'assisted'
+                : m.executionAuthority === 'unknown'
+                  ? 'unknown'
+                  : m.executionAuthority === 'self_reported'
+                    ? 'unverified'
+                    : 'independent',
+            }
+          }
           if (!m.solved) {
             m.solved = true
             m.qualifyingVerdict = execution.verdict
@@ -648,7 +843,7 @@ export const useCodingTelemetry = (
     metricsRef.current.followUpUnlocked = true
     dirtyRef.current = true
     flush(false)
-  }, [flush])
+  }, [flush, pushLifecycleEvent])
 
   const recordFollowUpExecution = useCallback(
     (passed: boolean) => {
@@ -668,11 +863,18 @@ export const useCodingTelemetry = (
 
   const recordOutsideHelpDeclaration = useCallback(
     (noOutsideHelp: boolean) => {
-      metricsRef.current.declaredNoOutsideHelp = noOutsideHelp
+      const m = metricsRef.current
+      m.declaredNoOutsideHelp = noOutsideHelp
+      m.declaredExternalHelp = {
+        declared: !noOutsideHelp,
+        sources: noOutsideHelp ? [] : ['external'],
+        declaredAt: new Date().toISOString(),
+      }
+      pushHelpEvent('external_help_declared', noOutsideHelp ? 'none' : 'solution')
       dirtyRef.current = true
       flush(false)
     },
-    [flush],
+    [flush, pushHelpEvent],
   )
 
   const recordExecutionAuthority = useCallback(
@@ -698,12 +900,16 @@ export const useCodingTelemetry = (
         : Math.max(0, Date.now() - attemptStartedAtMsRef.current)
     return {
       sessionId: sessionIdRef.current,
+      variantId,
       solveDurationMs: attemptElapsed,
       usedHint: m.openedSkeletonHint || m.viewedThinking,
       viewedSolution: m.viewedSolutionBeforeSolve || m.viewedSolution,
       usedMentor: m.openedMentorCount > 0,
+      outcomeAuthority: m.executionAuthority,
+      declaredExternalHelp: m.declaredExternalHelp,
+      helpTimeline: m.helpTimeline.slice(-200),
     }
-  }, [])
+  }, [variantId])
 
   return {
     sessionId: sessionIdRef.current,

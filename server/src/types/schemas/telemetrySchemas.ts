@@ -1,7 +1,88 @@
 import { z } from 'zod'
+import { BB02_HELP_LEVELS, BB02_ID_REGEX } from '../../utils/bb02Contract'
+import { HELP_TIMELINE_EVENT_TYPES, LIFECYCLE_EVENT_TYPES } from '../../utils/attemptHistory'
 
 const nonNegMs = z.number().min(0).max(24 * 60 * 60 * 1000)
 const nonNegInt = z.number().int().min(0).max(1_000_000)
+
+const executionAuthorityEnum = z.enum([
+  'server_verified',
+  'client_sandbox',
+  'mock_session',
+  'self_reported',
+  'unknown',
+])
+
+export const SubmittedFileSnapshotSchema = z.object({
+  path: z.string().min(1).max(240),
+  content: z.string().max(200_000),
+  language: z.string().max(32).optional(),
+})
+
+export const FrozenAttemptSnapshotSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  recordedAt: z.iso.datetime({ offset: true }),
+  verdict: z.string().min(1).max(64),
+  outcomeAuthority: executionAuthorityEnum,
+  code: z.string().max(200_000).optional(),
+  query: z.string().max(200_000).optional(),
+  files: z.array(SubmittedFileSnapshotSchema).max(50).optional(),
+  passedTests: nonNegInt.optional(),
+  totalTests: nonNegInt.optional(),
+  errorType: z.string().max(64).optional(),
+  activeMsAtAttempt: nonNegMs.optional(),
+})
+
+export const FirstRunSnapshotSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  recordedAt: z.iso.datetime({ offset: true }),
+  elapsedMs: nonNegMs,
+  verdict: z.string().min(1).max(64),
+  passedTests: nonNegInt.optional(),
+  totalTests: nonNegInt.optional(),
+  outcomeAuthority: executionAuthorityEnum,
+})
+
+export const FirstPassSnapshotSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  recordedAt: z.iso.datetime({ offset: true }),
+  elapsedMs: nonNegMs,
+  submissionId: z.string().max(128).optional(),
+  outcomeAuthority: executionAuthorityEnum,
+  wasAssisted: z.boolean(),
+  helpLevelAtPass: z.enum(BB02_HELP_LEVELS),
+  independenceStatusAtPass: z.enum([
+    'independent',
+    'assisted',
+    'ineligible_mode',
+    'unverified',
+    'not_passed',
+    'unknown',
+  ]),
+})
+
+export const HelpTimelineEventSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  type: z.enum(HELP_TIMELINE_EVENT_TYPES),
+  helpLevel: z.enum(BB02_HELP_LEVELS),
+  occurredAt: z.iso.datetime({ offset: true }),
+  elapsedMs: nonNegMs,
+  beforeFirstPass: z.boolean(),
+  detail: z.string().max(240).optional(),
+})
+
+export const DeclaredExternalHelpSchema = z.object({
+  declared: z.boolean().nullable(),
+  sources: z.array(z.string().max(64)).max(16).default([]),
+  declaredAt: z.iso.datetime({ offset: true }).optional(),
+})
+
+export const SessionLifecycleEventSchema = z.object({
+  eventKey: z.string().min(1).max(160),
+  type: z.enum(LIFECYCLE_EVENT_TYPES),
+  occurredAt: z.iso.datetime({ offset: true }),
+  activeMsSnapshot: nonNegMs,
+})
 
 export const UpsertCodingSessionSchema = z.object({
   problemId: z.string().min(1).max(128),
@@ -19,6 +100,22 @@ export const UpsertCodingSessionSchema = z.object({
   declaredNoOutsideHelp: z.boolean().nullable().optional(),
   qualifyingVerdict: z.string().max(64).nullable().optional(),
   clientRevision: z.number().int().min(0).max(1_000_000_000).optional(),
+  eventKey: z.string().min(1).max(160).optional(),
+  attemptNumber: z.number().int().positive().max(100_000).optional(),
+  exerciseKind: z.enum(['problem', 'build', 'sql']).optional(),
+  variantId: z.string().regex(BB02_ID_REGEX).optional(),
+  transferFamily: z.string().regex(BB02_ID_REGEX).optional(),
+  skillIds: z.array(z.string().regex(BB02_ID_REGEX)).max(32).optional(),
+  outcomeAuthority: executionAuthorityEnum.optional(),
+  declaredExternalHelp: DeclaredExternalHelpSchema.optional(),
+  firstSubmittedAttempt: FrozenAttemptSnapshotSchema.optional(),
+  firstRun: FirstRunSnapshotSchema.optional(),
+  firstPass: FirstPassSnapshotSchema.optional(),
+  helpTimeline: z.array(HelpTimelineEventSchema).max(200).optional(),
+  lifecycleEvents: z.array(SessionLifecycleEventSchema).max(200).optional(),
+  processedEventKeys: z.array(z.string().min(1).max(160)).max(500).optional(),
+  outcomeLockedAt: z.iso.datetime({ offset: true }).optional(),
+  bb02Revision: z.number().int().positive().max(1_000_000).optional(),
 
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }),

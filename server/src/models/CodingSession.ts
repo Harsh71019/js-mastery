@@ -27,6 +27,133 @@ const CodingSessionSchema = new Schema(
     declaredNoOutsideHelp: { type: Boolean, default: null },
     qualifyingVerdict: { type: String },
     clientRevision: { type: Number },
+    // YC03: attempt identity, variant metadata, frozen snapshots & assistance timeline
+    eventKey: { type: String },
+    attemptNumber: { type: Number },
+    exerciseKind: { type: String, enum: ['problem', 'build', 'sql'], default: 'problem' },
+    variantId: { type: String, default: 'primary' },
+    transferFamily: { type: String },
+    skillIds: { type: [String], default: [] },
+    outcomeAuthority: {
+      type: String,
+      enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      default: 'unknown',
+    },
+    declaredExternalHelp: {
+      declared: { type: Boolean, default: null },
+      sources: { type: [String], default: [] },
+      declaredAt: { type: String },
+    },
+    outcomeLockedAt: { type: String },
+    bb02Revision: { type: Number, default: 1 },
+    firstSubmittedAttempt: {
+      eventKey: { type: String },
+      recordedAt: { type: String },
+      verdict: { type: String },
+      outcomeAuthority: {
+        type: String,
+        enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      },
+      code: { type: String },
+      query: { type: String },
+      files: {
+        type: [
+          {
+            _id: false,
+            path: { type: String, required: true },
+            content: { type: String, required: true },
+            language: { type: String },
+          },
+        ],
+        default: undefined,
+      },
+      passedTests: { type: Number },
+      totalTests: { type: Number },
+      errorType: { type: String },
+      activeMsAtAttempt: { type: Number },
+    },
+    firstRun: {
+      eventKey: { type: String },
+      recordedAt: { type: String },
+      elapsedMs: { type: Number },
+      verdict: { type: String },
+      passedTests: { type: Number },
+      totalTests: { type: Number },
+      outcomeAuthority: {
+        type: String,
+        enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      },
+    },
+    firstPass: {
+      eventKey: { type: String },
+      recordedAt: { type: String },
+      elapsedMs: { type: Number },
+      submissionId: { type: String },
+      outcomeAuthority: {
+        type: String,
+        enum: ['server_verified', 'client_sandbox', 'mock_session', 'self_reported', 'unknown'],
+      },
+      wasAssisted: { type: Boolean },
+      helpLevelAtPass: {
+        type: String,
+        enum: ['none', 'docs', 'hint', 'solution', 'ai', 'unknown'],
+      },
+      independenceStatusAtPass: {
+        type: String,
+        enum: ['independent', 'assisted', 'ineligible_mode', 'unverified', 'not_passed', 'unknown'],
+      },
+    },
+    helpTimeline: {
+      type: [
+        {
+          _id: false,
+          eventKey: { type: String, required: true },
+          type: {
+            type: String,
+            enum: [
+              'hint',
+              'skeleton_hint',
+              'thinking_tab',
+              'simulation_tab',
+              'notes',
+              'solution_peek',
+              'mentor',
+              'docs',
+              'ai_assistant',
+              'external_help_declared',
+            ],
+            required: true,
+          },
+          helpLevel: {
+            type: String,
+            enum: ['none', 'docs', 'hint', 'solution', 'ai', 'unknown'],
+            required: true,
+          },
+          occurredAt: { type: String, required: true },
+          elapsedMs: { type: Number, required: true },
+          beforeFirstPass: { type: Boolean, required: true },
+          detail: { type: String },
+        },
+      ],
+      default: [],
+    },
+    lifecycleEvents: {
+      type: [
+        {
+          _id: false,
+          eventKey: { type: String, required: true },
+          type: {
+            type: String,
+            enum: ['pause', 'resume', 'tab_hidden', 'tab_visible', 'tab_close'],
+            required: true,
+          },
+          occurredAt: { type: String, required: true },
+          activeMsSnapshot: { type: Number, required: true },
+        },
+      ],
+      default: [],
+    },
+    processedEventKeys: { type: [String], default: [] },
 
     startedAt: { type: String, required: true },
     endedAt: { type: String, required: true },
