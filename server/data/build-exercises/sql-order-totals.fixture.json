@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": 1,
+  "id": "sql-order-totals",
+  "title": "Customer Order Totals with Refunds",
+  "summary": "Write a PostgreSQL query aggregating paid orders per customer, including customers with zero paid orders.",
+  "prompt": "Given `customers` and `orders` tables, return each customer's `customer_id`, `full_name`, `paid_order_count`, and `net_paid_cents` across orders with status `'paid'`. Customers with zero paid orders must appear with `0` for both aggregates. Order results by `net_paid_cents` descending, then `customer_id` ascending.",
+  "status": "published",
+  "difficulty": "medium",
+  "runtime": "postgresql",
+  "frameworkVersion": "postgres@16",
+  "skillIds": ["sql.joins", "sql.aggregates"],
+  "prerequisiteExerciseIds": [],
+  "prerequisiteSkillIds": ["sql.select"],
+  "transferFamily": "sql.left-join-aggregation",
+  "targetTimeMinutes": 20,
+  "allowedTools": {
+    "modes": ["learn", "practice", "independent", "real_world"],
+    "docsAllowed": true,
+    "progressiveHintsAllowed": true,
+    "aiAssistanceAllowed": false,
+    "externalPackages": []
+  },
+  "editableFiles": [
+    {
+      "path": "query.sql",
+      "language": "sql",
+      "starterContent": "-- Return customer_id, full_name, paid_order_count, net_paid_cents\nSELECT\n  c.customer_id,\n  c.full_name\nFROM customers c;\n",
+      "independentBlankContent": "-- Write your PostgreSQL query below\n",
+      "description": "Main PostgreSQL SELECT query executed against isolated fixture datasets."
+    }
+  ],
+  "fixedSetupFiles": [
+    {
+      "path": "schema.sql",
+      "language": "sql",
+      "content": "CREATE TABLE customers (\n  customer_id INT PRIMARY KEY,\n  full_name TEXT NOT NULL\n);\n\nCREATE TABLE orders (\n  order_id INT PRIMARY KEY,\n  customer_id INT NOT NULL REFERENCES customers(customer_id),\n  status TEXT NOT NULL CHECK (status IN ('paid', 'pending', 'refunded')),\n  amount_cents INT NOT NULL CHECK (amount_cents >= 0)\n);\n",
+      "readOnly": true,
+      "purpose": "schema"
+    },
+    {
+      "path": "seed-visible.sql",
+      "language": "sql",
+      "content": "INSERT INTO customers (customer_id, full_name) VALUES\n  (1, 'Asha Rao'),\n  (2, 'Vikram Nair'),\n  (3, 'Meera Shah');\n\nINSERT INTO orders (order_id, customer_id, status, amount_cents) VALUES\n  (101, 1, 'paid', 2500),\n  (102, 1, 'refunded', 1000),\n  (103, 2, 'pending', 4000);\n",
+      "readOnly": true,
+      "purpose": "seed"
+    }
+  ],
+  "visibleExamples": [
+    {
+      "id": "ex-visible-seed",
+      "title": "Mixed statuses with zero-paid customers",
+      "description": "Asha has one paid and one refunded order; Vikram only has pending; Meera has none.",
+      "inputSummary": "customers=[1:Asha, 2:Vikram, 3:Meera], orders=[101 paid 2500, 102 refunded 1000, 103 pending 4000]",
+      "expectedSummary": "[(1, 'Asha Rao', 1, 2500), (2, 'Vikram Nair', 0, 0), (3, 'Meera Shah', 0, 0)]",
+      "datasetName": "seed-visible"
+    }
+  ],
+  "privateChecks": [
+    {
+      "id": "chk-visible-regression",
+      "label": "Matches visible dataset ordering and zero-order customers",
+      "kind": "sql_result",
+      "weight": 40,
+      "criterionId": "crit-join-semantics",
+      "sqlFixture": {
+        "datasetId": "ds-visible",
+        "seedSql": "INSERT INTO customers VALUES (1, 'Asha Rao'), (2, 'Vikram Nair'), (3, 'Meera Shah'); INSERT INTO orders VALUES (101, 1, 'paid', 2500), (102, 1, 'refunded', 1000), (103, 2, 'pending', 4000);",
+        "expectedRows": [
+          { "customer_id": 1, "full_name": "Asha Rao", "paid_order_count": 1, "net_paid_cents": 2500 },
+          { "customer_id": 2, "full_name": "Vikram Nair", "paid_order_count": 0, "net_paid_cents": 0 },
+          { "customer_id": 3, "full_name": "Meera Shah", "paid_order_count": 0, "net_paid_cents": 0 }
+        ],
+        "orderSensitive": true
+      },
+      "timeoutMs": 5000
+    },
+    {
+      "id": "chk-tiebreak-and-multi-paid",
+      "label": "Handles multiple paid orders and deterministic tie-breaking",
+      "kind": "sql_result",
+      "weight": 60,
+      "criterionId": "crit-aggregation",
+      "sqlFixture": {
+        "datasetId": "ds-hidden-tiebreak",
+        "seedSql": "INSERT INTO customers VALUES (10, 'Dev'), (11, 'Kiran'), (12, 'Zara'); INSERT INTO orders VALUES (1, 10, 'paid', 1500), (2, 10, 'paid', 1500), (3, 11, 'paid', 3000), (4, 12, 'refunded', 900);",
+        "expectedRows": [
+          { "customer_id": 10, "full_name": "Dev", "paid_order_count": 2, "net_paid_cents": 3000 },
+          { "customer_id": 11, "full_name": "Kiran", "paid_order_count": 1, "net_paid_cents": 3000 },
+          { "customer_id": 12, "full_name": "Zara", "paid_order_count": 0, "net_paid_cents": 0 }
+        ],
+        "orderSensitive": true
+      },
+      "timeoutMs": 5000
+    }
+  ],
+  "rubric": {
+    "passingScore": 80,
+    "criteria": [
+      {
+        "id": "crit-join-semantics",
+        "label": "LEFT JOIN preserves zero-paid customers",
+        "description": "Filter status='paid' in the JOIN ON clause or via FILTER/CASE rather than a WHERE clause.",
+        "weight": 40,
+        "required": true
+      },
+      {
+        "id": "crit-aggregation",
+        "label": "Accurate counts, coalesced totals, and ordering",
+        "description": "Uses COUNT(o.order_id), COALESCE(SUM(...), 0), and deterministic tie-break ordering.",
+        "weight": 60,
+        "required": true
+      }
+    ]
+  },
+  "variants": [
+    {
+      "variantId": "primary",
+      "kind": "primary",
+      "title": "Paid Orders Per Customer",
+      "promptDelta": "Aggregate paid order count and total paid cents per customer."
+    },
+    {
+      "variantId": "transfer-subscriptions",
+      "kind": "transfer",
+      "title": "Active Invoices Per Account (Transfer)",
+      "transferFamily": "sql.left-join-aggregation",
+      "promptDelta": "Aggregate only orders meeting a filtered status condition across multiple fixture datasets while preserving zero-match parent rows.",
+      "targetTimeMinutes": 15
+    }
+  ]
+}
