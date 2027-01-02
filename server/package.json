@@ -14,6 +14,7 @@
     "seed-mcq": "ts-node-dev --transpile-only src/seed-mcq.ts",
     "seed-trick": "ts-node-dev --transpile-only src/seed-trick.ts",
     "migrate-progress": "ts-node-dev --transpile-only src/migrate-progress.ts",
+    "openapi:generate": "tsc && node dist/openapi/generate.js",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
     "format": "prettier --write src"
