@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { env } from '../config/env'
 import { USER_ID } from '../constants'
 import { BadRequestError, NotFoundError } from '../middleware/AppError'
 import type {
@@ -10,6 +11,7 @@ import * as mockSessionRepo from '../repositories/mockSessionRepository'
 import * as problemRepo from '../repositories/problemRepository'
 import * as progressRepo from '../repositories/progressRepository'
 import * as telemetryRepo from '../repositories/telemetryRepository'
+import { codeRunnerService, type RunnerTestCase } from './codeRunner'
 import type { TelemetrySessionDoc } from './telemetryService'
 import type {
   CheckpointMockSessionInput,
@@ -313,10 +315,77 @@ export const submitMockSession = async (
   }
 
   const patchMap = new Map((input.problems ?? []).map((p) => [p.problemId, p]))
-  const finalProblems = existing.problems.map((p) => {
+  const mergedProblems = existing.problems.map((p) => {
     const patch = patchMap.get(p.problemId)
     return patch ? mergeProblemPatch(p, patch) : p
   })
+
+  // Authoritative server-side evaluation for all executable problems in the session
+  // so hidden test cases and verdicts are never trusted from the browser.
+  const useClientFallback =
+    env.ALLOW_CLIENT_SUBMIT_FALLBACK === 'true' && env.NODE_ENV !== 'production'
+  const rawProblems = (await problemRepo.findPublishedFullByIds(
+    mergedProblems.map((p) => p.problemId),
+  )) as unknown as RawProblemDoc[]
+  const problemDocMap = new Map(rawProblems.map((doc) => [doc.id, doc]))
+
+  const finalProblems: MockSessionProblemEntry[] = []
+  for (const entry of mergedProblems) {
+    const doc = problemDocMap.get(entry.problemId)
+    const tests = Array.isArray(doc?.tests) ? (doc.tests as unknown as RunnerTestCase[]) : []
+    const canServerGrade = Boolean(!useClientFallback && doc?.functionName && tests.length > 0)
+
+    if (!canServerGrade) {
+      finalProblems.push(entry)
+      continue
+    }
+
+    const codeToGrade = entry.code ?? ''
+    if (!codeToGrade.trim()) {
+      const hiddenTestsTotal = tests.filter((t) => Boolean(t.hidden)).length
+      finalProblems.push({
+        ...entry,
+        result: {
+          submitted: false,
+          verdict: 'not-submitted',
+          passedTests: 0,
+          totalTests: tests.length,
+          hiddenTestsPassed: 0,
+          hiddenTestsTotal,
+          executionTimeMs: null,
+        },
+      })
+      continue
+    }
+
+    const execution = await codeRunnerService.evaluateCode({
+      code: codeToGrade,
+      functionName: doc!.functionName!,
+      tests,
+      testRunnerWrapper: doc?.testRunnerWrapper ?? undefined,
+    })
+
+    const mergedErrorTypes = execution.errorType
+      ? [...entry.telemetry.errorTypes, execution.errorType]
+      : entry.telemetry.errorTypes
+
+    finalProblems.push({
+      ...entry,
+      telemetry: {
+        ...entry.telemetry,
+        errorTypes: mergedErrorTypes,
+      },
+      result: {
+        submitted: true,
+        verdict: execution.serverVerdict,
+        passedTests: execution.passedTests,
+        totalTests: execution.totalTests,
+        hiddenTestsPassed: execution.hiddenTestsPassed,
+        hiddenTestsTotal: execution.hiddenTestsTotal,
+        executionTimeMs: Number(execution.executionTimeMs.toFixed(2)),
+      },
+    })
+  }
 
   const codingSessionIds = finalProblems
     .map((p) => p.codingSessionId)

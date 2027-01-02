@@ -15,6 +15,8 @@ export interface TestResult {
   readonly durationMs: number
   readonly memoryBytes?: number
   readonly logs?: readonly string[]
+  readonly hidden?: boolean
+  readonly label?: string
 }
 
 export interface ExecutionResult {
@@ -26,6 +28,7 @@ export interface ExecutionResult {
   readonly memoryBytes: number
   readonly memoryUsageMb: number
   readonly verdict: Verdict
+  readonly verifiedByServer?: boolean
 }
 
 interface TestCase {

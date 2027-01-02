@@ -1,5 +1,12 @@
 import { type Types } from 'mongoose'
+import { env } from '../config/env'
+import { BadRequestError, NotFoundError } from '../middleware/AppError'
 import * as problemRepo from '../repositories/problemRepository'
+import {
+  codeRunnerService,
+  sanitizeExecutionResult,
+  type RunnerTestCase,
+} from './codeRunner'
 import * as progressRepo from '../repositories/progressRepository'
 import * as studyListRepo from '../repositories/studyListRepository'
 import * as noteRepo from '../repositories/noteRepository'
@@ -15,7 +22,11 @@ import {
 } from '../utils/problemSearch'
 import { parsePagination } from '../utils/pagination'
 import { resolveProblemIdFilter } from '../utils/studyList'
-import type { CreateProblemInput, PatchProblemInput } from '../types/schemas/problemSchemas'
+import type {
+  CreateProblemInput,
+  EvaluateProblemInput,
+  PatchProblemInput,
+} from '../types/schemas/problemSchemas'
 import { type ParsedQs } from 'qs'
 
 export interface ProblemListOptions {
@@ -320,19 +331,68 @@ export const getProblemWorkspace = async (id: string) => {
 export const getSubmitTests = async (id: string) => {
   const problem = await problemRepo.findTestsById(id)
   if (!problem) return null
+  const allowHiddenInDevFallback =
+    env.ALLOW_CLIENT_SUBMIT_FALLBACK === 'true' && env.NODE_ENV !== 'production'
+  const rawTests = (problem.tests ?? []) as unknown as RawTest[]
+  const tests = allowHiddenInDevFallback ? rawTests : stripHiddenExpected(rawTests)
   const followUpTests =
     Array.isArray(problem.followUps) && problem.followUps.length > 0
-      ? problem.followUps.map((f) => ({
-          tests: f.tests ?? [],
-          ...(f.functionName ? { functionName: f.functionName } : {}),
-          ...(f.testRunnerWrapper ? { testRunnerWrapper: f.testRunnerWrapper } : {}),
-        }))
+      ? problem.followUps.map((f) => {
+          const fuTests = (f.tests ?? []) as unknown as RawTest[]
+          return {
+            tests: allowHiddenInDevFallback ? fuTests : stripHiddenExpected(fuTests),
+            ...(f.functionName ? { functionName: f.functionName } : {}),
+            ...(f.testRunnerWrapper ? { testRunnerWrapper: f.testRunnerWrapper } : {}),
+          }
+        })
       : undefined
   return {
-    tests: problem.tests ?? [],
+    tests,
     ...(problem.testRunnerWrapper ? { testRunnerWrapper: problem.testRunnerWrapper } : {}),
     ...(followUpTests ? { followUpTests } : {}),
   }
+}
+
+export const evaluateProblemCode = async (
+  id: string,
+  input: EvaluateProblemInput,
+) => {
+  const problem = await problemRepo.findByIdPublished(id)
+  if (!problem) {
+    throw new NotFoundError('Problem not found')
+  }
+
+  let targetTests: RunnerTestCase[]
+  let targetFunctionName: string | undefined
+  let targetWrapper: string | undefined
+
+  if (input.followUpIndex !== undefined) {
+    const followUps = Array.isArray(problem.followUps) ? problem.followUps : []
+    const followUp = followUps[input.followUpIndex]
+    if (!followUp) {
+      throw new NotFoundError('Follow-up stage not found')
+    }
+    targetTests = (followUp.tests ?? []) as unknown as RunnerTestCase[]
+    targetFunctionName = followUp.functionName ?? problem.functionName ?? undefined
+    targetWrapper = followUp.testRunnerWrapper ?? problem.testRunnerWrapper ?? undefined
+  } else {
+    targetTests = (problem.tests ?? []) as unknown as RunnerTestCase[]
+    targetFunctionName = problem.functionName ?? undefined
+    targetWrapper = problem.testRunnerWrapper ?? undefined
+  }
+
+  if (!targetFunctionName || targetTests.length === 0) {
+    throw new BadRequestError('Problem does not have executable server-side tests')
+  }
+
+  const execution = await codeRunnerService.evaluateCode({
+    code: input.code,
+    functionName: targetFunctionName,
+    tests: targetTests,
+    testRunnerWrapper: targetWrapper,
+  })
+
+  return sanitizeExecutionResult(execution)
 }
 
 export const createProblem = async (doc: Record<string, unknown>) => {

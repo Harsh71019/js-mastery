@@ -416,55 +416,113 @@ export const MockActiveWorkspace = ({
       setSubmitError(null)
 
       try {
+        const allowClientFallback =
+          import.meta.env.VITE_ALLOW_CLIENT_SUBMIT_FALLBACK === 'true'
         const finalProblemPayloads: CheckpointMockSessionRequest[] = []
 
+        if (allowClientFallback) {
+          for (const problem of problems) {
+            const st = statesRef.current[problem.id]
+            if (!st) continue
+
+            let fullTests: readonly TestCase[] = problem.tests ?? []
+            let wrapper = problem.testRunnerWrapper
+            try {
+              const res = await fetchWithRetry(
+                `/api/problems/${encodeURIComponent(problem.id)}/submit-tests`,
+              )
+              if (res.ok) {
+                const json = (await res.json()) as {
+                  data?: { tests?: TestCase[]; testRunnerWrapper?: string }
+                }
+                if (Array.isArray(json.data?.tests)) {
+                  fullTests = json.data.tests
+                  wrapper = json.data.testRunnerWrapper ?? wrapper
+                }
+              }
+            } catch {
+              // Fallback to visible tests if submit-tests fetch fails
+            }
+
+            const execution = await runTests(st.code, problem.functionName, fullTests, wrapper)
+            const passedTests = execution.results.filter((r) => r.passed).length
+            const totalTests = execution.results.length
+            let hiddenTestsTotal = 0
+            let hiddenTestsPassed = 0
+            fullTests.forEach((tc, idx) => {
+              if (tc.hidden) {
+                hiddenTestsTotal++
+                if (execution.results[idx]?.passed) hiddenTestsPassed++
+              }
+            })
+
+            const serverVerdict = toServerVerdict(execution.verdict)
+            const errType = extractErrorType(execution)
+            const finalTelemetry: MockProblemTelemetry = {
+              ...st.telemetry,
+              errorTypes: errType ? [...st.telemetry.errorTypes, errType] : st.telemetry.errorTypes,
+            }
+
+            finalProblemPayloads.push({
+              problemId: problem.id,
+              code: st.code,
+              codingSessionId: st.codingSessionId,
+              checklist: st.checklist,
+              telemetry: finalTelemetry,
+              result: {
+                submitted: true,
+                verdict: serverVerdict,
+                passedTests,
+                totalTests,
+                hiddenTestsPassed,
+                hiddenTestsTotal,
+                executionTimeMs: Number(execution.executionTimeMs.toFixed(2)),
+              },
+            })
+          }
+        } else {
+          // Server-verified OA/Mock grading: send code + telemetry only; hidden tests run strictly on server
+          for (const problem of problems) {
+            const st = statesRef.current[problem.id]
+            if (!st) continue
+            finalProblemPayloads.push({
+              problemId: problem.id,
+              code: st.code,
+              codingSessionId: st.codingSessionId,
+              checklist: st.checklist,
+              telemetry: st.telemetry,
+            })
+          }
+        }
+
+        const graded = await submitMockSessionApi(session.sessionId, {
+          endedReason,
+          problems: finalProblemPayloads,
+        })
+
+        // Sync to existing CodingSession telemetry engine (best effort) using authoritative server results
+        const endedIso = new Date().toISOString()
+        const gradedByProblemId = new Map(
+          graded.session.problems.map((p) => [p.problemId, p]),
+        )
         for (const problem of problems) {
           const st = statesRef.current[problem.id]
           if (!st) continue
-
-          // Fetch full test suite (including hidden tests) for authoritative grading
-          let fullTests: readonly TestCase[] = problem.tests ?? []
-          let wrapper = problem.testRunnerWrapper
-          try {
-            const res = await fetchWithRetry(
-              `/api/problems/${encodeURIComponent(problem.id)}/submit-tests`,
-            )
-            if (res.ok) {
-              const json = (await res.json()) as {
-                data?: { tests?: TestCase[]; testRunnerWrapper?: string }
-              }
-              if (Array.isArray(json.data?.tests)) {
-                fullTests = json.data.tests
-                wrapper = json.data.testRunnerWrapper ?? wrapper
-              }
-            }
-          } catch {
-            // Fallback to visible tests if submit-tests fetch fails
-          }
-
-          const execution = await runTests(st.code, problem.functionName, fullTests, wrapper)
-          const passedTests = execution.results.filter((r) => r.passed).length
-          const totalTests = execution.results.length
-          let hiddenTestsTotal = 0
-          let hiddenTestsPassed = 0
-          fullTests.forEach((tc, idx) => {
-            if (tc.hidden) {
-              hiddenTestsTotal++
-              if (execution.results[idx]?.passed) hiddenTestsPassed++
-            }
-          })
-
-          const serverVerdict = toServerVerdict(execution.verdict)
-          const solved = execution.verdict === 'Accepted'
-          const errType = extractErrorType(execution)
-          const finalTelemetry: MockProblemTelemetry = {
-            ...st.telemetry,
-            errorTypes: errType ? [...st.telemetry.errorTypes, errType] : st.telemetry.errorTypes,
-          }
-
-          // Sync to existing CodingSession telemetry engine (best effort)
-          const endedIso = new Date().toISOString()
+          const gradedEntry = gradedByProblemId.get(problem.id)
+          const solved = gradedEntry?.result.verdict === 'accepted'
+          const finalTelemetry = gradedEntry?.telemetry ?? st.telemetry
           const lines = st.code.split('\n').length
+          const uiVerdictLabel =
+            gradedEntry?.result.verdict === 'accepted'
+              ? 'Accepted'
+              : gradedEntry?.result.verdict === 'time-limit-exceeded'
+                ? 'Time Limit Exceeded'
+                : gradedEntry?.result.verdict === 'memory-limit-exceeded'
+                  ? 'Memory Limit Exceeded'
+                  : gradedEntry?.result.verdict === 'error'
+                    ? 'Runtime Error'
+                    : 'Wrong Answer'
+
           void fetchWithRetry(
             `/api/telemetry/sessions/${encodeURIComponent(st.codingSessionId)}`,
             {
@@ -517,10 +575,10 @@ export const MockActiveWorkspace = ({
                 submitCount: 1,
                 runsPassedCount: finalTelemetry.runsPassedCount + (solved ? 1 : 0),
                 runsFailedCount: finalTelemetry.runsFailedCount + (solved ? 0 : 1),
-                verdicts: [execution.verdict],
+                verdicts: [uiVerdictLabel],
                 errorTypes: finalTelemetry.errorTypes,
-                bestRuntimeMs: execution.executionTimeMs,
-                bestMemoryMb: execution.memoryUsageMb,
+                bestRuntimeMs: gradedEntry?.result.executionTimeMs ?? 0,
+                bestMemoryMb: 0,
                 solved,
                 solvedIndependently: solved,
                 isFinal: true,
@@ -528,29 +586,8 @@ export const MockActiveWorkspace = ({
             },
             { retries: 1 },
           ).catch(() => {})
-
-          finalProblemPayloads.push({
-            problemId: problem.id,
-            code: st.code,
-            codingSessionId: st.codingSessionId,
-            checklist: st.checklist,
-            telemetry: finalTelemetry,
-            result: {
-              submitted: true,
-              verdict: serverVerdict,
-              passedTests,
-              totalTests,
-              hiddenTestsPassed,
-              hiddenTestsTotal,
-              executionTimeMs: Number(execution.executionTimeMs.toFixed(2)),
-            },
-          })
         }
 
-        const graded = await submitMockSessionApi(session.sessionId, {
-          endedReason,
-          problems: finalProblemPayloads,
-        })
         onCompleted(graded)
       } catch (err) {
         setSubmitError(err instanceof Error ? err.message : 'Failed to grade session')

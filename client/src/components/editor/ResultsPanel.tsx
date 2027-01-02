@@ -549,6 +549,11 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         <AlertTriangle size={12} className="text-accent-red shrink-0" />
                       )}
                       <span>Case {idx + 1}</span>
+                      {res.hidden && (
+                        <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-white/[0.06] text-foreground-muted border border-white/10">
+                          Hidden
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -600,9 +605,11 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         </span>
                         <pre className="p-3 rounded-xl bg-[#0e0e0e] border border-white/5 font-mono text-xs text-accent-green/80 leading-relaxed overflow-x-auto min-h-[50px]">
                           <code>
-                            {currentResult.expected === null || currentResult.expected === undefined
-                              ? '—'
-                              : stringifyPretty(currentResult.expected)}
+                            {currentResult.hidden
+                              ? 'Hidden (verified on server)'
+                              : currentResult.expected === null || currentResult.expected === undefined
+                                ? '—'
+                                : stringifyPretty(currentResult.expected)}
                           </code>
                         </pre>
                       </div>
