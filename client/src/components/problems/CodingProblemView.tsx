@@ -66,6 +66,8 @@ import { useEditorSettingsStore } from '@/store/useEditorSettingsStore'
 import { SubmissionsPanel } from '@/components/problems/SubmissionsPanel'
 import { NotesPanel } from '@/components/problems/NotesPanel'
 import { SocraticAIPanel } from '@/components/problems/SocraticAIPanel'
+import { ProgressiveHintsPanel } from '@/components/problems/ProgressiveHintsPanel'
+import { PostAttemptReviewPanel } from '@/components/problems/PostAttemptReviewPanel'
 import { JsMentorModal } from '@/components/editor/JsMentorModal'
 import { useProblemNote } from '@/hooks/useProblemNote'
 import { Button } from '@/components/ui/Button'
@@ -256,6 +258,11 @@ export const CodingProblemView = ({
   const [isGradingComplexity, setIsGradingComplexity] = useState(false)
   const [complexityGrade, setComplexityGrade] = useState<ComplexityGradeResult | null>(null)
   const [hasAttempted, setHasAttempted] = useState(false)
+  const [hasRecordedSubmission, setHasRecordedSubmission] = useState(false)
+  const [firstHintLevel, setFirstHintLevel] = useState<1 | 2 | 3 | 4 | 5 | null>(null)
+  const [firstHintAt, setFirstHintAt] = useState<string | null>(null)
+  const [revealedHintLevels, setRevealedHintLevels] = useState<Array<1 | 2 | 3 | 4 | 5>>([])
+  const [independentAttemptSealedAt, setIndependentAttemptSealedAt] = useState<string | null>(null)
   const [executionError, setExecutionError] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const [lastAction, setLastAction] = useState<'run' | 'submit' | null>(null)
@@ -809,6 +816,7 @@ export const CodingProblemView = ({
     if (isRunning || isSubmitting) return
     setIsSubmitting(true)
     setHasAttempted(true)
+    setHasRecordedSubmission(true)
     setExecutionError(null)
     setSyncError(null)
     setLastAction('submit')
@@ -1526,6 +1534,38 @@ export const CodingProblemView = ({
                     )}
                   </div>
 
+                  {!isRecallMode && mentorFeaturesEnabled && modeContract.allowProgressiveHints && (
+                    <div className="flex flex-col gap-3">
+                      <ProgressiveHintsPanel
+                        problemId={problem.id}
+                        mode={activeCoreMode}
+                        hasRecordedSubmission={hasRecordedSubmission}
+                        explicitGiveUp={isGaveUp}
+                        isSolved={isSolved}
+                        sessionId={telemetry.sessionId}
+                        elapsedMs={telemetry.activeSeconds * 1000}
+                        firstHintLevel={firstHintLevel}
+                        firstHintAt={firstHintAt}
+                        revealedLevels={revealedHintLevels}
+                        independentAttemptSealedAt={independentAttemptSealedAt}
+                        onHintRevealed={(payload) => {
+                          setFirstHintLevel(payload.firstHintLevel)
+                          setFirstHintAt(payload.firstHintAt)
+                          setRevealedHintLevels([...payload.revealedLevels])
+                          if (payload.independentAttemptSealedAt) {
+                            setIndependentAttemptSealedAt(payload.independentAttemptSealedAt)
+                          }
+                          telemetry.recordProgressiveHintReveal(payload)
+                        }}
+                        onExplicitGiveUp={() => {
+                          setIsGaveUp(true)
+                          setIndependentAttemptSealedAt((prev) => prev ?? new Date().toISOString())
+                          telemetry.recordExplicitGiveUp()
+                        }}
+                      />
+                    </div>
+                  )}
+
                   {!isRecallMode && mentorFeaturesEnabled && modeContract.allowSkeletonHint && (
                     <div className="flex flex-col gap-3">
                       <h2 className="text-text-primary text-xs font-bold uppercase tracking-[0.2em] font-geist text-text-tertiary">Quick Skeleton Logic</h2>
@@ -1611,6 +1651,27 @@ export const CodingProblemView = ({
                     complexityExplanation={problem.complexityExplanation}
                     isSolved={isSolved}
                     hasAttempted={hasAttempted}
+                    hasRecordedSubmission={hasRecordedSubmission}
+                    hasExplicitlyGivenUp={isGaveUp}
+                    onExplicitGiveUp={() => {
+                      setIsGaveUp(true)
+                      setIndependentAttemptSealedAt((prev) => prev ?? new Date().toISOString())
+                      telemetry.recordExplicitGiveUp()
+                    }}
+                  />
+                  <PostAttemptReviewPanel
+                    problemId={problem.id}
+                    mode={activeCoreMode}
+                    code={code}
+                    verdict={verdict}
+                    passedTests={results?.filter((r) => r.passed).length}
+                    totalTests={results?.length}
+                    errorMessage={executionError}
+                    firstHintLevel={firstHintLevel}
+                    firstHintAt={firstHintAt}
+                    revealedLevels={revealedHintLevels}
+                    explicitGiveUp={isGaveUp}
+                    independentAttemptSealedAt={independentAttemptSealedAt}
                   />
                 </div>
               )}

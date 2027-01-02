@@ -61,6 +61,20 @@ const UiCheckSchema = new Schema(
   { _id: false, minimize: false },
 )
 
+const ProgressiveHintStepSchema = new Schema(
+  {
+    level: { type: Number, enum: [1, 2, 3, 4, 5], required: true },
+    kind: {
+      type: String,
+      enum: ['guiding_question', 'concept', 'api_pointer', 'pseudocode', 'worked_solution'],
+      required: true,
+    },
+    title: { type: String },
+    content: { type: String, required: true },
+  },
+  { _id: false, minimize: false },
+)
+
 const CompanyStatSchema = new Schema(
   {
     slug: { type: String, required: true },
@@ -98,6 +112,7 @@ const ProblemSchema = new Schema(
     approaches: { type: [ApproachSchema], default: undefined },
     traceTable: { type: TraceTableSchema },
     skeletonHint: { type: String },
+    progressiveHints: { type: [ProgressiveHintStepSchema], default: undefined },
     testRunnerWrapper: { type: String },
     tests: { type: [TestCaseSchema] },
     followUps: { type: [FollowUpSchema], default: undefined },

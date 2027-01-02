@@ -241,6 +241,12 @@ export interface MergeableCodingSession {
   helpTimeline?: HelpTimelineEvent[]
   lifecycleEvents?: SessionLifecycleEvent[]
   processedEventKeys?: string[]
+  firstHintLevel?: 1 | 2 | 3 | 4 | 5 | null
+  firstHintAt?: string | null
+  revealedHintLevels?: number[]
+  gaveUpAt?: string | null
+  solutionUnlockReason?: 'submitted' | 'gave_up' | 'solved' | null
+  independentAttemptSealedAt?: string | null
   independenceAssessment?: IndependenceAssessment | null
   bb02Revision?: number
 }
@@ -307,6 +313,27 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
     incoming.lifecycleEvents,
     200,
   )
+  const revealedHintLevels = Array.from(
+    new Set([
+      ...(existing.revealedHintLevels ?? []),
+      ...(incoming.revealedHintLevels ?? []),
+    ].filter((l) => Number.isInteger(l) && l >= 1 && l <= 5)),
+  ).sort((a, b) => a - b)
+  let firstHintAt = existing.firstHintAt ?? incoming.firstHintAt ?? null
+  let firstHintLevel = existing.firstHintLevel ?? incoming.firstHintLevel ?? null
+  if (
+    existing.firstHintAt &&
+    incoming.firstHintAt &&
+    Date.parse(incoming.firstHintAt) < Date.parse(existing.firstHintAt)
+  ) {
+    firstHintAt = incoming.firstHintAt
+    firstHintLevel = incoming.firstHintLevel ?? existing.firstHintLevel ?? null
+  }
+  const gaveUpAt = existing.gaveUpAt ?? incoming.gaveUpAt ?? null
+  const independentAttemptSealedAt =
+    existing.independentAttemptSealedAt ?? incoming.independentAttemptSealedAt ?? null
+  const solutionUnlockReason =
+    existing.solutionUnlockReason ?? incoming.solutionUnlockReason ?? null
   const modeTransitions = dedupeByEventKeySorted(
     existing.modeTransitions,
     incoming.modeTransitions,
@@ -454,6 +481,12 @@ export const mergeCodingSessionMonotonic = <T extends MergeableCodingSession>(
       helpTimeline,
       lifecycleEvents,
       processedEventKeys,
+      ...(firstHintLevel !== null ? { firstHintLevel } : {}),
+      ...(firstHintAt !== null ? { firstHintAt } : {}),
+      ...(revealedHintLevels.length > 0 ? { revealedHintLevels } : {}),
+      ...(gaveUpAt !== null ? { gaveUpAt } : {}),
+      ...(solutionUnlockReason !== null ? { solutionUnlockReason } : {}),
+      ...(independentAttemptSealedAt !== null ? { independentAttemptSealedAt } : {}),
       ...(outcomePreserved && existing.independenceAssessment
         ? { independenceAssessment: existing.independenceAssessment }
         : {}),

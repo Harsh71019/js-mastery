@@ -29,6 +29,10 @@ interface SolutionPanelProps {
   readonly complexityExplanation?: string
   readonly isSolved: boolean
   readonly hasAttempted: boolean
+  readonly hasRecordedSubmission?: boolean
+  readonly hasExplicitlyGivenUp?: boolean
+  readonly onExplicitGiveUp?: () => void
+  readonly onSolutionRevealed?: () => void
 }
 
 export const SolutionPanel = ({
@@ -41,8 +45,13 @@ export const SolutionPanel = ({
   complexityExplanation,
   isSolved,
   hasAttempted,
+  hasRecordedSubmission,
+  hasExplicitlyGivenUp = false,
+  onExplicitGiveUp,
+  onSolutionRevealed,
 }: SolutionPanelProps): React.JSX.Element => {
   const [isRevealed, setIsRevealed] = useState(false)
+  const [confirmGiveUp, setConfirmGiveUp] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [copied, setCopied] = useState(false)
   const [isMobile, setIsMobile] = useState(() =>
@@ -67,13 +76,56 @@ export const SolutionPanel = ({
     setCopied(false)
   }
 
-  if (!isSolved && !hasAttempted) {
+  const canUnlockSolution =
+    isSolved || Boolean(hasRecordedSubmission ?? hasAttempted) || hasExplicitlyGivenUp
+
+  if (!canUnlockSolution) {
     return (
-      <div className="flex items-center gap-3 text-text-tertiary px-1 py-2 bg-white/[0.02] border border-white/5 rounded-lg border-dashed">
-        <Lock size={12} className="opacity-40" />
-        <span className="text-[10px] font-bold uppercase tracking-widest font-geist opacity-40">
-          Run or submit your code to unlock the solution.
-        </span>
+      <div className="flex flex-col gap-3 rounded-lg border border-dashed border-white/10 bg-white/[0.02] p-3">
+        <div className="flex items-center gap-2.5 text-text-tertiary">
+          <Lock size={12} className="opacity-60 shrink-0" />
+          <span className="text-[10px] font-bold uppercase tracking-widest font-geist opacity-70">
+            Record a submission or explicitly give up to unlock the worked solution.
+          </span>
+        </div>
+        {onExplicitGiveUp && !confirmGiveUp && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setConfirmGiveUp(true)}
+            className="self-start h-8 px-3 text-accent-amber font-geist text-[10px] font-bold uppercase tracking-widest border border-accent-amber/25 hover:bg-accent-amber/10"
+          >
+            Give up &amp; unlock solution
+          </Button>
+        )}
+        {onExplicitGiveUp && confirmGiveUp && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-text-secondary">
+              This seals your independent attempt before showing the solution.
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setConfirmGiveUp(false)
+                onExplicitGiveUp()
+                setIsRevealed(true)
+                onSolutionRevealed?.()
+              }}
+              className="h-7 px-2.5 text-accent-amber border border-accent-amber/35 text-[10px] uppercase tracking-wider"
+            >
+              Confirm give up
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setConfirmGiveUp(false)}
+              className="h-7 px-2 text-[10px]"
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
       </div>
     )
   }
@@ -84,7 +136,10 @@ export const SolutionPanel = ({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setIsRevealed(true)}
+          onClick={() => {
+            setIsRevealed(true)
+            onSolutionRevealed?.()
+          }}
           className="min-h-11 sm:min-h-0 px-4 sm:px-3 text-accent-blue font-geist text-[10px] font-bold uppercase tracking-widest self-start border border-accent-blue/20 hover:bg-accent-blue/10"
         >
           <Eye size={12} className="mr-2" /> Reveal solution

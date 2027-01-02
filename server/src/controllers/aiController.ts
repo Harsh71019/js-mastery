@@ -26,7 +26,9 @@ export const socratic = catchAsync(async (req: Request, res: Response) => {
       throw new ForbiddenError(check.reason ?? 'AI Coach is disabled in this mode.')
     }
   }
-  const data = await aiService.askSocraticCoach(body, getSignal(res))
+  const safeBody: SocraticRequestInput =
+    body.consentToSendCode === false ? { ...body, codeSnippet: undefined } : body
+  const data = await aiService.askSocraticCoach(safeBody, getSignal(res))
   res.set('Cache-Control', 'no-store').json(success(data))
 })
 
@@ -46,6 +48,8 @@ export const codeReview = catchAsync(async (req: Request, res: Response) => {
       throw new ForbiddenError(check.reason ?? 'Pre-pass AI code review is disabled in this mode.')
     }
   }
-  const data = await aiService.reviewAcceptedCode(body, getSignal(res))
+  const safeBody: CodeReviewRequestInput =
+    body.consentToSendCode === false ? { ...body, provider: 'fallback' } : body
+  const data = await aiService.reviewAcceptedCode(safeBody, getSignal(res))
   res.set('Cache-Control', 'no-store').json(success(data))
 })

@@ -117,6 +117,7 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
   const [hintLevel, setHintLevel] = useState<1 | 2 | 3>(1)
   const [shareCodeInCoach, setShareCodeInCoach] = useState(false)
   const [optInDraftReview, setOptInDraftReview] = useState(false)
+  const [consentSendReviewCode, setConsentSendReviewCode] = useState(false)
 
   const {
     status,
@@ -161,7 +162,9 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
   )
 
   const badgeMeta = getBadgeMeta(activeBadge)
-  const canRunReview = isAccepted || isSolved || optInDraftReview
+  const canRunReview =
+    (isAccepted || isSolved || optInDraftReview) &&
+    (selectedProvider === 'fallback' || consentSendReviewCode)
 
   const handleGradePitch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -172,7 +175,13 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
     if (!promptText.trim() || isLoadingSocratic) return
     setCoachInput('')
     setHintLevel(level)
-    await askSocratic(context, promptText, level, shareCodeInCoach ? code : undefined)
+    await askSocratic(
+      context,
+      promptText,
+      level,
+      shareCodeInCoach ? code : undefined,
+      shareCodeInCoach,
+    )
   }
 
   const handleRunReview = async () => {
@@ -180,6 +189,7 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
       accepted: isAccepted || isSolved,
       executionTimeMs,
       memoryUsageMb,
+      consentToSendCode: selectedProvider !== 'fallback' && consentSendReviewCode,
     })
   }
 
@@ -590,6 +600,18 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
               </label>
             )}
 
+            {selectedProvider !== 'fallback' && (
+              <label className="inline-flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={consentSendReviewCode}
+                  onChange={(e) => setConsentSendReviewCode(e.target.checked)}
+                  className="rounded border-border-default bg-bg-primary accent-accent-blue"
+                />
+                <span>I consent to sending my source code to the selected AI provider (or switch to Offline Fallback)</span>
+              </label>
+            )}
+
             <div>
               <Button
                 variant="primary"
@@ -599,7 +621,11 @@ export const SocraticAIPanel: React.FC<SocraticAIPanelProps> = ({
                 disabled={!canRunReview || !code.trim()}
               >
                 <Code2 size={12} />
-                <span>Send Code for Post-Solve Review</span>
+                <span>
+                  {selectedProvider === 'fallback'
+                    ? 'Run Offline Static Review'
+                    : 'Send Code for Post-Solve Review'}
+                </span>
               </Button>
             </div>
           </div>

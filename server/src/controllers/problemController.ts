@@ -10,6 +10,8 @@ import { param } from '../utils/param'
 import {
   ProblemListQuerySchema,
   type EvaluateProblemInput,
+  type RevealHintRequestInput,
+  type PostAttemptReviewRequestInput,
 } from '../types/schemas/problemSchemas'
 
 export const list = catchAsync(async (req: Request, res: Response) => {
@@ -113,6 +115,41 @@ export const getWorkspace = catchAsync(async (req: Request, res: Response) => {
     throw new NotFoundError('Problem not found')
   }
   res.json(success(workspace))
+})
+
+export const getHints = catchAsync(async (req: Request, res: Response) => {
+  const hints = await problemService.getProblemHints(param(req, 'id'))
+  res.set('Cache-Control', 'no-store').json(success(hints))
+})
+
+export const revealHint = catchAsync(async (req: Request, res: Response) => {
+  const result = await problemService.revealProblemHint(
+    param(req, 'id'),
+    req.body as RevealHintRequestInput,
+  )
+  if (!result.allowed) {
+    res.set('Cache-Control', 'no-store').status(403).json({
+      success: false,
+      error: result.reason,
+      code: result.code,
+      requiresSubmissionOrGiveUp: result.requiresSubmissionOrGiveUp ?? false,
+      requiresSealConfirmation: result.requiresSealConfirmation ?? false,
+      sealedIndependentAttempt: result.sealedIndependentAttempt,
+    })
+    return
+  }
+  res.set('Cache-Control', 'no-store').json(success(result))
+})
+
+export const postAttemptReview = catchAsync(async (req: Request, res: Response) => {
+  const signal =
+    res.locals.abortSignal instanceof AbortSignal ? res.locals.abortSignal : undefined
+  const data = await problemService.getPostAttemptReview(
+    param(req, 'id'),
+    req.body as PostAttemptReviewRequestInput,
+    signal,
+  )
+  res.set('Cache-Control', 'no-store').json(success(data))
 })
 
 export const createOne = catchAsync(async (req: Request, res: Response) => {

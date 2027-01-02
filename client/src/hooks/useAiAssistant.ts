@@ -220,6 +220,7 @@ export const useAiAssistant = (problemId: string) => {
       userMessage: string,
       hintLevel: 1 | 2 | 3,
       codeSnippet?: string,
+      consentToSendCode = false,
     ): Promise<SocraticResponse | null> => {
       const trimmed = userMessage.trim()
       if (!trimmed) return null
@@ -242,7 +243,7 @@ export const useAiAssistant = (problemId: string) => {
           userMessage: trimmed,
           history: historyPayload,
           hintLevel,
-          ...(codeSnippet ? { codeSnippet } : {}),
+          ...(codeSnippet && consentToSendCode ? { codeSnippet, consentToSendCode: true } : { consentToSendCode: false }),
           provider: selectedProvider,
         })
 
@@ -319,7 +320,7 @@ export const useAiAssistant = (problemId: string) => {
     async (
       context: ProblemAiContext,
       code: string,
-      meta: { accepted: boolean; executionTimeMs?: number; memoryUsageMb?: number },
+      meta: { accepted: boolean; executionTimeMs?: number; memoryUsageMb?: number; consentToSendCode?: boolean },
     ): Promise<CodeReviewResponse | null> => {
       if (!code.trim()) {
         setError('Your editor is empty. Write a solution before requesting a review.')
@@ -338,6 +339,7 @@ export const useAiAssistant = (problemId: string) => {
           optimalSpaceComplexity: context.optimalSpaceComplexity,
           code,
           accepted: meta.accepted,
+          consentToSendCode: meta.consentToSendCode ?? true,
           ...(meta.executionTimeMs !== undefined ? { executionTimeMs: meta.executionTimeMs } : {}),
           ...(meta.memoryUsageMb !== undefined ? { memoryUsageMb: meta.memoryUsageMb } : {}),
           provider: selectedProvider,
